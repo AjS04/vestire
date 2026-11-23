@@ -1,0 +1,41 @@
+name: Anforderung (User Story)
+description: Neue Anforderung als User Story mit Akzeptanzkriterien
+title: "[ID] Kurzer Titel"
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: User Story
+      description: "Als <Rolle> möchte ich <Ziel>, damit <Nutzen>."
+      placeholder: Als Nutzerin möchte ich …, damit …
+    validations:
+      required: true
+  - type: textarea
+    id: kriterien
+    attributes:
+      label: Akzeptanzkriterien
+      description: Überprüfbare Bedingungen, eine pro Zeile
+      value: |
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+  - type: dropdown
+    id: prio
+    attributes:
+      label: Priorität
+      options: [Muss, Soll, Kann]
+    validations:
+      required: true
+  - type: dropdown
+    id: modul
+    attributes:
+      label: Modul
+      options: [Einstieg & Farbanalyse, Heute, Kleiderschrank, Entdecken & Statistik, Profil & Datenschutz, Querschnitt]
+    validations:
+      required: true
+  - type: input
+    id: figma
+    attributes:
+      label: Figma-Screen(s)
+      placeholder: z. B. Flow-16, Flow-16a

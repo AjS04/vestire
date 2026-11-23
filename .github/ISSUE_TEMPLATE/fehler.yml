@@ -1,0 +1,37 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet
+title: "Fehler: "
+labels: [Fehler]
+body:
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Schritte zum Reproduzieren
+      value: |
+        1.
+        2.
+    validations:
+      required: true
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: Erwartet / Tatsächlich
+    validations:
+      required: true
+  - type: dropdown
+    id: schwere
+    attributes:
+      label: Schweregrad
+      options: [Kritisch, Hoch, Mittel, Niedrig]
+    validations:
+      required: true
+  - type: input
+    id: geraet
+    attributes:
+      label: Gerät und iOS-Version
+      placeholder: z. B. iPhone 15, iOS 26.1
+  - type: input
+    id: testfall
+    attributes:
+      label: Testfall (falls vorhanden)
+      placeholder: z. B. TC-3.12
