@@ -12,6 +12,7 @@ Jede Anforderung = ein Issue: User Story, Akzeptanzkriterien, Priorität (Muss/S
 und Modul-Label. Das Skript überspringt Issues, deren Titel im Repo schon existiert.
 """
 import argparse, json, subprocess, sys
+from urllib.parse import quote
 
 LABELS = {
     "Muss": ("B60205", "Priorität: muss in v1 enthalten sein"),
@@ -243,20 +244,34 @@ def preview():
             out.append(f"### [{r[0]}] {r[3]}\n\n{body(r)}\n")
     return "\n".join(out)
 
-def run(cmd, **kw):
-    return subprocess.run(cmd, check=True, text=True, capture_output=True, **kw)
+def gh_api(path, method="GET", payload=None):
+    """REST-Aufruf über die GitHub CLI (funktioniert auch ohne GraphQL)."""
+    cmd = ["gh", "api", path, "--method", method]
+    if payload is not None:
+        cmd += ["--input", "-"]
+    p = subprocess.run(cmd, text=True, capture_output=True,
+                       input=json.dumps(payload) if payload is not None else None)
+    return p.returncode, (json.loads(p.stdout) if p.stdout.strip() else None), p.stderr
 
 def create(repo):
     for name, (color, desc) in LABELS.items():
-        run(["gh", "label", "create", name, "--repo", repo, "--color", color, "--description", desc, "--force"])
-    existing = json.loads(run(["gh", "issue", "list", "--repo", repo, "--state", "all", "--limit", "500", "--json", "title"]).stdout)
-    have = {i["title"] for i in existing}
+        rc, _, _ = gh_api(f"repos/{repo}/labels", "POST", {"name": name, "color": color, "description": desc})
+        if rc != 0:  # existiert schon -> aktualisieren
+            gh_api(f"repos/{repo}/labels/{quote(name)}", "PATCH", {"color": color, "description": desc})
+    have, page = set(), 1
+    while True:
+        rc, items, err = gh_api(f"repos/{repo}/issues?state=all&per_page=100&page={page}")
+        if rc != 0: sys.exit("Fehler beim Lesen der Issues: " + err)
+        have |= {i["title"] for i in items}
+        if len(items) < 100: break
+        page += 1
     for r in REQ:
         title = f"[{r[0]}] {r[3]}"
         if title in have:
             print("übersprungen:", title); continue
-        run(["gh", "issue", "create", "--repo", repo, "--title", title, "--label", f"{r[1]},{r[2]}", "--body-file", "-"], input=body(r))
-        print("angelegt:", title)
+        rc, res, err = gh_api(f"repos/{repo}/issues", "POST", {"title": title, "body": body(r), "labels": [r[1], r[2]]})
+        if rc != 0: sys.exit(f"Fehler bei {title}: {err}")
+        print(f"angelegt: #{res['number']} {title}")
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
