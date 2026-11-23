@@ -1,6 +1,19 @@
 # Design
 
-**Figma:** [Vestire](https://www.figma.com/design/z1eEpZCqt8s9ExWdb9g64T/Vestire) – aktuelle Arbeitsseite **„Vestire v2“**
+**Figma:** [Vestire](https://www.figma.com/design/z1eEpZCqt8s9ExWdb9g64T/Vestire)
+
+| Seite | Inhalt |
+|---|---|
+| **Vestire v2** | 36 Screens im Hellmodus, klickbarer Prototyp |
+| **Vestire v2 · Dunkel** | dieselben 36 Screens im Dunkelmodus, klickbarer Prototyp |
+| **Components v2** | 20 Komponenten (`Vestire/Button` … `Vestire/MetricCard`) in der neuen Palette, Varianten Hell/Dunkel |
+| Light Mode, Dark Mode, Prototype Flows, Components | ursprüngliche Fassung (Archiv, nicht mehr bearbeiten) |
+
+## Prototyp
+
+Im Präsentationsmodus stehen je Seite 8 Flows zur Auswahl, passend zu den User Journeys des Testplans:
+1 Einstieg → Farbprofil → Tagesoutfit · 1a Kamera nicht erlaubt · 1c Analyse unterbrochen · 2 Kleiderschrank erweitern · 3 Farben & Garderobe entdecken · 3a Statistik leer · 3b Leerer Kleiderschrank · 4 Profil & Privatsphäre.
+Alle Buttons, Listenzeilen, Tab-Leiste und Zurück/Schließen sind verlinkt; die Analyse springt nach 2 s weiter.
 
 ## Aufbau der Seite „Vestire v2“
 
