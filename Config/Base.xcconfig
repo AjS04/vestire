@@ -1,0 +1,5 @@
+// Shared build settings for all teammates.
+// Your personal signing team goes in Config/Local.xcconfig (gitignored),
+// created by scripts/bootstrap.sh. Example line:
+//   DEVELOPMENT_TEAM = ABCDE12345
+#include? "Local.xcconfig"

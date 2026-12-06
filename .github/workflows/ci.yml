@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Test VestireCore
+        run: swift test --package-path Packages/VestireCore
+
+      - name: Test VestireServices
+        run: swift test --package-path Packages/VestireServices
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build app for the simulator
+        run: |
+          xcodebuild build \
+            -project Vestire.xcodeproj \
+            -scheme Vestire \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            | tail -n 40
+          exit "${PIPESTATUS[0]}"
