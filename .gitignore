@@ -1,7 +1,8 @@
 # macOS
 .DS_Store
 
-# Xcode
+# Xcode (the project is generated from project.yml by XcodeGen)
+Vestire.xcodeproj/
 xcuserdata/
 *.xcuserstate
 *.xcscmblueprint
@@ -17,11 +18,11 @@ build/
 # Swift Package Manager
 .build/
 .swiftpm/
-Packages/
 Package.resolved
 
 # Secrets – never commit keys
 *.xcconfig.local
+Config/Local.xcconfig
 Secrets.swift
 .env
 

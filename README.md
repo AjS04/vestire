@@ -41,20 +41,35 @@ Hochschulprojekt „Kleiderempfehler“ · Hochschule Zittau/Görlitz · Winters
 - **EventKit** – Kalender (nur Lesen, optional)
 - **Bright Sky API** – Wetter des DWD (kostenlos, kein API-Key)
 - **TelemetryDeck** – datensparsame Nutzungsstatistik
-- **XCTest** – Tests für Outfitlogik und Hauptpfad
+- **Swift Testing** – Tests für Outfitlogik und Dienste; XCUITest für den Hauptpfad
+- **XcodeGen** – erzeugt das Xcode-Projekt aus `project.yml`
+
+## Loslegen (Mac mit Xcode 26)
+
+```bash
+git clone https://github.com/AjS04/vestire.git
+cd vestire
+./scripts/bootstrap.sh      # installiert XcodeGen, erzeugt Vestire.xcodeproj, öffnet Xcode
+```
+
+Danach in Xcode ein iPhone wählen und **⌘R**. Tests: **⌘U**.
+`Vestire.xcodeproj` wird nicht eingecheckt – nach jedem `git pull` mit neuen Dateien einmal `xcodegen` ausführen.
 
 ## Projektstruktur
 
 ```
 vestire/
-├── Vestire/                 # Xcode-Projekt (folgt in Phase „Pattern“)
-├── docs/
-│   ├── anforderungen.md     # alle Anforderungen als User Stories
-│   ├── design.md            # Figma, Farbpalette, Designregeln
-│   └── zeitplan.md          # Phasen und Meilensteine
-├── scripts/
-│   └── create_issues.py     # legt Labels und Issues aus docs/anforderungen an
-└── .github/                 # Issue- und Pull-Request-Vorlagen
+├── project.yml              # XcodeGen-Spezifikation (Quelle des Xcode-Projekts)
+├── Vestire/                 # App-Target: Features (Heute, Kleiderschrank, …)
+├── Packages/
+│   ├── DesignSystem/        # Farb-Tokens, Typografie, VButton, ReasonChip
+│   ├── VestireCore/         # SwiftData-Modelle, OutfitEngine (+ Tests)
+│   └── VestireServices/     # Kamera/Vision, Wetter, Kalender, Bildspeicher (+ Tests)
+├── Config/                  # Build-Einstellungen (Local.xcconfig = persönliches Team, nicht eingecheckt)
+├── docs/                    # Anforderungen, Design, Zeitplan
+├── scripts/                 # bootstrap.sh, create_issues.py
+├── CLAUDE.md                # Regeln für KI-Coding-Agenten
+└── .github/                 # CI, Issue- und PR-Vorlagen
 ```
 
 ## Aufgaben & Anforderungen
