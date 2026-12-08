@@ -3,16 +3,26 @@ import Foundation
 /// Value snapshot of a clothing item — the engine never touches SwiftData.
 public struct EngineItem: Identifiable, Hashable, Sendable {
     public let id: UUID
+    public let name: String
     public let category: ClothingCategory
     public let seasons: Set<Season>
     public let colorHex: String
 
-    public init(id: UUID = UUID(), category: ClothingCategory, seasons: Set<Season>, colorHex: String) {
+    public init(
+        id: UUID = UUID(),
+        name: String = "",
+        category: ClothingCategory,
+        seasons: Set<Season>,
+        colorHex: String
+    ) {
         self.id = id
+        self.name = name
         self.category = category
         self.seasons = seasons
         self.colorHex = colorHex
     }
+
+    var colorFamily: ColorFamily? { ColorFamily(hex: colorHex) }
 }
 
 /// Weather input, already reduced to what the engine needs.
@@ -24,57 +34,218 @@ public struct WeatherContext: Hashable, Sendable {
         self.temperatureC = temperatureC
         self.isRaining = isRaining
     }
+
+    /// "9 °C"
+    public var temperatureLabel: String {
+        "\(Int(temperatureC.rounded())) °C"
+    }
 }
 
-public struct OutfitSuggestion: Hashable, Sendable {
+/// Everything the engine may take into account. Missing inputs (no weather, no calendar,
+/// no colour profile yet) are simply left out — the engine still returns an outfit.
+public struct OutfitRequest: Sendable {
+    public var date: Date
+    public var weather: WeatherContext?
+    /// Title of today's most relevant calendar event, e.g. "Meeting" (P-04).
+    public var occasion: String?
+    /// Colour families of the user's colour profile (A-06). Empty = no profile yet.
+    public var palette: Set<ColorFamily>
+    /// Items worn in the last few days; the engine avoids repeating them.
+    public var recentlyWorn: Set<UUID>
+    public var calendar: Calendar
+
+    public init(
+        date: Date = .now,
+        weather: WeatherContext? = nil,
+        occasion: String? = nil,
+        palette: Set<ColorFamily> = [],
+        recentlyWorn: Set<UUID> = [],
+        calendar: Calendar = .current
+    ) {
+        self.date = date
+        self.weather = weather
+        self.occasion = occasion
+        self.palette = palette
+        self.recentlyWorn = recentlyWorn
+        self.calendar = calendar
+    }
+
+    public var season: Season { Season.current(for: date, calendar: calendar) }
+}
+
+public struct OutfitSuggestion: Identifiable, Hashable, Sendable {
     public let items: [EngineItem]
-    /// German reason texts for the ReasonChips.
+    /// Short texts for the ReasonChips, e.g. ["9 °C", "Regen erwartet", "Passt zum Herbst"].
     public let reasons: [String]
+    /// One explanatory sentence, e.g. "Für 9 °C und Regen: Regenjacke, Pullover und Jeans."
+    public let sentence: String
+    public let score: Int
+
+    public var id: String { items.map(\.id.uuidString).joined(separator: "+") }
 }
 
-/// Picks today's outfit. Pure function: same input → same output, no I/O.
+/// Rule-based outfit selection (H-01). Pure and deterministic: the same wardrobe, request and
+/// day always give the same result; a new day can give a different one. No LLM in v1.
 ///
-/// Current rules (stub — to be extended in the Heute & engine issues):
-/// 1. Only items that fit the season.
-/// 2. Either a dress, or a top plus a bottom (Hose/Rock).
-/// 3. Add a jacket below `jacketThresholdC` or when it rains.
-/// 4. Add shoes if available.
+/// Rules:
+/// 1. At least `minimumWardrobeCount` items, otherwise no suggestion.
+/// 2. Base outfit: a dress, or a top plus trousers/skirt. Items of the current season first;
+///    if that gives nothing, all items.
+/// 3. Jacket below `jacketThresholdC` or when it rains; shoes when available.
+/// 4. Score: +2 per item in the colour profile, −3 per item worn recently,
+///    colour harmony +2 (at most one non-neutral colour) / −2 (three or more).
+/// 5. Ties are broken by a stable per-day hash, so the outfit varies day to day.
 public enum OutfitEngine {
+    public static let minimumWardrobeCount = 3
     public static let jacketThresholdC = 12.0
+    static let neutralFamilies: Set<ColorFamily> = [.schwarz, .weiss, .grau, .beige, .braun]
 
-    public static func suggest(
+    public static func suggest(from wardrobe: [EngineItem], request: OutfitRequest) -> OutfitSuggestion? {
+        suggestions(from: wardrobe, request: request, limit: 1).first
+    }
+
+    /// Ranked, distinct suggestions (best first). The first one is today's outfit,
+    /// the others are alternatives for "Anderes Outfit" (H-02).
+    public static func suggestions(
         from wardrobe: [EngineItem],
-        weather: WeatherContext,
-        season: Season
-    ) -> OutfitSuggestion? {
-        let available = wardrobe.filter { $0.seasons.contains(season) }
-        func first(_ categories: ClothingCategory...) -> EngineItem? {
-            available.first { categories.contains($0.category) }
+        request: OutfitRequest,
+        limit: Int = 3
+    ) -> [OutfitSuggestion] {
+        guard wardrobe.count >= minimumWardrobeCount, limit > 0 else { return [] }
+
+        let inSeason = wardrobe.filter { $0.seasons.contains(request.season) }
+        var ranked = rank(inSeason, request: request, seasonMatched: true)
+        if ranked.isEmpty {
+            ranked = rank(wardrobe, request: request, seasonMatched: false)
         }
+        return Array(ranked.prefix(limit))
+    }
 
-        var items: [EngineItem] = []
-        var reasons: [String] = ["Passt zum \(season.label)"]
+    // MARK: - Ranking
 
-        if let dress = first(.kleid) {
-            items.append(dress)
-        } else if let top = first(.oberteil), let bottom = first(.hose, .rock) {
-            items += [top, bottom]
-        } else {
-            return nil
+    private static func rank(_ items: [EngineItem], request: OutfitRequest, seasonMatched: Bool) -> [OutfitSuggestion] {
+        let byCategory = Dictionary(grouping: items, by: \.category)
+        let bottoms = (byCategory[.hose] ?? []) + (byCategory[.rock] ?? [])
+
+        var bases: [[EngineItem]] = (byCategory[.kleid] ?? []).map { [$0] }
+        for top in byCategory[.oberteil] ?? [] {
+            for bottom in bottoms {
+                bases.append([top, bottom])
+            }
         }
+        guard !bases.isEmpty else { return [] }
 
-        let needsJacket = weather.temperatureC < jacketThresholdC || weather.isRaining
-        if needsJacket, let jacket = first(.jacke) {
-            items.append(jacket)
-            reasons.append(weather.isRaining
-                ? "Regen erwartet"
-                : "Jacke, weil es unter \(Int(jacketThresholdC)) °C hat")
+        let needsJacket = request.weather.map { $0.temperatureC < jacketThresholdC || $0.isRaining } ?? false
+        let jackets = byCategory[.jacke] ?? []
+        let shoes = byCategory[.schuhe] ?? []
+        let seed = dayOrdinal(request)
+
+        let scored = bases.map { base -> (outfit: [EngineItem], score: Int, tie: UInt64) in
+            var outfit = base
+            if needsJacket, let jacket = bestAddition(from: jackets, to: outfit, request: request, seed: seed) {
+                outfit.append(jacket)
+            }
+            if let pair = bestAddition(from: shoes, to: outfit, request: request, seed: seed) {
+                outfit.append(pair)
+            }
+            return (outfit, score(outfit, request: request), tieBreaker(outfit, seed: seed))
         }
+        .sorted { $0.score != $1.score ? $0.score > $1.score : $0.tie < $1.tie }
 
-        if let shoes = first(.schuhe) {
-            items.append(shoes)
+        return scored.map { entry in
+            OutfitSuggestion(
+                items: entry.outfit,
+                reasons: reasons(for: entry.outfit, request: request, seasonMatched: seasonMatched),
+                sentence: sentence(for: entry.outfit, request: request),
+                score: entry.score
+            )
         }
+    }
 
-        return OutfitSuggestion(items: items, reasons: reasons)
+    private static func bestAddition(
+        from candidates: [EngineItem],
+        to outfit: [EngineItem],
+        request: OutfitRequest,
+        seed: Int
+    ) -> EngineItem? {
+        candidates
+            .map { ($0, score(outfit + [$0], request: request), tieBreaker(outfit + [$0], seed: seed)) }
+            .min { $0.1 != $1.1 ? $0.1 > $1.1 : $0.2 < $1.2 }?
+            .0
+    }
+
+    static func score(_ outfit: [EngineItem], request: OutfitRequest) -> Int {
+        var total = 0
+        for item in outfit {
+            if let family = item.colorFamily, request.palette.contains(family) { total += 2 }
+            if request.recentlyWorn.contains(item.id) { total -= 3 }
+        }
+        let accents = Set(outfit.compactMap(\.colorFamily).filter { !neutralFamilies.contains($0) })
+        switch accents.count {
+        case 0, 1: total += 2
+        case 2: break
+        default: total -= 2
+        }
+        return total
+    }
+
+    // MARK: - Explanation
+
+    private static func reasons(for outfit: [EngineItem], request: OutfitRequest, seasonMatched: Bool) -> [String] {
+        var chips: [String] = []
+        if let weather = request.weather {
+            chips.append(weather.temperatureLabel)
+            if weather.isRaining { chips.append("Regen erwartet") }
+        }
+        if seasonMatched { chips.append("Passt zum \(request.season.label)") }
+        if isInPalette(outfit, request: request) { chips.append("In deinen Farben") }
+        return chips
+    }
+
+    private static func sentence(for outfit: [EngineItem], request: OutfitRequest) -> String {
+        var context: [String] = []
+        if let weather = request.weather {
+            context.append(weather.temperatureLabel + (weather.isRaining ? " und Regen" : ""))
+        }
+        if let occasion = request.occasion, !occasion.isEmpty {
+            context.append("deinen Termin „\(occasion)“")
+        }
+        let lead = context.isEmpty ? "Für heute" : "Für " + context.joined(separator: " und ")
+        let names = germanList(outfit.map { $0.name.isEmpty ? $0.category.label : $0.name })
+        let tail = isInPalette(outfit, request: request) ? " – in deinen Farben." : "."
+        return "\(lead): \(names)\(tail)"
+    }
+
+    private static func isInPalette(_ outfit: [EngineItem], request: OutfitRequest) -> Bool {
+        guard !request.palette.isEmpty else { return false }
+        let matching = outfit.filter { $0.colorFamily.map(request.palette.contains) ?? false }.count
+        return matching * 2 >= outfit.count
+    }
+
+    /// "A", "A und B", "A, B und C"
+    static func germanList(_ parts: [String]) -> String {
+        switch parts.count {
+        case 0: ""
+        case 1: parts[0]
+        default: parts.dropLast().joined(separator: ", ") + " und " + parts[parts.count - 1]
+        }
+    }
+
+    // MARK: - Determinism
+
+    private static func dayOrdinal(_ request: OutfitRequest) -> Int {
+        request.calendar.ordinality(of: .day, in: .era, for: request.date) ?? 0
+    }
+
+    /// FNV-1a over the day and the sorted item IDs. Stable across launches
+    /// (Swift's `Hasher` is randomly seeded per process, so it can't be used here).
+    private static func tieBreaker(_ outfit: [EngineItem], seed: Int) -> UInt64 {
+        let key = "\(seed)|" + outfit.map(\.id.uuidString).sorted().joined(separator: ",")
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in key.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 0x0000_0100_0000_01B3
+        }
+        return hash
     }
 }

@@ -1,23 +1,29 @@
 import SwiftUI
 import DesignSystem
 
-/// The app's five main areas. Each tab is a placeholder until its feature issue is built.
+enum AppTab: Hashable {
+    case heute, schrank, entdecken, statistik, profil
+}
+
+/// The app's five main areas.
 struct RootTabView: View {
+    @State private var selection: AppTab = .heute
+
     var body: some View {
-        TabView {
-            Tab("Heute", systemImage: "sun.max") {
-                HeuteView()
+        TabView(selection: $selection) {
+            Tab("Heute", systemImage: "sun.max", value: AppTab.heute) {
+                HeuteView(onOpenWardrobe: { selection = .schrank })
             }
-            Tab("Schrank", systemImage: "hanger") {
+            Tab("Schrank", systemImage: "hanger", value: AppTab.schrank) {
                 KleiderschrankView()
             }
-            Tab("Entdecken", systemImage: "sparkles") {
+            Tab("Entdecken", systemImage: "sparkles", value: AppTab.entdecken) {
                 EntdeckenView()
             }
-            Tab("Statistik", systemImage: "chart.bar") {
+            Tab("Statistik", systemImage: "chart.bar", value: AppTab.statistik) {
                 StatistikView()
             }
-            Tab("Profil", systemImage: "person.crop.circle") {
+            Tab("Profil", systemImage: "person.crop.circle", value: AppTab.profil) {
                 ProfilView()
             }
         }
@@ -27,9 +33,11 @@ struct RootTabView: View {
 
 #Preview("Light") {
     RootTabView()
+        .modelContainer(PreviewData.container())
 }
 
 #Preview("Dark") {
     RootTabView()
+        .modelContainer(PreviewData.container())
         .preferredColorScheme(.dark)
 }

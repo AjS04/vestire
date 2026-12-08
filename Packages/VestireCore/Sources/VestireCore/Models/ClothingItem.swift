@@ -50,6 +50,6 @@ public final class ClothingItem {
 
     /// Plain value copy for the OutfitEngine (keeps the engine free of SwiftData).
     public var engineItem: EngineItem {
-        EngineItem(id: id, category: category, seasons: seasons, colorHex: colorHex)
+        EngineItem(id: id, name: name, category: category, seasons: seasons, colorHex: colorHex)
     }
 }

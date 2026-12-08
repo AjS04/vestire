@@ -7,43 +7,164 @@ struct OutfitEngineTests {
     private let allYear = Set(Season.allCases)
     private let mild = WeatherContext(temperatureC: 18, isRaining: false)
 
-    @Test("Returns nil when no complete outfit is possible")
-    func nilWithoutBottom() {
-        let wardrobe = [EngineItem(category: .oberteil, seasons: allYear, colorHex: "#FFFFFF")]
-        #expect(OutfitEngine.suggest(from: wardrobe, weather: mild, season: .herbst) == nil)
+    /// A fixed autumn day, so tests don't depend on today's date.
+    private func request(
+        weather: WeatherContext? = nil,
+        occasion: String? = nil,
+        palette: Set<ColorFamily> = [],
+        recentlyWorn: Set<UUID> = [],
+        day: Int = 15,
+        month: Int = 10
+    ) -> OutfitRequest {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let date = calendar.date(from: DateComponents(year: 2026, month: month, day: day))!
+        return OutfitRequest(
+            date: date, weather: weather, occasion: occasion,
+            palette: palette, recentlyWorn: recentlyWorn, calendar: calendar
+        )
     }
 
-    @Test("Combines top and bottom, no jacket when mild")
-    func topAndBottom() throws {
-        let wardrobe = [
-            EngineItem(category: .oberteil, seasons: allYear, colorHex: "#FFFFFF"),
-            EngineItem(category: .hose, seasons: allYear, colorHex: "#2F4F86"),
-            EngineItem(category: .jacke, seasons: allYear, colorHex: "#000000"),
-        ]
-        let result = try #require(OutfitEngine.suggest(from: wardrobe, weather: mild, season: .herbst))
-        #expect(result.items.map(\.category) == [.oberteil, .hose])
+    private func item(_ name: String, _ category: ClothingCategory, _ hex: String, seasons: Set<Season>? = nil) -> EngineItem {
+        EngineItem(name: name, category: category, seasons: seasons ?? allYear, colorHex: hex)
     }
 
-    @Test("Adds a jacket when it is cold or raining", arguments: [
+    // MARK: Basics
+
+    @Test("No suggestion below the minimum wardrobe size")
+    func minimumSize() {
+        let wardrobe = [item("Shirt", .oberteil, "#FFFFFF"), item("Jeans", .hose, "#2E3A59")]
+        #expect(OutfitEngine.suggest(from: wardrobe, request: request()) == nil)
+    }
+
+    @Test("No suggestion without a dress or a top-plus-bottom pair")
+    func needsCompleteOutfit() {
+        let wardrobe = [item("A", .oberteil, "#FFFFFF"), item("B", .oberteil, "#000000"), item("C", .schuhe, "#000000")]
+        #expect(OutfitEngine.suggest(from: wardrobe, request: request()) == nil)
+    }
+
+    @Test("Same input gives the same outfit")
+    func deterministic() {
+        let wardrobe = ClothingItem.makeSamples().map(\.engineItem)
+        let first = OutfitEngine.suggest(from: wardrobe, request: request(weather: mild))
+        let second = OutfitEngine.suggest(from: wardrobe, request: request(weather: mild))
+        #expect(first != nil)
+        #expect(first == second)
+    }
+
+    @Test("Alternatives are distinct and respect the limit")
+    func alternatives() {
+        let wardrobe = ClothingItem.makeSamples().map(\.engineItem)
+        let list = OutfitEngine.suggestions(from: wardrobe, request: request(weather: mild), limit: 3)
+        #expect(list.count == 3)
+        #expect(Set(list.map(\.id)).count == 3)
+        #expect(list.map(\.score) == list.map(\.score).sorted(by: >))
+    }
+
+    // MARK: Weather
+
+    @Test("Adds a jacket when cold or raining", arguments: [
         WeatherContext(temperatureC: 5, isRaining: false),
         WeatherContext(temperatureC: 20, isRaining: true),
     ])
     func jacketWhenColdOrRain(weather: WeatherContext) throws {
-        let wardrobe = [
-            EngineItem(category: .kleid, seasons: allYear, colorHex: "#C08552"),
-            EngineItem(category: .jacke, seasons: allYear, colorHex: "#000000"),
-        ]
-        let result = try #require(OutfitEngine.suggest(from: wardrobe, weather: weather, season: .herbst))
+        let wardrobe = [item("Kleid", .kleid, "#C4663B"), item("Mantel", .jacke, "#6B4E3D"), item("Shirt", .oberteil, "#FFFFFF")]
+        let result = try #require(OutfitEngine.suggest(from: wardrobe, request: request(weather: weather)))
         #expect(result.items.contains { $0.category == .jacke })
-        #expect(result.reasons.count == 2)
     }
 
-    @Test("Ignores items from another season")
-    func respectsSeason() {
+    @Test("No jacket when mild or when weather is unknown", arguments: [Optional(WeatherContext(temperatureC: 18, isRaining: false)), nil])
+    func noJacket(weather: WeatherContext?) throws {
+        let wardrobe = [item("Kleid", .kleid, "#C4663B"), item("Mantel", .jacke, "#6B4E3D"), item("Shirt", .oberteil, "#FFFFFF")]
+        let result = try #require(OutfitEngine.suggest(from: wardrobe, request: request(weather: weather)))
+        #expect(!result.items.contains { $0.category == .jacke })
+    }
+
+    // MARK: Scoring
+
+    @Test("Prefers items from the colour profile")
+    func palette() throws {
         let wardrobe = [
-            EngineItem(category: .kleid, seasons: [.sommer], colorHex: "#FFFFFF"),
+            item("Grau", .oberteil, "#808080"),
+            item("Salbei", .oberteil, "#5E8B5A"),
+            item("Chino", .hose, "#C19A6B"),
         ]
-        #expect(OutfitEngine.suggest(from: wardrobe, weather: mild, season: .winter) == nil)
+        let result = try #require(OutfitEngine.suggest(from: wardrobe, request: request(palette: [.gruen, .braun])))
+        #expect(result.items.map(\.name).contains("Salbei"))
+        #expect(result.reasons.contains("In deinen Farben"))
+    }
+
+    @Test("Avoids recently worn items when an alternative exists")
+    func recentlyWorn() throws {
+        let worn = item("Getragen", .oberteil, "#FFFFFF")
+        let fresh = item("Frisch", .oberteil, "#F5F2EA")
+        let wardrobe = [worn, fresh, item("Jeans", .hose, "#2E3A59")]
+        let result = try #require(OutfitEngine.suggest(from: wardrobe, request: request(recentlyWorn: [worn.id])))
+        #expect(result.items.map(\.name).contains("Frisch"))
+    }
+
+    @Test("Prefers calm colour combinations over three accent colours")
+    func harmony() throws {
+        let wardrobe = [
+            item("Rot", .oberteil, "#C0392B"),
+            item("Weiß", .oberteil, "#FFFFFF"),
+            item("Gelber Rock", .rock, "#F4C430"),
+            item("Lila Schuh", .schuhe, "#8E44AD"),
+        ]
+        let result = try #require(OutfitEngine.suggest(from: wardrobe, request: request()))
+        #expect(result.items.map(\.name).contains("Weiß"))
+    }
+
+    // MARK: Season
+
+    @Test("Uses in-season items first")
+    func seasonFirst() throws {
+        let wardrobe = [
+            item("Sommerkleid", .kleid, "#C4663B", seasons: [.sommer]),
+            item("Pullover", .oberteil, "#1F2A44", seasons: [.herbst, .winter]),
+            item("Jeans", .hose, "#2E3A59"),
+        ]
+        let result = try #require(OutfitEngine.suggest(from: wardrobe, request: request()))
+        #expect(result.items.map(\.name) == ["Pullover", "Jeans"])
+        #expect(result.reasons.contains("Passt zum Herbst"))
+    }
+
+    @Test("Falls back to all items if nothing fits the season")
+    func seasonFallback() throws {
+        let wardrobe = [
+            item("Sommerkleid", .kleid, "#C4663B", seasons: [.sommer]),
+            item("Top", .oberteil, "#FFFFFF", seasons: [.sommer]),
+            item("Shorts", .hose, "#2E3A59", seasons: [.sommer]),
+        ]
+        let result = try #require(OutfitEngine.suggest(from: wardrobe, request: request()))
+        #expect(!result.reasons.contains { $0.hasPrefix("Passt zum") })
+    }
+
+    // MARK: Explanation
+
+    @Test("Sentence names weather, occasion and every item")
+    func sentence() throws {
+        let wardrobe = [item("Kleid", .kleid, "#C4663B"), item("Regenjacke", .jacke, "#3E5C76"), item("Stiefel", .schuhe, "#4A3326")]
+        let result = try #require(OutfitEngine.suggest(
+            from: wardrobe,
+            request: request(weather: WeatherContext(temperatureC: 9.4, isRaining: true), occasion: "Meeting")
+        ))
+        #expect(result.sentence == "Für 9 °C und Regen und deinen Termin „Meeting“: Kleid, Regenjacke und Stiefel.")
+        #expect(result.reasons.prefix(2) == ["9 °C", "Regen erwartet"])
+    }
+
+    @Test("Sentence without context starts with 'Für heute'")
+    func sentenceWithoutContext() throws {
+        let wardrobe = [item("Shirt", .oberteil, "#FFFFFF"), item("Jeans", .hose, "#2E3A59"), item("Mantel", .jacke, "#000000")]
+        let result = try #require(OutfitEngine.suggest(from: wardrobe, request: request()))
+        #expect(result.sentence == "Für heute: Shirt und Jeans.")
+    }
+
+    @Test("German list formatting", arguments: [
+        ([String](), ""), (["A"], "A"), (["A", "B"], "A und B"), (["A", "B", "C"], "A, B und C"),
+    ])
+    func germanList(parts: [String], expected: String) {
+        #expect(OutfitEngine.germanList(parts) == expected)
     }
 }
 
