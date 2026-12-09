@@ -1,0 +1,116 @@
+import SwiftUI
+import ImageIO
+import UIKit
+import DesignSystem
+import VestireServices
+
+/// Decodes downsampled thumbnails of stored photos off the main actor and keeps a small cache.
+@MainActor
+final class ThumbnailCache {
+    static let shared = ThumbnailCache()
+
+    private let cache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 150
+        return cache
+    }()
+
+    func cached(_ fileName: String, maxPixelSize: Int) -> UIImage? {
+        cache.object(forKey: key(fileName, maxPixelSize))
+    }
+
+    func image(for fileName: String, maxPixelSize: Int, store: ImageStore? = .shared) async -> UIImage? {
+        if let hit = cached(fileName, maxPixelSize: maxPixelSize) { return hit }
+        guard let url = store?.url(for: fileName) else { return nil }
+        guard let image = await Self.decode(url, maxPixelSize: maxPixelSize) else { return nil }
+        cache.setObject(image, forKey: key(fileName, maxPixelSize))
+        return image
+    }
+
+    func removeAll() {
+        cache.removeAllObjects()
+    }
+
+    private func key(_ fileName: String, _ size: Int) -> NSString {
+        "\(fileName)@\(size)" as NSString
+    }
+
+    @concurrent
+    private static func decode(_ url: URL, maxPixelSize: Int) async -> UIImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+            kCGImageSourceShouldCacheImmediately: true
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: cgImage)
+    }
+}
+
+/// A stored clothing photo. Cut-outs (PNG with alpha) are fitted onto `VColor.card`;
+/// photos saved without cut-out (JPEG) fill the frame. Shows `placeholder` if the file is missing.
+struct ItemImage<Placeholder: View>: View {
+    let fileName: String
+    var maxPixelSize = 512
+    @ViewBuilder let placeholder: () -> Placeholder
+
+    @State private var image: UIImage?
+    @State private var isMissing = false
+
+    private var isCutout: Bool { fileName.hasSuffix(".png") }
+
+    var body: some View {
+        ZStack {
+            if let image {
+                if isCutout {
+                    VColor.card
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .padding(VSpacing.s)
+                } else {
+                    VColor.card.overlay {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                    }
+                }
+            } else if isMissing {
+                placeholder()
+            } else {
+                VColor.card
+            }
+        }
+        .clipped()
+        .task(id: fileName) {
+            image = ThumbnailCache.shared.cached(fileName, maxPixelSize: maxPixelSize)
+            if image == nil {
+                image = await ThumbnailCache.shared.image(for: fileName, maxPixelSize: maxPixelSize)
+            }
+            isMissing = image == nil
+        }
+    }
+}
+
+#Preview("Light · fehlende Datei", traits: .sizeThatFitsLayout) {
+    ItemImage(fileName: "fehlt.png") {
+        VColor.brandSubtle.overlay { Image(systemName: "tshirt").foregroundStyle(VColor.actionPrimary) }
+    }
+    .frame(width: 160, height: 160)
+    .clipShape(RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
+    .padding()
+    .background(VColor.background)
+}
+
+#Preview("Dark · fehlende Datei", traits: .sizeThatFitsLayout) {
+    ItemImage(fileName: "fehlt.png") {
+        VColor.brandSubtle.overlay { Image(systemName: "tshirt").foregroundStyle(VColor.actionPrimary) }
+    }
+    .frame(width: 160, height: 160)
+    .clipShape(RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
+    .padding()
+    .background(VColor.background)
+    .preferredColorScheme(.dark)
+}

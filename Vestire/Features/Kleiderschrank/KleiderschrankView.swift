@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import DesignSystem
 import VestireCore
+import VestireServices
 
 /// Kleiderschrank tab (Figma Flow-10, 10a, 10b).
 /// Issues: K-05 (search & filter), K-06 (empty wardrobe).
@@ -38,11 +39,7 @@ struct KleiderschrankView: View {
             .navigationTitle("Kleiderschrank")
             .toolbar { toolbarContent }
             .sheet(isPresented: $isAddSheetPresented) {
-                PlaceholderScreen(
-                    title: "Teil hinzufügen",
-                    message: "Foto aufnehmen und freistellen folgt mit K-01."
-                )
-                .presentationDetents([.medium])
+                AddItemFlowView()
             }
         }
     }
@@ -194,10 +191,15 @@ struct KleiderschrankView: View {
         }
     }
 
+    /// Deletes every item and its photo file.
     private func deleteAll() {
+        let fileNames = ((try? modelContext.fetch(FetchDescriptor<ClothingItem>())) ?? []).compactMap(\.imageFileName)
         withAnimation {
             try? modelContext.delete(model: ClothingItem.self)
+            try? modelContext.save()
         }
+        ThumbnailCache.shared.removeAll()
+        Task { try? await ImageStore.shared?.delete(fileNames) }
     }
 }
 

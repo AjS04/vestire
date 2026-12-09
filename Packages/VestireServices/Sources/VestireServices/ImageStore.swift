@@ -7,7 +7,10 @@ public actor ImageStore {
         case notFound(String)
     }
 
-    private let directory: URL
+    /// Shared store in Application Support/Images. `nil` only if that folder cannot be created.
+    public static let shared: ImageStore? = try? ImageStore()
+
+    public nonisolated let directory: URL
     private let fileManager = FileManager.default
 
     /// - Parameter directory: Override for tests. Defaults to `Application Support/Images`.
@@ -29,14 +32,21 @@ public actor ImageStore {
 
     public func load(_ fileName: String) throws -> Data {
         let fileURL = url(for: fileName)
-        guard fileManager.fileExists(atPath: fileURL.path()) else { throw StoreError.notFound(fileName) }
+        guard fileManager.fileExists(atPath: fileURL.path(percentEncoded: false)) else { throw StoreError.notFound(fileName) }
         return try Data(contentsOf: fileURL)
     }
 
     public func delete(_ fileName: String) throws {
         let fileURL = url(for: fileName)
-        if fileManager.fileExists(atPath: fileURL.path()) {
+        if fileManager.fileExists(atPath: fileURL.path(percentEncoded: false)) {
             try fileManager.removeItem(at: fileURL)
+        }
+    }
+
+    /// Deletes several files, e.g. when items are deleted. Missing files are ignored.
+    public func delete(_ fileNames: some Sequence<String>) throws {
+        for name in fileNames {
+            try delete(name)
         }
     }
 
@@ -48,10 +58,11 @@ public actor ImageStore {
     }
 
     public func count() throws -> Int {
-        try fileManager.contentsOfDirectory(atPath: directory.path()).count
+        try fileManager.contentsOfDirectory(atPath: directory.path(percentEncoded: false)).count
     }
 
-    private func url(for fileName: String) -> URL {
+    /// File URL for a stored name, for read-only use such as thumbnail decoding.
+    public nonisolated func url(for fileName: String) -> URL {
         directory.appending(path: fileName, directoryHint: .notDirectory)
     }
 }
