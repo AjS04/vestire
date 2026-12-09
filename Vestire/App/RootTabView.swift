@@ -34,10 +34,12 @@ struct RootTabView: View {
 #Preview("Light") {
     RootTabView()
         .modelContainer(PreviewData.container())
+        .environment(WeatherModel.preview(.loading))
 }
 
 #Preview("Dark") {
     RootTabView()
         .modelContainer(PreviewData.container())
+        .environment(WeatherModel.preview(.loading))
         .preferredColorScheme(.dark)
 }

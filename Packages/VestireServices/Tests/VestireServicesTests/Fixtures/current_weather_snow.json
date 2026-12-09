@@ -1,0 +1,49 @@
+{
+    "weather": {
+        "source_id": 123506,
+        "timestamp": "2026-12-09T13:00:00+00:00",
+        "cloud_cover": 88,
+        "condition": "snow",
+        "dew_point": 0.03,
+        "solar_10": 0.003,
+        "solar_30": 0.008,
+        "solar_60": 0.021,
+        "precipitation_10": 0.3,
+        "precipitation_30": 0.9,
+        "precipitation_60": 1.08,
+        "pressure_msl": 1014.2,
+        "relative_humidity": 95,
+        "visibility": 2724,
+        "wind_direction_10": 210,
+        "wind_direction_30": 213,
+        "wind_direction_60": 208,
+        "wind_speed_10": 16.6,
+        "wind_speed_30": 16.6,
+        "wind_speed_60": 16.6,
+        "wind_gust_direction_10": 210,
+        "wind_gust_direction_30": 210,
+        "wind_gust_direction_60": 210,
+        "wind_gust_speed_10": 24.5,
+        "wind_gust_speed_30": 24.5,
+        "wind_gust_speed_60": 24.5,
+        "sunshine_30": 0,
+        "sunshine_60": 0,
+        "temperature": 0.7,
+        "icon": "cloudy"
+    },
+    "sources": [
+        {
+            "id": 123506,
+            "dwd_station_id": "01684",
+            "observation_type": "synop",
+            "lat": 51.1621,
+            "lon": 14.9506,
+            "height": 238.5,
+            "station_name": "Goerlitz",
+            "wmo_station_id": "10499",
+            "first_record": "2026-12-08T06:30:00+00:00",
+            "last_record": "2026-12-09T13:00:00+00:00",
+            "distance": 5448
+        }
+    ]
+}

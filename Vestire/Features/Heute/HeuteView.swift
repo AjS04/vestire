@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import DesignSystem
 import VestireCore
+import VestireServices
 
 /// Heute tab (Figma Flow-07). Issue H-01: one rule-based outfit per day with an explanation.
 struct HeuteView: View {
@@ -16,8 +17,9 @@ struct HeuteView: View {
     /// Index into the ranked suggestions; "Anderes Outfit" moves to the next one.
     @State private var alternativeIndex = 0
 
-    /// Until the weather service (P-03) exists, weather is unknown — or simulated in DEBUG builds.
-    @State private var weather: WeatherContext?
+    /// Bright Sky weather (P-03). Shared with Profil, where it can be switched off.
+    @Environment(WeatherModel.self) private var weather
+    @Environment(\.scenePhase) private var scenePhase
 
     /// Items worn in the last 3 days are avoided.
     private static let recentDays = 3
@@ -36,7 +38,7 @@ struct HeuteView: View {
                         .font(VFont.callout)
                         .foregroundStyle(VColor.textSecondary)
 
-                    WeatherCard(weather: weather)
+                    WeatherCard(status: weather.displayStatus)
 
                     content(suggestions)
                 }
@@ -47,6 +49,11 @@ struct HeuteView: View {
             .navigationTitle("Heute")
             .toolbar { debugToolbar }
             .onChange(of: items.count) { alternativeIndex = 0 }
+            // The outfit is computed right away; weather updates it when it arrives.
+            .onAppear { weather.refreshIfNeeded() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { weather.refreshIfNeeded() }
+            }
         }
     }
 
@@ -87,7 +94,7 @@ struct HeuteView: View {
     // MARK: - Inputs
 
     private var request: OutfitRequest {
-        OutfitRequest(date: .now, weather: weather, recentlyWorn: recentlyWornIDs)
+        OutfitRequest(date: .now, weather: weather.displayStatus.context, recentlyWorn: recentlyWornIDs)
     }
 
     private var recentlyWornIDs: Set<UUID> {
@@ -113,37 +120,64 @@ struct HeuteView: View {
         #if DEBUG
         ToolbarItem(placement: .topBarTrailing) {
             Menu("Wetter simulieren", systemImage: "cloud.sun") {
-                Button("Kein Wetter") { weather = nil }
-                Button("5 °C, trocken") { weather = WeatherContext(temperatureC: 5, isRaining: false) }
-                Button("9 °C, Regen") { weather = WeatherContext(temperatureC: 9, isRaining: true) }
-                Button("18 °C, trocken") { weather = WeatherContext(temperatureC: 18, isRaining: false) }
-                Button("26 °C, trocken") { weather = WeatherContext(temperatureC: 26, isRaining: false) }
+                Button("Echtes Wetter") { weather.debugOverride = nil }
+                Button("Kein Wetter") { weather.debugOverride = .unavailable(.offline) }
+                Button("5 °C, trocken") { weather.debugOverride = Self.simulated(5, rain: false) }
+                Button("9 °C, Regen") { weather.debugOverride = Self.simulated(9, rain: true) }
+                Button("18 °C, trocken") { weather.debugOverride = Self.simulated(18, rain: false) }
+                Button("26 °C, trocken") { weather.debugOverride = Self.simulated(26, rain: false) }
+                Button("Offline, letzter Stand") {
+                    weather.debugOverride = .stale(Self.snapshot(9, rain: true, hoursAgo: 3), .offline)
+                }
+                Button("Wetter folgt") { weather.debugOverride = .loading }
             }
         }
         #else
         ToolbarItem(placement: .topBarTrailing) { EmptyView() }
         #endif
     }
+
+    #if DEBUG
+    private static func snapshot(_ temperature: Double, rain: Bool, hoursAgo: Double = 0) -> WeatherSnapshot {
+        WeatherSnapshot(
+            context: WeatherContext(temperatureC: temperature, isRaining: rain),
+            observedAt: .now.addingTimeInterval(-hoursAgo * 3600),
+            stationName: "Simuliert"
+        )
+    }
+
+    private static func simulated(_ temperature: Double, rain: Bool) -> WeatherStatus {
+        .current(snapshot(temperature, rain: rain))
+    }
+    #endif
 }
+
+private let previewRain = WeatherStatus.current(WeatherSnapshot(
+    context: WeatherContext(temperatureC: 9, isRaining: true), observedAt: .now, stationName: "Goerlitz"
+))
 
 #Preview("Light · Outfit") {
     HeuteView()
         .modelContainer(PreviewData.container())
+        .environment(WeatherModel.preview(previewRain))
 }
 
 #Preview("Dark · Outfit") {
     HeuteView()
         .modelContainer(PreviewData.container())
+        .environment(WeatherModel.preview(previewRain))
         .preferredColorScheme(.dark)
 }
 
 #Preview("Light · zu wenig Teile") {
     HeuteView()
         .modelContainer(PreviewData.container(withSamples: false))
+        .environment(WeatherModel.preview(.loading))
 }
 
 #Preview("Dark · zu wenig Teile") {
     HeuteView()
         .modelContainer(PreviewData.container(withSamples: false))
+        .environment(WeatherModel.preview(.unavailable(.locationDenied)))
         .preferredColorScheme(.dark)
 }
