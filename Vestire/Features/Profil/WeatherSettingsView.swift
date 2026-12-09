@@ -1,0 +1,128 @@
+import SwiftUI
+import DesignSystem
+import VestireServices
+
+/// Profil → Wetter (P-03): switch weather off, or choose a place instead of the location.
+struct WeatherSettingsView: View {
+    @Environment(WeatherModel.self) private var weather
+
+    private enum Mode: Hashable { case approximate, manual }
+
+    @State private var mode: Mode = .approximate
+    @State private var query = ""
+    @State private var results: [ManualPlace] = []
+    @State private var isSearching = false
+    @State private var searchFailed = false
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Wetter berücksichtigen", isOn: Binding(
+                    get: { weather.settings.isEnabled },
+                    set: { weather.setEnabled($0) }
+                ))
+            } footer: {
+                Text("Vestire fragt das Wetter beim Deutschen Wetterdienst (über Bright Sky) ab. Übertragen wird nur ein auf etwa 10 km gerundeter Ort – sonst nichts.")
+            }
+            .listRowBackground(VColor.card)
+
+            if weather.settings.isEnabled {
+                Section("Ort") {
+                    Picker("Ort", selection: $mode) {
+                        Text("Ungefährer Standort").tag(Mode.approximate)
+                        Text("Ort selbst wählen").tag(Mode.manual)
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                }
+                .listRowBackground(VColor.card)
+
+                if mode == .manual {
+                    manualSection
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(VColor.background)
+        .tint(VColor.actionPrimary)
+        .navigationTitle("Wetter")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { mode = Self.mode(for: weather.settings) }
+        .onChange(of: mode) { _, newMode in
+            if newMode == .approximate { weather.setLocation(.approximate) }
+        }
+    }
+
+    @ViewBuilder
+    private var manualSection: some View {
+        Section {
+            if case .manual(let place) = weather.settings.location {
+                LabeledContent("Aktueller Ort", value: place.name)
+            }
+            TextField("Stadt suchen, z. B. Görlitz", text: $query)
+                .textContentType(.addressCity)
+                .submitLabel(.search)
+                .onSubmit { Task { await search() } }
+
+            if isSearching {
+                ProgressView()
+            } else if searchFailed {
+                Text("Keinen Ort gefunden. Prüfe die Schreibweise oder die Verbindung.")
+                    .font(VFont.footnote)
+                    .foregroundStyle(VColor.textSecondary)
+            }
+
+            ForEach(results, id: \.self) { place in
+                Button {
+                    weather.setLocation(.manual(place))
+                    results = []
+                    query = ""
+                } label: {
+                    Text(place.name)
+                        .foregroundStyle(VColor.textPrimary)
+                }
+            }
+        } footer: {
+            Text("Ohne Standortfreigabe: Vestire nutzt dann nur diesen Ort.")
+        }
+        .listRowBackground(VColor.card)
+    }
+
+    private func search() async {
+        isSearching = true
+        searchFailed = false
+        defer { isSearching = false }
+        let found = (try? await PlaceSearch.places(matching: query)) ?? []
+        results = Array(found.prefix(5))
+        searchFailed = found.isEmpty
+    }
+
+    private static func mode(for settings: WeatherSettings) -> Mode {
+        if case .manual = settings.location { return .manual }
+        return .approximate
+    }
+}
+
+extension WeatherSettings {
+    /// Short status for the Profil row, e.g. "An · Görlitz".
+    var summary: String {
+        guard isEnabled else { return "Aus" }
+        switch location {
+        case .approximate: return "An · Ungefährer Standort"
+        case .manual(let place): return "An · \(place.name)"
+        }
+    }
+}
+
+private let previewPlace = ManualPlace(name: "Görlitz", coordinate: Coordinate(latitude: 51.15, longitude: 14.99))
+
+#Preview("Light") {
+    NavigationStack { WeatherSettingsView() }
+        .environment(WeatherModel.preview(.loading))
+}
+
+#Preview("Dark · manueller Ort") {
+    NavigationStack { WeatherSettingsView() }
+        .environment(WeatherModel.preview(.loading, settings: WeatherSettings(location: .manual(previewPlace))))
+        .preferredColorScheme(.dark)
+}

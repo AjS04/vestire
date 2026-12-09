@@ -14,6 +14,10 @@ let package = Package(
     ],
     targets: [
         .target(name: "VestireServices", dependencies: ["VestireCore"]),
-        .testTarget(name: "VestireServicesTests", dependencies: ["VestireServices"])
+        .testTarget(
+            name: "VestireServicesTests",
+            dependencies: ["VestireServices"],
+            resources: [.copy("Fixtures")]
+        )
     ]
 )

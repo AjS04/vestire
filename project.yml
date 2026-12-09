@@ -46,6 +46,7 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_NSCameraUsageDescription: "Vestire nutzt die Kamera, um deine Kleidung zu fotografieren und für die Farbanalyse."
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Vestire nutzt deine Fotos, um Kleidungsstücke hinzuzufügen."
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Vestire nutzt deinen ungefähren Standort für das Wetter. Übertragen wird nur ein auf etwa 10 km gerundeter Ort."
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "Vestire liest deine Termine, um Outfits zum Anlass vorzuschlagen. Nichts verlässt dein Gerät."
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

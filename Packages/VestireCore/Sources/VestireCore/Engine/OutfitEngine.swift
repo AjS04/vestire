@@ -26,7 +26,7 @@ public struct EngineItem: Identifiable, Hashable, Sendable {
 }
 
 /// Weather input, already reduced to what the engine needs.
-public struct WeatherContext: Hashable, Sendable {
+public struct WeatherContext: Hashable, Sendable, Codable {
     public let temperatureC: Double
     public let isRaining: Bool
 
