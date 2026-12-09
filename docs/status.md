@@ -22,16 +22,17 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #36 | Kleiderschrank: grid, search, category chips, colour/season filter, empty and no-results states; `ColorFamily`, `WardrobeFilter`, sample data; `FilterChip`, `VEmptyState` | #17, #18 |
 | #37 | Heute: outfit of the day. `OutfitEngine` v1 (deterministic score, ranked alternatives, reason sentence + chips), `OutfitRequest`, weather card, "Anderes Outfit", tab switching | #8 |
 | #39 | Wetter: `WeatherService` (Bright Sky `/current_weather`, coarse location or manual city), offline fallback with last snapshot (max 24 h), "Wetter folgt" never blocks the outfit, Profil → Wetter switch and location choice | #27 |
+| #40 | Anziehen mit Rückgängig: `WearTracker` (no stored wear count — counts and last-worn are derived from `WearLog`s, so undo is exact), one log per outfit per day, "Angezogen" state on Heute for the rest of the day, confirmation sheet "Gut angezogen." | #10 |
 
 ## Next, in this order
 
-1. **#10 H-03 Anziehen mit Rückgängig** — "Anziehen" button on Heute creates `Outfit` + `WearLog`, confirmation "Gut angezogen.", undo restores everything exactly, max one entry per outfit per day. Logic in Core with tests.
-2. **#13 K-01 Teil per Foto hinzufügen** (+ #14 K-02 failure, #15 K-03 suggestions, #16 K-04 undo) — camera/photo picker, Vision `VNGenerateForegroundInstanceMaskRequest` cut-out in `VestireServices`, save PNG via `ImageStore`, show the photo in `ClothingTile` instead of the colour swatch.
-3. Then onboarding and colour profile (#1–#7), #9 H-02 alternatives screen, #12 H-05 outfit detail, #19–#21 item detail / edit / archive, #22–#24 Entdecken & Statistik, #25–#26 privacy, #28 P-04 calendar.
+1. **#13 K-01 Teil per Foto hinzufügen** (+ #14 K-02 failure, #15 K-03 suggestions, #16 K-04 undo) — camera/photo picker, Vision `VNGenerateForegroundInstanceMaskRequest` cut-out in `VestireServices`, save PNG via `ImageStore`, show the photo in `ClothingTile` instead of the colour swatch.
+2. Then onboarding and colour profile (#1–#7), #9 H-02 alternatives screen, #12 H-05 outfit detail, #19–#21 item detail / edit / archive, #22–#24 Entdecken & Statistik, #25–#26 privacy, #28 P-04 calendar.
 
 ## Known gaps and decisions
 
 - **Figma not yet compared:** Kleiderschrank and Heute were built from `docs/design.md` rules, not from the Figma frames (Flow-07, 10, 10a, 10b). Spacing, tile style and button height may need adjusting — compare in the Simulator against Figma file `z1eEpZCqt8s9ExWdb9g64T`.
+- **Wear tracking:** Heute shows today's latest worn outfit instead of a suggestion; today's logs are left out of `recentlyWorn`, so wearing or undoing never changes today's suggestion. Undo deletes only the `WearLog`; the `Outfit` stays (it may get more logs or become a favourite). Use `WearTracker.wearCounts` / `lastWorn` for Statistik (#22–#24) — don't add a counter field.
 - **Snow currently shows as rain:** `WeatherContext` has no snow flag, so snowfall (precipitation > 0) sets `isRaining` and the card says rain. Add a snow case if the engine should treat it differently (e.g. boots).
 - **Engine inputs prepared, not connected:** `.occasion` (→ P-04), `.palette` (→ A-06 colour profile).
 - **"Teil hinzufügen"** opens a placeholder sheet until K-01.

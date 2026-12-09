@@ -5,6 +5,7 @@ import VestireCore
 import VestireServices
 
 /// Heute tab (Figma Flow-07). Issue H-01: one rule-based outfit per day with an explanation.
+/// H-03 (Flow-09): "Anziehen" records the outfit as worn today; Heute then shows it as "Angezogen".
 struct HeuteView: View {
     var onOpenWardrobe: () -> Void = {}
 
@@ -16,6 +17,10 @@ struct HeuteView: View {
 
     /// Index into the ranked suggestions; "Anderes Outfit" moves to the next one.
     @State private var alternativeIndex = 0
+    /// Shows "Gut angezogen." right after "Anziehen" (not after a relaunch).
+    @State private var showsConfirmation = false
+
+    @Environment(\.modelContext) private var modelContext
 
     /// Bright Sky weather (P-03). Shared with Profil, where it can be switched off.
     @Environment(WeatherModel.self) private var weather
@@ -49,6 +54,13 @@ struct HeuteView: View {
             .navigationTitle("Heute")
             .toolbar { debugToolbar }
             .onChange(of: items.count) { alternativeIndex = 0 }
+            .onDisappear { showsConfirmation = false }
+            .sheet(isPresented: $showsConfirmation) {
+                WornConfirmationSheet(
+                    onUndo: { if let log = todaysLog { undo(log) } },
+                    onDone: { showsConfirmation = false }
+                )
+            }
             // The outfit is computed right away; weather updates it when it arrives.
             .onAppear { weather.refreshIfNeeded() }
             .onChange(of: scenePhase) { _, phase in
@@ -59,7 +71,9 @@ struct HeuteView: View {
 
     @ViewBuilder
     private func content(_ suggestions: [OutfitSuggestion]) -> some View {
-        if items.count < OutfitEngine.minimumWardrobeCount {
+        if let log = todaysLog, let worn = wornItems(log), !worn.isEmpty {
+            wornContent(log: log, items: worn)
+        } else if items.count < OutfitEngine.minimumWardrobeCount {
             VEmptyState(
                 systemImage: "hanger",
                 title: "Noch zu wenig im Schrank",
@@ -83,11 +97,79 @@ struct HeuteView: View {
                 .id(suggestion.id)
                 .transition(.opacity)
 
+            VButton("Anziehen") { wear(suggestion) }
+                .accessibilityHint("Speichert dieses Outfit als heute getragen.")
+
             if suggestions.count > 1 {
                 VButton("Anderes Outfit", kind: .secondary) {
                     alternativeIndex += 1
                 }
             }
+        }
+    }
+
+    /// Today's outfit after "Anziehen": stays put for the rest of the day, undo stays reachable.
+    @ViewBuilder
+    private func wornContent(log: WearLog, items worn: [ClothingItem]) -> some View {
+        let suggestion = OutfitEngine.explain(worn.map(\.engineItem), request: request)
+        OutfitCard(
+            suggestion: suggestion,
+            title: "Heute angezogen",
+            itemsByID: Dictionary(worn.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        )
+        .id(suggestion.id)
+        .transition(.opacity)
+
+        VButton("Angezogen ✓", kind: .secondary) {
+            showsConfirmation = true
+        }
+        .accessibilityLabel("Outfit heute angezogen")
+
+        .accessibilityHint("Zeigt die Bestätigung mit der Option zum Rückgängigmachen.")
+
+        VButton("Eintrag rückgängig machen", kind: .tertiary) { undo(log) }
+            .accessibilityHint("Entfernt den heutigen Eintrag. Die Tragezähler werden zurückgesetzt.")
+    }
+
+    // MARK: - Wear tracking (H-03)
+
+    private func wear(_ suggestion: OutfitSuggestion) {
+        let chosen = suggestion.items.compactMap { itemsByID[$0.id] }
+        guard !chosen.isEmpty else { return }
+        do {
+            try WearTracker.wear(chosen, reasons: suggestion.reasons, in: modelContext)
+        } catch {
+            assertionFailure("Wear log not saved: \(error)")
+            return
+        }
+        showsConfirmation = true
+        AccessibilityNotification.Announcement("Gut angezogen.").post()
+    }
+
+    private func undo(_ log: WearLog) {
+        do {
+            try WearTracker.undo(log, in: modelContext)
+        } catch {
+            assertionFailure("Wear log not deleted: \(error)")
+            return
+        }
+        showsConfirmation = false
+        AccessibilityNotification.Announcement("Eintrag entfernt.").post()
+    }
+
+    /// The latest log of today, if any.
+    private var todaysLog: WearLog? {
+        guard let record = WearTracker.latestRecord(on: .now, in: wearLogs.map(\.record), calendar: .current) else {
+            return nil
+        }
+        return wearLogs.first { $0.id == record.id }
+    }
+
+    /// The worn outfit's items in a stable order (SwiftData doesn't keep relationship order).
+    private func wornItems(_ log: WearLog) -> [ClothingItem]? {
+        let order = Dictionary(uniqueKeysWithValues: ClothingCategory.allCases.enumerated().map { ($1, $0) })
+        return log.outfit?.items.sorted {
+            (order[$0.category] ?? 0, $0.name) < (order[$1.category] ?? 0, $1.name)
         }
     }
 
@@ -97,12 +179,9 @@ struct HeuteView: View {
         OutfitRequest(date: .now, weather: weather.displayStatus.context, recentlyWorn: recentlyWornIDs)
     }
 
+    /// Today's own log is left out, so wearing (or undoing) never changes today's suggestion.
     private var recentlyWornIDs: Set<UUID> {
-        let cutoff = Calendar.current.date(byAdding: .day, value: -Self.recentDays, to: .now) ?? .now
-        let recentItems = wearLogs
-            .filter { $0.date >= cutoff }
-            .flatMap { $0.outfit?.items ?? [] }
-        return Set(recentItems.map(\.id))
+        WearTracker.recentlyWorn(before: .now, days: Self.recentDays, in: wearLogs.map(\.record), calendar: .current)
     }
 
     private var itemsByID: [UUID: ClothingItem] {
@@ -165,6 +244,19 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
 #Preview("Dark · Outfit") {
     HeuteView()
         .modelContainer(PreviewData.container())
+        .environment(WeatherModel.preview(previewRain))
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Light · Angezogen") {
+    HeuteView()
+        .modelContainer(PreviewData.container(wornToday: true))
+        .environment(WeatherModel.preview(previewRain))
+}
+
+#Preview("Dark · Angezogen") {
+    HeuteView()
+        .modelContainer(PreviewData.container(wornToday: true))
         .environment(WeatherModel.preview(previewRain))
         .preferredColorScheme(.dark)
 }

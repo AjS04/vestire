@@ -5,6 +5,7 @@ import VestireCore
 /// Today's outfit (Flow-07): item tiles, the explanation sentence and the reason chips.
 struct OutfitCard: View {
     let suggestion: OutfitSuggestion
+    var title: LocalizedStringKey = "Dein Outfit für heute"
     /// Maps engine items back to the stored items, for the tiles.
     let itemsByID: [UUID: ClothingItem]
 
@@ -12,7 +13,7 @@ struct OutfitCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: VSpacing.m) {
-            Text("Dein Outfit für heute")
+            Text(title)
                 .font(VFont.title)
                 .foregroundStyle(VColor.textPrimary)
 

@@ -121,6 +121,18 @@ public enum OutfitEngine {
         return Array(ranked.prefix(limit))
     }
 
+    /// Reasons and sentence for a fixed set of items, without ranking — used to show an outfit
+    /// that was already worn today ("Angezogen" state on Heute).
+    public static func explain(_ items: [EngineItem], request: OutfitRequest) -> OutfitSuggestion {
+        let seasonMatched = items.allSatisfy { $0.seasons.contains(request.season) }
+        return OutfitSuggestion(
+            items: items,
+            reasons: reasons(for: items, request: request, seasonMatched: seasonMatched),
+            sentence: sentence(for: items, request: request),
+            score: score(items, request: request)
+        )
+    }
+
     // MARK: - Ranking
 
     private static func rank(_ items: [EngineItem], request: OutfitRequest, seasonMatched: Bool) -> [OutfitSuggestion] {

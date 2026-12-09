@@ -1,0 +1,124 @@
+import Foundation
+import SwiftData
+
+/// Value snapshot of a `WearLog`: when it was worn and which items were in the outfit.
+public struct WearRecord: Hashable, Sendable {
+    public let id: UUID
+    public let date: Date
+    public let itemIDs: Set<UUID>
+
+    public init(id: UUID = UUID(), date: Date, itemIDs: Set<UUID>) {
+        self.id = id
+        self.date = date
+        self.itemIDs = itemIDs
+    }
+}
+
+/// Wear tracking (H-03). There is no stored wear count: counts and last-worn dates are derived
+/// from the wear logs, so deleting a log ("Rückgängig") restores every count exactly.
+///
+/// Rules:
+/// - At most one log per outfit (= set of items) per calendar day.
+/// - A different outfit on the same day gets its own log.
+/// - Days are compared with the injected `Calendar` (its time zone decides where midnight is).
+public enum WearTracker {
+
+    // MARK: - Pure logic
+
+    /// Today's log for exactly this item set, if one exists.
+    public static func record(
+        for itemIDs: Set<UUID>,
+        on date: Date,
+        in records: [WearRecord],
+        calendar: Calendar
+    ) -> WearRecord? {
+        records.first { $0.itemIDs == itemIDs && calendar.isDate($0.date, inSameDayAs: date) }
+    }
+
+    /// The most recent log on the given day — the outfit Heute shows as "Angezogen".
+    public static func latestRecord(on date: Date, in records: [WearRecord], calendar: Calendar) -> WearRecord? {
+        records
+            .filter { calendar.isDate($0.date, inSameDayAs: date) }
+            .max { $0.date < $1.date }
+    }
+
+    /// How often each item was worn (items never worn are absent, i.e. 0).
+    public static func wearCounts(_ records: [WearRecord]) -> [UUID: Int] {
+        var counts: [UUID: Int] = [:]
+        for record in records {
+            for id in record.itemIDs { counts[id, default: 0] += 1 }
+        }
+        return counts
+    }
+
+    /// The last day each item was worn.
+    public static func lastWorn(_ records: [WearRecord]) -> [UUID: Date] {
+        var result: [UUID: Date] = [:]
+        for record in records {
+            for id in record.itemIDs where result[id].map({ record.date > $0 }) ?? true {
+                result[id] = record.date
+            }
+        }
+        return result
+    }
+
+    /// Items worn in the `days` calendar days before `date`, for `OutfitRequest.recentlyWorn`.
+    /// Logs from `date`'s own day are left out on purpose: after "Anziehen" today's suggestion
+    /// must stay the same, and after undo it must be exactly what it was before.
+    public static func recentlyWorn(
+        before date: Date,
+        days: Int,
+        in records: [WearRecord],
+        calendar: Calendar
+    ) -> Set<UUID> {
+        let startOfToday = calendar.startOfDay(for: date)
+        guard let cutoff = calendar.date(byAdding: .day, value: -days, to: startOfToday) else { return [] }
+        return Set(records.filter { $0.date >= cutoff && $0.date < startOfToday }.flatMap(\.itemIDs))
+    }
+
+    // MARK: - SwiftData
+
+    /// Records the items as worn on `date`. Reuses an existing `Outfit` with the same item set,
+    /// and returns the existing log if this outfit was already worn that day (double tap).
+    @discardableResult
+    public static func wear(
+        _ items: [ClothingItem],
+        reasons: [String] = [],
+        on date: Date = .now,
+        calendar: Calendar = .current,
+        in context: ModelContext
+    ) throws -> WearLog {
+        let itemIDs = Set(items.map(\.id))
+        let logs = try context.fetch(FetchDescriptor<WearLog>())
+        if let existing = logs.first(where: {
+            $0.outfit.map { Set($0.items.map(\.id)) } == itemIDs && calendar.isDate($0.date, inSameDayAs: date)
+        }) {
+            return existing
+        }
+
+        let outfits = try context.fetch(FetchDescriptor<Outfit>())
+        let outfit = outfits.first { Set($0.items.map(\.id)) == itemIDs } ?? {
+            let new = Outfit(items: items, reasons: reasons, createdAt: date)
+            context.insert(new)
+            return new
+        }()
+
+        let log = WearLog(date: date, outfit: outfit)
+        context.insert(log)
+        try context.save()
+        return log
+    }
+
+    /// Deletes the log. The `Outfit` stays (it may be a favourite or have other logs).
+    public static func undo(_ log: WearLog, in context: ModelContext) throws {
+        context.delete(log)
+        try context.save()
+    }
+}
+
+extension WearLog {
+    /// Value copy for `WearTracker`.
+    public var record: WearRecord {
+        WearRecord(id: id, date: date, itemIDs: Set(outfit?.items.map(\.id) ?? []))
+    }
+}
