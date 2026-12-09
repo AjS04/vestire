@@ -4,7 +4,8 @@ import VestireCore
 /// In-memory SwiftData containers for SwiftUI previews.
 @MainActor
 enum PreviewData {
-    static func container(withSamples: Bool = true) -> ModelContainer {
+    /// - Parameter wornToday: also records an outfit (shirt, jeans, sneakers) as worn today.
+    static func container(withSamples: Bool = true, wornToday: Bool = false) -> ModelContainer {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
         do {
             let container = try ModelContainer(
@@ -12,8 +13,12 @@ enum PreviewData {
                 configurations: configuration
             )
             if withSamples {
-                for item in ClothingItem.makeSamples() {
+                let samples = ClothingItem.makeSamples()
+                for item in samples {
                     container.mainContext.insert(item)
+                }
+                if wornToday {
+                    try WearTracker.wear([samples[0], samples[3], samples[9]], in: container.mainContext)
                 }
             }
             return container
