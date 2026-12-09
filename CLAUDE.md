@@ -1,5 +1,7 @@
 # Vestire — instructions for coding agents
 
+> **Start here:** read `docs/status.md` for what is done, what comes next and the deadlines.
+
 Vestire is an iOS wardrobe and outfit app (HSZG student project). The app's UI copy is **German**; code, comments and commit messages are in **English**.
 
 ## Stack
