@@ -12,6 +12,10 @@ public final class ClothingItem {
     public var colorHex: String
     public var seasonsRaw: [String]
     public var imageFileName: String?
+    /// Optional, free text (K-03). Added after v1 shipped: optional so lightweight migration works.
+    public var brand: String?
+    /// Optional, free text such as "M" or "38" (K-03).
+    public var size: String?
     public var createdAt: Date
     public var isArchived: Bool
 
@@ -25,6 +29,8 @@ public final class ClothingItem {
         colorHex: String,
         seasons: Set<Season> = Set(Season.allCases),
         imageFileName: String? = nil,
+        brand: String? = nil,
+        size: String? = nil,
         createdAt: Date = .now,
         isArchived: Bool = false
     ) {
@@ -34,6 +40,8 @@ public final class ClothingItem {
         self.colorHex = colorHex
         self.seasonsRaw = seasons.map(\.rawValue).sorted()
         self.imageFileName = imageFileName
+        self.brand = brand
+        self.size = size
         self.createdAt = createdAt
         self.isArchived = isArchived
     }

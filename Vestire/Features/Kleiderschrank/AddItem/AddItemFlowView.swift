@@ -3,7 +3,8 @@ import PhotosUI
 import DesignSystem
 import VestireCore
 
-/// "Teil hinzufügen" sheet: source → cut-out → result / failure → details (K-01, K-02).
+/// "Teil hinzufügen" sheet: source → cut-out → result / failure → details → saved
+/// (K-01, K-02, K-03, K-04).
 struct AddItemFlowView: View {
     @State private var model: AddItemModel
     @State private var librarySelection: PhotosPickerItem?
@@ -25,24 +26,28 @@ struct AddItemFlowView: View {
                     CutoutResultView(model: model)
                 case .failure:
                     CutoutFailureView(model: model)
+                case .saved:
+                    ItemSavedView(model: model) { dismiss() }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(VColor.background)
             .animation(.easeInOut(duration: 0.25), value: model.phase)
-            .navigationTitle("Teil hinzufügen")
+            .navigationTitle(model.phase == .saved ? "" : "Teil hinzufügen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen", systemImage: "xmark") {
-                        model.cancelProcessing()
-                        dismiss()
+                    if model.phase != .saved {
+                        Button("Abbrechen", systemImage: "xmark") {
+                            model.cancelProcessing()
+                            dismiss()
+                        }
+                        .accessibilityLabel("Teil hinzufügen abbrechen")
                     }
-                    .accessibilityLabel("Teil hinzufügen abbrechen")
                 }
             }
             .navigationDestination(isPresented: $model.showsDetails) {
-                AddItemDetailsView(model: model) { dismiss() }
+                AddItemDetailsView(model: model)
             }
         }
         .photosPicker(isPresented: $model.isLibraryPresented, selection: $librarySelection, matching: .images)
@@ -59,7 +64,7 @@ struct AddItemFlowView: View {
             CameraPicker { data in model.process(data) }
                 .ignoresSafeArea()
         }
-        .interactiveDismissDisabled(model.phase != .source)
+        .interactiveDismissDisabled(model.phase != .source && model.phase != .saved)
     }
 }
 
