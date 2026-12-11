@@ -4,8 +4,9 @@ import UIKit
 import VestireCore
 import VestireServices
 
-/// State of the "Teil hinzufügen" sheet (K-01 · Flow-12, 13; K-02 · Flow-13a).
-/// Photo → cut-out → result or failure → details → saved `ClothingItem`.
+/// State of the "Teil hinzufügen" sheet.
+/// Photo → cut-out → result or failure (K-01, K-02) → details with suggestions (K-03)
+/// → "Ein Liebling mehr." with undo (K-04).
 @MainActor
 @Observable
 final class AddItemModel {
@@ -16,7 +17,11 @@ final class AddItemModel {
         case processing
         case result
         case failure(CutoutFailureReason)
+        case saved
     }
+
+    /// Fields that show a "Vorgeschlagen" hint until the user changes them.
+    enum Field: Hashable { case name, category, color, seasons }
 
     var phase: Phase = .source
     var isCameraPresented = false
@@ -28,24 +33,37 @@ final class AddItemModel {
     /// `true` when the user chose "Ohne Freistellen speichern".
     private(set) var savesOriginal = false
 
-    // Details (temporary until K-03 suggests these with Vision)
-    var name = ""
-    var category: ClothingCategory = .oberteil
-    var colorFamily: ColorFamily = .grau
-    var seasons: Set<Season> = Set(Season.allCases)
+    // Details (K-03). Pre-filled from `suggestion`; every field stays editable.
+    private(set) var name = ""
+    private(set) var category: ClothingCategory?
+    /// Selected main colour as "#RRGGBB": the detected colour or a family swatch.
+    private(set) var colorHex = ColorFamily.grau.swatchHex
+    private(set) var seasons: Set<Season> = Set(Season.allCases)
+    var brand = ""
+    var size = ""
+    private(set) var suggestion = ItemSuggestion()
+    private(set) var isAnalyzing = false
+    private(set) var editedFields: Set<Field> = []
     private(set) var isSaving = false
     var saveError: String?
+
+    // Saved confirmation (K-04)
+    private(set) var savedItem: ClothingItem?
+    private var phaseBeforeSave: Phase = .result
 
     private var lastSource: Source = .library
     private var originalData: Data?
     private var cutoutData: Data?
     private var processing: Task<Void, Never>?
+    private var analysis: Task<Void, Never>?
     private let service: CutoutService
+    private let analyzer: ItemAnalysisService
 
     let isCameraAvailable = UIImagePickerController.isSourceTypeAvailable(.camera)
 
-    init(service: CutoutService = CutoutService()) {
+    init(service: CutoutService = CutoutService(), analyzer: ItemAnalysisService = ItemAnalysisService()) {
         self.service = service
+        self.analyzer = analyzer
     }
 
     // MARK: - Source
@@ -104,24 +122,127 @@ final class AddItemModel {
 
     func continueWithCutout() {
         savesOriginal = false
-        showsDetails = true
+        openDetails()
     }
 
     func continueWithoutCutout() {
         savesOriginal = true
+        openDetails()
+    }
+
+    // MARK: - Details & suggestions (K-03)
+
+    /// Opens the form with neutral defaults and fills in suggestions once the analysis is done.
+    /// Vision runs off the main actor; fields the user already changed are never overwritten.
+    private func openDetails() {
+        resetDetails()
         showsDetails = true
+        guard let data = savesOriginal ? originalData : cutoutData else { return }
+        let isCutout = !savesOriginal
+        isAnalyzing = true
+        analysis = Task { [analyzer] in
+            let result = await analyzer.analyze(data)
+            guard !Task.isCancelled else { return }
+            apply(result.suggestion(isCutout: isCutout))
+            isAnalyzing = false
+        }
+    }
+
+    func apply(_ suggestion: ItemSuggestion) {
+        self.suggestion = suggestion
+        if !editedFields.contains(.category), let category = suggestion.category {
+            self.category = category
+        }
+        if !editedFields.contains(.color), let hex = suggestion.colorHex {
+            colorHex = hex
+        }
+        if !editedFields.contains(.seasons), let seasons = suggestion.seasons {
+            self.seasons = seasons
+        }
+        updateSuggestedName()
+    }
+
+    /// Shows "Vorgeschlagen" next to a field that still holds the suggested value.
+    func isSuggested(_ field: Field) -> Bool {
+        guard !editedFields.contains(field) else { return false }
+        switch field {
+        case .name: return !name.isEmpty
+        case .category: return suggestion.category != nil && category == suggestion.category
+        case .color: return suggestion.colorHex != nil && colorHex == suggestion.colorHex
+        case .seasons: return suggestion.seasons != nil && seasons == suggestion.seasons
+        }
+    }
+
+    var colorFamily: ColorFamily { ColorFamily(hex: colorHex) ?? .grau }
+
+    func setName(_ newValue: String) {
+        guard newValue != name else { return }
+        name = newValue
+        editedFields.insert(.name)
+    }
+
+    func select(_ category: ClothingCategory) {
+        self.category = category
+        editedFields.insert(.category)
+        updateSuggestedName()
+    }
+
+    /// Picks a colour: a family swatch or the detected colour (`hex`).
+    func selectColor(hex: String) {
+        colorHex = hex
+        editedFields.insert(.color)
+        updateSuggestedName()
+    }
+
+    func toggle(_ season: Season) {
+        if seasons.contains(season) {
+            seasons.remove(season)
+        } else {
+            seasons.insert(season)
+        }
+        editedFields.insert(.seasons)
+    }
+
+    /// Until the user types a name, it follows the chosen colour and category.
+    private func updateSuggestedName() {
+        guard !editedFields.contains(.name) else { return }
+        guard suggestion.colorHex != nil || category != nil else { return }
+        name = NameSuggester.suggest(color: colorFamily, category: category)
+    }
+
+    private func resetDetails() {
+        analysis?.cancel()
+        analysis = nil
+        isAnalyzing = false
+        name = ""
+        category = nil
+        colorHex = ColorFamily.grau.swatchHex
+        seasons = Set(Season.allCases)
+        brand = ""
+        size = ""
+        suggestion = ItemSuggestion()
+        editedFields = []
     }
 
     // MARK: - Save
 
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
-    var canSave: Bool { !trimmedName.isEmpty && !isSaving }
+    var canSave: Bool { !trimmedName.isEmpty && category != nil && !isSaving }
+
+    /// VoiceOver hint for a disabled "Speichern".
+    var saveHint: String {
+        if trimmedName.isEmpty { return "Gib zuerst einen Namen ein" }
+        if category == nil { return "Wähle zuerst eine Kategorie" }
+        return ""
+    }
     var previewImage: UIImage? { savesOriginal ? original : cutout }
 
-    /// Stores exactly one image (cut-out PNG, or the original as JPEG) and inserts the item.
-    /// - Returns: `true` when the item was saved and the sheet can close.
+    /// Stores exactly one image (cut-out PNG, or the original as JPEG), inserts the item and
+    /// shows the confirmation. The photo data stays in memory so "Rückgängig" can return to the form.
+    /// - Returns: `true` when the item was saved.
+    @discardableResult
     func save(in context: ModelContext, store: ImageStore? = .shared) async -> Bool {
-        guard canSave, let store else {
+        guard canSave, let category, let store else {
             saveError = "Speichern ist gerade nicht möglich."
             return false
         }
@@ -148,9 +269,11 @@ final class AddItemModel {
         let item = ClothingItem(
             name: trimmedName,
             category: category,
-            colorHex: colorFamily.swatchHex,
+            colorHex: colorHex,
             seasons: seasons.isEmpty ? Set(Season.allCases) : seasons,
-            imageFileName: fileName
+            imageFileName: fileName,
+            brand: Self.optional(brand),
+            size: Self.optional(size)
         )
         context.insert(item)
         do {
@@ -161,16 +284,45 @@ final class AddItemModel {
             saveError = "Das Teil konnte nicht gespeichert werden."
             return false
         }
-        clearImages()
+        savedItem = item
+        phaseBeforeSave = phase
+        phase = .saved
+        showsDetails = false
         return true
     }
 
-    func toggle(_ season: Season) {
-        if seasons.contains(season) {
-            seasons.remove(season)
-        } else {
-            seasons.insert(season)
+    // MARK: - Saved (K-04)
+
+    /// "Rückgängig": deletes the item and its image file, then returns to the filled-in form.
+    func undoSave(in context: ModelContext, store: ImageStore? = .shared) async {
+        guard let item = savedItem else { return }
+        let fileName = item.imageFileName
+        context.delete(item)
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            saveError = "Das Teil konnte nicht entfernt werden."
+            return
         }
+        if let fileName {
+            try? await store?.delete(fileName)
+        }
+        savedItem = nil
+        phase = phaseBeforeSave
+        showsDetails = true
+        AccessibilityNotification.Announcement("Rückgängig gemacht").post()
+    }
+
+    /// "Noch ein Teil hinzufügen": back to the source choice with a clean form.
+    func addAnother() {
+        savedItem = nil
+        reset()
+    }
+
+    private static func optional(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     // MARK: - Private
@@ -178,6 +330,7 @@ final class AddItemModel {
     private func reset() {
         phase = .source
         showsDetails = false
+        resetDetails()
         clearImages()
     }
 
@@ -208,6 +361,20 @@ final class AddItemModel {
             model.cutout = UIImage(data: data)
         }
         model.phase = phase
+        return model
+    }
+
+    /// Preview helper: the details form as it looks after a successful analysis.
+    static func previewDetails(_ suggestion: ItemSuggestion) -> AddItemModel {
+        let model = preview(.result)
+        model.apply(suggestion)
+        return model
+    }
+
+    /// Preview helper: the confirmation screen.
+    static func previewSaved() -> AddItemModel {
+        let model = preview(.saved)
+        model.savedItem = ClothingItem(name: "Blaues Oberteil", category: .oberteil, colorHex: "#2F4F86")
         return model
     }
 }
