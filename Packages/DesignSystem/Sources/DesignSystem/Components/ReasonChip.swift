@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Figma "Components v2" → ReasonChip (Default / Selected).
-/// Shows one short reason why an outfit was suggested, e.g. "Regen erwartet".
+/// Passive label for one short reason, e.g. "Regen erwartet".
+/// For the interactive Heute reasons use `ReasonChipGroup`.
 public struct ReasonChip: View {
     private let title: LocalizedStringKey
     private let systemImage: String?
@@ -21,7 +22,7 @@ public struct ReasonChip: View {
             }
             Text(title)
         }
-        .font(VFont.footnote.weight(.medium))
+        .vFont(VFont.chip)
         .foregroundStyle(isSelected ? VColor.textOnPrimary : VColor.textPrimary)
         .padding(.horizontal, 12)
         .padding(.vertical, VSpacing.s)

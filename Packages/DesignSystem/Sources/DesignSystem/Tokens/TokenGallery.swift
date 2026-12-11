@@ -24,7 +24,7 @@ private struct TokenGallery: View {
                     .fill(color)
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(VColor.border))
                     .frame(width: 44, height: 44)
-                Text(name).font(VFont.callout.monospaced())
+                Text(name).font(.callout.monospaced())
             }
         }
     }

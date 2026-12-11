@@ -18,10 +18,10 @@ struct WeatherCard: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(VFont.headline)
+                    .vFont(VFont.bodyEmphasized)
                     .foregroundStyle(VColor.textPrimary)
                 Text(subtitle)
-                    .font(VFont.footnote)
+                    .vFont(VFont.footnote)
                     .foregroundStyle(VColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

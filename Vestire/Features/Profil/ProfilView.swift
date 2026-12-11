@@ -25,6 +25,19 @@ struct ProfilView: View {
                     Text("Farbprofil und Datenschutz folgen hier bald.")
                 }
                 .listRowBackground(VColor.card)
+
+                #if DEBUG
+                Section("Entwicklung") {
+                    NavigationLink {
+                        ComponentGallery()
+                            .navigationTitle("Komponenten")
+                            .navigationBarTitleDisplayMode(.inline)
+                    } label: {
+                        Label("Komponenten", systemImage: "square.grid.2x2")
+                    }
+                }
+                .listRowBackground(VColor.card)
+                #endif
             }
             .scrollContentBackground(.hidden)
             .background(VColor.background)

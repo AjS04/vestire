@@ -41,11 +41,11 @@ struct ClothingTile: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name)
-                    .font(VFont.callout.weight(.medium))
+                    .vFont(VFont.callout.weight(.medium))
                     .foregroundStyle(VColor.textPrimary)
                     .lineLimit(1)
                 Text(item.category.label)
-                    .font(VFont.caption)
+                    .vFont(VFont.caption)
                     .foregroundStyle(VColor.textSecondary)
             }
             .padding(.horizontal, VSpacing.xs)

@@ -68,7 +68,7 @@ struct WeatherSettingsView: View {
                 ProgressView()
             } else if searchFailed {
                 Text("Keinen Ort gefunden. Prüfe die Schreibweise oder die Verbindung.")
-                    .font(VFont.footnote)
+                    .vFont(VFont.footnote)
                     .foregroundStyle(VColor.textSecondary)
             }
 

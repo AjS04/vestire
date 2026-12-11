@@ -31,10 +31,10 @@ public struct VEmptyState<Actions: View>: View {
 
             VStack(spacing: VSpacing.s) {
                 Text(title)
-                    .font(VFont.title)
+                    .vFont(VFont.sheetTitle)
                     .foregroundStyle(VColor.textPrimary)
                 Text(message)
-                    .font(VFont.body)
+                    .vFont(VFont.callout)
                     .foregroundStyle(VColor.textSecondary)
             }
             .multilineTextAlignment(.center)
@@ -44,7 +44,8 @@ public struct VEmptyState<Actions: View>: View {
             }
             .padding(.top, VSpacing.s)
         }
-        .padding(VSpacing.l)
+        .padding(.horizontal, VSpacing.page)
+        .padding(.vertical, VSpacing.l)
         .frame(maxWidth: 420)
     }
 }

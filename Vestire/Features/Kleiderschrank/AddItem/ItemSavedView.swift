@@ -26,12 +26,12 @@ struct ItemSavedView: View {
 
             VStack(spacing: VSpacing.s) {
                 Text("Ein Liebling mehr.")
-                    .font(VFont.title)
+                    .vFont(VFont.sheetTitle)
                     .foregroundStyle(VColor.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 if let item = model.savedItem {
                     Text("„\(item.name)“ ist jetzt in deinem Kleiderschrank.")
-                        .font(VFont.body)
+                        .vFont(VFont.body)
                         .foregroundStyle(VColor.textSecondary)
                         .multilineTextAlignment(.center)
                 }
