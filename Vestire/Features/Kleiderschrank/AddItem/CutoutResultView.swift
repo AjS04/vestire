@@ -47,7 +47,7 @@ struct CutoutResultView: View {
             .animation(.easeInOut(duration: 0.2), value: version)
 
             Text("Gut freigestellt? Dann weiter zu den Details.")
-                .font(VFont.footnote)
+                .vFont(VFont.footnote)
                 .foregroundStyle(VColor.textSecondary)
                 .multilineTextAlignment(.center)
 

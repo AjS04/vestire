@@ -2,10 +2,11 @@ import SwiftUI
 import DesignSystem
 
 enum AppTab: Hashable {
-    case heute, schrank, entdecken, statistik, profil
+    case heute, schrank, entdecken, profil
 }
 
-/// The app's five main areas.
+/// The app's four main areas (decision D1). Native `TabView` (D2) with Figma's labels and icons.
+/// Statistik lives inside Entdecken.
 struct RootTabView: View {
     @State private var selection: AppTab = .heute
 
@@ -14,16 +15,13 @@ struct RootTabView: View {
             Tab("Heute", systemImage: "sun.max", value: AppTab.heute) {
                 HeuteView(onOpenWardrobe: { selection = .schrank })
             }
-            Tab("Schrank", systemImage: "hanger", value: AppTab.schrank) {
+            Tab("Kleiderschrank", systemImage: "tshirt", value: AppTab.schrank) {
                 KleiderschrankView()
             }
-            Tab("Entdecken", systemImage: "sparkles", value: AppTab.entdecken) {
+            Tab("Entdecken", systemImage: "safari", value: AppTab.entdecken) {
                 EntdeckenView()
             }
-            Tab("Statistik", systemImage: "chart.bar", value: AppTab.statistik) {
-                StatistikView()
-            }
-            Tab("Profil", systemImage: "person.crop.circle", value: AppTab.profil) {
+            Tab("Profil", systemImage: "person", value: AppTab.profil) {
                 ProfilView()
             }
         }

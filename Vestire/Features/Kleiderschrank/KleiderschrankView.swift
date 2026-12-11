@@ -67,7 +67,7 @@ struct KleiderschrankView: View {
                 categoryChips
 
                 Text(resultLine)
-                    .font(VFont.footnote)
+                    .vFont(VFont.footnote)
                     .foregroundStyle(VColor.textSecondary)
                     .padding(.horizontal, VSpacing.m)
                     .contentTransition(.numericText())
@@ -102,11 +102,13 @@ struct KleiderschrankView: View {
     private var categoryChips: some View {
         ScrollView(.horizontal) {
             HStack(spacing: VSpacing.s) {
-                FilterChip("Alle", isSelected: filter.category == nil) {
-                    filter.category = nil
-                }
+                // No "Alle" chip (Figma): tapping the selected chip clears the filter.
                 ForEach(ClothingCategory.allCases, id: \.self) { category in
-                    FilterChip(LocalizedStringKey(category.pluralLabel), isSelected: filter.category == category) {
+                    CategoryChip(
+                        LocalizedStringKey(category.pluralLabel),
+                        systemImage: category.symbolName,
+                        isSelected: filter.category == category
+                    ) {
                         filter.category = filter.category == category ? nil : category
                     }
                 }

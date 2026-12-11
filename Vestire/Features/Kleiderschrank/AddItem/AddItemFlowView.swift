@@ -116,7 +116,7 @@ struct CutoutProcessingView: View {
                     .controlSize(.large)
                     .tint(VColor.actionPrimary)
                 Text("Wird freigestellt …")
-                    .font(VFont.headline)
+                    .vFont(VFont.bodyEmphasized)
                     .foregroundStyle(VColor.textPrimary)
             }
             .accessibilityElement(children: .combine)

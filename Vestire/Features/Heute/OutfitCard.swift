@@ -14,7 +14,7 @@ struct OutfitCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: VSpacing.m) {
             Text(title)
-                .font(VFont.title)
+                .vFont(VFont.sheetTitle)
                 .foregroundStyle(VColor.textPrimary)
 
             LazyVGrid(columns: columns, spacing: VSpacing.s) {
@@ -26,7 +26,7 @@ struct OutfitCard: View {
             }
 
             Text(suggestion.sentence)
-                .font(VFont.body)
+                .vFont(VFont.body)
                 .foregroundStyle(VColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
 

@@ -40,7 +40,7 @@ struct HeuteView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: VSpacing.m) {
                     Text(Self.dateLabel(.now))
-                        .font(VFont.callout)
+                        .vFont(VFont.callout)
                         .foregroundStyle(VColor.textSecondary)
 
                     WeatherCard(status: weather.displayStatus)

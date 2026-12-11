@@ -32,10 +32,10 @@ struct CutoutFailureView: View {
 
                 VStack(spacing: VSpacing.s) {
                     Text("Freistellen hat nicht geklappt")
-                        .font(VFont.title)
+                        .vFont(VFont.sheetTitle)
                         .foregroundStyle(VColor.textPrimary)
                     Text("Das Teil hebt sich nicht klar genug vom Hintergrund ab. So klappt es beim nächsten Foto:")
-                        .font(VFont.body)
+                        .vFont(VFont.body)
                         .foregroundStyle(VColor.textSecondary)
                 }
                 .multilineTextAlignment(.center)
@@ -44,17 +44,17 @@ struct CutoutFailureView: View {
                     ForEach(tips) { tip in
                         HStack(alignment: .top, spacing: VSpacing.m) {
                             Image(systemName: tip.symbol)
-                                .font(VFont.headline)
+                                .vFont(VFont.bodyEmphasized)
                                 .foregroundStyle(VColor.actionPrimary)
                                 .frame(width: 40, height: 40)
                                 .background(VColor.brandSubtle, in: Circle())
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(LocalizedStringKey(tip.id))
-                                    .font(VFont.headline)
+                                    .vFont(VFont.bodyEmphasized)
                                     .foregroundStyle(VColor.textPrimary)
                                 Text(tip.text)
-                                    .font(VFont.callout)
+                                    .vFont(VFont.callout)
                                     .foregroundStyle(VColor.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }

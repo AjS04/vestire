@@ -34,7 +34,7 @@ struct AddItemDetailsView: View {
                         ScrollView(.horizontal) {
                             HStack(spacing: VSpacing.s) {
                                 ForEach(ClothingCategory.allCases, id: \.self) { category in
-                                    FilterChip(LocalizedStringKey(category.label), isSelected: model.category == category) {
+                                    CategoryChip(LocalizedStringKey(category.label), systemImage: category.symbolName, isSelected: model.category == category) {
                                         model.select(category)
                                     }
                                 }
@@ -49,7 +49,7 @@ struct AddItemDetailsView: View {
                             HStack(spacing: VSpacing.s) {
                                 swatch(hex: detected, label: "Erkannte Farbe, \(family)", isDetected: true)
                                 Text("Erkannt: \(family)")
-                                    .font(VFont.callout)
+                                    .vFont(VFont.callout)
                                     .foregroundStyle(VColor.textPrimary)
                                     .accessibilityHidden(true)
                             }
@@ -64,7 +64,7 @@ struct AddItemDetailsView: View {
                     section("Saisons", field: .seasons) {
                         HStack(spacing: VSpacing.s) {
                             ForEach(Season.allCases, id: \.self) { season in
-                                FilterChip(LocalizedStringKey(season.label), isSelected: model.seasons.contains(season)) {
+                                CategoryChip(LocalizedStringKey(season.label), isSelected: model.seasons.contains(season)) {
                                     model.toggle(season)
                                 }
                             }
@@ -142,7 +142,7 @@ struct AddItemDetailsView: View {
                 HStack(spacing: VSpacing.xs) {
                     ProgressView().controlSize(.small)
                     Text("Angaben werden vorgeschlagen …")
-                        .font(VFont.footnote)
+                        .vFont(VFont.footnote)
                         .foregroundStyle(VColor.textSecondary)
                 }
                 .accessibilityElement(children: .combine)
@@ -160,7 +160,7 @@ struct AddItemDetailsView: View {
         return VStack(alignment: .leading, spacing: VSpacing.s) {
             HStack(spacing: VSpacing.s) {
                 Text(title)
-                    .font(VFont.footnote.weight(.semibold))
+                    .vFont(VFont.footnote.weight(.semibold))
                     .foregroundStyle(VColor.textSecondary)
                 if suggested {
                     SuggestedBadge()
@@ -180,7 +180,7 @@ struct AddItemDetailsView: View {
         accessibilityLabel: String
     ) -> some View {
         TextField(prompt, text: text)
-            .font(VFont.body)
+            .vFont(VFont.body)
             .foregroundStyle(VColor.textPrimary)
             .padding(.horizontal, VSpacing.m)
             .frame(minHeight: VSize.buttonHeight)
@@ -220,7 +220,7 @@ struct AddItemDetailsView: View {
 struct SuggestedBadge: View {
     var body: some View {
         Label("Vorgeschlagen", systemImage: "sparkles")
-            .font(VFont.caption.weight(.medium))
+            .vFont(VFont.caption.weight(.medium))
             .foregroundStyle(VColor.actionPrimary)
             .padding(.horizontal, VSpacing.s)
             .padding(.vertical, 2)

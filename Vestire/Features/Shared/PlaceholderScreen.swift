@@ -10,7 +10,7 @@ struct PlaceholderScreen: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: VSpacing.m) {
                 Text(message)
-                    .font(VFont.body)
+                    .vFont(VFont.body)
                     .foregroundStyle(VColor.textSecondary)
                 Spacer()
             }
