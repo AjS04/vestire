@@ -25,12 +25,13 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #40 | Anziehen mit Rückgängig: `WearTracker` (no stored wear count — counts and last-worn are derived from `WearLog`s, so undo is exact), one log per outfit per day, "Angezogen" state on Heute for the rest of the day, confirmation sheet "Gut angezogen." | #10 |
 | #41 | Teil per Foto hinzufügen: `CutoutService` (Vision foreground mask on device → crop with padding → PNG with alpha), pure `CutoutRules` (no instance / coverage < 4 % or > 96 % → failure), add-item sheet (source → processing → result compare → failure with tips → details), "Ohne Freistellen speichern" stores the normalised JPEG, `ClothingTile` shows stored photos (async thumbnails + cache), DEBUG "Alle Teile löschen" removes image files, `ImageStore` path fix | #13, #14 |
 | #42 | Angaben vorschlagen + Gespeichert mit Rückgängig: pure suggesters in Core (`CategorySuggester` lookup table, `DominantColor` k-means, `SeasonSuggester` heuristic, `NameSuggester` with German adjective endings), `ItemAnalysisService` (`VNClassifyImageRequest` + 64×64 pixel sample, off the main actor), details form with "Vorgeschlagen" hints, detected colour swatch, brand/size; `ClothingItem.brand` / `.size` (optional); "Ein Liebling mehr." with exact undo (item + file), "Noch ein Teil hinzufügen", "Zum Kleiderschrank" | #15, #16 |
+| #44 | Design system v2 (decisions D1–D7 in `docs/design-specs.md`): `VFont` type scale with Dynamic Type, `VSpacing`/`VRadius`/`VSize`, `VButton` spec, new components (`VIconButton`, `CategoryChip`, `FilterChip`, `ReasonChipGroup`, `VToast`, `VFormInput`, `VChecklistRow`, `VListRow`/`VListGroup`, `VPageHeader`, `VActionBar`, `VCard`), component gallery; 4 tabs (Heute, Kleiderschrank, Entdecken, Profil — Statistik moves into Entdecken) | — |
+| _design pass_ | Screens per spec §3: Heute (greeting by time of day, "Dein Tag" card, outfit card with title + flat-lay + interactive reasons, "Alle Gründe" sheet, sticky action bar), Erststart checklist (07b/07c), "Gut angezogen." full screen (09), Kleiderschrank header/search/filter chips/tiles with "<Farbe> · <n>× getragen" (10, 10a, 10b), add sheet with "Manuell hinzufügen" (12), Freistellen side by side (13, 13a), Angaben as list rows with pickers (14), Gespeichert with undo toast (15). Core: deterministic `OutfitEngine.title(for:)` (scoring unchanged), `Greeting`, `StarterChecklist` | — |
 
 ## Next, in this order
 
-1. **Figma design pass** — compare Kleiderschrank, Heute and the add-item flow (Flow-07, 10, 10a, 10b, 12–15) in the Simulator against Figma file `z1eEpZCqt8s9ExWdb9g64T` and fix spacing, tile style, button heights and copy.
-2. **Onboarding and colour profile (#1–#7).**
-3. Then #9 H-02 alternatives screen, #12 H-05 outfit detail, #19–#21 item detail / edit / archive, #22–#24 Entdecken & Statistik, #25–#26 privacy, #28 P-04 calendar.
+1. **Onboarding and colour profile (#1–#7).** Onboarding stores the name for the greeting (D7) and the colour profile → fill `OutfitRequest.palette` and the "Farbprofil: …" pill on Erststart.
+2. Then #9 H-02 alternatives screen, #12 H-05 outfit detail, #19–#21 item detail / edit / archive, #22–#24 Entdecken & Statistik, #25–#26 privacy, #28 P-04 calendar.
 
 ## Open device tests — due 18 Dec 2026
 
@@ -57,9 +58,16 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - [ ] "Noch ein Teil hinzufügen" starts again at the source choice; "Zum Kleiderschrank" closes the sheet.
 - [ ] Existing items from an older build are still there after updating (SwiftData lightweight migration for `brand` / `size`).
 
+**Design pass (#44 + screens PR)**
+- [ ] Flow-13 with a real cut-out: original and cut-out side by side, "Automatisch erkannt: <Kategorie> · <Farbe>" appears (or "Wird erkannt …" first); "Sieht gut aus · Weiter" opens "Fast im Schrank." with the same values. (The Simulator always lands on 13a.)
+- [ ] Erststart / leerer Kleiderschrank: "Erstes Teil hinzufügen" opens the camera directly, "Aus Fotos wählen" the photo picker.
+- [ ] Heute flat-lay with real cut-outs (3–5 items) looks balanced; nothing is clipped.
+- [ ] Dynamic Type (largest size): Heute, Kleiderschrank and the add flow still fit; action bar buttons stay readable.
+
 ## Known gaps and decisions
 
-- **Figma not yet compared:** Kleiderschrank and Heute were built from `docs/design.md` rules, not from the Figma frames (Flow-07, 10, 10a, 10b). Spacing, tile style and button height may need adjusting — compare in the Simulator against Figma file `z1eEpZCqt8s9ExWdb9g64T`.
+- **Design pass:** screens follow `docs/design-specs.md` §3; every remaining difference is listed with its reason in the screens PR ("Deviations"). Outfit titles are templates in `OutfitEngine.title(for:)` (appointment → rain → temperature band → season) and never affect ranking. Reason explanations on Heute are worded in the app (`OutfitReasons`) from the engine's chips.
+- **Add sheet sizing:** "Manuell hinzufügen" shows the form in place of the options instead of pushing it — pushing from the small `.height(430)` sheet keeps the sheet small (detent changes are ignored during the push).
 - **Wear tracking:** Heute shows today's latest worn outfit instead of a suggestion; today's logs are left out of `recentlyWorn`, so wearing or undoing never changes today's suggestion. Undo deletes only the `WearLog`; the `Outfit` stays (it may get more logs or become a favourite). Use `WearTracker.wearCounts` / `lastWorn` for Statistik (#22–#24) — don't add a counter field.
 - **Snow currently shows as rain:** `WeatherContext` has no snow flag, so snowfall (precipitation > 0) sets `isRaining` and the card says rain. Add a snow case if the engine should treat it differently (e.g. boots).
 - **Engine inputs prepared, not connected:** `.occasion` (→ P-04), `.palette` (→ A-06 colour profile).
@@ -67,10 +75,10 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - **Photos on disk:** cut-outs are stored as `.png` (shown fitted on `VColor.card`), photos saved without cut-out as `.jpg` (shown filling the tile) — `ItemImage` decides by extension. Only one file per item; nothing is written to temp. Any future item delete (#21 archive/delete) must also call `ImageStore.delete`.
 - **Suggestions (K-03):** Vision's classifier has no label for skirts, shirts/T-shirts, plain dresses, shorts or tank tops (checked against all 1303 identifiers; a test keeps `CategorySuggester.table` in sync). So Rock is never suggested, tops only via hoodie/polo, and the summer heuristic uses sandal/swimsuit/sunhat. No confident label → no category pre-selected (Save stays disabled until the user picks one). In the Simulator — and for the drawn sample photo even on a Mac — no category is suggested; colour and name still are (pixel analysis doesn't need Vision). The name follows category and colour until the user types.
 - **Undo after saving (K-04)** keeps the photo in memory and returns to the filled-in form; the item and its image file are deleted. `ClothingItem` gained optional `brand` and `size` (lightweight migration, no price field).
-- **Tiles without a photo** (sample data) still show the garment colour + a category SF Symbol. Symbol names are in `ClothingCategory+UI.swift`.
+- **Tiles without a photo** (sample data, "Manuell hinzufügen") show `GarmentSwatch`: garment colour + category SF Symbol; the symbol uses `text/primary` resolved in the scheme opposite to the garment's brightness, so it stays readable in Light and Dark. Symbol names are in `ClothingCategory+UI.swift`.
 - **Project file:** `Vestire.xcodeproj` is generated by XcodeGen and not committed. After adding files or pulling, run `xcodegen`. Add new source files under `Vestire/` or a package — never edit the project file by hand.
 - **Signing:** each person's team ID goes in `Config/Local.xcconfig` (gitignored).
-- **DEBUG helpers:** 🔨 menu in Kleiderschrank (insert/delete sample data, delete also removes photo files), "Beispielfoto verwenden" in the add-item sheet, ☁️ menu on Heute (simulate weather). Wrap any new debug UI in `#if DEBUG` and give `#else` a harmless fallback — CI builds Release too.
+- **DEBUG helpers:** 🔨 button next to "+" in Kleiderschrank (insert/delete sample data, delete also removes photo files), "Beispielfoto verwenden" in the add-item sheet, "Wetter simulieren" inside the "…" menu on Heute. Wrap any new debug UI in `#if DEBUG` and give `#else` a harmless fallback — CI builds Release too.
 
 ## Workflow
 

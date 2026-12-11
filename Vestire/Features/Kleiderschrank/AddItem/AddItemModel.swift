@@ -32,6 +32,8 @@ final class AddItemModel {
     private(set) var cutout: UIImage?
     /// `true` when the user chose "Ohne Freistellen speichern".
     private(set) var savesOriginal = false
+    /// "Manuell hinzufügen" (D5): no photo, straight to the details form.
+    private(set) var isManual = false
 
     // Details (K-03). Pre-filled from `suggestion`; every field stays editable.
     private(set) var name = ""
@@ -105,6 +107,8 @@ final class AddItemModel {
                     cutoutData = png
                     cutout = UIImage(data: png)
                     phase = .result
+                    // Flow-13 already shows "Automatisch erkannt", so analyse right away.
+                    startAnalysis(of: png, isCutout: true)
                 case .failure(let reason):
                     phase = .failure(reason)
                 }
@@ -122,23 +126,30 @@ final class AddItemModel {
 
     func continueWithCutout() {
         savesOriginal = false
-        openDetails()
+        showsDetails = true
     }
 
     func continueWithoutCutout() {
         savesOriginal = true
-        openDetails()
+        resetDetails()
+        if let originalData { startAnalysis(of: originalData, isCutout: false) }
+        showsDetails = true
+    }
+
+    /// "Manuell hinzufügen": details form without a photo; the tile shows colour + symbol.
+    /// The flow view shows the form in place of the options (no push).
+    func startManual() {
+        processing?.cancel()
+        reset()
+        isManual = true
     }
 
     // MARK: - Details & suggestions (K-03)
 
-    /// Opens the form with neutral defaults and fills in suggestions once the analysis is done.
-    /// Vision runs off the main actor; fields the user already changed are never overwritten.
-    private func openDetails() {
-        resetDetails()
-        showsDetails = true
-        guard let data = savesOriginal ? originalData : cutoutData else { return }
-        let isCutout = !savesOriginal
+    /// Fills in suggestions once the analysis is done. Vision runs off the main actor;
+    /// fields the user already changed are never overwritten.
+    private func startAnalysis(of data: Data, isCutout: Bool) {
+        analysis?.cancel()
         isAnalyzing = true
         analysis = Task { [analyzer] in
             let result = await analyzer.analyze(data)
@@ -229,6 +240,9 @@ final class AddItemModel {
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     var canSave: Bool { !trimmedName.isEmpty && category != nil && !isSaving }
 
+    /// Something was pre-filled from the photo ("Automatisch erkannt" pill).
+    var hasSuggestion: Bool { suggestion.category != nil || suggestion.colorHex != nil }
+
     /// VoiceOver hint for a disabled "Speichern".
     var saveHint: String {
         if trimmedName.isEmpty { return "Gib zuerst einen Namen ein" }
@@ -249,9 +263,11 @@ final class AddItemModel {
         isSaving = true
         defer { isSaving = false }
 
-        let fileName: String
+        let fileName: String?
         do {
-            if savesOriginal {
+            if isManual {
+                fileName = nil
+            } else if savesOriginal {
                 guard let originalData, let jpeg = await service.normalizedJPEG(from: originalData) else {
                     saveError = "Das Foto konnte nicht gelesen werden."
                     return false
@@ -280,7 +296,7 @@ final class AddItemModel {
             try context.save()
         } catch {
             context.delete(item)
-            try? await store.delete(fileName)
+            if let fileName { try? await store.delete(fileName) }
             saveError = "Das Teil konnte nicht gespeichert werden."
             return false
         }
@@ -310,7 +326,8 @@ final class AddItemModel {
         }
         savedItem = nil
         phase = phaseBeforeSave
-        showsDetails = true
+        // A manual form is the flow's root (no push), so it is visible again by itself.
+        showsDetails = !isManual
         AccessibilityNotification.Announcement("Rückgängig gemacht").post()
     }
 
@@ -330,6 +347,7 @@ final class AddItemModel {
     private func reset() {
         phase = .source
         showsDetails = false
+        isManual = false
         resetDetails()
         clearImages()
     }

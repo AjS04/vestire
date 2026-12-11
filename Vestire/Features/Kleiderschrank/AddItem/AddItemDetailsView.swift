@@ -3,195 +3,251 @@ import SwiftData
 import DesignSystem
 import VestireCore
 
-/// Details form (K-03 · Flow-14): pre-filled from Vision, every field editable.
+/// Details form (K-03 · Flow-14 "Fast im Schrank."): pre-filled from Vision, every field editable.
+/// D4: list rows (Kategorie, Hauptfarbe, Marke, Größe, Saison) that open pickers.
 /// Name and category are required; brand and size are optional. No price field on purpose.
 struct AddItemDetailsView: View {
     @Bindable var model: AddItemModel
 
     @Environment(\.modelContext) private var modelContext
-    @FocusState private var focusedField: TextFieldID?
-
-    private enum TextFieldID: Hashable { case name, brand, size }
-
-    private let swatchColumns = [GridItem(.adaptive(minimum: VSize.minTouchTarget), spacing: VSpacing.s)]
+    @State private var picker: DetailPicker?
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: VSpacing.l) {
-                    preview
+        ScrollView {
+            VStack(alignment: .leading, spacing: VSpacing.m) {
+                Text("Fast im Schrank.")
+                    .vFont(VFont.screenTitle)
+                    .foregroundStyle(VColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
 
-                    section("Name", field: .name) {
-                        textField(
-                            "z. B. Blaues T-Shirt",
-                            text: Binding(get: { model.name }, set: { model.setName($0) }),
-                            id: .name,
-                            accessibilityLabel: "Name des Teils, Pflichtfeld"
-                        )
-                    }
+                identity
 
-                    section("Kategorie", field: .category) {
-                        ScrollView(.horizontal) {
-                            HStack(spacing: VSpacing.s) {
-                                ForEach(ClothingCategory.allCases, id: \.self) { category in
-                                    CategoryChip(LocalizedStringKey(category.label), systemImage: category.symbolName, isSelected: model.category == category) {
-                                        model.select(category)
-                                    }
-                                }
-                            }
-                        }
-                        .scrollIndicators(.hidden)
-                    }
+                VFormInput(
+                    "Name des Kleidungsstücks",
+                    text: Binding(get: { model.name }, set: { model.setName($0) }),
+                    prompt: "z. B. Blaues T-Shirt",
+                    error: model.name.trimmingCharacters(in: .whitespaces).isEmpty && model.category != nil
+                        ? "Gib dem Teil einen Namen." : nil
+                )
 
-                    section("Hauptfarbe", field: .color) {
-                        if let detected = model.suggestion.colorHex {
-                            let family = ColorFamily(hex: detected)?.label ?? ""
-                            HStack(spacing: VSpacing.s) {
-                                swatch(hex: detected, label: "Erkannte Farbe, \(family)", isDetected: true)
-                                Text("Erkannt: \(family)")
-                                    .vFont(VFont.callout)
-                                    .foregroundStyle(VColor.textPrimary)
-                                    .accessibilityHidden(true)
-                            }
-                        }
-                        LazyVGrid(columns: swatchColumns, alignment: .leading, spacing: VSpacing.s) {
-                            ForEach(ColorFamily.allCases) { family in
-                                swatch(hex: family.swatchHex, label: family.label, isDetected: false)
-                            }
-                        }
-                    }
-
-                    section("Saisons", field: .seasons) {
-                        HStack(spacing: VSpacing.s) {
-                            ForEach(Season.allCases, id: \.self) { season in
-                                CategoryChip(LocalizedStringKey(season.label), isSelected: model.seasons.contains(season)) {
-                                    model.toggle(season)
-                                }
-                            }
-                        }
-                    }
-
-                    HStack(alignment: .top, spacing: VSpacing.m) {
-                        section("Marke (optional)") {
-                            textField("z. B. Levi's", text: $model.brand, id: .brand, accessibilityLabel: "Marke, optional")
-                        }
-                        section("Größe (optional)") {
-                            textField("z. B. M", text: $model.size, id: .size, accessibilityLabel: "Größe, optional")
-                        }
-                        .frame(maxWidth: 120)
-                    }
-                    .id(TextFieldID.brand)
+                VListGroup(cornerRadius: VRadius.image) {
+                    VListRow("Kategorie", value: model.category?.label ?? "Auswählen") { picker = .category }
+                    VListRow("Hauptfarbe", value: ColorFamily(hex: model.colorHex)?.label ?? "Auswählen") { picker = .color }
+                    VListRow("Marke", value: model.brand.isEmpty ? "Optional" : model.brand) { picker = .brand }
+                    VListRow("Größe", value: model.size.isEmpty ? "Optional" : model.size) { picker = .size }
+                    VListRow("Saison", value: seasonLabel) { picker = .seasons }
                 }
-                .padding(VSpacing.m)
+
+                Text("Alle Angaben sind später jederzeit änderbar.")
+                    .vFont(VFont.footnote)
+                    .foregroundStyle(VColor.textSecondary)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .onChange(of: focusedField) { _, field in
-                // Brand and size sit at the bottom: keep them above the keyboard.
-                guard field == .brand || field == .size else { return }
-                Task {
-                    try? await Task.sleep(for: .milliseconds(350))
-                    withAnimation { proxy.scrollTo(TextFieldID.brand, anchor: .bottom) }
-                }
-            }
-            .safeAreaInset(edge: .bottom) {
-                VButton("Speichern") {
-                    focusedField = nil
-                    Task { await model.save(in: modelContext) }
-                }
-                .disabled(!model.canSave)
-                .accessibilityHint(model.saveHint)
-                .padding(VSpacing.m)
-                .background(VColor.background)
-            }
-            .background(VColor.background)
-            .navigationTitle("Details")
-            .navigationBarTitleDisplayMode(.inline)
-            .alert(
-                "Speichern fehlgeschlagen",
-                isPresented: Binding(get: { model.saveError != nil }, set: { if !$0 { model.saveError = nil } })
-            ) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(model.saveError ?? "")
-            }
+            .padding(.horizontal, VSpacing.page)
+            .padding(.top, VSpacing.m)
+            .padding(.bottom, VSpacing.xl)
         }
-    }
-
-    // MARK: - Parts
-
-    private var preview: some View {
-        VStack(spacing: VSpacing.s) {
-            if let image = model.previewImage {
-                VColor.card
-                    .frame(width: 140, height: 140)
-                    .overlay {
-                        if model.savesOriginal {
-                            Image(uiImage: image).resizable().scaledToFill()
-                        } else {
-                            Image(uiImage: image).resizable().scaledToFit().padding(VSpacing.s)
-                        }
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: VRadius.input, style: .continuous)
-                            .strokeBorder(VColor.border, lineWidth: 1)
-                    }
-                    .accessibilityLabel(model.savesOriginal ? "Originalfoto" : "Freigestelltes Teil")
+        .scrollDismissesKeyboard(.interactively)
+        .background(VColor.background)
+        .vActionBar {
+            VButton("Teil speichern") {
+                Task { await model.save(in: modelContext) }
             }
-            if model.isAnalyzing {
-                HStack(spacing: VSpacing.xs) {
-                    ProgressView().controlSize(.small)
-                    Text("Angaben werden vorgeschlagen …")
+            .disabled(!model.canSave)
+            .accessibilityHint(model.saveHint)
+        }
+        .toolbar {
+            // In manual mode the form is the flow's root, which already shows "Angaben".
+            if !model.isManual {
+                ToolbarItem(placement: .principal) {
+                    Text("Angaben")
                         .vFont(VFont.footnote)
                         .foregroundStyle(VColor.textSecondary)
                 }
-                .accessibilityElement(children: .combine)
             }
         }
-        .frame(maxWidth: .infinity)
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $picker) { kind in
+            DetailPickerSheet(model: model, kind: kind)
+        }
+        .alert(
+            "Speichern fehlgeschlagen",
+            isPresented: Binding(get: { model.saveError != nil }, set: { if !$0 { model.saveError = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.saveError ?? "")
+        }
     }
 
-    private func section<Content: View>(
-        _ title: LocalizedStringKey,
-        field: AddItemModel.Field? = nil,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        let suggested = field.map(model.isSuggested) ?? false
-        return VStack(alignment: .leading, spacing: VSpacing.s) {
-            HStack(spacing: VSpacing.s) {
-                Text(title)
-                    .vFont(VFont.footnote.weight(.semibold))
-                    .foregroundStyle(VColor.textSecondary)
-                if suggested {
-                    SuggestedBadge()
+    private var seasonLabel: String {
+        if model.seasons.count == Season.allCases.count { return "Ganzjährig" }
+        if model.seasons.isEmpty { return "Keine" }
+        return Season.allCases.filter(model.seasons.contains).map(\.label).joined(separator: ", ")
+    }
+
+    // MARK: - Identity row
+
+    private var identity: some View {
+        HStack(alignment: .center, spacing: VSpacing.m) {
+            thumbnail
+                .frame(width: 96, height: 104)
+                .clipShape(RoundedRectangle(cornerRadius: VRadius.image, style: .continuous))
+
+            VStack(alignment: .leading, spacing: VSpacing.s) {
+                Text(model.name.isEmpty ? "Neues Teil" : model.name)
+                    .vFont(VFont.cardTitle)
+                    .foregroundStyle(VColor.textPrimary)
+                    .lineLimit(2)
+                if model.isAnalyzing {
+                    HStack(spacing: VSpacing.xs) {
+                        ProgressView().controlSize(.small)
+                        Text("Wird erkannt …")
+                            .vFont(VFont.caption)
+                            .foregroundStyle(VColor.textSecondary)
+                    }
+                } else if model.hasSuggestion {
+                    Text("Automatisch erkannt")
+                        .vFont(VFont.captionEmphasized)
+                        .foregroundStyle(VColor.textPrimary)
+                        .padding(.vertical, VSpacing.s)
+                        .padding(.horizontal, VSpacing.sm)
+                        .background(VColor.brandSubtle, in: Capsule())
                 }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-            content()
+            Spacer(minLength: 0)
         }
-        .animation(.easeInOut(duration: 0.2), value: suggested)
+        .accessibilityElement(children: .combine)
+        .animation(.easeOut(duration: 0.2), value: model.isAnalyzing)
     }
 
-    private func textField(
-        _ prompt: LocalizedStringKey,
-        text: Binding<String>,
-        id: TextFieldID,
-        accessibilityLabel: String
-    ) -> some View {
-        TextField(prompt, text: text)
-            .vFont(VFont.body)
-            .foregroundStyle(VColor.textPrimary)
-            .padding(.horizontal, VSpacing.m)
-            .frame(minHeight: VSize.buttonHeight)
-            .background(VColor.card, in: RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: VRadius.input, style: .continuous)
-                    .strokeBorder(focusedField == id ? VColor.actionPrimary : VColor.border, lineWidth: 1)
+    @ViewBuilder
+    private var thumbnail: some View {
+        if let image = model.previewImage {
+            VColor.card.overlay {
+                if model.savesOriginal {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    Image(uiImage: image).resizable().scaledToFit().padding(VSpacing.s)
+                }
             }
-            .focused($focusedField, equals: id)
-            .submitLabel(.done)
-            .accessibilityLabel(accessibilityLabel)
+            .accessibilityLabel(model.savesOriginal ? "Originalfoto" : "Freigestelltes Teil")
+        } else {
+            // Manual item: garment colour + category symbol, like the wardrobe tile.
+            GarmentSwatch(colorHex: model.colorHex, symbolName: model.category?.symbolName ?? "tshirt", symbolSize: 32)
+        }
+    }
+}
+
+// MARK: - Pickers
+
+enum DetailPicker: String, Identifiable {
+    case category, color, brand, size, seasons
+    var id: String { rawValue }
+}
+
+/// One picker per row: chips for category/season, swatches for colour, a text field for brand/size.
+struct DetailPickerSheet: View {
+    @Bindable var model: AddItemModel
+    let kind: DetailPicker
+
+    @Environment(\.dismiss) private var dismiss
+    @FocusState private var isFocused: Bool
+
+    private let chipColumns = [GridItem(.adaptive(minimum: 140), spacing: VSpacing.s)]
+    private let swatchColumns = [GridItem(.adaptive(minimum: VSize.minTouchTarget), spacing: VSpacing.s)]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: VSpacing.m) {
+                    if let field, model.isSuggested(field) {
+                        SuggestedBadge()
+                    }
+                    content
+                }
+                .padding(.horizontal, VSpacing.page)
+                .padding(.vertical, VSpacing.m)
+            }
+            .background(VColor.background)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Fertig") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .onAppear { if kind == .brand || kind == .size { isFocused = true } }
+    }
+
+    private var title: String {
+        switch kind {
+        case .category: "Kategorie"
+        case .color: "Hauptfarbe"
+        case .brand: "Marke"
+        case .size: "Größe"
+        case .seasons: "Saison"
+        }
+    }
+
+    private var field: AddItemModel.Field? {
+        switch kind {
+        case .category: .category
+        case .color: .color
+        case .seasons: .seasons
+        case .brand, .size: nil
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch kind {
+        case .category:
+            LazyVGrid(columns: chipColumns, alignment: .leading, spacing: VSpacing.s) {
+                ForEach(ClothingCategory.allCases, id: \.self) { category in
+                    CategoryChip(LocalizedStringKey(category.label), systemImage: category.symbolName, isSelected: model.category == category) {
+                        model.select(category)
+                        dismiss()
+                    }
+                }
+            }
+        case .color:
+            if let detected = model.suggestion.colorHex {
+                let family = ColorFamily(hex: detected)?.label ?? ""
+                HStack(spacing: VSpacing.s) {
+                    swatch(hex: detected, label: "Erkannte Farbe, \(family)", isDetected: true)
+                    Text("Erkannt: \(family)")
+                        .vFont(VFont.callout)
+                        .foregroundStyle(VColor.textPrimary)
+                        .accessibilityHidden(true)
+                }
+            }
+            LazyVGrid(columns: swatchColumns, alignment: .leading, spacing: VSpacing.s) {
+                ForEach(ColorFamily.allCases) { family in
+                    swatch(hex: family.swatchHex, label: family.label, isDetected: false)
+                }
+            }
+        case .brand:
+            VFormInput("Marke (optional)", text: $model.brand, prompt: "z. B. Levi's")
+                .focused($isFocused)
+                .submitLabel(.done)
+                .onSubmit { dismiss() }
+        case .size:
+            VFormInput("Größe (optional)", text: $model.size, prompt: "z. B. M")
+                .focused($isFocused)
+                .submitLabel(.done)
+                .onSubmit { dismiss() }
+        case .seasons:
+            LazyVGrid(columns: chipColumns, alignment: .leading, spacing: VSpacing.s) {
+                ForEach(Season.allCases, id: \.self) { season in
+                    CategoryChip(LocalizedStringKey(season.label), isSelected: model.seasons.contains(season)) {
+                        model.toggle(season)
+                    }
+                }
+            }
+        }
     }
 
     private func swatch(hex: String, label: String, isDetected: Bool) -> some View {
@@ -216,7 +272,7 @@ struct AddItemDetailsView: View {
     }
 }
 
-/// Small "Vorgeschlagen" label next to a pre-filled field.
+/// Small "Vorgeschlagen" label in a picker whose value was pre-filled.
 struct SuggestedBadge: View {
     var body: some View {
         Label("Vorgeschlagen", systemImage: "sparkles")
@@ -248,25 +304,11 @@ private let previewSuggestion = ItemSuggestion(category: .oberteil, colorHex: "#
     .preferredColorScheme(.dark)
 }
 
-#Preview("Light · ohne Vorschlag") {
-    NavigationStack {
-        AddItemDetailsView(model: .preview(.result))
-    }
-    .modelContainer(PreviewData.container(withSamples: false))
+#Preview("Light · Farbe") {
+    DetailPickerSheet(model: .previewDetails(previewSuggestion), kind: .color)
 }
 
-#Preview("Dark · ohne Vorschlag") {
-    NavigationStack {
-        AddItemDetailsView(model: .preview(.result))
-    }
-    .modelContainer(PreviewData.container(withSamples: false))
-    .preferredColorScheme(.dark)
-}
-
-#Preview("Light · Badge", traits: .sizeThatFitsLayout) {
-    SuggestedBadge().padding().background(VColor.background)
-}
-
-#Preview("Dark · Badge", traits: .sizeThatFitsLayout) {
-    SuggestedBadge().padding().background(VColor.background).preferredColorScheme(.dark)
+#Preview("Dark · Farbe") {
+    DetailPickerSheet(model: .previewDetails(previewSuggestion), kind: .color)
+        .preferredColorScheme(.dark)
 }

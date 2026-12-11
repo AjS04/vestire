@@ -68,11 +68,13 @@ private struct VListRowButtonStyle: ButtonStyle {
     }
 }
 
-/// Groups list rows on a card with 1 pt separators (radius 20, 1 pt border).
+/// Groups list rows on a card with 1 pt separators (radius 20 by default, 1 pt border).
 public struct VListGroup<Content: View>: View {
     private let content: Content
+    private let cornerRadius: CGFloat
 
-    public init(@ViewBuilder content: () -> Content) {
+    public init(cornerRadius: CGFloat = VRadius.group, @ViewBuilder content: () -> Content) {
+        self.cornerRadius = cornerRadius
         self.content = content()
     }
 
@@ -88,9 +90,9 @@ public struct VListGroup<Content: View>: View {
             }
         }
         .background(VColor.card)
-        .clipShape(RoundedRectangle(cornerRadius: VRadius.group, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: VRadius.group, style: .continuous).strokeBorder(VColor.border, lineWidth: 1)
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).strokeBorder(VColor.border, lineWidth: 1)
         }
     }
 }

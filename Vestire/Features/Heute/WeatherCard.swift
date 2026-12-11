@@ -3,22 +3,26 @@ import DesignSystem
 import VestireCore
 import VestireServices
 
-/// Weather summary on Heute (Flow-07). Never blocks the outfit: without weather it shows a note.
+/// "Dein Tag" card on Heute (Flow-07): weather in one line plus place.
+/// `surface/warm`, radius 16, padding 12/14, 28 pt icon. Never blocks the outfit.
+/// The calendar column follows with P-04 (#28).
 struct WeatherCard: View {
     let status: WeatherStatus
+    /// Manually chosen place or the DWD station name.
+    var placeName: String?
 
     var body: some View {
-        HStack(spacing: VSpacing.m) {
+        HStack(spacing: VSpacing.sm) {
             Image(systemName: symbolName)
-                .font(.title)
+                .font(.system(size: 24))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(isMuted ? VColor.textSecondary : VColor.actionPrimary)
-                .frame(width: 48, height: 48)
+                .frame(width: 28, height: 28)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .vFont(VFont.bodyEmphasized)
+                    .vFont(VFont.button)
                     .foregroundStyle(VColor.textPrimary)
                 Text(subtitle)
                     .vFont(VFont.footnote)
@@ -27,9 +31,11 @@ struct WeatherCard: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(VSpacing.m)
-        .background(VColor.warm, in: RoundedRectangle(cornerRadius: VRadius.card, style: .continuous))
+        .padding(.vertical, VSpacing.sm)
+        .padding(.horizontal, 14)
+        .background(VColor.warm, in: RoundedRectangle(cornerRadius: VRadius.image, style: .continuous))
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("Dein Tag: \(title), \(subtitle)")
     }
 
     private var isMuted: Bool {
@@ -41,8 +47,7 @@ struct WeatherCard: View {
 
     private var symbolName: String {
         switch status {
-        case .off: "cloud.sun"
-        case .loading: "cloud.sun"
+        case .off, .loading: "cloud.sun"
         case .current(let snapshot), .stale(let snapshot, _): Self.symbol(for: snapshot.context)
         case .unavailable(let error): error == .locationDenied ? "location.slash" : "icloud.slash"
         }
@@ -52,7 +57,7 @@ struct WeatherCard: View {
         switch status {
         case .off: "Wetter aus"
         case .loading: "Wetter folgt"
-        case .current(let snapshot), .stale(let snapshot, _): snapshot.context.temperatureLabel
+        case .current(let snapshot), .stale(let snapshot, _): Self.headline(for: snapshot.context)
         case .unavailable: "Wetter nicht verfügbar"
         }
     }
@@ -64,7 +69,7 @@ struct WeatherCard: View {
         case .loading:
             "Dein Outfit steht schon – das Wetter kommt gleich dazu."
         case .current(let snapshot):
-            Self.description(for: snapshot.context)
+            [Self.hint(for: snapshot.context), placeName ?? snapshot.stationName].compactMap { $0 }.joined(separator: " · ")
         case .stale(let snapshot, let error):
             "Letzter Stand \(Self.timeLabel(snapshot.observedAt)) – \(error.shortReason)"
         case .unavailable(let error):
@@ -72,14 +77,20 @@ struct WeatherCard: View {
         }
     }
 
-    static func symbol(for weather: WeatherContext) -> String {
+    nonisolated static func symbol(for weather: WeatherContext) -> String {
         if weather.isRaining { return "cloud.rain" }
         return weather.temperatureC < OutfitEngine.jacketThresholdC ? "thermometer.low" : "sun.max"
     }
 
-    static func description(for weather: WeatherContext) -> String {
-        if weather.isRaining { return "Regen erwartet – Jacke eingeplant" }
-        return weather.temperatureC < OutfitEngine.jacketThresholdC ? "Kühl – Jacke eingeplant" : "Trocken und mild"
+    /// "9° · Regen", "5° · Kühl", "18° · Trocken"
+    static func headline(for weather: WeatherContext) -> String {
+        let degrees = "\(Int(weather.temperatureC.rounded()))°"
+        if weather.isRaining { return "\(degrees) · Regen" }
+        return "\(degrees) · " + (weather.temperatureC < OutfitEngine.jacketThresholdC ? "Kühl" : "Trocken")
+    }
+
+    static func hint(for weather: WeatherContext) -> String {
+        weather.isRaining || weather.temperatureC < OutfitEngine.jacketThresholdC ? "Jacke eingeplant" : "Leichte Schichten reichen"
     }
 
     /// "von 08:10 Uhr" or "von gestern, 18:00 Uhr"
@@ -113,40 +124,22 @@ extension WeatherError {
     }
 }
 
-private enum PreviewWeather {
-    static let rainy = WeatherSnapshot(
-        context: WeatherContext(temperatureC: 9, isRaining: true),
-        observedAt: .now.addingTimeInterval(-2 * 3600),
-        stationName: "Goerlitz"
-    )
-    static let mild = WeatherSnapshot(
-        context: WeatherContext(temperatureC: 18, isRaining: false),
-        observedAt: .now,
-        stationName: "Goerlitz"
-    )
-    static let all: [WeatherStatus] = [
-        .current(rainy),
-        .current(mild),
-        .stale(rainy, .offline),
-        .loading,
-        .unavailable(.locationDenied),
-        .off,
-    ]
+private struct WeatherCardGallery: View {
+    var body: some View {
+        VStack(spacing: VSpacing.sm) {
+            WeatherCard(status: .current(WeatherSnapshot(
+                context: WeatherContext(temperatureC: 9, isRaining: true), observedAt: .now, stationName: "Goerlitz"
+            )), placeName: "Görlitz")
+            WeatherCard(status: .current(WeatherSnapshot(
+                context: WeatherContext(temperatureC: 19, isRaining: false), observedAt: .now, stationName: "Goerlitz"
+            )))
+            WeatherCard(status: .loading)
+            WeatherCard(status: .unavailable(.locationDenied))
+        }
+        .padding(VSpacing.page)
+        .background(VColor.background)
+    }
 }
 
-#Preview("Light", traits: .sizeThatFitsLayout) {
-    VStack(spacing: VSpacing.m) {
-        ForEach(PreviewWeather.all, id: \.self) { WeatherCard(status: $0) }
-    }
-    .padding()
-    .background(VColor.background)
-}
-
-#Preview("Dark", traits: .sizeThatFitsLayout) {
-    VStack(spacing: VSpacing.m) {
-        ForEach(PreviewWeather.all, id: \.self) { WeatherCard(status: $0) }
-    }
-    .padding()
-    .background(VColor.background)
-    .preferredColorScheme(.dark)
-}
+#Preview("Light") { WeatherCardGallery() }
+#Preview("Dark") { WeatherCardGallery().preferredColorScheme(.dark) }

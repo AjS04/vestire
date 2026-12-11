@@ -54,6 +54,8 @@ final class ThumbnailCache {
 struct ItemImage<Placeholder: View>: View {
     let fileName: String
     var maxPixelSize = 512
+    /// Background behind cut-outs; `nil` for free arrangements such as the flat-lay.
+    var cutoutBackground: Color? = VColor.card
     @ViewBuilder let placeholder: () -> Placeholder
 
     @State private var image: UIImage?
@@ -65,11 +67,11 @@ struct ItemImage<Placeholder: View>: View {
         ZStack {
             if let image {
                 if isCutout {
-                    VColor.card
+                    if let cutoutBackground { cutoutBackground }
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFit()
-                        .padding(VSpacing.s)
+                        .padding(cutoutBackground == nil ? 0 : VSpacing.s)
                 } else {
                     VColor.card.overlay {
                         Image(uiImage: image)

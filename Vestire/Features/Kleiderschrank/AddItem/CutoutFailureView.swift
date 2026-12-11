@@ -6,73 +6,66 @@ import VestireCore
 struct CutoutFailureView: View {
     let model: AddItemModel
 
-    private struct Tip: Identifiable {
-        let id: String
-        let symbol: String
-        let text: LocalizedStringKey
-    }
-
-    private let tips = [
-        Tip(id: "Licht", symbol: "sun.max", text: "Fotografiere bei gleichmäßigem Tageslicht, ohne harte Schatten."),
-        Tip(id: "Hintergrund", symbol: "square.dashed", text: "Leg das Teil auf eine ruhige, einfarbige Fläche, die sich farblich abhebt."),
-        Tip(id: "Lage", symbol: "viewfinder", text: "Breite das Teil glatt aus und fotografiere es ganz, möglichst von oben.")
+    private let tips: [(symbol: String, text: String)] = [
+        ("sun.max", "Bei Tageslicht fotografieren"),
+        ("photo", "Ruhiger, einfarbiger Hintergrund"),
+        ("sparkles", "Teil flach und ganz zeigen"),
     ]
 
     var body: some View {
         ScrollView {
-            VStack(spacing: VSpacing.l) {
+            VStack(alignment: .leading, spacing: VSpacing.m) {
+                VStack(alignment: .leading, spacing: VSpacing.s) {
+                    Text("Das hat nicht geklappt.")
+                        .vFont(VFont.screenTitle)
+                        .foregroundStyle(VColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Der Hintergrund ließ sich nicht sauber vom Teil trennen. Du kannst es noch einmal versuchen oder das Foto so verwenden.")
+                        .vFont(VFont.body)
+                        .foregroundStyle(VColor.textSecondary)
+                }
+
                 if let original = model.original {
-                    Image(uiImage: original)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxHeight: 220)
+                    VColor.card
+                        .overlay { Image(uiImage: original).resizable().scaledToFill() }
+                        .frame(height: 220)
+                        .frame(maxWidth: .infinity)
                         .clipShape(RoundedRectangle(cornerRadius: VRadius.card, style: .continuous))
                         .accessibilityLabel("Dein Originalfoto")
                 }
 
-                VStack(spacing: VSpacing.s) {
-                    Text("Freistellen hat nicht geklappt")
-                        .vFont(VFont.sheetTitle)
-                        .foregroundStyle(VColor.textPrimary)
-                    Text("Das Teil hebt sich nicht klar genug vom Hintergrund ab. So klappt es beim nächsten Foto:")
-                        .vFont(VFont.body)
-                        .foregroundStyle(VColor.textSecondary)
-                }
-                .multilineTextAlignment(.center)
+                Text("So klappt es meistens")
+                    .vFont(VFont.cardTitle)
+                    .foregroundStyle(VColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
 
-                VStack(alignment: .leading, spacing: VSpacing.m) {
-                    ForEach(tips) { tip in
-                        HStack(alignment: .top, spacing: VSpacing.m) {
+                VListGroup(cornerRadius: VRadius.image) {
+                    ForEach(tips, id: \.symbol) { tip in
+                        HStack(spacing: VSpacing.sm) {
                             Image(systemName: tip.symbol)
-                                .vFont(VFont.bodyEmphasized)
+                                .font(.system(size: 18))
                                 .foregroundStyle(VColor.actionPrimary)
-                                .frame(width: 40, height: 40)
-                                .background(VColor.brandSubtle, in: Circle())
+                                .frame(width: 20)
                                 .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(LocalizedStringKey(tip.id))
-                                    .vFont(VFont.bodyEmphasized)
-                                    .foregroundStyle(VColor.textPrimary)
-                                Text(tip.text)
-                                    .vFont(VFont.callout)
-                                    .foregroundStyle(VColor.textSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
+                            Text(tip.text)
+                                .vFont(VFont.body)
+                                .foregroundStyle(VColor.textPrimary)
+                            Spacer(minLength: 0)
                         }
-                        .accessibilityElement(children: .combine)
+                        .padding(.vertical, VSpacing.sm)
+                        .padding(.horizontal, VSpacing.m)
+                        .frame(minHeight: VSize.rowHeight)
                     }
                 }
-                .padding(VSpacing.m)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(VColor.card, in: RoundedRectangle(cornerRadius: VRadius.card, style: .continuous))
-
-                VStack(spacing: VSpacing.s) {
-                    VButton("Erneut fotografieren") { model.retake() }
-                    VButton("Ohne Freistellen speichern", kind: .secondary) { model.continueWithoutCutout() }
-                        .accessibilityHint("Das Originalfoto verwenden und Details eingeben")
-                }
             }
-            .padding(VSpacing.m)
+            .padding(.horizontal, VSpacing.page)
+            .padding(.top, VSpacing.m)
+            .padding(.bottom, VSpacing.xl)
+        }
+        .vActionBar {
+            VButton("Erneut fotografieren") { model.retake() }
+            VButton("Ohne Freistellen speichern", kind: .secondary) { model.continueWithoutCutout() }
+                .accessibilityHint("Das Originalfoto verwenden und Angaben prüfen")
         }
         .onAppear {
             AccessibilityNotification.Announcement("Freistellen hat nicht geklappt").post()

@@ -16,87 +16,196 @@ struct KleiderschrankView: View {
     )
     private var items: [ClothingItem]
 
+    @Query private var wearLogs: [WearLog]
+
     @State private var filter = WardrobeFilter()
-    @State private var isAddSheetPresented = false
+    @State private var addStart: AddItemStart?
+    @FocusState private var isSearchFocused: Bool
 
     private var visibleItems: [ClothingItem] {
         items.filter(filter.matches)
     }
 
-    private let columns = [GridItem(.adaptive(minimum: 150), spacing: VSpacing.m)]
+    private let columns = [
+        GridItem(.flexible(), spacing: VSpacing.m, alignment: .top),
+        GridItem(.flexible(), spacing: VSpacing.m, alignment: .top),
+    ]
 
     var body: some View {
         NavigationStack {
-            Group {
-                if items.isEmpty {
-                    emptyWardrobe
-                } else {
-                    wardrobe
+            ScrollView {
+                VStack(alignment: .leading, spacing: VSpacing.m) {
+                    VPageHeader("Kleiderschrank", subtitle: subtitle) {
+                        HStack(spacing: VSpacing.s) {
+                            #if DEBUG
+                            debugMenu
+                            #endif
+                            VIconButton(.add, accessibilityLabel: "Teil hinzufügen") { addStart = .options }
+                        }
+                    }
+
+                    if items.isEmpty {
+                        emptyWardrobe
+                    } else {
+                        wardrobe
+                    }
                 }
+                .padding(.horizontal, VSpacing.page)
+                .padding(.top, VSpacing.m)
+                .padding(.bottom, VSpacing.xl)
+                .animation(.easeOut(duration: 0.2), value: filter)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .scrollDismissesKeyboard(.immediately)
             .background(VColor.background)
-            .navigationTitle("Kleiderschrank")
-            .toolbar { toolbarContent }
-            .sheet(isPresented: $isAddSheetPresented) {
-                AddItemFlowView()
+            .toolbar(.hidden, for: .navigationBar)
+            .sheet(item: $addStart) { start in
+                AddItemFlowView(start: start)
             }
         }
     }
 
-    // MARK: - States
+    private var subtitle: String {
+        if items.isEmpty { return "Noch keine Teile" }
+        if filter.isActive { return "\(visibleItems.count) von \(items.count) Teilen" }
+        return "\(WardrobeFilter.countLabel(items.count)) · viele Möglichkeiten"
+    }
 
-    /// K-06 · Flow-10a
+    // MARK: - Flow-10a · empty
+
     private var emptyWardrobe: some View {
-        VEmptyState(
-            systemImage: "hanger",
-            title: "Dein Schrank ist noch leer",
-            message: "Fotografiere dein erstes Teil. Ab 3 Teilen schlägt Vestire dir Outfits vor."
-        ) {
-            VButton("Erstes Teil hinzufügen") { isAddSheetPresented = true }
-            #if DEBUG
-            VButton("Beispieldaten laden", kind: .tertiary) { insertSamples() }
-            #endif
+        VStack(alignment: .leading, spacing: 14) {
+            emptyIllustration
+
+            VStack(alignment: .leading, spacing: VSpacing.s) {
+                Text("Hier beginnt dein Kleiderschrank")
+                    .vFont(VFont.sheetTitle)
+                    .foregroundStyle(VColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Fotografiere ein Teil. Vestire stellt es frei und erkennt Kategorie und Farbe – du prüfst nur noch.")
+                    .vFont(VFont.callout)
+                    .foregroundStyle(VColor.textSecondary)
+            }
+
+            VStack(spacing: 10) {
+                VButton("Erstes Teil hinzufügen") { addStart = .camera }
+                VButton("Aus Fotos wählen", kind: .secondary) { addStart = .library }
+                #if DEBUG
+                VButton("Beispieldaten laden", kind: .tertiary) { insertSamples() }
+                #endif
+            }
+
+            Label("Deine Fotos bleiben auf deinem iPhone.", systemImage: "lock")
+                .vFont(VFont.footnote)
+                .foregroundStyle(VColor.textSecondary)
+
+            HStack(spacing: VSpacing.sm) {
+                Image(systemName: "sun.max")
+                    .font(.system(size: 18))
+                    .foregroundStyle(VColor.actionPrimary)
+                    .frame(width: 36, height: 36)
+                    .background(VColor.warm, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("So wird dein Foto richtig gut")
+                        .vFont(VFont.chip.weight(.semibold))
+                        .foregroundStyle(VColor.textPrimary)
+                    Text("Teil flach hinlegen, ruhiger Untergrund, Tageslicht.")
+                        .vFont(VFont.footnote)
+                        .foregroundStyle(VColor.textSecondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+            .background(VColor.card, in: RoundedRectangle(cornerRadius: VRadius.image, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: VRadius.image, style: .continuous).strokeBorder(VColor.border, lineWidth: 1)
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 
-    /// K-05 · Flow-10 and 10b
-    private var wardrobe: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: VSpacing.m) {
-                categoryChips
-
-                Text(resultLine)
-                    .vFont(VFont.footnote)
-                    .foregroundStyle(VColor.textSecondary)
-                    .padding(.horizontal, VSpacing.m)
-                    .contentTransition(.numericText())
-
-                if visibleItems.isEmpty {
-                    VEmptyState(
-                        systemImage: "magnifyingglass",
-                        title: "Keine Teile gefunden",
-                        message: "Probiere einen anderen Suchbegriff oder setze die Filter zurück."
-                    ) {
-                        VButton("Filter zurücksetzen", kind: .secondary) {
-                            withAnimation { filter.reset() }
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, VSpacing.l)
-                } else {
-                    LazyVGrid(columns: columns, spacing: VSpacing.m) {
-                        ForEach(visibleItems) { item in
-                            ClothingTile(item: item)
-                        }
-                    }
-                    .padding(.horizontal, VSpacing.m)
+    /// Empty clothes rail drawn with shapes and SF Symbols (no image assets).
+    private var emptyIllustration: some View {
+        ZStack(alignment: .top) {
+            Capsule()
+                .fill(VColor.accentLine)
+                .frame(width: 180, height: 4)
+                .padding(.top, 28)
+            HStack(spacing: 28) {
+                ForEach(0..<3, id: \.self) { _ in
+                    Image(systemName: "hanger")
+                        .font(.system(size: 36, weight: .ultraLight))
+                        .foregroundStyle(VColor.textSecondary)
                 }
             }
-            .padding(.bottom, VSpacing.l)
-            .animation(.easeOut(duration: 0.2), value: filter)
+            .padding(.top, 20)
         }
-        .searchable(text: $filter.searchText, prompt: "Teile suchen")
+        .frame(width: 220, height: 136)
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: - Flow-10 / 10b
+
+    @ViewBuilder
+    private var wardrobe: some View {
+        searchField
+        categoryChips
+        filterChips
+
+        if visibleItems.isEmpty {
+            noResults
+        } else {
+            Text(filter.isActive ? "Ergebnisse" : "Zuletzt hinzugefügt")
+                .vFont(VFont.sectionHeader)
+                .foregroundStyle(VColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+
+            let counts = WearTracker.wearCounts(wearLogs.map(\.record))
+            LazyVGrid(columns: columns, spacing: VSpacing.m) {
+                ForEach(visibleItems) { item in
+                    ClothingTile(item: item, wearCount: counts[item.id] ?? 0)
+                }
+            }
+        }
+    }
+
+    /// Custom search field (Figma: 48 high, r12, `surface/card`), not `.searchable`.
+    private var searchField: some View {
+        HStack(spacing: VSpacing.sm) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 18))
+                .foregroundStyle(VColor.textSecondary)
+                .accessibilityHidden(true)
+            TextField("Deine Kleidung suchen", text: $filter.searchText)
+                .vFont(VFont.body)
+                .foregroundStyle(VColor.textPrimary)
+                .focused($isSearchFocused)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+                .accessibilityLabel("Teile suchen")
+            if !filter.searchText.isEmpty {
+                Button {
+                    filter.searchText = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(VColor.textSecondary)
+                        .frame(width: VSize.minTouchTarget, height: VSize.minTouchTarget)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Suche löschen")
+            }
+        }
+        .padding(.leading, VSpacing.m)
+        .padding(.trailing, filter.searchText.isEmpty ? VSpacing.m : 0)
+        .frame(height: VSize.buttonHeight)
+        .background(VColor.card, in: RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: VRadius.input, style: .continuous)
+                .strokeBorder(isSearchFocused ? VColor.actionPrimary : .clear, lineWidth: 1)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { isSearchFocused = true }
     }
 
     private var categoryChips: some View {
@@ -113,77 +222,84 @@ struct KleiderschrankView: View {
                     }
                 }
             }
-            .padding(.horizontal, VSpacing.m)
+            .padding(.horizontal, VSpacing.page)
         }
         .scrollIndicators(.hidden)
+        .padding(.horizontal, -VSpacing.page)
     }
 
-    private var resultLine: String {
-        let count = WardrobeFilter.countLabel(visibleItems.count)
-        guard filter.isActive else { return count }
-        return "\(count) von \(items.count)"
+    private var filterChips: some View {
+        HStack(spacing: VSpacing.s) {
+            FilterChip("Farbe", value: filter.colorFamily?.label, onClear: { filter.colorFamily = nil }) {
+                Picker("Farbe", selection: $filter.colorFamily) {
+                    Text("Alle Farben").tag(ColorFamily?.none)
+                    ForEach(ColorFamily.allCases) { family in
+                        Text(family.label).tag(Optional(family))
+                    }
+                }
+            }
+            FilterChip("Saison", value: filter.season?.label, onClear: { filter.season = nil }) {
+                Picker("Saison", selection: $filter.season) {
+                    Text("Alle Saisons").tag(Season?.none)
+                    ForEach(Season.allCases, id: \.self) { season in
+                        Text(season.label).tag(Optional(season))
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
     }
 
-    // MARK: - Toolbar
-
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        if !items.isEmpty {
-            ToolbarItem(placement: .topBarLeading) {
-                filterMenu
+    private var noResults: some View {
+        VStack(spacing: VSpacing.m) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 28))
+                .foregroundStyle(VColor.actionPrimary)
+                .frame(width: 64, height: 64)
+                .background(VColor.brandSubtle, in: Circle())
+                .accessibilityHidden(true)
+            VStack(spacing: VSpacing.s) {
+                Text("Keine Teile gefunden.")
+                    .vFont(VFont.cardTitle)
+                    .foregroundStyle(VColor.textPrimary)
+                Text(noResultsHint)
+                    .vFont(VFont.body)
+                    .foregroundStyle(VColor.textSecondary)
+            }
+            .multilineTextAlignment(.center)
+            VButton("Filter zurücksetzen", kind: .secondary) {
+                withAnimation { filter.reset() }
             }
         }
-        ToolbarItem(placement: .topBarTrailing) {
-            Button("Teil hinzufügen", systemImage: "plus") {
-                isAddSheetPresented = true
-            }
-        }
-        #if DEBUG
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu("Entwicklung", systemImage: "hammer") {
-                Button("Beispieldaten einfügen", systemImage: "tray.and.arrow.down") { insertSamples() }
-                Button("Alle Teile löschen", systemImage: "trash", role: .destructive) { deleteAll() }
-            }
-        }
-        #endif
+        .frame(maxWidth: .infinity)
+        .padding(.top, VSpacing.l)
     }
 
-    private var filterMenu: some View {
-        Menu {
-            Picker("Farbe", selection: $filter.colorFamily) {
-                Text("Alle Farben").tag(ColorFamily?.none)
-                ForEach(ColorFamily.allCases) { family in
-                    Text(family.label).tag(Optional(family))
-                }
-            }
-            .pickerStyle(.menu)
-
-            Picker("Saison", selection: $filter.season) {
-                Text("Alle Saisons").tag(Season?.none)
-                ForEach(Season.allCases, id: \.self) { season in
-                    Text(season.label).tag(Optional(season))
-                }
-            }
-            .pickerStyle(.menu)
-
-            if filter.hasMenuFilters {
-                Divider()
-                Button("Filter zurücksetzen", systemImage: "xmark.circle") {
-                    filter.colorFamily = nil
-                    filter.season = nil
-                }
-            }
-        } label: {
-            Label(
-                "Filter",
-                systemImage: filter.hasMenuFilters
-                    ? "line.3.horizontal.decrease.circle.fill"
-                    : "line.3.horizontal.decrease.circle"
-            )
+    /// "Für „Gelb“ in Oberteile gibt es nichts. Probier eine andere Farbe."
+    private var noResultsHint: String {
+        let query = filter.searchText.trimmingCharacters(in: .whitespaces)
+        let terms = [query.isEmpty ? nil : query, filter.colorFamily?.label, filter.season?.label].compactMap { $0 }
+        let tip = filter.colorFamily != nil ? "Probier eine andere Farbe."
+            : !query.isEmpty ? "Probier einen anderen Suchbegriff."
+            : "Probier einen anderen Filter."
+        switch (terms.isEmpty, filter.category) {
+        case (false, let category?): return "Für „\(terms.joined(separator: ", "))“ in \(category.pluralLabel) gibt es nichts. \(tip)"
+        case (false, nil): return "Für „\(terms.joined(separator: ", "))“ gibt es nichts. \(tip)"
+        case (true, let category?): return "In \(category.pluralLabel) gibt es noch nichts. \(tip)"
+        case (true, nil): return tip
         }
     }
 
     // MARK: - Debug helpers
+
+    #if DEBUG
+    private var debugMenu: some View {
+        VIconMenu(.symbol("hammer"), accessibilityLabel: "Entwicklung") {
+            Button("Beispieldaten einfügen", systemImage: "tray.and.arrow.down") { insertSamples() }
+            Button("Alle Teile löschen", systemImage: "trash", role: .destructive) { deleteAll() }
+        }
+    }
+    #endif
 
     private func insertSamples() {
         withAnimation {

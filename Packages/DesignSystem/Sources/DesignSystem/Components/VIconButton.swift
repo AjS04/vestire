@@ -49,6 +49,34 @@ public struct VIconButton: View {
     }
 }
 
+/// Same look as `VIconButton`, but opens a menu (e.g. "…" on Heute).
+public struct VIconMenu<Content: View>: View {
+    private let icon: VIconButton.Icon
+    private let label: String
+    private let content: Content
+
+    public init(_ icon: VIconButton.Icon = .more, accessibilityLabel: String? = nil, @ViewBuilder content: () -> Content) {
+        self.icon = icon
+        self.label = accessibilityLabel ?? icon.defaultLabel
+        self.content = content()
+    }
+
+    public var body: some View {
+        Menu {
+            content
+        } label: {
+            Image(systemName: icon.systemName)
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(VColor.textPrimary)
+                .frame(width: VSize.buttonHeight, height: VSize.buttonHeight)
+                .background(VColor.card, in: Circle())
+                .overlay { Circle().strokeBorder(VColor.border, lineWidth: 1) }
+                .contentShape(Circle())
+        }
+        .accessibilityLabel(label)
+    }
+}
+
 struct VIconButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -67,6 +95,7 @@ private struct VIconButtonGallery: View {
             VIconButton(.more) {}
             VIconButton(.favorite(isOn: false)) {}
             VIconButton(.favorite(isOn: true)) {}
+            VIconMenu { Button("Eintrag") {} }
         }
         .padding(VSpacing.page)
         .background(VColor.background)
