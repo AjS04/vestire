@@ -3,7 +3,8 @@ import DesignSystem
 import VestireCore
 
 /// One grid tile in the Kleiderschrank (Flow-10).
-/// Until photos exist (K-01), the tile shows the garment colour with a category symbol.
+/// Shows the stored photo (cut-outs on `VColor.card`); items without a photo
+/// fall back to the garment colour with a category symbol.
 struct ClothingTile: View {
     let item: ClothingItem
 
@@ -11,20 +12,32 @@ struct ClothingTile: View {
         RGBColor(hex: item.colorHex) ?? RGBColor(red: 0.89, green: 0.92, blue: 0.96)
     }
 
+    /// Fallback while there is no photo (or it is still loading).
+    private var swatch: some View {
+        garmentColor.swiftUIColor
+            .overlay {
+                Image(systemName: item.category.symbolName)
+                    .font(.largeTitle.weight(.light))
+                    .foregroundStyle(garmentColor.prefersDarkForeground ? Color.black.opacity(0.55) : Color.white.opacity(0.85))
+            }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: VSpacing.s) {
-            RoundedRectangle(cornerRadius: VRadius.input, style: .continuous)
-                .fill(garmentColor.swiftUIColor)
+            Color.clear
+                .aspectRatio(1, contentMode: .fit)
+                .overlay {
+                    if let fileName = item.imageFileName {
+                        ItemImage(fileName: fileName) { swatch }
+                    } else {
+                        swatch
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: VRadius.input, style: .continuous)
                         .strokeBorder(VColor.border, lineWidth: 1)
                 }
-                .overlay {
-                    Image(systemName: item.category.symbolName)
-                        .font(.largeTitle.weight(.light))
-                        .foregroundStyle(garmentColor.prefersDarkForeground ? Color.black.opacity(0.55) : Color.white.opacity(0.85))
-                }
-                .aspectRatio(1, contentMode: .fit)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name)

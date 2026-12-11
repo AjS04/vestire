@@ -35,3 +35,35 @@ struct ImageStoreTests {
         }
     }
 }
+
+@Suite("ImageStore · delete items")
+struct ImageStoreDeleteTests {
+    @Test("Deleting several names removes only those files and ignores missing ones")
+    func deleteMany() async throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appending(path: "ImageStoreTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+        let store = try ImageStore(directory: dir)
+        let a = try await store.save(Data([0x01]))
+        let b = try await store.save(Data([0x02]), fileExtension: "jpg")
+        let keep = try await store.save(Data([0x03]))
+        try await store.delete([a, b, "missing.png"])
+        #expect(try await store.count() == 1)
+        #expect(try await store.load(keep) == Data([0x03]))
+    }
+}
+
+@Suite("ImageStore · paths with spaces")
+struct ImageStoreSpaceTests {
+    /// The real store lives in "Application Support" — a folder name with a space.
+    @Test("Load, delete and count work when the folder name contains a space")
+    func spaceInPath() async throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appending(path: "Image Store \(UUID().uuidString)/Application Support", directoryHint: .isDirectory)
+        let store = try ImageStore(directory: dir)
+        let name = try await store.save(Data([0x07]))
+        #expect(try await store.load(name) == Data([0x07]))
+        #expect(try await store.count() == 1)
+        try await store.delete(name)
+        #expect(try await store.count() == 0)
+    }
+}
