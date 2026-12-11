@@ -19,16 +19,35 @@ struct WornView: View {
     private var countPossessive: String { items.count == 1 ? "deines Teils" : "deiner \(items.count) Teile" }
 
     var body: some View {
+        NavigationStack {
+            content
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Zurück zu Heute", systemImage: "chevron.left", action: onDone)
+                            .tint(VColor.textPrimary)
+                    }
+                    ToolbarItem(placement: .principal) {
+                        Text("Angezogen")
+                            .vFont(VFont.footnote.limited(to: 20))
+                            .foregroundStyle(VColor.textSecondary)
+                    }
+                }
+        }
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: VSpacing.m) {
                 Image(systemName: "checkmark")
                     .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(VColor.actionPrimary)
+                    .foregroundStyle(VColor.textPrimary)
                     .frame(width: 40, height: 40)
                     .background(VColor.brandSubtle, in: Circle())
+                    .frame(maxWidth: .infinity)
                     .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: VSpacing.s) {
+                VStack(alignment: .leading, spacing: VSpacing.m) {
                     Text("Gut angezogen.")
                         .vFont(VFont.screenTitle)
                         .foregroundStyle(VColor.textPrimary)
@@ -51,7 +70,7 @@ struct WornView: View {
                         HStack(spacing: VSpacing.s) {
                             Image(systemName: "clock.arrow.circlepath")
                                 .font(.system(size: 16))
-                                .foregroundStyle(VColor.actionPrimary)
+                                .foregroundStyle(VColor.textPrimary)
                                 .accessibilityHidden(true)
                             Text("Trageverlauf \(countPossessive) aktualisiert.")
                                 .vFont(VFont.footnote)
@@ -62,7 +81,7 @@ struct WornView: View {
                 .accessibilityElement(children: .combine)
             }
             .padding(.horizontal, VSpacing.page)
-            .padding(.top, VSpacing.l)
+            .padding(.top, VSpacing.m)
             .padding(.bottom, VSpacing.xl)
         }
         .background(VColor.background)

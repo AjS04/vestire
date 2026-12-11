@@ -34,7 +34,7 @@ public struct FilterChip<Options: View>: View {
                 .foregroundStyle(VColor.textPrimary)
                 .padding(.leading, VSpacing.m)
                 .padding(.trailing, value == nil ? VSpacing.m : VSpacing.xs)
-                .frame(height: VSize.buttonHeight)
+                .frame(minHeight: VSize.buttonHeight)
                 .contentShape(Rectangle())
             }
             .accessibilityLabel(value.map { "\(title): \($0)" } ?? title)

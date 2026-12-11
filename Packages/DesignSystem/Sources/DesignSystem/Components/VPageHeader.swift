@@ -1,12 +1,14 @@
 import SwiftUI
 
 /// Page header inside the scroll content (decision D3).
-/// - `.wordmark`: "vestire" (25 SB) with a context line (13 R, e.g. the date) — Heute.
+/// - `.wordmark`: one row with "vestire" (25 SB), a centred context line (13 R, e.g. the date)
+///   and an optional "…" — top of Heute and Kleiderschrank.
 /// - `.title`: page title (32 SB) with a subtitle (14 R) — Kleiderschrank, Entdecken, Profil.
 /// Hide the system title with `.toolbar(.hidden, for: .navigationBar)` or an inline empty title.
 public struct VPageHeader<Trailing: View>: View {
     public enum Style: Sendable { case wordmark, title }
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let title: String
     private let subtitle: String?
     private let style: Style
@@ -20,21 +22,71 @@ public struct VPageHeader<Trailing: View>: View {
     }
 
     public var body: some View {
-        HStack(alignment: .center, spacing: VSpacing.s) {
-            VStack(alignment: .leading, spacing: style == .wordmark ? 2 : VSpacing.xs) {
+        switch style {
+        case .wordmark: wordmark
+        case .title: pageTitle
+        }
+    }
+
+    /// At accessibility sizes the context line moves below the wordmark.
+    private var wordmark: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: VSpacing.s) {
                 Text(title)
-                    .vFont(style == .wordmark ? VFont.wordmark : VFont.pageTitle)
+                    .vFont(VFont.wordmark)
                     .foregroundStyle(VColor.textPrimary)
+                    .fixedSize()
                     .accessibilityAddTraits(.isHeader)
-                if let subtitle {
-                    Text(style == .wordmark ? subtitle.uppercased() : subtitle)
-                        .vFont(style == .wordmark ? VFont.footnote : VFont.subheadline)
-                        .foregroundStyle(VColor.textSecondary)
-                        .accessibilityLabel(subtitle)
+                if dynamicTypeSize.isAccessibilitySize {
+                    Spacer(minLength: 0)
+                } else {
+                    contextLine
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
                 }
+                trailing
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            trailing
+            .frame(minHeight: VSize.buttonHeight)
+            if dynamicTypeSize.isAccessibilitySize { contextLine }
+        }
+    }
+
+    @ViewBuilder
+    private var contextLine: some View {
+        if let subtitle {
+            Text(subtitle)
+                .vFont(VFont.footnote)
+                .foregroundStyle(VColor.textSecondary)
+                // Heute passes the date in capitals; VoiceOver should not spell it.
+                .accessibilityLabel(subtitle.capitalized)
+        }
+    }
+
+    /// At accessibility sizes the subtitle gets the full width below the title row.
+    private var pageTitle: some View {
+        VStack(alignment: .leading, spacing: VSpacing.s) {
+            HStack(alignment: .center, spacing: VSpacing.s) {
+                VStack(alignment: .leading, spacing: VSpacing.s) {
+                    Text(title)
+                        .vFont(VFont.pageTitle)
+                        .foregroundStyle(VColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    if !dynamicTypeSize.isAccessibilitySize { subtitleLine }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                trailing
+            }
+            if dynamicTypeSize.isAccessibilitySize { subtitleLine }
+        }
+    }
+
+    @ViewBuilder
+    private var subtitleLine: some View {
+        if let subtitle {
+            Text(subtitle)
+                .vFont(VFont.subheadline)
+                .foregroundStyle(VColor.textSecondary)
         }
     }
 }
@@ -48,11 +100,11 @@ extension VPageHeader where Trailing == EmptyView {
 private struct VPageHeaderGallery: View {
     var body: some View {
         VStack(alignment: .leading, spacing: VSpacing.l) {
-            VPageHeader("vestire", subtitle: "Montag, 2. November", style: .wordmark) {
-                VIconButton(.more) {}
+            VPageHeader("vestire", subtitle: "MONTAG, 2. NOVEMBER", style: .wordmark) {
+                VIconMenu(.more) { Button("Eintrag") {} }
             }
             VPageHeader("Kleiderschrank", subtitle: "48 Teile · viele Möglichkeiten") {
-                VIconButton(.add, accessibilityLabel: "Teil hinzufügen") {}
+                VIconButton(.add, accessibilityLabel: "Teil hinzufügen", isProminent: true) {}
             }
             VPageHeader("Profil")
         }

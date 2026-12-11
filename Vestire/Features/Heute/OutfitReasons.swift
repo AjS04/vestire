@@ -10,7 +10,7 @@ enum OutfitReasons {
         let hasJacket = suggestion.items.contains { $0.category == .jacke }
 
         if let weather = request.weather {
-            let temperature = weather.temperatureLabel
+            let temperature = "\(Int(weather.temperatureC.rounded()))°"
             let explanation: String
             if weather.isRaining {
                 explanation = hasJacket
@@ -86,7 +86,7 @@ struct AllReasonsSheet: View {
                             .vFont(VFont.body)
                             .foregroundStyle(VColor.textPrimary)
                     } else {
-                        VListGroup {
+                        VListGroup(bordered: true) {
                             ForEach(reasons) { reason in
                                 HStack(alignment: .top, spacing: VSpacing.sm) {
                                     Image(systemName: reason.systemImage)
@@ -96,7 +96,7 @@ struct AllReasonsSheet: View {
                                         .accessibilityHidden(true)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(reason.title)
-                                            .vFont(VFont.button)
+                                            .vFont(VFont.rowTitle)
                                             .foregroundStyle(VColor.textPrimary)
                                         Text(reason.explanation)
                                             .vFont(VFont.subheadline)
@@ -146,8 +146,8 @@ struct AllReasonsSheet: View {
 
 extension OutfitReason {
     static let previewList = [
-        OutfitReason(id: "wetter", title: "9 °C · Regen", systemImage: "cloud.rain",
-                     explanation: "Bei 9 °C soll es regnen – die Jacke hält dich trocken."),
+        OutfitReason(id: "wetter", title: "9° · Regen", systemImage: "cloud.rain",
+                     explanation: "Bei 9° soll es regnen – die Jacke hält dich trocken."),
         OutfitReason(id: "saison", title: "Passt zum Winter", systemImage: "leaf",
                      explanation: "Alle Teile hast du für den Winter markiert."),
     ]

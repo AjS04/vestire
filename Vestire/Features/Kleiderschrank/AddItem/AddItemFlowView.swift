@@ -16,6 +16,9 @@ struct AddItemFlowView: View {
     @State private var model: AddItemModel
     @State private var librarySelection: PhotosPickerItem?
     @State private var didStart = false
+    /// Text of the options sheet grows with Dynamic Type; 1 at the default size.
+    @ScaledMetric(relativeTo: .callout) private var textScale: CGFloat = 1
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let start: AddItemStart
     @Environment(\.dismiss) private var dismiss
 
@@ -52,28 +55,32 @@ struct AddItemFlowView: View {
             .background(showsOptions ? VColor.card : VColor.background)
             .animation(.easeInOut(duration: 0.25), value: model.phase)
             .toolbar {
-                if !showsOptions && model.phase != .saved {
+                if !showsOptions {
                     ToolbarItem(placement: .principal) {
                         Text(navigationTitle)
-                            .vFont(VFont.footnote)
+                            .vFont(VFont.footnote.limited(to: 20))
                             .foregroundStyle(VColor.textSecondary)
                     }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("Abbrechen", systemImage: "xmark") {
-                            model.cancelProcessing()
-                            dismiss()
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Zurück", systemImage: "chevron.left", action: goBack)
+                            .tint(VColor.textPrimary)
+                    }
+                    if model.phase != .saved {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("Abbrechen", systemImage: "xmark", action: close)
+                                .tint(VColor.textPrimary)
+                                .accessibilityLabel("Teil hinzufügen abbrechen")
                         }
-                        .accessibilityLabel("Teil hinzufügen abbrechen")
                     }
                 }
             }
-            .toolbar(showsOptions || model.phase == .saved ? .hidden : .visible, for: .navigationBar)
+            .toolbar(showsOptions ? .hidden : .visible, for: .navigationBar)
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: $model.showsDetails) {
-                AddItemDetailsView(model: model)
+                AddItemDetailsView(model: model, onClose: close)
             }
         }
-        .presentationDetents(showsOptions ? [.height(430)] : [.large])
+        .presentationDetents(showsOptions && !dynamicTypeSize.isAccessibilitySize ? [.height(optionsHeight)] : [.large])
         .presentationDragIndicator(showsOptions ? .visible : .hidden)
         .presentationBackground(showsOptions ? VColor.card : VColor.background)
         .presentationCornerRadius(VRadius.sheet)
@@ -103,11 +110,32 @@ struct AddItemFlowView: View {
         }
     }
 
+    /// Height that hugs the options (Flow-12): paddings, gaps and 24 pt padding per row plus the text lines.
+    /// Calculated, not measured: changing the detent while the sheet opens makes it jump to full height.
+    private var optionsHeight: CGFloat {
+        #if DEBUG
+        let rows: CGFloat = model.isCameraAvailable ? 4 : 3
+        #else
+        let rows: CGFloat = model.isCameraAvailable ? 3 : 2
+        #endif
+        return 60 + 25 * rows + (72 + 40 * rows) * textScale
+    }
+
+    /// Back to the options; after saving the item is done, so back leads to the Kleiderschrank.
+    private func goBack() {
+        if model.phase == .saved { dismiss() } else { model.cancelProcessing() }
+    }
+
+    private func close() {
+        model.cancelProcessing()
+        dismiss()
+    }
+
     private var navigationTitle: String {
         switch model.phase {
-        case .processing, .result: "Freistellen"
-        case .failure: "Freistellen"
-        case .source, .saved: "Angaben"
+        case .processing, .result, .failure: "Freistellen"
+        case .source: "Angaben"
+        case .saved: "Gespeichert"
         }
     }
 }
@@ -119,6 +147,13 @@ struct AddItemOptionsView: View {
     let onClose: () -> Void
 
     var body: some View {
+        ScrollView {
+            content
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: VSpacing.xs) {
@@ -142,7 +177,7 @@ struct AddItemOptionsView: View {
                 .accessibilityLabel("Schließen")
             }
 
-            VListGroup {
+            VListGroup(bordered: true) {
                 if model.isCameraAvailable {
                     option("camera", "Foto aufnehmen", "Ein Teil, direkt mit der Kamera") { model.takePhoto() }
                 }
@@ -156,8 +191,7 @@ struct AddItemOptionsView: View {
             Label("Vestire liest nur die Fotos, die du auswählst.", systemImage: "lock")
                 .vFont(VFont.footnote)
                 .foregroundStyle(VColor.textSecondary)
-
-            Spacer(minLength: 0)
+                .frame(maxWidth: .infinity)
         }
         .padding(.top, VSpacing.l)
         .padding(.horizontal, 20)
@@ -169,13 +203,13 @@ struct AddItemOptionsView: View {
             HStack(spacing: 14) {
                 Image(systemName: icon)
                     .font(.system(size: 18))
-                    .foregroundStyle(VColor.actionPrimary)
+                    .foregroundStyle(VColor.textSecondary)
                     .frame(width: 40, height: 40)
                     .background(VColor.background, in: RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .vFont(VFont.button)
+                        .vFont(VFont.rowTitle)
                         .foregroundStyle(VColor.textPrimary)
                     Text(subtitle)
                         .vFont(VFont.footnote)

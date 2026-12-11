@@ -46,21 +46,23 @@ struct HeuteView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: VSpacing.m) {
-                    VPageHeader("vestire", subtitle: Self.dateLabel(.now), style: .wordmark) {
+                    VPageHeader("vestire", subtitle: Self.dateLabel(.now).uppercased(), style: .wordmark) {
                         moreMenu(mode)
                     }
 
-                    Text(Greeting.text(for: .now))
-                        .vFont(VFont.screenTitle)
-                        .foregroundStyle(VColor.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
+                    // Erststart (Flow-07b) has neither: the checklist should fit without scrolling.
+                    if !mode.isStarter {
+                        Text(Greeting.text(for: .now))
+                            .vFont(VFont.screenTitle)
+                            .foregroundStyle(VColor.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
 
-                    WeatherCard(status: weather.displayStatus, placeName: placeName)
+                        WeatherCard(status: weather.displayStatus, placeName: placeName)
+                    }
 
                     content(mode)
                 }
                 .padding(.horizontal, VSpacing.page)
-                .padding(.top, VSpacing.m)
                 .padding(.bottom, VSpacing.xl)
                 .animation(.easeOut(duration: 0.25), value: modeID(mode))
             }
@@ -301,6 +303,11 @@ struct HeuteView: View {
 }
 
 private extension HeuteView.Mode {
+    var isStarter: Bool {
+        if case .starter = self { return true }
+        return false
+    }
+
     var suggestion: OutfitSuggestion? {
         switch self {
         case .worn(_, _, let suggestion), .suggestion(let suggestion, _): suggestion

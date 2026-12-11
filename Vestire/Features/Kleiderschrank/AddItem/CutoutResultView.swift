@@ -9,7 +9,7 @@ struct CutoutResultView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: VSpacing.m) {
-                VStack(alignment: .leading, spacing: VSpacing.s) {
+                VStack(alignment: .leading, spacing: VSpacing.sm) {
                     Text("Nur dein Lieblingsstück.")
                         .vFont(VFont.screenTitle)
                         .foregroundStyle(VColor.textPrimary)
@@ -52,14 +52,14 @@ struct CutoutResultView: View {
     }
 
     private func panel<Content: View>(caption: String, isResult: Bool, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: VSpacing.s) {
+        VStack(spacing: VSpacing.s) {
             VColor.card
                 .overlay { content() }
                 .frame(maxWidth: .infinity)
                 .aspectRatio(169.0 / 176.0, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: VRadius.card, style: .continuous))
             Text(caption)
-                .vFont(isResult ? VFont.footnote.weight(.semibold) : VFont.footnote)
+                .vFont(VFont.footnote.weight(isResult ? .semibold : .regular).limited(to: 22))
                 .foregroundStyle(isResult ? VColor.textPrimary : VColor.textSecondary)
         }
         .accessibilityElement(children: .ignore)
@@ -68,14 +68,14 @@ struct CutoutResultView: View {
     /// "Automatisch erkannt": category · colour once the analysis is done.
     @ViewBuilder
     private var recognisedCard: some View {
-        let parts = [model.suggestion.category?.label, model.suggestion.colorHex.flatMap { ColorFamily(hex: $0)?.label }]
+        let parts = [model.suggestion.category?.pluralLabel, model.suggestion.colorHex.flatMap { ColorFamily(hex: $0)?.label }]
             .compactMap { $0 }
         if model.isAnalyzing || !parts.isEmpty {
             VStack(alignment: .leading, spacing: VSpacing.s) {
                 HStack(spacing: VSpacing.s) {
-                    Image(systemName: "checkmark.circle.fill")
+                    Image(systemName: "checkmark.circle")
                         .font(.system(size: 20))
-                        .foregroundStyle(VColor.actionPrimary)
+                        .foregroundStyle(VColor.textPrimary)
                         .accessibilityHidden(true)
                     Text(model.isAnalyzing && parts.isEmpty ? "Wird erkannt …" : "Automatisch erkannt")
                         .vFont(VFont.bodyEmphasized)
@@ -88,7 +88,7 @@ struct CutoutResultView: View {
                 }
                 Text("Du kannst die Angaben im nächsten Schritt ändern.")
                     .vFont(VFont.footnote)
-                    .foregroundStyle(VColor.textSecondary)
+                    .foregroundStyle(VColor.textPrimary)
             }
             .padding(VSpacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)

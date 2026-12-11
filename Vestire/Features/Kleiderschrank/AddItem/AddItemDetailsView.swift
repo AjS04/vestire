@@ -8,6 +8,8 @@ import VestireCore
 /// Name and category are required; brand and size are optional. No price field on purpose.
 struct AddItemDetailsView: View {
     @Bindable var model: AddItemModel
+    /// Closes the whole add flow (the x of the pushed form).
+    var onClose: () -> Void = {}
 
     @Environment(\.modelContext) private var modelContext
     @State private var picker: DetailPicker?
@@ -31,7 +33,7 @@ struct AddItemDetailsView: View {
                 )
 
                 VListGroup(cornerRadius: VRadius.image) {
-                    VListRow("Kategorie", value: model.category?.label ?? "Auswählen") { picker = .category }
+                    VListRow("Kategorie", value: model.category?.pluralLabel ?? "Auswählen") { picker = .category }
                     VListRow("Hauptfarbe", value: ColorFamily(hex: model.colorHex)?.label ?? "Auswählen") { picker = .color }
                     VListRow("Marke", value: model.brand.isEmpty ? "Optional" : model.brand) { picker = .brand }
                     VListRow("Größe", value: model.size.isEmpty ? "Optional" : model.size) { picker = .size }
@@ -60,8 +62,13 @@ struct AddItemDetailsView: View {
             if !model.isManual {
                 ToolbarItem(placement: .principal) {
                     Text("Angaben")
-                        .vFont(VFont.footnote)
+                        .vFont(VFont.footnote.limited(to: 20))
                         .foregroundStyle(VColor.textSecondary)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Abbrechen", systemImage: "xmark", action: onClose)
+                        .tint(VColor.textPrimary)
+                        .accessibilityLabel("Teil hinzufügen abbrechen")
                 }
             }
         }
@@ -82,13 +89,13 @@ struct AddItemDetailsView: View {
     private var seasonLabel: String {
         if model.seasons.count == Season.allCases.count { return "Ganzjährig" }
         if model.seasons.isEmpty { return "Keine" }
-        return Season.allCases.filter(model.seasons.contains).map(\.label).joined(separator: ", ")
+        return Season.allCases.filter(model.seasons.contains).map(\.label).joined(separator: " / ")
     }
 
     // MARK: - Identity row
 
     private var identity: some View {
-        HStack(alignment: .center, spacing: VSpacing.m) {
+        VAdaptiveStack(spacing: VSpacing.m) {
             thumbnail
                 .frame(width: 96, height: 104)
                 .clipShape(RoundedRectangle(cornerRadius: VRadius.image, style: .continuous))
@@ -97,7 +104,6 @@ struct AddItemDetailsView: View {
                 Text(model.name.isEmpty ? "Neues Teil" : model.name)
                     .vFont(VFont.cardTitle)
                     .foregroundStyle(VColor.textPrimary)
-                    .lineLimit(2)
                 if model.isAnalyzing {
                     HStack(spacing: VSpacing.xs) {
                         ProgressView().controlSize(.small)
@@ -107,14 +113,14 @@ struct AddItemDetailsView: View {
                     }
                 } else if model.hasSuggestion {
                     Text("Automatisch erkannt")
-                        .vFont(VFont.captionEmphasized)
+                        .vFont(VFont.captionEmphasized.limited(to: 28))
                         .foregroundStyle(VColor.textPrimary)
                         .padding(.vertical, VSpacing.s)
                         .padding(.horizontal, VSpacing.sm)
                         .background(VColor.brandSubtle, in: Capsule())
                 }
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
         .animation(.easeOut(duration: 0.2), value: model.isAnalyzing)
@@ -133,7 +139,7 @@ struct AddItemDetailsView: View {
             .accessibilityLabel(model.savesOriginal ? "Originalfoto" : "Freigestelltes Teil")
         } else {
             // Manual item: garment colour + category symbol, like the wardrobe tile.
-            GarmentSwatch(colorHex: model.colorHex, symbolName: model.category?.symbolName ?? "tshirt", symbolSize: 32)
+            GarmentSwatch(colorHex: model.colorHex, symbolName: model.category?.symbolName ?? "tshirt", symbolSize: 32, cornerRadius: VRadius.image)
         }
     }
 }
@@ -206,8 +212,8 @@ struct DetailPickerSheet: View {
         switch kind {
         case .category:
             LazyVGrid(columns: chipColumns, alignment: .leading, spacing: VSpacing.s) {
-                ForEach(ClothingCategory.allCases, id: \.self) { category in
-                    CategoryChip(LocalizedStringKey(category.label), systemImage: category.symbolName, isSelected: model.category == category) {
+                ForEach(ClothingCategory.chipOrder, id: \.self) { category in
+                    CategoryChip(LocalizedStringKey(category.pluralLabel), systemImage: category.symbolName, isSelected: model.category == category) {
                         model.select(category)
                         dismiss()
                     }

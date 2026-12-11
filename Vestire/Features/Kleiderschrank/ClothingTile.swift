@@ -8,6 +8,7 @@ import VestireCore
 struct ClothingTile: View {
     let item: ClothingItem
     var wearCount = 0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Fallback while there is no photo (or it is still loading).
     private var swatch: some View {
@@ -32,15 +33,15 @@ struct ClothingTile: View {
                 }
                 .clipShape(RoundedRectangle(cornerRadius: VRadius.card, style: .continuous))
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: VSpacing.s) {
                 Text(item.name)
                     .vFont(VFont.bodyEmphasized)
                     .foregroundStyle(VColor.textPrimary)
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                 Text(meta)
                     .vFont(VFont.caption)
                     .foregroundStyle(VColor.textSecondary)
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             }
         }
         .accessibilityElement(children: .combine)

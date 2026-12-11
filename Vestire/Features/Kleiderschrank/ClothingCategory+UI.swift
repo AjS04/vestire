@@ -15,7 +15,10 @@ extension ClothingCategory {
         }
     }
 
-    /// Plural label for the category chips.
+    /// Order of the category chips (Flow-10); Röcke and Kleider are not in Figma and come last.
+    static let chipOrder: [ClothingCategory] = [.oberteil, .hose, .schuhe, .jacke, .accessoire, .rock, .kleid]
+
+    /// Plural label for chips, the details row and "Automatisch erkannt".
     var pluralLabel: String {
         switch self {
         case .oberteil: "Oberteile"

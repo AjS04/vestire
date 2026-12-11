@@ -27,8 +27,9 @@ public struct VFormInput: View {
                 .accessibilityHidden(true)
 
             HStack(spacing: VSpacing.s) {
-                TextField(prompt, text: $text)
-                    .vFont(VFont.body)
+                // The system placeholder colour is too light in both modes.
+                TextField(label, text: $text, prompt: Text(prompt).foregroundStyle(VColor.textSecondary))
+                    .vFieldFont(VFont.body)
                     .foregroundStyle(VColor.textPrimary)
                     .focused($isFocused)
                     .submitLabel(.done)

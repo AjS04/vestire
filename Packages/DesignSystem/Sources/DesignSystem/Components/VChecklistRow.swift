@@ -29,7 +29,7 @@ public struct VChecklistRow: View {
             marker
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .vFont(VFont.button)
+                    .vFont(VFont.rowTitle)
                     .foregroundStyle(VColor.textPrimary)
                 Text(hint)
                     .vFont(VFont.footnote)

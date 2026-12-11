@@ -15,12 +15,12 @@ struct CutoutFailureView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: VSpacing.m) {
-                VStack(alignment: .leading, spacing: VSpacing.s) {
+                VStack(alignment: .leading, spacing: VSpacing.sm) {
                     Text("Das hat nicht geklappt.")
                         .vFont(VFont.screenTitle)
                         .foregroundStyle(VColor.textPrimary)
                         .accessibilityAddTraits(.isHeader)
-                    Text("Der Hintergrund ließ sich nicht sauber vom Teil trennen. Du kannst es noch einmal versuchen oder das Foto so verwenden.")
+                    Text("Der Hintergrund ließ sich nicht sauber vom Teil trennen.")
                         .vFont(VFont.body)
                         .foregroundStyle(VColor.textSecondary)
                 }
@@ -44,7 +44,7 @@ struct CutoutFailureView: View {
                         HStack(spacing: VSpacing.sm) {
                             Image(systemName: tip.symbol)
                                 .font(.system(size: 18))
-                                .foregroundStyle(VColor.actionPrimary)
+                                .foregroundStyle(VColor.textPrimary)
                                 .frame(width: 20)
                                 .accessibilityHidden(true)
                             Text(tip.text)

@@ -13,12 +13,12 @@ struct OutfitCard: View {
     var body: some View {
         VCard {
             VStack(alignment: .leading, spacing: VSpacing.sm) {
-                HStack(alignment: .firstTextBaseline) {
+                VAdaptiveStack(alignment: .firstTextBaseline) {
                     Text(suggestion.title)
                         .vFont(VFont.cardTitle)
                         .foregroundStyle(VColor.textPrimary)
                         .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: VSpacing.s)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     Text(items.count == 1 ? "1 Teil" : "\(items.count) Teile")
                         .vFont(VFont.footnote)
                         .foregroundStyle(VColor.textSecondary)
@@ -26,13 +26,13 @@ struct OutfitCard: View {
 
                 FlatLay(items: items)
 
-                HStack {
+                VAdaptiveStack {
                     Text("Darum passt es heute")
                         .vFont(VFont.footnote.weight(.semibold))
                         .foregroundStyle(VColor.textSecondary)
-                    Spacer()
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     Button(action: onShowAllReasons) {
-                        HStack(spacing: 2) {
+                        HStack(spacing: 6) {
                             Text("Alle Gründe")
                             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
                         }
