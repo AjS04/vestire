@@ -3,23 +3,41 @@ import PhotosUI
 import DesignSystem
 import VestireCore
 
-/// "Teil hinzufügen" sheet: source → cut-out → result / failure → details → saved
-/// (K-01, K-02, K-03, K-04).
+/// Where the add flow starts: the option sheet (Flow-12) or straight into a source.
+enum AddItemStart: Identifiable, Hashable {
+    case options, camera, library
+
+    var id: Self { self }
+}
+
+/// "Teile hinzufügen": options (Flow-12) → cut-out (13 / 13a) → details (14) → saved (15).
+/// Starts as a compact sheet with the three options and grows to full height once a photo is chosen.
 struct AddItemFlowView: View {
     @State private var model: AddItemModel
     @State private var librarySelection: PhotosPickerItem?
+    @State private var didStart = false
+    private let start: AddItemStart
     @Environment(\.dismiss) private var dismiss
 
-    init(model: AddItemModel = AddItemModel()) {
+    init(model: AddItemModel = AddItemModel(), start: AddItemStart = .options) {
         _model = State(initialValue: model)
+        self.start = start
     }
+
+    private var showsOptions: Bool { model.phase == .source && !model.showsDetails && !model.isManual }
 
     var body: some View {
         NavigationStack {
             Group {
                 switch model.phase {
                 case .source:
-                    AddItemSourceView(model: model)
+                    // "Manuell hinzufügen" swaps the form in place: pushing it from the small
+                    // options sheet keeps the sheet at the options height.
+                    if model.isManual {
+                        AddItemDetailsView(model: model)
+                    } else {
+                        AddItemOptionsView(model: model) { dismiss() }
+                    }
                 case .processing:
                     CutoutProcessingView(model: model)
                 case .result:
@@ -31,13 +49,16 @@ struct AddItemFlowView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(VColor.background)
+            .background(showsOptions ? VColor.card : VColor.background)
             .animation(.easeInOut(duration: 0.25), value: model.phase)
-            .navigationTitle(model.phase == .saved ? "" : "Teil hinzufügen")
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    if model.phase != .saved {
+                if !showsOptions && model.phase != .saved {
+                    ToolbarItem(placement: .principal) {
+                        Text(navigationTitle)
+                            .vFont(VFont.footnote)
+                            .foregroundStyle(VColor.textSecondary)
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
                         Button("Abbrechen", systemImage: "xmark") {
                             model.cancelProcessing()
                             dismiss()
@@ -46,10 +67,16 @@ struct AddItemFlowView: View {
                     }
                 }
             }
+            .toolbar(showsOptions || model.phase == .saved ? .hidden : .visible, for: .navigationBar)
+            .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: $model.showsDetails) {
                 AddItemDetailsView(model: model)
             }
         }
+        .presentationDetents(showsOptions ? [.height(430)] : [.large])
+        .presentationDragIndicator(showsOptions ? .visible : .hidden)
+        .presentationBackground(showsOptions ? VColor.card : VColor.background)
+        .presentationCornerRadius(VRadius.sheet)
         .photosPicker(isPresented: $model.isLibraryPresented, selection: $librarySelection, matching: .images)
         .onChange(of: librarySelection) { _, item in
             guard let item else { return }
@@ -64,37 +91,110 @@ struct AddItemFlowView: View {
             CameraPicker { data in model.process(data) }
                 .ignoresSafeArea()
         }
-        .interactiveDismissDisabled(model.phase != .source && model.phase != .saved)
+        .interactiveDismissDisabled(!showsOptions && model.phase != .saved)
+        .onAppear {
+            guard !didStart else { return }
+            didStart = true
+            switch start {
+            case .options: break
+            case .camera: model.isCameraAvailable ? model.takePhoto() : model.chooseFromLibrary()
+            case .library: model.chooseFromLibrary()
+            }
+        }
+    }
+
+    private var navigationTitle: String {
+        switch model.phase {
+        case .processing, .result: "Freistellen"
+        case .failure: "Freistellen"
+        case .source, .saved: "Angaben"
+        }
     }
 }
 
-// MARK: - Step 1 · Source (Flow-12)
+// MARK: - Flow-12 · Options
 
-struct AddItemSourceView: View {
+struct AddItemOptionsView: View {
     let model: AddItemModel
+    let onClose: () -> Void
 
     var body: some View {
-        VEmptyState(
-            systemImage: "camera",
-            title: "Neues Teil fotografieren",
-            message: "Leg das Teil auf eine ruhige, helle Fläche. Vestire stellt es direkt auf deinem iPhone frei."
-        ) {
-            if model.isCameraAvailable {
-                VButton("Foto aufnehmen") { model.takePhoto() }
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: VSpacing.xs) {
+                    Text("Teile hinzufügen")
+                        .vFont(VFont.sheetTitle)
+                        .foregroundStyle(VColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Ein Foto pro Teil reicht.")
+                        .vFont(VFont.subheadline)
+                        .foregroundStyle(VColor.textSecondary)
+                }
+                Spacer()
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(VColor.textPrimary)
+                        .frame(width: VSize.minTouchTarget, height: VSize.minTouchTarget)
+                        .background(VColor.background, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Schließen")
             }
-            VButton("Aus Mediathek wählen", kind: model.isCameraAvailable ? .secondary : .primary) {
-                model.chooseFromLibrary()
+
+            VListGroup {
+                if model.isCameraAvailable {
+                    option("camera", "Foto aufnehmen", "Ein Teil, direkt mit der Kamera") { model.takePhoto() }
+                }
+                option("photo", "Aus Fotos wählen", "Ein Foto aus deiner Mediathek") { model.chooseFromLibrary() }
+                option("pencil", "Manuell hinzufügen", "Ohne Foto, nur Name und Kategorie") { model.startManual() }
+                #if DEBUG
+                option("ladybug", "Beispielfoto verwenden", "Nur in Entwicklungs-Builds") { model.processSamplePhoto() }
+                #endif
             }
-            #if DEBUG
-            VButton("Beispielfoto verwenden", kind: .tertiary) { model.processSamplePhoto() }
-                .accessibilityHint("Nur in Entwicklungs-Builds: nutzt ein mitgeliefertes Foto")
-            #endif
+
+            Label("Vestire liest nur die Fotos, die du auswählst.", systemImage: "lock")
+                .vFont(VFont.footnote)
+                .foregroundStyle(VColor.textSecondary)
+
+            Spacer(minLength: 0)
         }
-        .padding(VSpacing.m)
+        .padding(.top, VSpacing.l)
+        .padding(.horizontal, 20)
+        .padding(.bottom, VSpacing.s)
+    }
+
+    private func option(_ icon: String, _ title: String, _ subtitle: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: icon)
+                    .font(.system(size: 18))
+                    .foregroundStyle(VColor.actionPrimary)
+                    .frame(width: 40, height: 40)
+                    .background(VColor.background, in: RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .vFont(VFont.button)
+                        .foregroundStyle(VColor.textPrimary)
+                    Text(subtitle)
+                        .vFont(VFont.footnote)
+                        .foregroundStyle(VColor.textSecondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, VSpacing.sm)
+            .padding(.horizontal, VSpacing.m)
+            .frame(minHeight: 64)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
-// MARK: - Step 2 · Processing
+// MARK: - Processing
 
 struct CutoutProcessingView: View {
     let model: AddItemModel
@@ -116,16 +216,18 @@ struct CutoutProcessingView: View {
                     .controlSize(.large)
                     .tint(VColor.actionPrimary)
                 Text("Wird freigestellt …")
-                    .vFont(VFont.bodyEmphasized)
+                    .vFont(VFont.cardTitle)
                     .foregroundStyle(VColor.textPrimary)
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.updatesFrequently)
             Spacer()
+        }
+        .padding(.horizontal, VSpacing.page)
+        .vActionBar {
             VButton("Abbrechen", kind: .tertiary) { model.cancelProcessing() }
                 .accessibilityLabel("Freistellen abbrechen")
         }
-        .padding(VSpacing.m)
         .onAppear {
             AccessibilityNotification.Announcement("Wird freigestellt").post()
         }
@@ -134,12 +236,12 @@ struct CutoutProcessingView: View {
 
 // MARK: - Previews
 
-#Preview("Light · Quelle") {
-    AddItemFlowView()
+#Preview("Light · Optionen") {
+    Color.clear.sheet(isPresented: .constant(true)) { AddItemFlowView() }
 }
 
-#Preview("Dark · Quelle") {
-    AddItemFlowView()
+#Preview("Dark · Optionen") {
+    Color.clear.sheet(isPresented: .constant(true)) { AddItemFlowView() }
         .preferredColorScheme(.dark)
 }
 

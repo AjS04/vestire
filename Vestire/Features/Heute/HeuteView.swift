@@ -4,8 +4,9 @@ import DesignSystem
 import VestireCore
 import VestireServices
 
-/// Heute tab (Figma Flow-07). Issue H-01: one rule-based outfit per day with an explanation.
-/// H-03 (Flow-09): "Anziehen" records the outfit as worn today; Heute then shows it as "Angezogen".
+/// Heute tab (Figma Flow-07, 07b/07c, 09). Issue H-01: one rule-based outfit per day with an explanation.
+/// H-03 (Flow-09): "Anziehen" records the outfit as worn today and shows "Gut angezogen." full screen;
+/// Heute then keeps the "Angezogen ✓" state for the rest of the day.
 struct HeuteView: View {
     var onOpenWardrobe: () -> Void = {}
 
@@ -17,8 +18,10 @@ struct HeuteView: View {
 
     /// Index into the ranked suggestions; "Anderes Outfit" moves to the next one.
     @State private var alternativeIndex = 0
-    /// Shows "Gut angezogen." right after "Anziehen" (not after a relaunch).
-    @State private var showsConfirmation = false
+    /// Shows "Gut angezogen." right after "Anziehen" (or via "Angezogen ✓").
+    @State private var showsWorn = false
+    @State private var showsAllReasons = false
+    @State private var addStart: AddItemStart?
 
     @Environment(\.modelContext) private var modelContext
 
@@ -29,37 +32,63 @@ struct HeuteView: View {
     /// Items worn in the last 3 days are avoided.
     private static let recentDays = 3
 
+    /// What Heute shows; decides the content and the sticky action bar.
+    fileprivate enum Mode {
+        case worn(WearLog, [ClothingItem], OutfitSuggestion)
+        case starter
+        case incomplete
+        case suggestion(OutfitSuggestion, hasAlternatives: Bool)
+    }
+
     var body: some View {
-        let suggestions = OutfitEngine.suggestions(
-            from: items.map(\.engineItem),
-            request: request,
-            limit: 3
-        )
+        let mode = currentMode
 
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: VSpacing.m) {
-                    Text(Self.dateLabel(.now))
-                        .vFont(VFont.callout)
-                        .foregroundStyle(VColor.textSecondary)
+                    VPageHeader("vestire", subtitle: Self.dateLabel(.now), style: .wordmark) {
+                        moreMenu(mode)
+                    }
 
-                    WeatherCard(status: weather.displayStatus)
+                    Text(Greeting.text(for: .now))
+                        .vFont(VFont.screenTitle)
+                        .foregroundStyle(VColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
 
-                    content(suggestions)
+                    WeatherCard(status: weather.displayStatus, placeName: placeName)
+
+                    content(mode)
                 }
-                .padding(VSpacing.m)
-                .animation(.easeOut(duration: 0.25), value: suggestions.map(\.id))
+                .padding(.horizontal, VSpacing.page)
+                .padding(.top, VSpacing.m)
+                .padding(.bottom, VSpacing.xl)
+                .animation(.easeOut(duration: 0.25), value: modeID(mode))
             }
             .background(VColor.background)
-            .navigationTitle("Heute")
-            .toolbar { debugToolbar }
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(mode) }
             .onChange(of: items.count) { alternativeIndex = 0 }
-            .onDisappear { showsConfirmation = false }
-            .sheet(isPresented: $showsConfirmation) {
-                WornConfirmationSheet(
-                    onUndo: { if let log = todaysLog { undo(log) } },
-                    onDone: { showsConfirmation = false }
-                )
+            .fullScreenCover(isPresented: $showsWorn) {
+                if case .worn(let log, let worn, let suggestion) = mode {
+                    WornView(
+                        title: suggestion.title,
+                        items: worn,
+                        onDone: { showsWorn = false },
+                        onUndo: { undo(log) }
+                    )
+                }
+            }
+            .sheet(isPresented: $showsAllReasons) {
+                if let suggestion = mode.suggestion {
+                    AllReasonsSheet(
+                        title: suggestion.title,
+                        sentence: suggestion.sentence,
+                        reasons: OutfitReasons.make(for: suggestion, request: request)
+                    )
+                }
+            }
+            .sheet(item: $addStart) { start in
+                AddItemFlowView(start: start)
             }
             // The outfit is computed right away; weather updates it when it arrives.
             .onAppear { weather.refreshIfNeeded() }
@@ -69,66 +98,119 @@ struct HeuteView: View {
         }
     }
 
-    @ViewBuilder
-    private func content(_ suggestions: [OutfitSuggestion]) -> some View {
+    // MARK: - Mode
+
+    private var currentMode: Mode {
         if let log = todaysLog, let worn = wornItems(log), !worn.isEmpty {
-            wornContent(log: log, items: worn)
-        } else if items.count < OutfitEngine.minimumWardrobeCount {
-            VEmptyState(
-                systemImage: "hanger",
-                title: "Noch zu wenig im Schrank",
-                message: "Ab \(OutfitEngine.minimumWardrobeCount) Teilen schlägt Vestire dir jeden Morgen ein Outfit vor. Du hast \(items.count)."
-            ) {
-                VButton("Zum Kleiderschrank", action: onOpenWardrobe)
-            }
-            .frame(maxWidth: .infinity)
-        } else if suggestions.isEmpty {
+            return .worn(log, worn, OutfitEngine.explain(worn.map(\.engineItem), request: request))
+        }
+        if items.count < OutfitEngine.minimumWardrobeCount {
+            return .starter
+        }
+        let suggestions = OutfitEngine.suggestions(from: items.map(\.engineItem), request: request, limit: 3)
+        guard !suggestions.isEmpty else { return .incomplete }
+        return .suggestion(suggestions[alternativeIndex % suggestions.count], hasAlternatives: suggestions.count > 1)
+    }
+
+    private func modeID(_ mode: Mode) -> String {
+        switch mode {
+        case .worn(let log, _, _): "worn-\(log.id)"
+        case .starter: "starter"
+        case .incomplete: "incomplete"
+        case .suggestion(let suggestion, _): suggestion.id
+        }
+    }
+
+    // MARK: - Content
+
+    @ViewBuilder
+    private func content(_ mode: Mode) -> some View {
+        switch mode {
+        case .worn(_, let worn, let suggestion):
+            OutfitCard(
+                suggestion: suggestion,
+                items: worn,
+                reasons: OutfitReasons.make(for: suggestion, request: request),
+                onShowAllReasons: { showsAllReasons = true }
+            )
+            .id(suggestion.id)
+            .transition(.opacity)
+        case .starter:
+            StarterView(
+                checklist: StarterChecklist(categories: items.map(\.category)),
+                done: placeName.map { ["Wetter: \($0)"] } ?? []
+            )
+        case .incomplete:
             VEmptyState(
                 systemImage: "tshirt",
                 title: "Noch kein komplettes Outfit",
                 message: "Füge ein Oberteil und eine Hose oder einen Rock hinzu – oder ein Kleid."
-            ) {
+            )
+            .frame(maxWidth: .infinity)
+        case .suggestion(let suggestion, _):
+            OutfitCard(
+                suggestion: suggestion,
+                items: suggestion.items.compactMap { itemsByID[$0.id] },
+                reasons: OutfitReasons.make(for: suggestion, request: request),
+                onShowAllReasons: { showsAllReasons = true }
+            )
+            .id(suggestion.id)
+            .transition(.opacity)
+        }
+    }
+
+    @ViewBuilder
+    private func actionBar(_ mode: Mode) -> some View {
+        switch mode {
+        case .worn(let log, _, _):
+            VActionBar {
+                VButton("Angezogen ✓", kind: .secondary) { showsWorn = true }
+                    .accessibilityLabel("Outfit heute angezogen")
+                    .accessibilityHint("Zeigt die Bestätigung mit der Option zum Rückgängigmachen.")
+                VButton("Eintrag rückgängig machen", kind: .tertiary) { undo(log) }
+                    .accessibilityHint("Entfernt den heutigen Eintrag. Die Tragezähler werden zurückgesetzt.")
+            }
+        case .starter:
+            VActionBar {
+                VButton(items.isEmpty ? "Erstes Teil hinzufügen" : "Nächstes Teil hinzufügen") { addStart = .camera }
+                VButton("Aus Fotos wählen", kind: .tertiary) { addStart = .library }
+            }
+        case .incomplete:
+            VActionBar {
                 VButton("Zum Kleiderschrank", action: onOpenWardrobe)
             }
-            .frame(maxWidth: .infinity)
-        } else {
-            let suggestion = suggestions[alternativeIndex % suggestions.count]
-            OutfitCard(suggestion: suggestion, itemsByID: itemsByID)
-                .id(suggestion.id)
-                .transition(.opacity)
-
-            VButton("Anziehen") { wear(suggestion) }
-                .accessibilityHint("Speichert dieses Outfit als heute getragen.")
-
-            if suggestions.count > 1 {
-                VButton("Anderes Outfit", kind: .secondary) {
-                    alternativeIndex += 1
+        case .suggestion(let suggestion, let hasAlternatives):
+            VActionBar(.horizontal) {
+                if hasAlternatives {
+                    VButton("Anderes Outfit", kind: .secondary) { alternativeIndex += 1 }
                 }
+                VButton("Anziehen") { wear(suggestion) }
+                    .accessibilityHint("Speichert dieses Outfit als heute getragen.")
             }
         }
     }
 
-    /// Today's outfit after "Anziehen": stays put for the rest of the day, undo stays reachable.
-    @ViewBuilder
-    private func wornContent(log: WearLog, items worn: [ClothingItem]) -> some View {
-        let suggestion = OutfitEngine.explain(worn.map(\.engineItem), request: request)
-        OutfitCard(
-            suggestion: suggestion,
-            title: "Heute angezogen",
-            itemsByID: Dictionary(worn.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        )
-        .id(suggestion.id)
-        .transition(.opacity)
-
-        VButton("Angezogen ✓", kind: .secondary) {
-            showsConfirmation = true
+    private func moreMenu(_ mode: Mode) -> some View {
+        VIconMenu(.more, accessibilityLabel: "Mehr") {
+            if mode.suggestion != nil {
+                Button("Warum dieses Outfit?", systemImage: "questionmark.circle") { showsAllReasons = true }
+            }
+            Button("Zum Kleiderschrank", systemImage: "tshirt", action: onOpenWardrobe)
+            #if DEBUG
+            Menu("Wetter simulieren", systemImage: "cloud.sun") {
+                Button("Echtes Wetter") { weather.debugOverride = nil }
+                Button("Kein Wetter") { weather.debugOverride = .unavailable(.offline) }
+                Button("5 °C, trocken") { weather.debugOverride = Self.simulated(5, rain: false) }
+                Button("9 °C, Regen") { weather.debugOverride = Self.simulated(9, rain: true) }
+                Button("18 °C, trocken") { weather.debugOverride = Self.simulated(18, rain: false) }
+                Button("26 °C, trocken") { weather.debugOverride = Self.simulated(26, rain: false) }
+                Button("Offline, letzter Stand") {
+                    weather.debugOverride = .stale(Self.snapshot(9, rain: true, hoursAgo: 3), .offline)
+                }
+                Button("Wetter folgt") { weather.debugOverride = .loading }
+            }
+            #endif
         }
-        .accessibilityLabel("Outfit heute angezogen")
-
-        .accessibilityHint("Zeigt die Bestätigung mit der Option zum Rückgängigmachen.")
-
-        VButton("Eintrag rückgängig machen", kind: .tertiary) { undo(log) }
-            .accessibilityHint("Entfernt den heutigen Eintrag. Die Tragezähler werden zurückgesetzt.")
     }
 
     // MARK: - Wear tracking (H-03)
@@ -142,8 +224,7 @@ struct HeuteView: View {
             assertionFailure("Wear log not saved: \(error)")
             return
         }
-        showsConfirmation = true
-        AccessibilityNotification.Announcement("Gut angezogen.").post()
+        showsWorn = true
     }
 
     private func undo(_ log: WearLog) {
@@ -153,7 +234,7 @@ struct HeuteView: View {
             assertionFailure("Wear log not deleted: \(error)")
             return
         }
-        showsConfirmation = false
+        showsWorn = false
         AccessibilityNotification.Announcement("Eintrag entfernt.").post()
     }
 
@@ -188,33 +269,21 @@ struct HeuteView: View {
         Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
+    /// The manually chosen place, or the station of the last reading.
+    private var placeName: String? {
+        guard weather.settings.isEnabled else { return nil }
+        if case .manual(let place) = weather.settings.location { return place.name }
+        switch weather.displayStatus {
+        case .current(let snapshot), .stale(let snapshot, _): return snapshot.stationName
+        case .off, .loading, .unavailable: return nil
+        }
+    }
+
     static func dateLabel(_ date: Date) -> String {
         date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "de_DE")))
     }
 
     // MARK: - Debug
-
-    @ToolbarContentBuilder
-    private var debugToolbar: some ToolbarContent {
-        #if DEBUG
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu("Wetter simulieren", systemImage: "cloud.sun") {
-                Button("Echtes Wetter") { weather.debugOverride = nil }
-                Button("Kein Wetter") { weather.debugOverride = .unavailable(.offline) }
-                Button("5 °C, trocken") { weather.debugOverride = Self.simulated(5, rain: false) }
-                Button("9 °C, Regen") { weather.debugOverride = Self.simulated(9, rain: true) }
-                Button("18 °C, trocken") { weather.debugOverride = Self.simulated(18, rain: false) }
-                Button("26 °C, trocken") { weather.debugOverride = Self.simulated(26, rain: false) }
-                Button("Offline, letzter Stand") {
-                    weather.debugOverride = .stale(Self.snapshot(9, rain: true, hoursAgo: 3), .offline)
-                }
-                Button("Wetter folgt") { weather.debugOverride = .loading }
-            }
-        }
-        #else
-        ToolbarItem(placement: .topBarTrailing) { EmptyView() }
-        #endif
-    }
 
     #if DEBUG
     private static func snapshot(_ temperature: Double, rain: Bool, hoursAgo: Double = 0) -> WeatherSnapshot {
@@ -229,6 +298,15 @@ struct HeuteView: View {
         .current(snapshot(temperature, rain: rain))
     }
     #endif
+}
+
+private extension HeuteView.Mode {
+    var suggestion: OutfitSuggestion? {
+        switch self {
+        case .worn(_, _, let suggestion), .suggestion(let suggestion, _): suggestion
+        case .starter, .incomplete: nil
+        }
+    }
 }
 
 private let previewRain = WeatherStatus.current(WeatherSnapshot(
@@ -261,13 +339,13 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
         .preferredColorScheme(.dark)
 }
 
-#Preview("Light · zu wenig Teile") {
+#Preview("Light · Erststart") {
     HeuteView()
         .modelContainer(PreviewData.container(withSamples: false))
-        .environment(WeatherModel.preview(.loading))
+        .environment(WeatherModel.preview(previewRain))
 }
 
-#Preview("Dark · zu wenig Teile") {
+#Preview("Dark · Erststart") {
     HeuteView()
         .modelContainer(PreviewData.container(withSamples: false))
         .environment(WeatherModel.preview(.unavailable(.locationDenied)))

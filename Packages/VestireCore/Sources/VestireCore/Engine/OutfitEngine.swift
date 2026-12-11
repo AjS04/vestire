@@ -79,6 +79,8 @@ public struct OutfitSuggestion: Identifiable, Hashable, Sendable {
     public let reasons: [String]
     /// One explanatory sentence, e.g. "Für 9 °C und Regen: Regenjacke, Pullover und Jeans."
     public let sentence: String
+    /// Short card title, e.g. "Bereit für den Regen" (see `OutfitEngine.title(for:)`).
+    public let title: String
     public let score: Int
 
     public var id: String { items.map(\.id.uuidString).joined(separator: "+") }
@@ -129,6 +131,7 @@ public enum OutfitEngine {
             items: items,
             reasons: reasons(for: items, request: request, seasonMatched: seasonMatched),
             sentence: sentence(for: items, request: request),
+            title: title(for: request),
             score: score(items, request: request)
         )
     }
@@ -169,6 +172,7 @@ public enum OutfitEngine {
                 items: entry.outfit,
                 reasons: reasons(for: entry.outfit, request: request, seasonMatched: seasonMatched),
                 sentence: sentence(for: entry.outfit, request: request),
+                title: title(for: request),
                 score: entry.score
             )
         }
@@ -226,6 +230,31 @@ public enum OutfitEngine {
         let names = germanList(outfit.map { $0.name.isEmpty ? $0.category.label : $0.name })
         let tail = isInPalette(outfit, request: request) ? " – in deinen Farben." : "."
         return "\(lead): \(names)\(tail)"
+    }
+
+    /// Card title from templates. Deterministic; first match wins:
+    /// appointment → rain → temperature band → season (when there is no weather).
+    /// Explanation only — it never affects ranking or scoring.
+    public static func title(for request: OutfitRequest) -> String {
+        if let occasion = request.occasion, !occasion.isEmpty {
+            return "Bereit für deinen Termin"
+        }
+        if let weather = request.weather {
+            if weather.isRaining { return "Bereit für den Regen" }
+            switch weather.temperatureC {
+            case ..<5: return "Warm eingepackt"
+            case ..<jacketThresholdC: return "Gut geschichtet"
+            case ..<18: return "Angenehm durch deinen Tag"
+            case ..<25: return "Leicht durch deinen Tag"
+            default: return "Luftig durch die Hitze"
+            }
+        }
+        switch request.season {
+        case .fruehling: return "Frisch in den Frühling"
+        case .sommer: return "Leicht durch den Sommer"
+        case .herbst: return "Bereit für den Herbst"
+        case .winter: return "Warm durch den Winter"
+        }
     }
 
     private static func isInPalette(_ outfit: [EngineItem], request: OutfitRequest) -> Bool {
