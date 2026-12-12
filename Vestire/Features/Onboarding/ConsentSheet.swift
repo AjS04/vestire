@@ -15,7 +15,7 @@ struct ConsentSheet: View {
         ("iphone", "Nur auf deinem iPhone",
          "Das Selfie wird direkt auf dem Gerät ausgewertet und nirgendwohin hochgeladen."),
         ("trash", "Danach gelöscht",
-         "Das Foto bleibt nur, solange du dein Ergebnis ansiehst, und wird danach verworfen."),
+         "Das Foto bleibt nur, solange du dein Ergebnis ansiehst, und wird danach verworfen. Gespeichert wird nur dein Farbtyp."),
         ("sparkles", "KI-Einschätzung",
          "Das Ergebnis ist eine illustrative Einschätzung, keine wissenschaftliche oder medizinische Aussage."),
     ]
@@ -61,7 +61,7 @@ struct ConsentSheet: View {
             .padding(.vertical, VSpacing.s)
             .background(VColor.card)
         }
-        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.height(190 + 250 * textScale)])
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.height(190 + 268 * textScale)])
         .presentationDragIndicator(.visible)
         .presentationBackground(VColor.card)
         .presentationCornerRadius(VRadius.sheet)

@@ -179,7 +179,7 @@ struct ColorFeedbackTests {
 @Suite("ColorExplanation")
 struct ColorExplanationTests {
     @Test("Sentence for a palette colour", arguments: [
-        (ColorType.fruehling, 1, "Camel gehört zu deiner Palette. Warme, sanfte Töne harmonieren mit deinem warmen Unterton."),
+        (ColorType.fruehling, 1, "Camel gehört zu deiner Palette. Warme, klare Töne harmonieren mit deinem warmen Unterton."),
         (.sommer, 0, "Taubenblau gehört zu deiner Palette. Kühle, sanfte Töne harmonieren mit deinem kühlen Unterton."),
         (.herbst, 2, "Senf gehört zu deiner Palette. Warme, erdige Töne harmonieren mit deinem warmen Unterton."),
         (.winter, 3, "Smaragd gehört zu deiner Palette. Kühle, klare Töne harmonieren mit deinem kühlen Unterton."),

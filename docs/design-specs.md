@@ -219,8 +219,8 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
 | O13 | Colour families of the palettes | **Every palette and comparison colour has an explicit `ColorFamily`** in the data (table in 5.5); `OutfitRequest.palette` uses these, the hex is not classified |
 | O14 | Name in the greeting (D7) | **No name field.** The greeting stays by time of day |
 | O15 | Contrast in the selfie analysis | **Relative to the skin, skin depth is not a criterion** – deliberate, for fairness across skin tones |
-| O16 | Consent text, row "Danach gelöscht" | "Das Foto bleibt nur, solange du dein Ergebnis ansiehst, und wird danach verworfen." |
-| O17 | First step on Flow-05 | **"Licht und Bild prüfen"** while running, "Licht und Bild geprüft" when done |
+| O16 | Consent text, row "Danach gelöscht" | "Das Foto bleibt nur, solange du dein Ergebnis ansiehst, und wird danach verworfen. Gespeichert wird nur dein Farbtyp." |
+| O17 | First step on Flow-05 | **"Licht und Bild prüfen"** while running, "Licht und Bild geprüft" when done. Also on 05a: interrupted during step 1 it says "Licht und Bild prüfen — Abgebrochen" |
 
 ### 5.1 Shared onboarding chrome
 - **Navigation row** (48 high, padding 0/24): back chevron 24 (hidden on step 1) · centered context label 13 R `text/secondary`, uppercase: "DEIN START · n / 6" (questionnaire: "FARBEN · FRAGE n / 3") · close `x` 20 on the right.
@@ -283,7 +283,7 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
 
 **Flow-05a · Analyse unterbrochen (`61:453`)** — shown on next launch if the app was closed during analysis.
 - 64 circle with `faceid` 28 · "Analyse unterbrochen." 34 SB · "Die App wurde geschlossen, bevor deine Farben fertig waren." 16 R secondary.
-- List with step states: "Licht und Bild geprüft — Fertig" · "Hautunterton einordnen — Abgebrochen" · "Palette zusammenstellen — Offen" (reflect the real last state).
+- List with step states: "Licht und Bild geprüft — Fertig" · "Hautunterton einordnen — Abgebrochen" · "Palette zusammenstellen — Offen" (reflect the real last state; interrupted during step 1: "Licht und Bild prüfen — Abgebrochen", O17).
 - Hint card: "Es wurde nichts gespeichert. Dein Selfie wurde verworfen."
 - Action bar: "Analyse neu starten" (Primary → 04) · "Fragebogen nutzen" (Secondary → 03a).
 
@@ -293,7 +293,7 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
   - Portrait 354 × 236, r24: the user's selfie if it is still in memory right after the analysis, otherwise a neutral silhouette illustration (never a stored photo). Lower part overlaid with a fabric shape in the selected colour (the "drape"). Pills on the image (`surface/card`, r full, padding 6/10): lock 12 + "Beispielfoto · dein Selfie bleibt auf dem iPhone" 12 M; selected colour name 13 SB.
   - Segmented control 52 high, r14, track `border/default`, padding 4: "Deine Farben" | "Zum Vergleich".
   - 5 colour circles 56 (48 swatch + 4 pt ring), selected: 2.5 pt `text/primary` ring + check 18; unselected swatches with 1 pt `border/default`.
-  - Explanation card `surface/card`, r16, padding 14, 1 pt border: sentence 14 R `text/primary` (e.g. "Camel gehört zu deiner Palette. Warme, sanfte Töne harmonieren mit deinem warmen Unterton." / comparison: "Eisblau ist kühl und klar – an dir wirkt es eher härter.") + 12 R secondary "Illustrative Einordnung, kein wissenschaftliches Ergebnis. Dein Stil bleibt frei."
+  - Explanation card `surface/card`, r16, padding 14, 1 pt border: sentence 14 R `text/primary` (e.g. "Camel gehört zu deiner Palette. Warme, klare Töne harmonieren mit deinem warmen Unterton." / comparison: "Eisblau ist kühl und klar – an dir wirkt es eher härter.") + 12 R secondary "Illustrative Einordnung, kein wissenschaftliches Ergebnis. Dein Stil bleibt frei."
 - **Label (A-02, EU AI Act Art. 50; O9):** a visible pill under the title (12 SB, `surface/brand-subtle`): "KI-generiert · illustrativ" for a selfie result, "Illustrativ · aus deinen Antworten" for a questionnaire result.
 - Action bar: "Meinen Kleiderschrank entdecken" (Primary → 06a during onboarding; from Profil → closes) · O4: no share button.
 
@@ -307,7 +307,7 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
 ### 5.3 Consent sheet (O1 — not in Figma, follow the system)
 Sheet `surface/card`, padding 8/20/34/20, grabber, title "Bevor du ein Selfie machst" 24 SB, then three rows (icon 20 + 15 SB title + 13 R secondary text):
 - `iphone` "Nur auf deinem iPhone" — "Das Selfie wird direkt auf dem Gerät ausgewertet und nirgendwohin hochgeladen."
-- `trash` "Danach gelöscht" — "Das Foto bleibt nur, solange du dein Ergebnis ansiehst, und wird danach verworfen." (O16)
+- `trash` "Danach gelöscht" — "Das Foto bleibt nur, solange du dein Ergebnis ansiehst, und wird danach verworfen. Gespeichert wird nur dein Farbtyp." (O16)
 - `sparkles` "KI-Einschätzung" — "Das Ergebnis ist eine illustrative Einschätzung, keine wissenschaftliche oder medizinische Aussage."
 Buttons: "Einwilligen und Kamera öffnen" (Primary) · "Lieber drei Fragen beantworten" (Tertiary). Store consent with a timestamp; without it the camera is never requested.
 

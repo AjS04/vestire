@@ -4,9 +4,10 @@ import VestireCore
 
 /// Names, icons and states of the three analysis steps, shared by Flow-05 and Flow-05a.
 private extension ColorAnalysisStep {
-    var title: String {
+    /// The first step is named after its result, so it needs another wording while it isn't finished (O17).
+    func title(isFinished: Bool) -> String {
         switch self {
-        case .light: "Licht und Bild geprüft"
+        case .light: isFinished ? "Licht und Bild geprüft" : "Licht und Bild prüfen"
         case .undertone: "Hautunterton einordnen"
         case .palette: "Deine Palette zusammenstellen"
         }
@@ -101,7 +102,7 @@ struct AnalysisView: View {
                 .frame(width: 24, height: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title(of: step))
+                Text(step.title(isFinished: isDone || step.rawValue < current.rawValue))
                     .vFont(VFont.bodyEmphasized)
                     .foregroundStyle(VColor.textPrimary)
                 Text(state(of: step))
@@ -110,11 +111,6 @@ struct AnalysisView: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-
-    /// The first step is named after its result, so it needs another wording while it runs (O17).
-    private func title(of step: ColorAnalysisStep) -> String {
-        step == .light && current == .light ? "Licht und Bild prüfen" : step.title
     }
 
     private func state(of step: ColorAnalysisStep) -> String {
@@ -145,7 +141,7 @@ struct AnalysisInterruptedView: View {
             VListGroup(cornerRadius: VRadius.image) {
                 ForEach(ColorAnalysisStep.allCases, id: \.self) { row in
                     VListRow(
-                        row == .palette ? "Palette zusammenstellen" : row.title,
+                        row == .palette ? "Palette zusammenstellen" : row.title(isFinished: row.rawValue < step.rawValue),
                         value: state(of: row),
                         systemImage: row.systemImage
                     )
