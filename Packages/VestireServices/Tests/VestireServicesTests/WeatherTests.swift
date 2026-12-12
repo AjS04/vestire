@@ -38,12 +38,53 @@ struct BrightSkyDecodingTests {
     }
 }
 
+@Suite("Bright Sky forecast")
+struct BrightSkyForecastTests {
+    private static func utc(_ string: String) -> Date { ISO8601DateFormatter().date(from: string)! }
+
+    private static let gmt: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }()
+
+    @Test("Real response: 16 hours, each shifted to the start of the hour it describes")
+    func decoding() throws {
+        let hours = try BrightSkyForecastResponse.decode(from: fixture("forecast_rain_afternoon")).rainHours
+        #expect(hours.count == 16)
+        #expect(hours.first == RainHour(start: Self.utc("2026-12-12T05:00:00Z"), precipitation: 0))
+    }
+
+    @Test("Real response: the 13:00 record is the first with rain, so it rains from 12:00")
+    func firstRain() throws {
+        let hours = try BrightSkyForecastResponse.decode(from: fixture("forecast_rain_afternoon")).rainHours
+        let first = RainForecast.firstRain(in: hours, now: Self.utc("2026-12-12T07:30:00Z"), calendar: Self.gmt)
+        #expect(first == Self.utc("2026-12-12T12:00:00Z"))
+    }
+
+    @Test("Hours without a precipitation value are skipped")
+    func missingValue() throws {
+        let data = Data(#"{"weather":[{"timestamp":"2026-12-12T13:00:00+00:00","precipitation":null}]}"#.utf8)
+        #expect(try BrightSkyForecastResponse.decode(from: data).rainHours.isEmpty)
+    }
+}
+
 @Suite("Bright Sky client")
 struct BrightSkyClientTests {
     @Test("Request only contains a coordinate rounded to one decimal")
     func coarseURL() {
         let url = BrightSkyClient().requestURL(for: Coordinate(latitude: 51.15234, longitude: 14.98761))
         #expect(url.absoluteString == "https://api.brightsky.dev/current_weather?lat=51.2&lon=15.0")
+    }
+
+    @Test("Forecast request: same coarse coordinate, only the rest of the day")
+    func forecastURL() {
+        let url = BrightSkyClient().forecastURL(
+            for: Coordinate(latitude: 51.15234, longitude: 14.98761),
+            from: Date(timeIntervalSince1970: 1_800_000_000),
+            to: Date(timeIntervalSince1970: 1_800_000_000 + 12 * 3600)
+        )
+        #expect(url.absoluteString == "https://api.brightsky.dev/weather?lat=51.2&lon=15.0&date=2027-01-15T08:00:00Z&last_date=2027-01-15T20:00:00Z")
     }
 
     @Test("Network errors map to offline and timed out")
@@ -58,8 +99,12 @@ struct BrightSkyClientTests {
 
 private struct StubFetcher: WeatherFetching {
     let result: Result<WeatherSnapshot, WeatherError>
+    var forecast: Result<[RainHour], WeatherError> = .success([])
     func currentWeather(at coordinate: Coordinate) async throws(WeatherError) -> WeatherSnapshot {
         try result.get()
+    }
+    func hourlyRain(at coordinate: Coordinate, now: Date) async throws(WeatherError) -> [RainHour] {
+        try forecast.get()
     }
 }
 
@@ -85,11 +130,12 @@ struct WeatherServiceTests {
     private func makeService(
         store: WeatherStore,
         fetch: Result<WeatherSnapshot, WeatherError> = .success(reading),
+        forecast: Result<[RainHour], WeatherError> = .success([]),
         location: Result<Coordinate, WeatherError> = .success(goerlitz),
         now: Date = now
     ) -> WeatherService {
         WeatherService(
-            fetcher: StubFetcher(result: fetch),
+            fetcher: StubFetcher(result: fetch, forecast: forecast),
             location: StubLocation(result: location),
             store: store,
             now: { now }
@@ -120,6 +166,40 @@ struct WeatherServiceTests {
         _ = await makeService(store: store).refresh()
         let offline = makeService(store: store, fetch: .failure(.offline))
         #expect(await offline.refresh() == .stale(Self.reading, .offline))
+    }
+
+    /// The running hour, so the test doesn't depend on the machine's time zone.
+    static let rain = RainHour(start: now, precipitation: 0.4)
+
+    @Test("The forecast's first rain hour ends up in the reading and in the cache")
+    func forecast() async {
+        let store = makeStore()
+        let status = await makeService(store: store, forecast: .success([Self.rain])).refresh()
+        #expect(status.context?.rainStartsAt == Self.rain.start)
+        #expect(status.context?.temperatureC == 9)
+        let offline = makeService(store: store, fetch: .failure(.offline), forecast: .failure(.offline))
+        #expect(await offline.refresh().context?.rainStartsAt == Self.rain.start)
+    }
+
+    @Test("Forecast fails: the current weather still shows, without rain hour")
+    func forecastFails() async {
+        let status = await makeService(store: makeStore(), forecast: .failure(.timedOut)).refresh()
+        #expect(status == .current(Self.reading))
+    }
+
+    @Test("Forecast fails later on: the last known rain hour is kept")
+    func forecastKeepsLastKnown() async {
+        let store = makeStore()
+        _ = await makeService(store: store, forecast: .success([Self.rain])).refresh()
+        let status = await makeService(store: store, forecast: .failure(.offline)).refresh()
+        #expect(status == .current(Self.reading.withRain(startingAt: Self.rain.start)))
+    }
+
+    @Test("A new forecast without rain clears the old rain hour")
+    func forecastClears() async {
+        let store = makeStore()
+        _ = await makeService(store: store, forecast: .success([Self.rain])).refresh()
+        #expect(await makeService(store: store).refresh() == .current(Self.reading))
     }
 
     @Test("Location denied without cache is unavailable, engine gets no weather")

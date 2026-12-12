@@ -1,4 +1,5 @@
 import Foundation
+import VestireCore
 
 /// Combines location, Bright Sky and the on-device cache into a `WeatherStatus` for Heute.
 /// Never throws: on any failure it falls back to the last known reading, so the outfit always works.
@@ -43,12 +44,25 @@ public struct WeatherService: Sendable {
             case .manual(let place): coordinate = place.coordinate
             case .approximate: coordinate = try await location.currentCoordinate()
             }
-            let snapshot = try await fetcher.currentWeather(at: coordinate)
+            // Both at once, so the forecast doesn't make Heute wait longer.
+            async let forecast = rainStart(at: coordinate, settings: settings)
+            let snapshot = try await fetcher.currentWeather(at: coordinate).withRain(startingAt: forecast)
             store.cache(snapshot, for: settings)
             return .current(snapshot)
         } catch {
             if let cached = usableCache(for: settings) { return .stale(cached, error) }
             return .unavailable(error)
+        }
+    }
+
+    /// First rainy hour of the rest of today. The forecast is optional: if it can't be loaded, the
+    /// last known one for this place is kept (`WeatherContext.laterRain` ignores it on other days).
+    private func rainStart(at coordinate: Coordinate, settings: WeatherSettings) async -> Date? {
+        let now = now()
+        do {
+            return RainForecast.firstRain(in: try await fetcher.hourlyRain(at: coordinate, now: now), now: now)
+        } catch {
+            return usableCache(for: settings)?.context.rainStartsAt
         }
     }
 
