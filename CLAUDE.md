@@ -1,6 +1,8 @@
 # Vestire — instructions for coding agents
 
-> **Start here:** read `docs/status.md` for what is done, what comes next and the deadlines.
+> **Start here:** read `docs/status.md` for what is done, what comes next and the deadlines, and `CONTRIBUTING.md` for who owns which module.
+>
+> This file is shared by all coding agents: `AGENTS.md` (Codex) and `GEMINI.md` (Gemini CLI) are symlinks to it. Edit only `CLAUDE.md`.
 
 Vestire is an iOS wardrobe and outfit app (HSZG student project). The app's UI copy is **German**; code, comments and commit messages are in **English**.
 

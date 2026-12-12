@@ -34,6 +34,16 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #50 | Onboarding part B, selfie analysis: 04 Selfie (live front camera, library), 05 Analyse, 05a Analyse unterbrochen, selfie as draping picture on 06. Core: `LabColor`, `SelfieClassifier`, `SelfieThresholds`; Services: `ColorAnalysisService` (Vision), `SelfieCamera`, `ColorProfileStore.runningStep`. Profil → Farbprofil offers "Selfie-Analyse" and "Fragebogen" | #2, #4, #5 |
 | #51 | Onboarding decisions O8–O17: label by profile source, "schon kräftig" note, explicit colour families for the palettes, weather-only prompt on Heute, new consent text, "Licht und Bild prüfen" while running | — |
 
+## Team — who is working on what
+
+Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their own row** at the end of a PR (avoids merge conflicts).
+
+| Person | AI | Modules | Now | Next |
+|---|---|---|---|---|
+| @AjS04 (lead) | Claude Code | Heute, Engine, design system, integration, reviews | Colour classifier, UI tests | #9 Andere Outfits, #12 Outfitdetail |
+| @Phxn-tom | Codex | Kleiderschrank, Entdecken & Statistik | Onboarding to the repo | #19–#21 detail, edit, archive |
+| @Jitvan25 | Gemini | Profil & Datenschutz, accessibility | Onboarding to the repo | #25 Daten löschen, #26 Datenschutz-Übersicht |
+
 ## Next, in this order
 
 The module "Einstieg & Farbanalyse" (#1–#7) is complete, apart from the device tests below. Open questions from it were decided on 12 Dec 2026 (O8–O17 in `docs/design-specs.md` 5.0).

@@ -1,0 +1,21 @@
+# Who reviews what. The last matching line wins.
+# Lead / integration: AjS04 — everything not listed below, plus shared code.
+*                                         @AjS04
+
+# Teammate: Kleiderschrank + Entdecken & Statistik
+/Vestire/Features/Kleiderschrank/         @Phxn-tom
+/Vestire/Features/Entdecken/              @Phxn-tom
+/Packages/VestireCore/Sources/VestireCore/Wardrobe/   @Phxn-tom
+
+# Teammate: Profil & Datenschutz + accessibility
+/Vestire/Features/Profil/                 @Jitvan25
+
+# Shared code: changes here always need the lead's review
+/Packages/DesignSystem/                   @AjS04
+/Packages/VestireCore/Sources/VestireCore/Engine/     @AjS04
+/Packages/VestireCore/Sources/VestireCore/Models/     @AjS04
+/project.yml                              @AjS04
+/docs/status.md                           @AjS04
+/docs/design-specs.md                     @AjS04
+/CLAUDE.md                                @AjS04
+/.github/                                 @AjS04
