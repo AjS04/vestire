@@ -60,6 +60,19 @@ targets:
       - package: VestireCore
       - package: VestireServices
 
+  VestireUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: VestireUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.hszg.vestire.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
+    dependencies:
+      - target: Vestire
+
 schemes:
   Vestire:
     build:
@@ -72,3 +85,13 @@ schemes:
       targets:
         - package: VestireCore/VestireCoreTests
         - package: VestireServices/VestireServicesTests
+  # Slow, so separate from the unit tests (⌘U in the Vestire scheme stays fast).
+  VestireUITests:
+    build:
+      targets:
+        Vestire: all
+        VestireUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - VestireUITests

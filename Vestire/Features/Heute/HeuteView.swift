@@ -53,15 +53,20 @@ struct HeuteView: View {
                         moreMenu(mode)
                     }
 
-                    // Erststart (Flow-07b) has neither: the checklist should fit without scrolling.
+                    // Erststart (Flow-07b) has neither greeting nor weather, so the checklist stays near the top.
                     if !mode.isStarter {
                         Text(Greeting.text(for: .now))
                             .vFont(VFont.screenTitle)
                             .foregroundStyle(VColor.textPrimary)
                             .accessibilityAddTraits(.isHeader)
+                    }
 
-                        if colorProfile.profile == nil { colorProfilePrompt }
+                    // First card in every state (H-04), also with fewer than three items.
+                    if colorProfile.profile == nil {
+                        ColorProfilePrompt { colorFlow = .colors(opensAnalysis: false) }
+                    }
 
+                    if !mode.isStarter {
                         WeatherCard(status: weather.displayStatus, placeName: weather.placeName)
                     }
 
@@ -153,8 +158,6 @@ struct HeuteView: View {
                     weather.placeName.map { "Wetter: \($0)" },
                 ].compactMap { $0 }
             )
-            // Below the checklist, so the first three items stay visible without scrolling.
-            if colorProfile.profile == nil { colorProfilePrompt }
         case .incomplete:
             VEmptyState(
                 systemImage: "tshirt",
@@ -227,10 +230,6 @@ struct HeuteView: View {
             }
             #endif
         }
-    }
-
-    private var colorProfilePrompt: some View {
-        ColorProfilePrompt { colorFlow = .colors(opensAnalysis: false) }
     }
 
     // MARK: - Wear tracking (H-03)
