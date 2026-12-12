@@ -53,8 +53,8 @@ targets:
         ENABLE_PREVIEWS: YES
       configs:
         Release:
-          # DEBUG-only sample photo for the cut-out flow; not shipped.
-          EXCLUDED_SOURCE_FILE_NAMES: "sample-garment.jpg"
+          # DEBUG-only sample photo for the cut-out flow and drawn test portraits; not shipped.
+          EXCLUDED_SOURCE_FILE_NAMES: "sample-garment.jpg sample-portrait-*.jpg"
     dependencies:
       - package: DesignSystem
       - package: VestireCore

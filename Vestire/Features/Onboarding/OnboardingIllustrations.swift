@@ -1,6 +1,7 @@
 import SwiftUI
 import DesignSystem
 import VestireCore
+import VestireServices
 
 /// Garments drawn as shapes in a unit square: no photo assets and no stock photos of people (spec 5.2).
 private enum GarmentShape: Shape {
@@ -190,16 +191,35 @@ struct PortraitIllustration: View {
                     .frame(width: head * 0.8, height: head)
                     // Leaves room for the label at the top of Flow-06.
                     .position(x: width / 2, y: height * 0.4)
-                DrapeShape()
-                    .fill(drape.swiftUIColor)
-                    .overlay { DrapeShape().stroke(VColor.border, lineWidth: 1) }
-                    .overlay {
-                        DrapeFolds()
-                            .stroke(VColor.textPrimary.opacity(0.16), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-                            .environment(\.colorScheme, drape.prefersDarkInk ? .light : .dark)
-                    }
+                Fabric(drape: drape)
                     .frame(width: height * 1.24, height: height * 0.34)
                     .position(x: width / 2, y: height * 0.85)
+            }
+        }
+    }
+}
+
+/// The user's selfie with a fabric in one colour below the chin (Flow-06, right after the analysis).
+struct SelfieDrape: View {
+    let portrait: SelfiePortrait
+    let drape: PaletteColor
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            // Same scaling as `scaledToFill`, to find the chin in the frame.
+            let scale = max(size.width / Double(portrait.image.width), size.height / Double(portrait.image.height))
+            let filled = CGSize(width: Double(portrait.image.width) * scale, height: Double(portrait.image.height) * scale)
+            let chinX = portrait.chin.x * filled.width - (filled.width - size.width) / 2
+            let chinY = portrait.chin.y * filled.height - (filled.height - size.height) / 2
+            // Always leaves a visible strip of fabric.
+            let top = min(chinY + size.height * 0.03, size.height * 0.8)
+            let height = size.height - top
+            ZStack {
+                SelfieImage(image: portrait.image)
+                Fabric(drape: drape)
+                    .frame(width: size.width * 1.2, height: height)
+                    .position(x: chinX, y: top + height / 2)
             }
         }
     }
@@ -224,6 +244,21 @@ private struct DrapeShape: Shape {
         )
         path.closeSubpath()
         return path
+    }
+}
+
+private struct Fabric: View {
+    let drape: PaletteColor
+
+    var body: some View {
+        DrapeShape()
+            .fill(drape.swiftUIColor)
+            .overlay { DrapeShape().stroke(VColor.border, lineWidth: 1) }
+            .overlay {
+                DrapeFolds()
+                    .stroke(VColor.textPrimary.opacity(0.16), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                    .environment(\.colorScheme, drape.prefersDarkInk ? .light : .dark)
+            }
     }
 }
 

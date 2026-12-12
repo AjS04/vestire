@@ -9,6 +9,7 @@ public struct ColorProfileStore: @unchecked Sendable {
 
     static let profileKey = "color.profile"
     static let consentKey = "color.selfieConsentDate"
+    static let runningStepKey = "color.analysisRunningStep"
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -34,9 +35,23 @@ public struct ColorProfileStore: @unchecked Sendable {
         nonmutating set { defaults.set(newValue, forKey: Self.consentKey) }
     }
 
-    /// Removes profile and consent (used by "Alle App-Daten löschen", P-01).
+    /// The step a selfie analysis is working on; `nil` when none is running. Still set at launch =
+    /// the app was closed in the middle (A-05). Holds only the step, nothing about the picture.
+    public var runningStep: ColorAnalysisStep? {
+        get { (defaults.object(forKey: Self.runningStepKey) as? Int).flatMap(ColorAnalysisStep.init) }
+        nonmutating set {
+            if let newValue {
+                defaults.set(newValue.rawValue, forKey: Self.runningStepKey)
+            } else {
+                defaults.removeObject(forKey: Self.runningStepKey)
+            }
+        }
+    }
+
+    /// Removes profile, consent and the analysis flag (used by "Alle App-Daten löschen", P-01).
     public func deleteAll() {
         defaults.removeObject(forKey: Self.profileKey)
         defaults.removeObject(forKey: Self.consentKey)
+        defaults.removeObject(forKey: Self.runningStepKey)
     }
 }

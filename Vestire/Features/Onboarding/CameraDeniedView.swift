@@ -37,27 +37,5 @@ struct CameraDeniedView: View {
     }
 }
 
-/// Stands in for Flow-04 until the selfie analysis exists (A-02, #2). Doesn't touch the camera.
-struct SelfiePlaceholderView: View {
-    let onQuestionnaire: () -> Void
-    let onLater: () -> Void
-
-    var body: some View {
-        OnboardingScreen {
-            OnboardingTitle(
-                title: "Selfie folgt",
-                intro: "Die Farbanalyse per Selfie kommt bald. Bis dahin reichen drei kurze Fragen."
-            )
-            VPrivacyLine("Deine Selfies bleiben auf deinem iPhone. Die Farbanalyse erfolgt direkt auf deinem Gerät.")
-        }
-        .vActionBar {
-            VButton("Drei Fragen beantworten", action: onQuestionnaire)
-            VButton("Vielleicht später", kind: .tertiary, action: onLater)
-        }
-    }
-}
-
 #Preview("Light · Kamera aus") { CameraDeniedView {} }
 #Preview("Dark · Kamera aus") { CameraDeniedView {}.preferredColorScheme(.dark) }
-#Preview("Light · Selfie folgt") { SelfiePlaceholderView(onQuestionnaire: {}, onLater: {}) }
-#Preview("Dark · Selfie folgt") { SelfiePlaceholderView(onQuestionnaire: {}, onLater: {}).preferredColorScheme(.dark) }
