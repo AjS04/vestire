@@ -188,5 +188,146 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 - **Undo toast** (Toast/Undo): "Dein Teil ist im Kleiderschrank" + "Rückgängig".
 - Action bar: "Noch ein Teil hinzufügen" (Primary) · "Zum Kleiderschrank" (Tertiary).
 
-## 4. Out of scope for this pass
-Flows 01–06 (onboarding, colour analysis), 07.1 full "Warum"-sheet details, 08 Andere Outfits, 09a Teilen, 12.1–12.3 batch import, 16 Kleidungsdetail, 16a/b Archiv, 17 Outfitdetail, 18–24 — they belong to their own issues.
+## 4. Out of scope for the first design pass
+Flows 01–06 are covered in section 5. Still out of scope: 07.1 full "Warum"-sheet details, 08 Andere Outfits, 09a Teilen, 12.1–12.3 batch import, 16 Kleidungsdetail, 16a/b Archiv, 17 Outfitdetail, 18–24 — they belong to their own issues.
+
+## 5. Onboarding and colour profile (Flows 01–06, issues #1–#7)
+
+_Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
+
+### 5.0 Decisions for onboarding (defaults chosen — change them if you disagree)
+
+| # | Question | Figma | Default for the code |
+|---|---|---|---|
+| O1 | Explicit consent before the first selfie (A-01 requires it) | **No frame in Figma** | Add a consent sheet after "Farbanalyse starten" (spec in 5.3). Camera permission is only requested after "Einwilligen" |
+| O2 | "Schon dabei? Anmelden" on Flow-01 | Tertiary button | **Remove.** Vestire has no accounts or backend; a login button would lead nowhere |
+| O3 | "Meinen Alltag verbinden" (Flow-02) | Connects weather + calendar | **Connects weather (location) now.** Calendar comes with P-04 (#28); until then the calendar part of the card shows "Kalender folgt" and nothing is requested |
+| O4 | "Farbkarte teilen" (Flow-06, 06b) | Secondary button + share screen | **Out of scope here** (not in A-01…A-07). Hide the button until a share issue is built |
+| O5 | Palettes for Sommer, Herbst, Winter | Figma only defines Warmer Frühling (`warm-spring/*`) | Use the proposal in 5.5; flag as "proposal" in the PR so the designer can adjust |
+| O6 | Questions 2 and 3 of the questionnaire | Figma shows only question 1 | Use the proposal in 5.4 |
+| O7 | Where the colour profile is stored | — | Small Codable struct in `UserDefaults` via a `ColorProfileStore` in VestireServices — **no SwiftData schema change**. "Alle Daten löschen" (P-01, later) must clear it |
+
+### 5.1 Shared onboarding chrome
+- **Navigation row** (48 high, padding 0/24): back chevron 24 (hidden on step 1) · centered context label 13 R `text/secondary`, uppercase: "DEIN START · n / 6" (questionnaire: "FARBEN · FRAGE n / 3") · close `x` 20 on the right.
+- **Steps**: 1 Willkommen · 2 Dein Alltag · 3 Deine Farben · 4 Selfie (or Fragebogen) · 5 Analyse · 6 Farbprofil / Passt das zu dir?
+- **Close (x)** at any step → leave onboarding; the app opens with Heute "ohne Farbprofil" (Flow-07a). The colour analysis stays reachable from Profil → Farbprofil.
+- Content padding, typography and action bar exactly as section 1 (34 SB titles, 16 R intro, sticky action bar with Primary + Tertiary/Secondary).
+- **Privacy line** component (used on 03, 04, 05): `shield-check` 18 + 13 R `text/secondary`, "Deine Selfies bleiben auf deinem iPhone. Die Farbanalyse erfolgt direkt auf deinem Gerät."
+- **Hint card** (04a, 05a): `surface/brand-subtle`, r16, padding 16, gap 12, `shield-check` 20 + 13 R `text/primary`.
+- **Choice list** (03a, 06a): group r16, rows 48, padding 12/16, gap 12, 16 R label. Selected row: `surface/brand-subtle` + trailing `circle-check` 20 (`action/primary`). Unselected: `surface/card` + trailing 20 pt circle, 1.5 pt `border/default`. Separators 1 pt `border/default`. Single selection.
+- Shown once on first launch (`hasCompletedOnboarding`); later steps use their own entry points.
+
+### 5.2 Screens
+
+**Flow-01 · Willkommen (`50:4`)** — nav without back, label "DEIN START · 1 / 6".
+- Image 354 × 350, r24 (editorial wardrobe photo — bundle one royalty-free/own asset, or a calm illustration if no photo is available; no stock photos of real people).
+- Pill "Deine Kleidung. Neu entdeckt." (12 SB, `surface/brand-subtle`, padding 8/12, r full).
+- "Mehr du. Weniger Grübeln." 34 SB · "Trag, was du schon liebst. Entdecke Outfits aus deinem Kleiderschrank – passend zu deinen Farben und deinem Tag." 16 R secondary.
+- Action bar: "Jetzt starten" (Primary). (O2: no login button.)
+
+**Flow-02 · Dein Alltag (`50:36`)** — "DEIN START · 2 / 6".
+- "Dein Tag. Dein Outfit." 34 SB · "Nicht nur schön. Sondern passend zu dem, was du vorhast." 16 R secondary.
+- Image 354 × 136, r24.
+- Weather card: `surface/warm`, r24, padding 16; `cloud-sun` 32 + "17° · Berlin" 16 SB + "Teils bewölkt · Nachmittags Regen" 13 R. Use live data once the user connected; before that show the example text in `text/secondary`.
+- "MONTAG, 2. NOVEMBER" 13 SB secondary (today's date) + two example appointment rows (`surface/card`, r16, padding 12, gap 16: time 16 SB · title 16 SB + context 13 R secondary · `calendar-days` 20). O3: label the block "Beispiel" until P-04.
+- Privacy line with `shield-check` 20: "Wetter und Kalender sind optional. Du entscheidest, welche Daten Vestire nutzen darf."
+- Action bar: "Meinen Alltag verbinden" (Primary → location permission via the existing WeatherModel, then continue) · "Vorerst überspringen" (Tertiary → continue without asking).
+
+**Flow-03 · Deine Farben (`50:93`)** — "DEIN START · 3 / 6".
+- "Farben, die dich zum Strahlen bringen." 34 SB.
+- Image 354 × 260, r24.
+- Swatch row: 5 swatches 64 × 48, r12, gap 8 (example palette Warmer Frühling: `#E8DECA #BE9972 #A4AF96 #BC8068 #3D4944`).
+- "Ein Selfie bei Tageslicht gibt dir eine persönliche Farbrichtung. Für neue Ideen mit den Kleidern, die du schon hast." 16 R secondary.
+- Privacy line.
+- Action bar: "Farbanalyse starten" (Primary → consent sheet, O1) · "Vielleicht später" (Tertiary → finish onboarding without profile). Add a text link "Lieber ohne Selfie? Drei Fragen beantworten" below the privacy line → Flow-03a (A-03 requires the questionnaire to be reachable from here).
+
+**Flow-03a · Fragebogen (`61:291`)** — label "FARBEN · FRAGE n / 3".
+- "Lieber ohne Selfie?" 34 SB · "Drei kurze Fragen reichen für eine erste Einschätzung deiner Farben." 16 R secondary (intro only on question 1).
+- Question 20 SB · choice list (5.1) · footnote 13 R secondary: "Frage n von 3. Auch dieses Ergebnis ist eine illustrative Einschätzung, keine wissenschaftliche Analyse."
+- Action bar: "Weiter" (Primary, disabled until a choice; on 3/3 "Ergebnis ansehen") · "Doch lieber ein Selfie" (Tertiary → consent sheet).
+
+**Flow-04 · Selfie (`50:138`)** — "DEIN START · 4 / 6".
+- "Du im besten Licht." 34 SB · "Halte dein Gesicht mittig im Rahmen." 16 R secondary.
+- Live front-camera preview 354 × 342, r24, with a face guide oval 216 × 270 (2 pt `surface/card` stroke). Before the camera runs: small label "Beispielvorschau · Kamera noch nicht aktiv" (12 R, `surface/card`, r12, padding 8).
+- Three hints (gap 16, icon 24 + 12 R): `sun.max` "Tageslicht" · `face.smiling` "Ohne Make-up" · `sparkles` "Ohne Filter".
+- Privacy line.
+- Camera controls (instead of buttons): library icon 24 (pick an existing selfie) · shutter 72 circle (3 pt `action/primary` ring, 60 pt filled `action/primary` center) · switch-camera icon 24 (hide if only one camera).
+
+**Flow-04a · Kamera nicht erlaubt (`61:373`)** — same label as 04.
+- 64 circle `surface/brand-subtle` with `camera` 28 · "Die Kamera ist aus." 34 SB · "Vestire darf gerade nicht auf deine Kamera zugreifen. Kein Problem – es gibt zwei Wege weiter." 16 R secondary.
+- List: "In den Einstellungen erlauben" (value "Kamera", chevron) · "Drei Fragen statt Selfie" (value "ca. 1 Min.", chevron).
+- Hint card: "Wenn du später ein Selfie machst, wird es nur auf deinem iPhone verarbeitet."
+- Action bar: "Kamera in Einstellungen erlauben" (Primary → `UIApplication.openSettingsURLString`) · "Fragebogen statt Selfie" (Secondary). Re-check permission when the app becomes active again.
+
+**Flow-05 · Analyse (`50:194`)** — "DEIN START · 5 / 6".
+- "Deine Farben nehmen Form an." 34 SB · "Ein ruhiger Moment. Die Analyse läuft nur auf deinem iPhone." 16 R secondary.
+- The captured selfie 354 × 216, r24 (in memory only).
+- Progress card `Vestire/Progress` Steps: `surface/card`, r24, padding 24, 1 pt border, gap 16 · "Deine Farbanalyse" 16 SB + "n von 3" 13 R · 3 segment bars 8 high r4, gap 8 (`action/primary` done, `border/default` open) · status 14 R.
+- Steps list (gap 20; icon 24 + title 16 SB + status 13 R secondary): `checkmark.circle` "Licht und Bild geprüft" · `faceid` "Hautunterton einordnen" · `paintpalette` "Deine Palette zusammenstellen"; statuses "Abgeschlossen" / "Wird auf deinem Gerät verarbeitet" / "Als Nächstes".
+- No action bar. If the light check fails: return to 04 with a hint "Zu dunkel – bitte bei Tageslicht wiederholen."
+
+**Flow-05a · Analyse unterbrochen (`61:453`)** — shown on next launch if the app was closed during analysis.
+- 64 circle with `faceid` 28 · "Analyse unterbrochen." 34 SB · "Die App wurde geschlossen, bevor deine Farben fertig waren." 16 R secondary.
+- List with step states: "Licht und Bild geprüft — Fertig" · "Hautunterton einordnen — Abgebrochen" · "Palette zusammenstellen — Offen" (reflect the real last state).
+- Hint card: "Es wurde nichts gespeichert. Dein Selfie wurde verworfen."
+- Action bar: "Analyse neu starten" (Primary → 04) · "Fragebogen nutzen" (Secondary → 03a).
+
+**Flow-06 / 06.1 · Farbprofil mit Draping (`87:595`, `93:778`)** — "DEIN START · 6 / 6" (from Profil: normal nav title "Farbprofil").
+- Title = profile name, e.g. "Warmer Frühling" 32 SB · "Deine illustrative Farbrichtung. Probier sie an." 15 R secondary.
+- **Draping component** (`97:423`, 354 wide, gap 12):
+  - Portrait 354 × 236, r24: the user's selfie if it is still in memory right after the analysis, otherwise a neutral silhouette illustration (never a stored photo). Lower part overlaid with a fabric shape in the selected colour (the "drape"). Pills on the image (`surface/card`, r full, padding 6/10): lock 12 + "Beispielfoto · dein Selfie bleibt auf dem iPhone" 12 M; selected colour name 13 SB.
+  - Segmented control 52 high, r14, track `border/default`, padding 4: "Deine Farben" | "Zum Vergleich".
+  - 5 colour circles 56 (48 swatch + 4 pt ring), selected: 2.5 pt `text/primary` ring + check 18; unselected swatches with 1 pt `border/default`.
+  - Explanation card `surface/card`, r16, padding 14, 1 pt border: sentence 14 R `text/primary` (e.g. "Camel gehört zu deiner Palette. Warme, sanfte Töne harmonieren mit deinem warmen Unterton." / comparison: "Eisblau ist kühl und klar – an dir wirkt es eher härter.") + 12 R secondary "Illustrative Einordnung, kein wissenschaftliches Ergebnis. Dein Stil bleibt frei."
+- **AI label (A-02, EU AI Act Art. 50):** a visible pill under the title: "KI-generiert · illustrativ" (12 SB, `surface/brand-subtle`).
+- Action bar: "Meinen Kleiderschrank entdecken" (Primary → 06a during onboarding; from Profil → closes) · O4: no share button.
+
+**Flow-06a · Passt das zu dir? (`61:542`)** — "DEIN START · 6 / 6".
+- "Passt das zu dir?" 34 SB · "Dein Ergebnis: <Profil>. Du kennst dich am besten." 16 R secondary.
+- Swatch row (5 × 64 × 48, r12) of the profile palette.
+- Choice list: "Ja, das passt" (preselected) · "Eher kühlere Farben" · "Eher kräftigere Farben" · "Ich bin unsicher".
+- Footnote: "Deine Antwort verfeinert die Vorschläge. Die Einschätzung bleibt illustrativ."
+- Action bar: "Bestätigen" (Primary → save, finish onboarding → Kleiderschrank/Heute) · "Analyse wiederholen" (Tertiary → 04, or 03a if the profile came from the questionnaire).
+
+### 5.3 Consent sheet (O1 — not in Figma, follow the system)
+Sheet `surface/card`, padding 8/20/34/20, grabber, title "Bevor du ein Selfie machst" 24 SB, then three rows (icon 20 + 15 SB title + 13 R secondary text):
+- `iphone` "Nur auf deinem iPhone" — "Das Selfie wird direkt auf dem Gerät ausgewertet und nirgendwohin hochgeladen."
+- `trash` "Danach gelöscht" — "Nach der Analyse wird das Foto verworfen. Gespeichert wird nur dein Farbtyp."
+- `sparkles` "KI-Einschätzung" — "Das Ergebnis ist eine illustrative Einschätzung, keine wissenschaftliche oder medizinische Aussage."
+Buttons: "Einwilligen und Kamera öffnen" (Primary) · "Lieber drei Fragen beantworten" (Tertiary). Store consent with a timestamp; without it the camera is never requested.
+
+### 5.4 Questionnaire content (O6 — proposal)
+1. "Wie wirken deine Venen am Handgelenk?" — Eher grünlich (warm) · Eher bläulich (kühl) · Beides oder schwer zu sagen (neutral)
+2. "Welcher Schmuck steht dir besser?" — Gold (warm) · Silber (kühl) · Beides (neutral)
+3. "Wie stark ist der Kontrast zwischen Haar, Augen und Haut?" — Eher sanft · Mittel · Eher stark
+Scoring: undertone = majority of Q1 + Q2 (tie or two neutrals → neutral). Warm + sanft/mittel → Frühling · warm + stark → Herbst · kühl + sanft/mittel → Sommer · kühl + stark → Winter · neutral → Frühling for sanft, Sommer for mittel, Winter for stark. Pure function in VestireCore, every combination tested.
+
+### 5.5 Colour types and palettes (O5 — Sommer/Herbst/Winter are proposals)
+
+| Type | Display name | Undertone | 5 Alltagsfarben (name · hex) | 5 "Zum Vergleich" colours |
+|---|---|---|---|---|
+| Frühling | Warmer Frühling | warm | Creme `#E8DECA` · Camel `#BE9972` · Salbei `#A4AF96` · Terrakotta `#BC8068` · Waldgrün `#3D4944` (from Figma) | Eisblau `#CFE3F0` · Fuchsia `#B0306A` · Reinweiß `#FFFFFF` · Schwarz `#111111` · Silbergrau `#B8BCC2` |
+| Sommer | Kühler Sommer | kühl | Taubenblau `#8DA2B8` · Rosenholz `#C4A0A6` · Lavendel `#A9A1C4` · Salbeigrau `#9DAAA2` · Schiefer `#4B5568` | Orange `#E07B2E` · Camel `#BE9972` · Senf `#C99A2E` · Schwarz `#111111` · Rost `#A0522D` |
+| Herbst | Warmer Herbst | warm | Oliv `#6B6B3A` · Rost `#A0522D` · Senf `#C99A2E` · Petrol `#2F5D62` · Schokobraun `#5A3E2B` | Eisblau `#CFE3F0` · Fuchsia `#B0306A` · Reinweiß `#FFFFFF` · Silbergrau `#B8BCC2` · Pink `#E07AA8` |
+| Winter | Klarer Winter | kühl | Reinweiß `#F7F7F5` · Schwarz `#1A1A1A` · Königsblau `#2A4BA0` · Smaragd `#0F7A5C` · Beere `#8E2A55` | Camel `#BE9972` · Senf `#C99A2E` · Orange `#E07B2E` · Oliv `#6B6B3A` · Rost `#A0522D` |
+
+- The engine palette (`OutfitRequest.palette`) = the `ColorFamily` of the 5 Alltagsfarben (use the existing classifier), so no extra mapping table.
+- Explanation sentences per colour: template "<Farbe> gehört zu deiner Palette. <Eigenschaft> Töne harmonieren mit deinem <warm/kühl>en Unterton." / comparison "<Farbe> ist <kühl/warm> und <klar/gedeckt> – an dir wirkt es eher <härter/blasser>." Keep them in VestireCore, tested.
+
+### 5.6 Feedback "Passt das zu dir?" (A-07) — how it changes the rules
+| Answer | Effect |
+|---|---|
+| Ja, das passt | Keep type, palette weight normal (+2 per item, as today) |
+| Eher kühlere Farben | Warm types move to their cool counterpart with the same depth: Frühling → Sommer, Herbst → Winter. Cool types stay (show "Dein Profil ist schon kühl" note) |
+| Eher kräftigere Farben | Soft types move to the clearer counterpart: Sommer → Winter, Herbst → Frühling. Clear types stay |
+| Ich bin unsicher | Keep type, palette weight halved (+1 per item) — needs a `paletteWeight` field in `OutfitRequest` (default 2) |
+Store the answer with the profile; changes are visible in Profil → Farbprofil.
+
+### 5.7 Selfie analysis (A-02) — implementation notes
+- VestireServices `ColorAnalysisService`: `VNDetectFaceRectanglesRequest` + `VNDetectFaceLandmarksRequest` on the captured image → exactly one face required (else back to 04 with a hint).
+- Light check: mean luminance and clipping of the face region; too dark / overexposed → fail step 1.
+- Sample skin from cheek and forehead regions defined by the landmarks (exclude eyes, brows, lips, hair), and the eyebrow region for contrast. Convert to CIELAB in VestireCore (pure, tested).
+- Undertone from the hue angle of the skin samples (warm = more yellow, kühl = more pink, neutral in between); depth/contrast from L* of skin vs. brows. Map to the four types with the same table as the questionnaire (warm/kühl/neutral × sanft/mittel/stark).
+- Output only the colour type and undertone. **Never** output, store or log skin tone names, ethnicity or other sensitive attributes (A-02, AI Act Art. 5).
+- The selfie lives only in memory. If a temporary file is unavoidable, write it to the caches/tmp directory with `isExcludedFromBackup = true` and delete it right after the analysis. Persist an "analysis in progress" flag at start and clear it at the end — if it is still set on launch, show 05a.
+- Thresholds are heuristics: put them in one place, document them, and test the classifier with synthetic Lab values. The UI must always say "illustrativ".
