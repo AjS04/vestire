@@ -3,10 +3,12 @@ import DesignSystem
 import VestireCore
 import VestireServices
 
-/// Flow-06 / 06.1 · Farbprofil: name, AI label and the draping comparison.
+/// Flow-06 / 06.1 · Farbprofil: name, label of the source and the draping comparison.
 /// Used at the end of the onboarding and in Profil → Farbprofil; the caller adds the action bar.
 struct ColorProfileContent<Footer: View>: View {
     let type: ColorType
+    /// Decides the label: only selfie results are AI-generated.
+    let source: ColorProfile.Source
     /// The selfie right after the analysis; `nil` = neutral silhouette.
     var portrait: SelfiePortrait?
     @ViewBuilder var footer: Footer
@@ -21,8 +23,8 @@ struct ColorProfileContent<Footer: View>: View {
                 Text("Deine illustrative Farbrichtung. Probier sie an.")
                     .vFont(VFont.callout)
                     .foregroundStyle(VColor.textSecondary)
-                // Visible AI label (A-02, EU AI Act Art. 50).
-                VPill("KI-generiert · illustrativ")
+                // Visible AI label for selfie results (A-02, EU AI Act Art. 50).
+                VPill(source.resultLabel)
             }
             DrapingView(type: type, selfie: portrait)
             footer
@@ -31,8 +33,8 @@ struct ColorProfileContent<Footer: View>: View {
 }
 
 extension ColorProfileContent where Footer == EmptyView {
-    init(type: ColorType, portrait: SelfiePortrait? = nil) {
-        self.init(type: type, portrait: portrait) { EmptyView() }
+    init(type: ColorType, source: ColorProfile.Source, portrait: SelfiePortrait? = nil) {
+        self.init(type: type, source: source, portrait: portrait) { EmptyView() }
     }
 }
 
@@ -172,5 +174,5 @@ private struct ImagePill: ViewModifier {
     }
 }
 
-#Preview("Light") { ColorProfileContent(type: .fruehling) }
-#Preview("Dark") { ColorProfileContent(type: .winter).preferredColorScheme(.dark) }
+#Preview("Light · Fragebogen") { ColorProfileContent(type: .fruehling, source: .questionnaire) }
+#Preview("Dark · Selfie") { ColorProfileContent(type: .winter, source: .selfie).preferredColorScheme(.dark) }

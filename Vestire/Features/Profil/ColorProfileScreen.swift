@@ -11,7 +11,7 @@ struct ColorProfileScreen: View {
     var body: some View {
         Group {
             if let profile = colorProfile.profile {
-                ColorProfileContent(type: profile.type) { redo }
+                ColorProfileContent(type: profile.type, source: profile.source) { redo }
                     // A repeated analysis starts again with the first colours.
                     .id(profile)
                     .vActionBar {

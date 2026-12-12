@@ -79,7 +79,7 @@ public struct ColorQuestionnaire: Hashable, Sendable {
         return Self.type(undertone: Self.undertone(veins.undertone, jewellery.undertone), contrast: contrast)
     }
 
-    /// A neutral answer does not vote, so one clear answer decides.
+    /// A neutral answer does not vote, so one clear answer decides: warm + neutral is warm (decision O10).
     /// Warm against cool, or two neutral answers, stays neutral.
     static func undertone(_ first: Undertone, _ second: Undertone) -> Undertone {
         if first == second || second == .neutral { return first }

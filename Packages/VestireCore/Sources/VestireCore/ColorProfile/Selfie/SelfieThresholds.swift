@@ -28,7 +28,8 @@ public struct SelfieThresholds: Sendable {
 
     // MARK: Contrast — how much darker the brows are, relative to the skin: (L skin − L brows) / L skin
 
-    /// Relative instead of absolute, so the same steps can be reached with light and with dark skin.
+    /// Relative to the skin instead of absolute, and skin depth itself is deliberately not a criterion (O15).
+    /// This is for fairness across skin tones: otherwise dark skin would always get the same types.
     public var mediumContrastFrom = 0.25
     public var strongContrastFrom = 0.5
 

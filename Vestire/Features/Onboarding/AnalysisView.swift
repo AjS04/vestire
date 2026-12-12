@@ -101,7 +101,7 @@ struct AnalysisView: View {
                 .frame(width: 24, height: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(step.title)
+                Text(title(of: step))
                     .vFont(VFont.bodyEmphasized)
                     .foregroundStyle(VColor.textPrimary)
                 Text(state(of: step))
@@ -110,6 +110,11 @@ struct AnalysisView: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// The first step is named after its result, so it needs another wording while it runs (O17).
+    private func title(of step: ColorAnalysisStep) -> String {
+        step == .light && current == .light ? "Licht und Bild prüfen" : step.title
     }
 
     private func state(of step: ColorAnalysisStep) -> String {
@@ -180,6 +185,7 @@ struct SelfieImage: View {
     }
 }
 
+#Preview("Light · Schritt 1") { AnalysisView(selfie: nil, step: .light, isDone: false) }
 #Preview("Light · Schritt 2") { AnalysisView(selfie: nil, step: .undertone, isDone: false) }
 #Preview("Dark · Fertig") { AnalysisView(selfie: nil, step: nil, isDone: true).preferredColorScheme(.dark) }
 #Preview("Light · unterbrochen") { AnalysisInterruptedView(step: .undertone, onRestart: {}, onQuestionnaire: {}) }

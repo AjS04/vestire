@@ -17,8 +17,8 @@ struct ConfirmProfileView: View {
             )
             PaletteSwatchRow(colors: type.palette, label: "Deine Palette")
             VChoiceList(selection: $feedback, options: ColorFeedback.allCases.map { ($0, $0.label) })
-            if feedback == .cooler, type.undertone == .cool {
-                VHintCard("Dein Profil ist schon kühl.", systemImage: "info.circle")
+            if let note = feedback?.note(for: type) {
+                VHintCard(note, systemImage: "info.circle")
             }
             Text("Deine Antwort verfeinert die Vorschläge. Die Einschätzung bleibt illustrativ.")
                 .vFont(VFont.footnote)
@@ -41,4 +41,5 @@ private struct ConfirmProfilePreview: View {
 }
 
 #Preview("Light") { ConfirmProfilePreview(type: .fruehling) }
+#Preview("Light · schon kräftig") { ConfirmProfilePreview(type: .winter, feedback: .bolder) }
 #Preview("Dark · schon kühl") { ConfirmProfilePreview(type: .sommer, feedback: .cooler).preferredColorScheme(.dark) }

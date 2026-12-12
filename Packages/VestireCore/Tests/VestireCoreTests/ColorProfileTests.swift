@@ -87,13 +87,33 @@ struct ColorTypeTests {
     }
 
     static let familyTable: [(ColorType, Set<ColorFamily>)] = [
-        (.fruehling, [.beige, .braun, .gruen, .grau]),
-        (.sommer, [.blau, .rot, .grau]),
-        (.herbst, [.gelb, .braun, .orange, .blau]),
+        (.fruehling, [.beige, .braun, .gruen]),
+        (.sommer, [.blau, .rosa, .lila, .grau]),
+        (.herbst, [.gruen, .orange, .gelb, .blau, .braun]),
         (.winter, [.weiss, .schwarz, .blau, .gruen, .rosa]),
     ]
 
-    /// Pins the families the engine gets, so a change of the classifier or a palette is noticed.
+    @Test("Every palette colour has the family its name suggests", arguments: [
+        (PaletteColor.creme, ColorFamily.beige), (.camel, .braun), (.salbei, .gruen), (.terrakotta, .braun), (.waldgruen, .gruen),
+        (.taubenblau, .blau), (.rosenholz, .rosa), (.lavendel, .lila), (.salbeigrau, .grau), (.schiefer, .blau),
+        (.oliv, .gruen), (.rost, .orange), (.senf, .gelb), (.petrol, .blau), (.schokobraun, .braun),
+        (.kuehlesWeiss, .weiss), (.tiefschwarz, .schwarz), (.koenigsblau, .blau), (.smaragd, .gruen), (.beere, .rosa),
+        (.eisblau, .blau), (.fuchsia, .rosa), (.reinweiss, .weiss), (.schwarz, .schwarz), (.silbergrau, .grau),
+        (.pink, .rosa), (.orange, .orange),
+    ])
+    func explicitFamily(color: PaletteColor, expected: ColorFamily) {
+        #expect(color.family == expected)
+    }
+
+    @Test("The engine request gets the explicit families")
+    func requestUsesFamilies() {
+        let profile = ColorProfile(result: .fruehling, feedback: .fits, source: .questionnaire)
+        let request = OutfitRequest(palette: profile.palette)
+        #expect(request.palette == Set(ColorType.fruehling.palette.map(\.family)))
+        #expect(!request.palette.contains(.grau))
+    }
+
+    /// Pins the families the engine gets, so a change of a palette is noticed.
     @Test("Palette → colour families", arguments: familyTable)
     func families(type: ColorType, expected: Set<ColorFamily>) {
         #expect(type.colorFamilies == expected)
@@ -111,6 +131,32 @@ struct ColorFeedbackTests {
     ])
     func adjusted(feedback: ColorFeedback, expected: [ColorType]) {
         #expect(ColorType.allCases.map(feedback.adjusted) == expected)
+    }
+
+    @Test("A note appears only when the type already has the quality", arguments: [
+        // answer, Frühling, Sommer, Herbst, Winter
+        (ColorFeedback.fits, [String?](repeating: nil, count: 4)),
+        (.cooler, [nil, "Dein Profil ist schon kühl.", nil, "Dein Profil ist schon kühl."]),
+        (.bolder, ["Dein Profil ist schon kräftig.", nil, nil, "Dein Profil ist schon kräftig."]),
+        (.unsure, [String?](repeating: nil, count: 4)),
+    ])
+    func note(feedback: ColorFeedback, expected: [String?]) {
+        #expect(ColorType.allCases.map(feedback.note) == expected)
+        // The note and "nothing changes" belong together.
+        for type in ColorType.allCases where feedback.note(for: type) != nil {
+            #expect(feedback.adjusted(type) == type)
+        }
+    }
+
+    @Test("Only a selfie result is labelled as AI-generated, also after a restart", arguments: [
+        (ColorProfile.Source.selfie, "KI-generiert · illustrativ"),
+        (.questionnaire, "Illustrativ · aus deinen Antworten"),
+    ])
+    func resultLabel(source: ColorProfile.Source, expected: String) throws {
+        let profile = ColorProfile(result: .winter, feedback: .fits, source: source)
+        let restored = try JSONDecoder().decode(ColorProfile.self, from: JSONEncoder().encode(profile))
+        #expect(restored.source == source)
+        #expect(restored.source.resultLabel == expected)
     }
 
     @Test("Only 'unsicher' halves the palette weight")

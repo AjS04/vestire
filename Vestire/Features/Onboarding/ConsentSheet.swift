@@ -15,7 +15,7 @@ struct ConsentSheet: View {
         ("iphone", "Nur auf deinem iPhone",
          "Das Selfie wird direkt auf dem Gerät ausgewertet und nirgendwohin hochgeladen."),
         ("trash", "Danach gelöscht",
-         "Nach der Analyse wird das Foto verworfen. Gespeichert wird nur dein Farbtyp."),
+         "Das Foto bleibt nur, solange du dein Ergebnis ansiehst, und wird danach verworfen."),
         ("sparkles", "KI-Einschätzung",
          "Das Ergebnis ist eine illustrative Einschätzung, keine wissenschaftliche oder medizinische Aussage."),
     ]
