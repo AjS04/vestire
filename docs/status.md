@@ -29,13 +29,14 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #45 | Design pass, screens per spec §3: Heute (greeting by time of day, "Dein Tag" card, outfit card with title + flat-lay + interactive reasons, "Alle Gründe" sheet, sticky action bar), Erststart checklist (07b/07c), "Gut angezogen." full screen (09), Kleiderschrank header/search/filter chips/tiles with "<Farbe> · <n>× getragen" (10, 10a, 10b), add sheet with "Manuell hinzufügen" (12), Freistellen side by side (13, 13a), Angaben as list rows with pickers (14), Gespeichert with undo toast (15). Core: deterministic `OutfitEngine.title(for:)` (scoring unchanged), `Greeting`, `StarterChecklist` | — |
 | #46 | Visual QA of the 11 design-pass screens against Figma (Light, Dark, largest text size): all High and Medium differences fixed. `VFont` has Figma line heights and size caps for headings, buttons and chips; new `VAdaptiveStack`, `EmptyRailIllustration`. Full list and open Low items in `docs/design-qa.md` | — |
 | #47 | Specs for onboarding and colour profile (`docs/design-specs.md` section 5, decisions O1–O7) | — |
-| _forecast_ | Rain forecast: Bright Sky `/weather` for the rest of today → `WeatherContext.rainStartsAt` (first hour ≥ 0.1 mm before 22:00, `RainForecast` in Core); jacket rule, chip and weather card "Regen ab 15 Uhr". If only the forecast fails, the last known rain hour of today is kept | #27 |
+| #48 | Rain forecast: Bright Sky `/weather` for the rest of today → `WeatherContext.rainStartsAt` (first hour ≥ 0.1 mm before 22:00, `RainForecast` in Core); jacket rule, chip and weather card "Regen ab 15 Uhr". If only the forecast fails, the last known rain hour of today is kept | #27 |
+| #49 | Onboarding part A, questionnaire path: 01 Willkommen → 02 Dein Alltag → 03 Deine Farben → 03a Fragebogen → 06 Farbprofil → 06a Passt das zu dir?, plus consent sheet, 04a Kamera nicht erlaubt and a "Selfie folgt" placeholder. Core: `ColorType` with palettes, `ColorQuestionnaire`, `ColorFeedback`, `ColorExplanation`, `OutfitRequest.paletteWeight`; Services: `ColorProfileStore` (UserDefaults). Profil → Farbprofil, prompt on Heute without a profile, suggestions use the palette | #1, #3, #6, #7, part of #4 |
 
 ## Next, in this order
 
-Design QA is done; onboarding is next.
+Onboarding part A (questionnaire) is done; the selfie analysis is next.
 
-1. **Onboarding and colour profile (#1–#7).** Onboarding stores the name for the greeting (D7) and the colour profile → fill `OutfitRequest.palette` and the "Farbprofil: …" pill on Erststart.
+1. **Onboarding part B: selfie analysis (#2, #5).** Screens 04, 05, 05a and `ColorAnalysisService` per `docs/design-specs.md` 5.2 and 5.7. Replace `SelfiePlaceholderView`; the consent sheet, 04a and the consent timestamp are ready. Not built yet: the name for the greeting (D7) has no field in Flows 01–06.
 2. Then #9 H-02 alternatives screen, #12 H-05 outfit detail, #19–#21 item detail / edit / archive, #22–#24 Entdecken & Statistik, #25–#26 privacy, #28 P-04 calendar.
 
 ## Open device tests — due 18 Dec 2026
@@ -69,6 +70,11 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - [ ] Heute flat-lay with real cut-outs (3–5 items) looks balanced; nothing is clipped.
 - [ ] Dynamic Type (largest size): Heute, Kleiderschrank and the add flow still fit; action bar buttons stay readable.
 
+**Onboarding part A**
+- [ ] First launch on a device without the app: onboarding appears once; "Meinen Alltag verbinden" asks for the location, "Vorerst überspringen" does not.
+- [ ] Camera switched off for Vestire: "Farbanalyse starten" → "Einwilligen und Kamera öffnen" shows 04a; "Kamera in Einstellungen erlauben" opens Settings. Allow it, return to the app, and note whether iOS restarted it (onboarding would begin at step 1). Vestire only appears under Kamera in Settings after it has asked once (add-item flow).
+- [ ] VoiceOver through 01 → 06a: step label, choices with "ausgewählt", colour names and the explanation are read in a sensible order.
+
 ## Known gaps and decisions
 
 - **Design pass:** screens follow `docs/design-specs.md` §3; every remaining difference is listed with its reason in `docs/design-qa.md`. Design questions decided on 12 Dec 2026: no tab bar on 09/15, no shadow token, "…" hidden in Release until Archiv/Teilen exist. Outfit titles are templates in `OutfitEngine.title(for:)` (appointment → rain → temperature band → season) and never affect ranking. Reason explanations on Heute are worded in the app (`OutfitReasons`) from the engine's chips.
@@ -76,7 +82,10 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - **Wear tracking:** Heute shows today's latest worn outfit instead of a suggestion; today's logs are left out of `recentlyWorn`, so wearing or undoing never changes today's suggestion. Undo deletes only the `WearLog`; the `Outfit` stays (it may get more logs or become a favourite). Use `WearTracker.wearCounts` / `lastWorn` for Statistik (#22–#24) — don't add a counter field.
 - **Snow currently shows as rain:** `WeatherContext` has no snow flag, so snowfall (precipitation > 0) sets `isRaining` and the card says rain. Add a snow case if the engine should treat it differently (e.g. boots).
 - **Bright Sky's hourly precipitation covers the hour *before* its timestamp** (the 16:00 record is rain between 15 and 16). `BrightSkyForecastResponse.rainHours` shifts it, so the rest of the app only sees the start of the rainy hour. Later rain changes the jacket and the reasons, not the outfit title (as in Figma).
-- **Engine inputs prepared, not connected:** `.occasion` (→ P-04), `.palette` (→ A-06 colour profile).
+- **Engine inputs prepared, not connected:** `.occasion` (→ P-04).
+- **Colour profile:** stored in `UserDefaults` by `ColorProfileStore` (O7). "Alle Daten löschen" (P-01) must call its `deleteAll()` and reset `hasCompletedOnboarding`. The palettes for Sommer, Herbst and Winter and questions 2 and 3 are proposals (O5, O6). In the questionnaire a neutral answer abstains: warm + neutral counts as warm; warm + cool or two neutrals count as neutral.
+- **Palette → engine:** the existing classifier turns the five colours into `ColorFamily` values, some of them coarse (Waldgrün → Grau, Oliv → Gelb, Lavendel → Blau), so an item can match the palette by family without being that exact shade.
+- **Skipping Flow-02** switches weather off unless a reading is already loaded, so Heute does not ask for the location right after "Vorerst überspringen". It can be switched on in Profil → Wetter.
 - **Cut-out needs a real iPhone:** in the Simulator Vision fails with "Could not create inference context", so the flow always lands on the K-02 failure screen there — that is expected. The success path is covered by an opt-in test on the Mac (`VESTIRE_VISION_TESTS=1 swift test --package-path Packages/VestireServices`) and must be checked on device. DEBUG builds have "Beispielfoto verwenden" (bundled `sample-garment.jpg`, excluded from Release via `EXCLUDED_SOURCE_FILE_NAMES`).
 - **Photos on disk:** cut-outs are stored as `.png` (shown fitted on `VColor.card`), photos saved without cut-out as `.jpg` (shown filling the tile) — `ItemImage` decides by extension. Only one file per item; nothing is written to temp. Any future item delete (#21 archive/delete) must also call `ImageStore.delete`.
 - **Suggestions (K-03):** Vision's classifier has no label for skirts, shirts/T-shirts, plain dresses, shorts or tank tops (checked against all 1303 identifiers; a test keeps `CategorySuggester.table` in sync). So Rock is never suggested, tops only via hoodie/polo, and the summer heuristic uses sandal/swimsuit/sunhat. No confident label → no category pre-selected (Save stays disabled until the user picks one). In the Simulator — and for the drawn sample photo even on a Mac — no category is suggested; colour and name still are (pixel analysis doesn't need Vision). The name follows category and colour until the user types.
@@ -84,7 +93,7 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - **Tiles without a photo** (sample data, "Manuell hinzufügen") show `GarmentSwatch`: garment colour + category SF Symbol; the symbol uses `text/primary` resolved in the scheme opposite to the garment's brightness, so it stays readable in Light and Dark. Symbol names are in `ClothingCategory+UI.swift`.
 - **Project file:** `Vestire.xcodeproj` is generated by XcodeGen and not committed. After adding files or pulling, run `xcodegen`. Add new source files under `Vestire/` or a package — never edit the project file by hand.
 - **Signing:** each person's team ID goes in `Config/Local.xcconfig` (gitignored).
-- **DEBUG helpers:** "…" menu in the Kleiderschrank header (insert/delete sample data, delete also removes photo files), "Beispielfoto verwenden" in the add-item sheet, "Wetter simulieren" inside the "…" menu on Heute. Wrap any new debug UI in `#if DEBUG` and give `#else` a harmless fallback — CI builds Release too.
+- **DEBUG helpers:** "…" menu in the Kleiderschrank header (insert/delete sample data, delete also removes photo files), "Beispielfoto verwenden" in the add-item sheet, "Wetter simulieren" inside the "…" menu on Heute, "Onboarding erneut zeigen" and "Farbprofil und Einwilligung löschen" in Profil. Wrap any new debug UI in `#if DEBUG` and give `#else` a harmless fallback — CI builds Release too.
 
 ## Workflow
 

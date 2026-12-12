@@ -8,6 +8,8 @@ public struct ComponentGallery: View {
     @State private var season: String?
     @State private var name = "Blaue Jeans"
     @State private var emptyName = ""
+    @State private var segment = 0
+    @State private var choice: Int? = 0
 
     public init() {}
 
@@ -50,6 +52,14 @@ public struct ComponentGallery: View {
                         VIconButton(.favorite(isOn: false)) {}
                         VIconButton(.favorite(isOn: true)) {}
                     }
+                }
+
+                section("Auswahl und Hinweise") {
+                    VSegmentedControl(selection: $segment, options: [(0, "Deine Farben"), (1, "Zum Vergleich")])
+                    VChoiceList(selection: $choice, options: [(0, "Eher grünlich"), (1, "Eher bläulich")])
+                    VPill("KI-generiert · illustrativ")
+                    VHintCard("Hinweis auf einer Karte.")
+                    VPrivacyLine("Hinweis zum Datenschutz.")
                 }
 
                 section("Chips") {

@@ -64,12 +64,16 @@ public struct WeatherContext: Hashable, Sendable, Codable {
 /// Everything the engine may take into account. Missing inputs (no weather, no calendar,
 /// no colour profile yet) are simply left out — the engine still returns an outfit.
 public struct OutfitRequest: Sendable {
+    public static let defaultPaletteWeight = 2
+
     public var date: Date
     public var weather: WeatherContext?
     /// Title of today's most relevant calendar event, e.g. "Meeting" (P-04).
     public var occasion: String?
     /// Colour families of the user's colour profile (A-06). Empty = no profile yet.
     public var palette: Set<ColorFamily>
+    /// Points per item in the palette. Lower when the user is unsure about the profile (A-07).
+    public var paletteWeight: Int
     /// Items worn in the last few days; the engine avoids repeating them.
     public var recentlyWorn: Set<UUID>
     public var calendar: Calendar
@@ -79,6 +83,7 @@ public struct OutfitRequest: Sendable {
         weather: WeatherContext? = nil,
         occasion: String? = nil,
         palette: Set<ColorFamily> = [],
+        paletteWeight: Int = OutfitRequest.defaultPaletteWeight,
         recentlyWorn: Set<UUID> = [],
         calendar: Calendar = .current
     ) {
@@ -86,6 +91,7 @@ public struct OutfitRequest: Sendable {
         self.weather = weather
         self.occasion = occasion
         self.palette = palette
+        self.paletteWeight = paletteWeight
         self.recentlyWorn = recentlyWorn
         self.calendar = calendar
     }
@@ -118,7 +124,8 @@ public struct OutfitSuggestion: Identifiable, Hashable, Sendable {
 ///    if that gives nothing, all items.
 /// 3. Jacket below `jacketThresholdC`, when it rains or when rain is forecast for later today;
 ///    shoes when available.
-/// 4. Score: +2 per item in the colour profile, −3 per item worn recently,
+/// 4. Score: +2 per item in the colour profile (`paletteWeight`; +1 when unsure),
+///    −3 per item worn recently,
 ///    colour harmony +2 (at most one non-neutral colour) / −2 (three or more).
 /// 5. Ties are broken by a stable per-day hash, so the outfit varies day to day.
 public enum OutfitEngine {
@@ -219,7 +226,7 @@ public enum OutfitEngine {
     static func score(_ outfit: [EngineItem], request: OutfitRequest) -> Int {
         var total = 0
         for item in outfit {
-            if let family = item.colorFamily, request.palette.contains(family) { total += 2 }
+            if let family = item.colorFamily, request.palette.contains(family) { total += request.paletteWeight }
             if request.recentlyWorn.contains(item.id) { total -= 3 }
         }
         let accents = Set(outfit.compactMap(\.colorFamily).filter { !neutralFamilies.contains($0) })

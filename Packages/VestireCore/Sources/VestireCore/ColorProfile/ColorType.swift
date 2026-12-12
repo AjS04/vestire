@@ -1,0 +1,116 @@
+import Foundation
+
+/// Warm or cool. `neutral` only occurs while answering the questionnaire; every colour type
+/// itself is either warm or cool.
+public enum Undertone: String, Codable, CaseIterable, Sendable {
+    case warm, cool, neutral
+}
+
+/// The four colour types of the colour analysis (A-02, A-03). Illustrative, not scientific.
+public enum ColorType: String, Codable, CaseIterable, Identifiable, Sendable {
+    case fruehling, sommer, herbst, winter
+
+    public var id: String { rawValue }
+
+    /// "Warmer Frühling"
+    public var displayName: String {
+        switch self {
+        case .fruehling: "Warmer Frühling"
+        case .sommer: "Kühler Sommer"
+        case .herbst: "Warmer Herbst"
+        case .winter: "Klarer Winter"
+        }
+    }
+
+    public var undertone: Undertone {
+        switch self {
+        case .fruehling, .herbst: .warm
+        case .sommer, .winter: .cool
+        }
+    }
+
+    /// Frühling and Winter are the clear types, Sommer and Herbst the soft ones.
+    public var isClear: Bool { self == .fruehling || self == .winter }
+
+    /// The five everyday colours. Frühling is from Figma (`warm-spring/*`); the others are
+    /// proposals (decision O5) and may be adjusted by design.
+    public var palette: [PaletteColor] {
+        switch self {
+        case .fruehling: [.creme, .camel, .salbei, .terrakotta, .waldgruen]
+        case .sommer: [.taubenblau, .rosenholz, .lavendel, .salbeigrau, .schiefer]
+        case .herbst: [.oliv, .rost, .senf, .petrol, .schokobraun]
+        case .winter: [.kuehlesWeiss, .tiefschwarz, .koenigsblau, .smaragd, .beere]
+        }
+    }
+
+    /// Five colours outside the palette, shown under "Zum Vergleich".
+    public var comparison: [PaletteColor] {
+        switch self {
+        case .fruehling: [.eisblau, .fuchsia, .reinweiss, .schwarz, .silbergrau]
+        case .sommer: [.orange, .camel, .senf, .schwarz, .rost]
+        case .herbst: [.eisblau, .fuchsia, .reinweiss, .silbergrau, .pink]
+        case .winter: [.camel, .senf, .orange, .oliv, .rost]
+        }
+    }
+
+    /// What the outfit engine uses: the colour families of the five everyday colours.
+    public var colorFamilies: Set<ColorFamily> {
+        Set(palette.compactMap { ColorFamily(hex: $0.hex) })
+    }
+}
+
+/// A named colour of a palette. `hex` is data (like a garment colour), not a design token.
+public struct PaletteColor: Hashable, Sendable, Identifiable {
+    /// Clear colours stand out, muted ones look soft.
+    public enum Clarity: Sendable { case clear, muted }
+
+    public let name: String
+    public let hex: String
+    public let undertone: Undertone
+    public let clarity: Clarity
+
+    public var id: String { hex }
+}
+
+extension PaletteColor {
+    private static func warm(_ name: String, _ hex: String, _ clarity: Clarity = .muted) -> PaletteColor {
+        PaletteColor(name: name, hex: hex, undertone: .warm, clarity: clarity)
+    }
+
+    private static func cool(_ name: String, _ hex: String, _ clarity: Clarity = .clear) -> PaletteColor {
+        PaletteColor(name: name, hex: hex, undertone: .cool, clarity: clarity)
+    }
+
+    // Frühling
+    static let creme = warm("Creme", "#E8DECA")
+    static let camel = warm("Camel", "#BE9972")
+    static let salbei = warm("Salbei", "#A4AF96")
+    static let terrakotta = warm("Terrakotta", "#BC8068")
+    static let waldgruen = warm("Waldgrün", "#3D4944")
+    // Sommer
+    static let taubenblau = cool("Taubenblau", "#8DA2B8", .muted)
+    static let rosenholz = cool("Rosenholz", "#C4A0A6", .muted)
+    static let lavendel = cool("Lavendel", "#A9A1C4", .muted)
+    static let salbeigrau = cool("Salbeigrau", "#9DAAA2", .muted)
+    static let schiefer = cool("Schiefer", "#4B5568", .muted)
+    // Herbst
+    static let oliv = warm("Oliv", "#6B6B3A")
+    static let rost = warm("Rost", "#A0522D")
+    static let senf = warm("Senf", "#C99A2E")
+    static let petrol = warm("Petrol", "#2F5D62")
+    static let schokobraun = warm("Schokobraun", "#5A3E2B")
+    // Winter. Slightly softer white and black than the comparison colours, as specified.
+    static let kuehlesWeiss = cool("Reinweiß", "#F7F7F5")
+    static let tiefschwarz = cool("Schwarz", "#1A1A1A")
+    static let koenigsblau = cool("Königsblau", "#2A4BA0")
+    static let smaragd = cool("Smaragd", "#0F7A5C")
+    static let beere = cool("Beere", "#8E2A55")
+    // Only for comparison
+    static let eisblau = cool("Eisblau", "#CFE3F0")
+    static let fuchsia = cool("Fuchsia", "#B0306A")
+    static let reinweiss = cool("Reinweiß", "#FFFFFF")
+    static let schwarz = cool("Schwarz", "#111111")
+    static let silbergrau = cool("Silbergrau", "#B8BCC2", .muted)
+    static let pink = cool("Pink", "#E07AA8")
+    static let orange = warm("Orange", "#E07B2E", .clear)
+}

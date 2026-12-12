@@ -50,6 +50,16 @@ final class WeatherModel {
         return status
     }
 
+    /// The manually chosen place, or the station of the last reading.
+    var placeName: String? {
+        guard settings.isEnabled else { return nil }
+        if case .manual(let place) = settings.location { return place.name }
+        switch displayStatus {
+        case .current(let snapshot), .stale(let snapshot, _): return snapshot.stationName
+        case .off, .loading, .unavailable: return nil
+        }
+    }
+
     // MARK: - Settings
 
     func setEnabled(_ isEnabled: Bool) {
@@ -72,6 +82,17 @@ final class WeatherModel {
     }
 
     // MARK: - Refresh
+
+    /// Switches weather on and waits for the first answer; asks for the location if needed
+    /// ("Meinen Alltag verbinden", Flow-02). Returns on failure too — weather stays optional.
+    func connect() async {
+        if !settings.isEnabled {
+            setEnabled(true)
+        } else {
+            startRefresh(force: true)
+        }
+        await refreshTask?.value
+    }
 
     /// Refreshes unless a recent request already succeeded. Never blocks the caller's UI.
     func refreshIfNeeded() {

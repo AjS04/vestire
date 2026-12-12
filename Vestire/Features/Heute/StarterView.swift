@@ -25,23 +25,10 @@ struct StarterView: View {
             }
 
             if !done.isEmpty {
-                VAdaptiveStack(spacing: VSpacing.s) {
-                    ForEach(done, id: \.self) { label in
-                        HStack(spacing: VSpacing.s) {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(VColor.actionPrimary)
-                                .accessibilityHidden(true)
-                            Text(label)
-                                .vFont(VFont.footnote.weight(.medium).limited(to: 28))
-                                .foregroundStyle(VColor.textPrimary)
-                        }
-                        .padding(.horizontal, VSpacing.sm)
-                        .frame(minHeight: 32)
-                        .background(VColor.brandSubtle, in: Capsule())
-                        .accessibilityElement(children: .combine)
-                        .accessibilityValue("erledigt")
-                    }
+                // Side by side when both fit, otherwise below each other.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: VSpacing.s) { donePills.fixedSize() }
+                    VStack(alignment: .leading, spacing: VSpacing.s) { donePills }
                 }
             }
 
@@ -68,6 +55,25 @@ struct StarterView: View {
                 .padding(.vertical, VSpacing.sm)
                 .padding(.horizontal, VSpacing.m)
             }
+        }
+    }
+
+    private var donePills: some View {
+        ForEach(done, id: \.self) { label in
+            HStack(spacing: VSpacing.s) {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(VColor.actionPrimary)
+                    .accessibilityHidden(true)
+                Text(label)
+                    .vFont(VFont.footnote.weight(.medium).limited(to: 28))
+                    .foregroundStyle(VColor.textPrimary)
+            }
+            .padding(.horizontal, VSpacing.sm)
+            .frame(minHeight: 32)
+            .background(VColor.brandSubtle, in: Capsule())
+            .accessibilityElement(children: .combine)
+            .accessibilityValue("erledigt")
         }
     }
 
@@ -155,7 +161,7 @@ struct ProgressBar: View {
 }
 
 #Preview("Dark · 2 von 3") {
-    ScrollView { StarterView(checklist: StarterChecklist(categories: [.oberteil, .hose]), done: ["Wetter: Görlitz"]).padding(VSpacing.page) }
+    ScrollView { StarterView(checklist: StarterChecklist(categories: [.oberteil, .hose]), done: ["Farbprofil: Warmer Frühling", "Wetter: Görlitz"]).padding(VSpacing.page) }
         .background(VColor.background)
         .preferredColorScheme(.dark)
 }
