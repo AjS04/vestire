@@ -25,6 +25,34 @@ struct ColorFamilyTests {
         #expect(ColorFamily(hex: hex) == expected)
     }
 
+    /// A garment in exactly a palette colour must match that palette (O13).
+    @Test("Palette and comparison colours classify as their explicit family", arguments: ColorType.allCases)
+    func paletteColoursAreConsistent(type: ColorType) {
+        for color in type.palette + type.comparison {
+            #expect(ColorFamily(hex: color.hex) == color.family, "\(color.name) \(color.hex)")
+        }
+    }
+
+    /// Colours close to the limits for muted and dark colours, so a palette fix doesn't pull in its neighbours.
+    @Test("Neighbours of the muted and dark colours", arguments: [
+        ("#3A3D3B", ColorFamily.grau), // anthracite with a hint of green, next to Waldgrün
+        ("#9DA5A0", .grau), // light greenish grey
+        ("#556B2F", .gruen), // olive drab
+        ("#BDB76B", .gelb), // khaki: light enough to stay yellow
+        ("#722F37", .rot), // burgundy
+        ("#CD5C5C", .rot), // vivid, not dusty
+        ("#C9A49B", .rosa), // dusty rose
+        ("#0000FF", .blau),
+        ("#4B0082", .lila), // indigo
+        ("#FFA500", .orange),
+        ("#B5651D", .braun), // cognac leather
+        ("#8B4513", .braun), // saddle brown
+        ("#6B4226", .braun),
+    ])
+    func neighbours(hex: String, expected: ColorFamily) {
+        #expect(ColorFamily(hex: hex) == expected)
+    }
+
     @Test("Rejects invalid hex strings", arguments: ["", "#12345", "#GGGGGG", "blue"])
     func invalid(hex: String) {
         #expect(ColorFamily(hex: hex) == nil)
@@ -77,6 +105,22 @@ struct WardrobeFilterTests {
         #expect(!matches(WardrobeFilter(colorFamily: .rot)))
         #expect(matches(WardrobeFilter(colorFamily: .blau)))
         #expect(!matches(WardrobeFilter(season: .winter), seasons: [.sommer]))
+    }
+
+    @Test("The green filter finds forest green and olive", arguments: ["#3D4944", "#6B6B3A"])
+    func mutedGreens(hex: String) {
+        #expect(matches(WardrobeFilter(colorFamily: .gruen), colorHex: hex))
+        #expect(!matches(WardrobeFilter(colorFamily: .grau), colorHex: hex))
+        #expect(!matches(WardrobeFilter(colorFamily: .gelb), colorHex: hex))
+    }
+
+    /// Pins what the Kleiderschrank filter and the tiles show for the sample wardrobe.
+    @Test("Colour families of the sample items")
+    func sampleFamilies() {
+        let families = ClothingItem.makeSamples().map { ColorFamily(hex: $0.colorHex) }
+        #expect(families == [
+            .weiss, .blau, .gruen, .blau, .braun, .rosa, .braun, .braun, .blau, .weiss, .braun, .rot,
+        ])
     }
 
     @Test("Reset clears every field")
