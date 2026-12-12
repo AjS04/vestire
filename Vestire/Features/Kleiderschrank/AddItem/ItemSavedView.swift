@@ -16,12 +16,12 @@ struct ItemSavedView: View {
             VStack(alignment: .leading, spacing: VSpacing.m) {
                 Image(systemName: "checkmark")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(VColor.actionPrimary)
+                    .foregroundStyle(VColor.textPrimary)
                     .frame(width: 32, height: 32)
                     .background(VColor.brandSubtle, in: Circle())
                     .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: VSpacing.s) {
+                VStack(alignment: .leading, spacing: VSpacing.m) {
                     Text("Ein Liebling mehr.")
                         .vFont(VFont.screenTitle)
                         .foregroundStyle(VColor.textPrimary)
@@ -36,6 +36,7 @@ struct ItemSavedView: View {
                 image
                     .frame(width: 184, height: 184)
                     .clipShape(RoundedRectangle(cornerRadius: VRadius.card, style: .continuous))
+                    .frame(maxWidth: .infinity)
                     .accessibilityLabel(model.savedItem.map { "Foto von \($0.name)" } ?? "Foto")
 
                 if let item = model.savedItem {
@@ -58,7 +59,7 @@ struct ItemSavedView: View {
                     .accessibilityHint("Rückgängig entfernt das Teil und sein Foto wieder")
             }
             .padding(.horizontal, VSpacing.page)
-            .padding(.top, VSpacing.l)
+            .padding(.top, VSpacing.m)
             .padding(.bottom, VSpacing.xl)
         }
         .vActionBar {
@@ -78,12 +79,12 @@ struct ItemSavedView: View {
         }
     }
 
-    /// "Uniqlo · M · Herbst, Winter" — empty parts are left out; all four seasons read "Ganzjährig".
+    /// "Uniqlo · M · Herbst / Winter" — empty parts are left out; all four seasons read "Ganzjährig".
     static func meta(for item: ClothingItem) -> String {
         let seasons = Set(item.seasons)
         let seasonLabel = seasons.count == Season.allCases.count
             ? "Ganzjährig"
-            : Season.allCases.filter(seasons.contains).map(\.label).joined(separator: ", ")
+            : Season.allCases.filter(seasons.contains).map(\.label).joined(separator: " / ")
         return [item.brand, item.size, seasonLabel]
             .compactMap { $0?.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }

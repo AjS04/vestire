@@ -31,7 +31,7 @@ public struct CategoryChip: View {
             }
             .foregroundStyle(VColor.textPrimary)
             .padding(.horizontal, VSpacing.m)
-            .frame(height: VSize.buttonHeight)
+            .frame(minHeight: VSize.buttonHeight)
             .background(isSelected ? VColor.brandSubtle : VColor.card, in: Capsule())
             .contentShape(Capsule())
         }

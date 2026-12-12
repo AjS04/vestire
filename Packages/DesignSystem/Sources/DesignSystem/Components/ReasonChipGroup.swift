@@ -16,7 +16,7 @@ public struct OutfitReason: Identifiable, Hashable, Sendable {
 }
 
 /// Figma "Components v2" → Heute-Begründung (`92:91`).
-/// Interactive reason chips; the selected chip's explanation shows in a box below.
+/// Interactive reason chips (only the selected one has an icon, a check); the selected chip's explanation shows in a box below.
 /// The first reason is selected by default.
 public struct ReasonChipGroup: View {
     private let reasons: [OutfitReason]
@@ -44,9 +44,9 @@ public struct ReasonChipGroup: View {
 
             if let selected {
                 HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: selected.systemImage)
+                    Image(systemName: "info.circle")
                         .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(VColor.actionPrimary)
+                        .foregroundStyle(VColor.textSecondary)
                         .frame(width: 18, height: 18)
                         .accessibilityHidden(true)
                     Text(selected.explanation)
@@ -69,17 +69,20 @@ public struct ReasonChipGroup: View {
             selectedID = reason.id
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: isSelected ? "checkmark" : reason.systemImage)
-                    .font(.system(size: 13, weight: .semibold))
-                    .frame(width: 16, height: 16)
-                    .accessibilityHidden(true)
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(VColor.actionPrimary)
+                        .frame(width: 16, height: 16)
+                        .accessibilityHidden(true)
+                }
                 Text(reason.title)
                     .vFont(VFont.chip)
                     .lineLimit(1)
             }
             .foregroundStyle(VColor.textPrimary)
             .padding(.horizontal, 14)
-            .frame(height: VSize.minTouchTarget)
+            .frame(minHeight: VSize.minTouchTarget)
             .background(isSelected ? VColor.brandSubtle : VColor.card, in: Capsule())
             .overlay {
                 Capsule().strokeBorder(isSelected ? VColor.actionPrimary : VColor.border, lineWidth: 1.5)

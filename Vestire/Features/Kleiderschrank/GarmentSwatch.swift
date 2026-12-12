@@ -10,13 +10,18 @@ struct GarmentSwatch: View {
     let colorHex: String
     let symbolName: String
     var symbolSize: CGFloat = 34
+    var cornerRadius: CGFloat = VRadius.card
 
     private var color: RGBColor {
         RGBColor(hex: colorHex) ?? RGBColor(red: 0.5, green: 0.5, blue: 0.5)
     }
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         color.swiftUIColor
+            .clipShape(shape)
+            // Keeps white garments visible in Light and black ones in Dark.
+            .overlay { shape.strokeBorder(VColor.border, lineWidth: 1) }
             .overlay {
                 Image(systemName: symbolName)
                     .font(.system(size: symbolSize, weight: .light))
@@ -30,10 +35,9 @@ struct GarmentSwatch: View {
 private struct GarmentSwatchGallery: View {
     var body: some View {
         HStack(spacing: VSpacing.s) {
-            ForEach(["#F4F1EA", "#1F2A44", "#9DB08A", "#C4652F"], id: \.self) { hex in
-                GarmentSwatch(colorHex: hex, symbolName: "tshirt")
+            ForEach(["#F4F3EF", "#1F2A44", "#9DB08A", "#C4652F"], id: \.self) { hex in
+                GarmentSwatch(colorHex: hex, symbolName: "tshirt", cornerRadius: VRadius.input)
                     .frame(width: 72, height: 72)
-                    .clipShape(RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
             }
         }
         .padding(VSpacing.page)

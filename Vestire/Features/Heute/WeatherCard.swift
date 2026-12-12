@@ -15,14 +15,14 @@ struct WeatherCard: View {
         HStack(spacing: VSpacing.sm) {
             Image(systemName: symbolName)
                 .font(.system(size: 24))
-                .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(isMuted ? VColor.textSecondary : VColor.actionPrimary)
+                .symbolRenderingMode(.monochrome)
+                .foregroundStyle(isMuted ? VColor.textSecondary : VColor.textPrimary)
                 .frame(width: 28, height: 28)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .vFont(VFont.button)
+                    .vFont(VFont.rowTitle)
                     .foregroundStyle(VColor.textPrimary)
                 Text(subtitle)
                     .vFont(VFont.footnote)

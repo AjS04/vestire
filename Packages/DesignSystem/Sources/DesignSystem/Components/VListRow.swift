@@ -3,6 +3,7 @@ import SwiftUI
 /// List row (Flow-13a tips, Flow-14 details): leading icon or label, value, chevron.
 /// 48 high, padding 12/16, on `surface/card`. Put rows in a `VListGroup` for separators.
 public struct VListRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let label: String
     private let value: String?
     private let systemImage: String?
@@ -33,24 +34,26 @@ public struct VListRow: View {
             if let systemImage {
                 Image(systemName: systemImage)
                     .font(.system(size: 18))
-                    .foregroundStyle(VColor.actionPrimary)
+                    .foregroundStyle(VColor.textPrimary)
                     .frame(width: 20, height: 20)
                     .accessibilityHidden(true)
             }
-            Text(label)
-                .vFont(VFont.body)
-                .foregroundStyle(VColor.textPrimary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if let value {
-                Text(value)
-                    .vFont(VFont.footnote)
-                    .foregroundStyle(VColor.textSecondary)
-                    .lineLimit(1)
+            VAdaptiveStack(spacing: VSpacing.sm) {
+                Text(label)
+                    .vFont(VFont.body)
+                    .foregroundStyle(VColor.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let value {
+                    Text(value)
+                        .vFont(VFont.footnote)
+                        .foregroundStyle(VColor.textSecondary)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                }
             }
             if action != nil {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(VColor.textSecondary)
+                    .foregroundStyle(VColor.textPrimary)
                     .accessibilityHidden(true)
             }
         }
@@ -68,13 +71,16 @@ private struct VListRowButtonStyle: ButtonStyle {
     }
 }
 
-/// Groups list rows on a card with 1 pt separators (radius 20 by default, 1 pt border).
+/// Groups list rows on a card with 1 pt separators (radius 20 by default).
+/// `bordered` adds the 1 pt outline that Figma uses on sheets (Flow-12).
 public struct VListGroup<Content: View>: View {
     private let content: Content
     private let cornerRadius: CGFloat
+    private let bordered: Bool
 
-    public init(cornerRadius: CGFloat = VRadius.group, @ViewBuilder content: () -> Content) {
+    public init(cornerRadius: CGFloat = VRadius.group, bordered: Bool = false, @ViewBuilder content: () -> Content) {
         self.cornerRadius = cornerRadius
+        self.bordered = bordered
         self.content = content()
     }
 
@@ -92,7 +98,9 @@ public struct VListGroup<Content: View>: View {
         .background(VColor.card)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).strokeBorder(VColor.border, lineWidth: 1)
+            if bordered {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).strokeBorder(VColor.border, lineWidth: 1)
+            }
         }
     }
 }
@@ -105,7 +113,7 @@ private struct VListGroupGallery: View {
                 VListRow("Hauptfarbe", value: "Blau") {}
                 VListRow("Marke", value: "Optional") {}
             }
-            VListGroup {
+            VListGroup(bordered: true) {
                 VListRow("Bei Tageslicht fotografieren", systemImage: "sun.max")
                 VListRow("Ruhiger, einfarbiger Hintergrund", systemImage: "photo")
             }
