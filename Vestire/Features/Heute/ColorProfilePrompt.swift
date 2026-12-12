@@ -2,6 +2,7 @@ import SwiftUI
 import DesignSystem
 
 /// Card on Heute while there is no colour profile (Flow-07a). The whole card is the button.
+/// Mentions only the weather until the calendar (P-04, #28) is connected.
 struct ColorProfilePrompt: View {
     let action: () -> Void
 
@@ -13,7 +14,7 @@ struct ColorProfilePrompt: View {
                     .foregroundStyle(VColor.actionPrimary)
                     .frame(width: 20, height: 20)
                 VStack(alignment: .leading, spacing: VSpacing.xs) {
-                    Text("Noch kein Farbprofil. Die Vorschläge achten gerade nur auf Wetter und Termine.")
+                    Text("Noch kein Farbprofil. Die Vorschläge achten gerade nur auf das Wetter.")
                         .vFont(VFont.footnote)
                         .foregroundStyle(VColor.textPrimary)
                     Text("Farbprofil erstellen →")
@@ -29,7 +30,7 @@ struct ColorProfilePrompt: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Farbprofil erstellen")
-        .accessibilityHint("Noch kein Farbprofil. Die Vorschläge achten gerade nur auf Wetter und Termine.")
+        .accessibilityHint("Noch kein Farbprofil. Die Vorschläge achten gerade nur auf das Wetter.")
     }
 }
 

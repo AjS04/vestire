@@ -26,6 +26,15 @@ public enum ColorFeedback: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// Shown under the choices when the answer changes nothing because the type already has that quality.
+    public func note(for type: ColorType) -> String? {
+        switch self {
+        case .cooler where type.undertone == .cool: "Dein Profil ist schon kühl."
+        case .bolder where type.isClear: "Dein Profil ist schon kräftig."
+        default: nil
+        }
+    }
+
     /// Points per outfit item in the palette. Halved when the user is unsure.
     public var paletteWeight: Int {
         self == .unsure ? OutfitRequest.defaultPaletteWeight / 2 : OutfitRequest.defaultPaletteWeight
@@ -37,6 +46,15 @@ public enum ColorFeedback: String, Codable, CaseIterable, Sendable {
 public struct ColorProfile: Codable, Hashable, Sendable {
     public enum Source: String, Codable, Sendable {
         case questionnaire, selfie
+
+        /// Label under the result. Only the selfie analysis uses AI and must say so (A-02, EU AI Act
+        /// Art. 50); the questionnaire is a fixed table of rules (O9).
+        public var resultLabel: String {
+            switch self {
+            case .selfie: "KI-generiert · illustrativ"
+            case .questionnaire: "Illustrativ · aus deinen Antworten"
+            }
+        }
     }
 
     /// Colour type after the feedback was applied.

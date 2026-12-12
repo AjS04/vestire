@@ -4,9 +4,10 @@ import VestireCore
 
 /// Names, icons and states of the three analysis steps, shared by Flow-05 and Flow-05a.
 private extension ColorAnalysisStep {
-    var title: String {
+    /// The first step is named after its result, so it needs another wording while it isn't finished (O17).
+    func title(isFinished: Bool) -> String {
         switch self {
-        case .light: "Licht und Bild geprüft"
+        case .light: isFinished ? "Licht und Bild geprüft" : "Licht und Bild prüfen"
         case .undertone: "Hautunterton einordnen"
         case .palette: "Deine Palette zusammenstellen"
         }
@@ -101,7 +102,7 @@ struct AnalysisView: View {
                 .frame(width: 24, height: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(step.title)
+                Text(step.title(isFinished: isDone || step.rawValue < current.rawValue))
                     .vFont(VFont.bodyEmphasized)
                     .foregroundStyle(VColor.textPrimary)
                 Text(state(of: step))
@@ -140,7 +141,7 @@ struct AnalysisInterruptedView: View {
             VListGroup(cornerRadius: VRadius.image) {
                 ForEach(ColorAnalysisStep.allCases, id: \.self) { row in
                     VListRow(
-                        row == .palette ? "Palette zusammenstellen" : row.title,
+                        row == .palette ? "Palette zusammenstellen" : row.title(isFinished: row.rawValue < step.rawValue),
                         value: state(of: row),
                         systemImage: row.systemImage
                     )
@@ -180,6 +181,7 @@ struct SelfieImage: View {
     }
 }
 
+#Preview("Light · Schritt 1") { AnalysisView(selfie: nil, step: .light, isDone: false) }
 #Preview("Light · Schritt 2") { AnalysisView(selfie: nil, step: .undertone, isDone: false) }
 #Preview("Dark · Fertig") { AnalysisView(selfie: nil, step: nil, isDone: true).preferredColorScheme(.dark) }
 #Preview("Light · unterbrochen") { AnalysisInterruptedView(step: .undertone, onRestart: {}, onQuestionnaire: {}) }

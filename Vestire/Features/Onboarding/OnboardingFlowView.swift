@@ -128,7 +128,7 @@ struct OnboardingFlowView: View {
             CameraDeniedView(onQuestionnaire: model.showQuestionnaire)
         case .result:
             if let type = model.result {
-                ColorProfileContent(type: type, portrait: model.portrait)
+                ColorProfileContent(type: type, source: model.source, portrait: model.portrait)
                     .vActionBar {
                         VButton("Meinen Kleiderschrank entdecken") { model.show(.confirm) }
                     }

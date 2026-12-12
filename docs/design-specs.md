@@ -15,7 +15,7 @@ All sizes are in points. Figma frames are 402 × 874 (iPhone 17 Pro). Colour nam
 | D4 | Details form (Flow-14) | List rows (Kategorie, Hauptfarbe, Marke, Größe, Saison) with value + chevron that open pickers | **Follow Figma.** Rows push or sheet-present pickers; the pickers can reuse the existing chip and swatch grids |
 | D5 | Add sheet (Flow-12) | "Mehrere Fotos auf einmal" (batch, Flow-12.1/12.2), "Foto aufnehmen", "Manuell hinzufügen" | **Foto aufnehmen · Aus Fotos wählen · Manuell hinzufügen.** Batch import is not in the Muss/Soll issues → leave it out of v1 |
 | D6 | Primary button, pressed state | Label switches to `text/primary` on `action/primary-pressed` (#223B68) — contrast ≈ 1.6 : 1 | **Design bug — keep `text/on-primary` when pressed** |
-| D7 | Greeting with name ("Guten Morgen, Lea") | Name comes from onboarding | Until onboarding stores a name: "Guten Morgen" / "Guten Tag" / "Guten Abend" by time of day, no name |
+| D7 | Greeting with name ("Guten Morgen, Lea") | Name comes from onboarding | "Guten Morgen" / "Guten Tag" / "Guten Abend" by time of day, no name and no name field (O14) |
 
 ## 1. Global layout rules
 
@@ -207,6 +207,21 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
 | O6 | Questions 2 and 3 of the questionnaire | Figma shows only question 1 | Use the proposal in 5.4 |
 | O7 | Where the colour profile is stored | — | Small Codable struct in `UserDefaults` via a `ColorProfileStore` in VestireServices — **no SwiftData schema change**. "Alle Daten löschen" (P-01, later) must clear it |
 
+**Decided after parts A and B (12 Dec 2026)**
+
+| # | Question | Decision |
+|---|---|---|
+| O8 | Palettes for Sommer, Herbst, Winter (O5) and questions 2 and 3 (O6) | **Accepted for v1** as implemented |
+| O9 | Label on questionnaire results | **"Illustrativ · aus deinen Antworten"** – the questionnaire is a fixed table, not AI. Selfie results keep "KI-generiert · illustrativ". The stored profile source decides, also in Profil |
+| O10 | Warm + neutral in the questionnaire | **Counts as warm** (a neutral answer does not vote; cool + neutral is cool) |
+| O11 | "Eher kräftigere Farben" on a type that is already clear (Frühling, Winter) | Type stays, note **"Dein Profil ist schon kräftig."** |
+| O12 | Prompt card on Heute without a profile (07a) | Mentions **only the weather** until the calendar exists (P-04, #28) |
+| O13 | Colour families of the palettes | **Every palette and comparison colour has an explicit `ColorFamily`** in the data (table in 5.5); `OutfitRequest.palette` uses these, the hex is not classified |
+| O14 | Name in the greeting (D7) | **No name field.** The greeting stays by time of day |
+| O15 | Contrast in the selfie analysis | **Relative to the skin, skin depth is not a criterion** – deliberate, for fairness across skin tones |
+| O16 | Consent text, row "Danach gelöscht" | "Das Foto bleibt nur, solange du dein Ergebnis ansiehst, und wird danach verworfen. Gespeichert wird nur dein Farbtyp." |
+| O17 | First step on Flow-05 | **"Licht und Bild prüfen"** while running, "Licht und Bild geprüft" when done. Also on 05a: interrupted during step 1 it says "Licht und Bild prüfen — Abgebrochen" |
+
 ### 5.1 Shared onboarding chrome
 - **Navigation row** (48 high, padding 0/24): back chevron 24 (hidden on step 1) · centered context label 13 R `text/secondary`, uppercase: "DEIN START · n / 6" (questionnaire: "FARBEN · FRAGE n / 3") · close `x` 20 on the right.
 - **Steps**: 1 Willkommen · 2 Dein Alltag · 3 Deine Farben · 4 Selfie (or Fragebogen) · 5 Analyse · 6 Farbprofil / Passt das zu dir?
@@ -263,12 +278,12 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
 - "Deine Farben nehmen Form an." 34 SB · "Ein ruhiger Moment. Die Analyse läuft nur auf deinem iPhone." 16 R secondary.
 - The captured selfie 354 × 216, r24 (in memory only).
 - Progress card `Vestire/Progress` Steps: `surface/card`, r24, padding 24, 1 pt border, gap 16 · "Deine Farbanalyse" 16 SB + "n von 3" 13 R · 3 segment bars 8 high r4, gap 8 (`action/primary` done, `border/default` open) · status 14 R.
-- Steps list (gap 20; icon 24 + title 16 SB + status 13 R secondary): `checkmark.circle` "Licht und Bild geprüft" · `faceid` "Hautunterton einordnen" · `paintpalette` "Deine Palette zusammenstellen"; statuses "Abgeschlossen" / "Wird auf deinem Gerät verarbeitet" / "Als Nächstes".
+- Steps list (gap 20; icon 24 + title 16 SB + status 13 R secondary): `checkmark.circle` "Licht und Bild prüfen" while running, "Licht und Bild geprüft" when done (O17) · `faceid` "Hautunterton einordnen" · `paintpalette` "Deine Palette zusammenstellen"; statuses "Abgeschlossen" / "Wird auf deinem Gerät verarbeitet" / "Als Nächstes".
 - No action bar. If the light check fails: return to 04 with a hint "Zu dunkel – bitte bei Tageslicht wiederholen."
 
 **Flow-05a · Analyse unterbrochen (`61:453`)** — shown on next launch if the app was closed during analysis.
 - 64 circle with `faceid` 28 · "Analyse unterbrochen." 34 SB · "Die App wurde geschlossen, bevor deine Farben fertig waren." 16 R secondary.
-- List with step states: "Licht und Bild geprüft — Fertig" · "Hautunterton einordnen — Abgebrochen" · "Palette zusammenstellen — Offen" (reflect the real last state).
+- List with step states: "Licht und Bild geprüft — Fertig" · "Hautunterton einordnen — Abgebrochen" · "Palette zusammenstellen — Offen" (reflect the real last state; interrupted during step 1: "Licht und Bild prüfen — Abgebrochen", O17).
 - Hint card: "Es wurde nichts gespeichert. Dein Selfie wurde verworfen."
 - Action bar: "Analyse neu starten" (Primary → 04) · "Fragebogen nutzen" (Secondary → 03a).
 
@@ -278,8 +293,8 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
   - Portrait 354 × 236, r24: the user's selfie if it is still in memory right after the analysis, otherwise a neutral silhouette illustration (never a stored photo). Lower part overlaid with a fabric shape in the selected colour (the "drape"). Pills on the image (`surface/card`, r full, padding 6/10): lock 12 + "Beispielfoto · dein Selfie bleibt auf dem iPhone" 12 M; selected colour name 13 SB.
   - Segmented control 52 high, r14, track `border/default`, padding 4: "Deine Farben" | "Zum Vergleich".
   - 5 colour circles 56 (48 swatch + 4 pt ring), selected: 2.5 pt `text/primary` ring + check 18; unselected swatches with 1 pt `border/default`.
-  - Explanation card `surface/card`, r16, padding 14, 1 pt border: sentence 14 R `text/primary` (e.g. "Camel gehört zu deiner Palette. Warme, sanfte Töne harmonieren mit deinem warmen Unterton." / comparison: "Eisblau ist kühl und klar – an dir wirkt es eher härter.") + 12 R secondary "Illustrative Einordnung, kein wissenschaftliches Ergebnis. Dein Stil bleibt frei."
-- **AI label (A-02, EU AI Act Art. 50):** a visible pill under the title: "KI-generiert · illustrativ" (12 SB, `surface/brand-subtle`).
+  - Explanation card `surface/card`, r16, padding 14, 1 pt border: sentence 14 R `text/primary` (e.g. "Camel gehört zu deiner Palette. Warme, klare Töne harmonieren mit deinem warmen Unterton." / comparison: "Eisblau ist kühl und klar – an dir wirkt es eher härter.") + 12 R secondary "Illustrative Einordnung, kein wissenschaftliches Ergebnis. Dein Stil bleibt frei."
+- **Label (A-02, EU AI Act Art. 50; O9):** a visible pill under the title (12 SB, `surface/brand-subtle`): "KI-generiert · illustrativ" for a selfie result, "Illustrativ · aus deinen Antworten" for a questionnaire result.
 - Action bar: "Meinen Kleiderschrank entdecken" (Primary → 06a during onboarding; from Profil → closes) · O4: no share button.
 
 **Flow-06a · Passt das zu dir? (`61:542`)** — "DEIN START · 6 / 6".
@@ -292,17 +307,17 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
 ### 5.3 Consent sheet (O1 — not in Figma, follow the system)
 Sheet `surface/card`, padding 8/20/34/20, grabber, title "Bevor du ein Selfie machst" 24 SB, then three rows (icon 20 + 15 SB title + 13 R secondary text):
 - `iphone` "Nur auf deinem iPhone" — "Das Selfie wird direkt auf dem Gerät ausgewertet und nirgendwohin hochgeladen."
-- `trash` "Danach gelöscht" — "Nach der Analyse wird das Foto verworfen. Gespeichert wird nur dein Farbtyp."
+- `trash` "Danach gelöscht" — "Das Foto bleibt nur, solange du dein Ergebnis ansiehst, und wird danach verworfen. Gespeichert wird nur dein Farbtyp." (O16)
 - `sparkles` "KI-Einschätzung" — "Das Ergebnis ist eine illustrative Einschätzung, keine wissenschaftliche oder medizinische Aussage."
 Buttons: "Einwilligen und Kamera öffnen" (Primary) · "Lieber drei Fragen beantworten" (Tertiary). Store consent with a timestamp; without it the camera is never requested.
 
-### 5.4 Questionnaire content (O6 — proposal)
+### 5.4 Questionnaire content (O6, accepted for v1: O8)
 1. "Wie wirken deine Venen am Handgelenk?" — Eher grünlich (warm) · Eher bläulich (kühl) · Beides oder schwer zu sagen (neutral)
 2. "Welcher Schmuck steht dir besser?" — Gold (warm) · Silber (kühl) · Beides (neutral)
 3. "Wie stark ist der Kontrast zwischen Haar, Augen und Haut?" — Eher sanft · Mittel · Eher stark
-Scoring: undertone = majority of Q1 + Q2 (tie or two neutrals → neutral). Warm + sanft/mittel → Frühling · warm + stark → Herbst · kühl + sanft/mittel → Sommer · kühl + stark → Winter · neutral → Frühling for sanft, Sommer for mittel, Winter for stark. Pure function in VestireCore, every combination tested.
+Scoring: undertone = majority of Q1 + Q2; a neutral answer does not vote, so warm + neutral is warm (O10); warm + cool or two neutrals → neutral. Warm + sanft/mittel → Frühling · warm + stark → Herbst · kühl + sanft/mittel → Sommer · kühl + stark → Winter · neutral → Frühling for sanft, Sommer for mittel, Winter for stark. Pure function in VestireCore, every combination tested.
 
-### 5.5 Colour types and palettes (O5 — Sommer/Herbst/Winter are proposals)
+### 5.5 Colour types and palettes (O5, accepted for v1: O8)
 
 | Type | Display name | Undertone | 5 Alltagsfarben (name · hex) | 5 "Zum Vergleich" colours |
 |---|---|---|---|---|
@@ -311,7 +326,12 @@ Scoring: undertone = majority of Q1 + Q2 (tie or two neutrals → neutral). Warm
 | Herbst | Warmer Herbst | warm | Oliv `#6B6B3A` · Rost `#A0522D` · Senf `#C99A2E` · Petrol `#2F5D62` · Schokobraun `#5A3E2B` | Eisblau `#CFE3F0` · Fuchsia `#B0306A` · Reinweiß `#FFFFFF` · Silbergrau `#B8BCC2` · Pink `#E07AA8` |
 | Winter | Klarer Winter | kühl | Reinweiß `#F7F7F5` · Schwarz `#1A1A1A` · Königsblau `#2A4BA0` · Smaragd `#0F7A5C` · Beere `#8E2A55` | Camel `#BE9972` · Senf `#C99A2E` · Orange `#E07B2E` · Oliv `#6B6B3A` · Rost `#A0522D` |
 
-- The engine palette (`OutfitRequest.palette`) = the `ColorFamily` of the 5 Alltagsfarben (use the existing classifier), so no extra mapping table.
+- The engine palette (`OutfitRequest.palette`) = the explicit `ColorFamily` of the 5 Alltagsfarben (O13), in the order of the table above:
+  - Frühling: Beige · Braun · Grün · Braun · Grün
+  - Sommer: Blau · Rosa · Lila · Grau · Blau
+  - Herbst: Grün · Orange · Gelb · Blau · Braun
+  - Winter: Weiß · Schwarz · Blau · Grün · Rosa
+  - Only for comparison: Eisblau → Blau, Fuchsia and Pink → Rosa, Reinweiß → Weiß, Schwarz → Schwarz, Silbergrau → Grau, Orange → Orange
 - Explanation sentences per colour: template "<Farbe> gehört zu deiner Palette. <Eigenschaft> Töne harmonieren mit deinem <warm/kühl>en Unterton." / comparison "<Farbe> ist <kühl/warm> und <klar/gedeckt> – an dir wirkt es eher <härter/blasser>." Keep them in VestireCore, tested.
 
 ### 5.6 Feedback "Passt das zu dir?" (A-07) — how it changes the rules
@@ -319,7 +339,7 @@ Scoring: undertone = majority of Q1 + Q2 (tie or two neutrals → neutral). Warm
 |---|---|
 | Ja, das passt | Keep type, palette weight normal (+2 per item, as today) |
 | Eher kühlere Farben | Warm types move to their cool counterpart with the same depth: Frühling → Sommer, Herbst → Winter. Cool types stay (show "Dein Profil ist schon kühl" note) |
-| Eher kräftigere Farben | Soft types move to the clearer counterpart: Sommer → Winter, Herbst → Frühling. Clear types stay |
+| Eher kräftigere Farben | Soft types move to the clearer counterpart: Sommer → Winter, Herbst → Frühling. Clear types stay (show "Dein Profil ist schon kräftig" note, O11) |
 | Ich bin unsicher | Keep type, palette weight halved (+1 per item) — needs a `paletteWeight` field in `OutfitRequest` (default 2) |
 Store the answer with the profile; changes are visible in Profil → Farbprofil.
 
@@ -327,7 +347,7 @@ Store the answer with the profile; changes are visible in Profil → Farbprofil.
 - VestireServices `ColorAnalysisService`: `VNDetectFaceRectanglesRequest` + `VNDetectFaceLandmarksRequest` on the captured image → exactly one face required (else back to 04 with a hint).
 - Light check: mean luminance and clipping of the face region; too dark / overexposed → fail step 1.
 - Sample skin from cheek and forehead regions defined by the landmarks (exclude eyes, brows, lips, hair), and the eyebrow region for contrast. Convert to CIELAB in VestireCore (pure, tested).
-- Undertone from the hue angle of the skin samples (warm = more yellow, kühl = more pink, neutral in between); depth/contrast from L* of skin vs. brows. Map to the four types with the same table as the questionnaire (warm/kühl/neutral × sanft/mittel/stark).
+- Undertone from the hue angle of the skin samples (warm = more yellow, kühl = more pink, neutral in between); contrast from L* of skin vs. brows, relative to the skin and without skin depth (O15). Map to the four types with the same table as the questionnaire (warm/kühl/neutral × sanft/mittel/stark).
 - Output only the colour type and undertone. **Never** output, store or log skin tone names, ethnicity or other sensitive attributes (A-02, AI Act Art. 5).
 - The selfie lives only in memory. If a temporary file is unavoidable, write it to the caches/tmp directory with `isExcludedFromBackup = true` and delete it right after the analysis. Persist an "analysis in progress" flag at start and clear it at the end — if it is still set on launch, show 05a.
 - Thresholds are heuristics: put them in one place, document them, and test the classifier with synthetic Lab values. The UI must always say "illustrativ".

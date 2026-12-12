@@ -5,7 +5,7 @@ public enum ColorExplanation {
     /// Shown under every sentence.
     public static let disclaimer = "Illustrative Einordnung, kein wissenschaftliches Ergebnis. Dein Stil bleibt frei."
 
-    /// "Camel gehört zu deiner Palette. Warme, sanfte Töne harmonieren mit deinem warmen Unterton."
+    /// "Camel gehört zu deiner Palette. Warme, klare Töne harmonieren mit deinem warmen Unterton."
     public static func inPalette(_ color: PaletteColor, type: ColorType) -> String {
         let undertone = type.undertone == .warm ? "warmen" : "kühlen"
         return "\(color.name) gehört zu deiner Palette. \(character(of: type)) Töne harmonieren mit deinem \(undertone) Unterton."
@@ -20,7 +20,7 @@ public enum ColorExplanation {
 
     private static func character(of type: ColorType) -> String {
         switch type {
-        case .fruehling: "Warme, sanfte"
+        case .fruehling: "Warme, klare"
         case .sommer: "Kühle, sanfte"
         case .herbst: "Warme, erdige"
         case .winter: "Kühle, klare"
