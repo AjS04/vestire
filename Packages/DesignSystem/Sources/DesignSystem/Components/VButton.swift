@@ -35,6 +35,7 @@ public struct VButton: View {
 public struct VButtonStyle: ButtonStyle {
     let kind: VButton.Kind
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     public init(kind: VButton.Kind) {
         self.kind = kind
@@ -44,9 +45,12 @@ public struct VButtonStyle: ButtonStyle {
         let shape = RoundedRectangle(cornerRadius: VRadius.input, style: .continuous)
         configuration.label
             .vFont(VFont.button)
-            .lineLimit(1)
+            // Long labels ("Meinen Kleiderschrank entdecken") wrap instead of being cut off.
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+            .multilineTextAlignment(.center)
             .minimumScaleFactor(0.8)
             .foregroundStyle(isEnabled ? foreground : VColor.textSecondary)
+            .padding(.vertical, VSpacing.s)
             .frame(maxWidth: .infinity, minHeight: VSize.buttonHeight)
             .padding(.horizontal, VSpacing.m)
             .background(isEnabled ? background(pressed: configuration.isPressed) : VColor.border, in: shape)

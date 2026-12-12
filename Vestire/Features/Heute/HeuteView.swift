@@ -28,6 +28,9 @@ struct HeuteView: View {
     /// Bright Sky weather (P-03). Shared with Profil, where it can be switched off.
     @Environment(WeatherModel.self) private var weather
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(ColorProfileModel.self) private var colorProfile
+    /// "Farbprofil erstellen" (Flow-07a).
+    @State private var colorFlow: OnboardingStart?
 
     /// Items worn in the last 3 days are avoided.
     private static let recentDays = 3
@@ -57,7 +60,9 @@ struct HeuteView: View {
                             .foregroundStyle(VColor.textPrimary)
                             .accessibilityAddTraits(.isHeader)
 
-                        WeatherCard(status: weather.displayStatus, placeName: placeName)
+                        if colorProfile.profile == nil { colorProfilePrompt }
+
+                        WeatherCard(status: weather.displayStatus, placeName: weather.placeName)
                     }
 
                     content(mode)
@@ -91,6 +96,9 @@ struct HeuteView: View {
             }
             .sheet(item: $addStart) { start in
                 AddItemFlowView(start: start)
+            }
+            .fullScreenCover(item: $colorFlow) { start in
+                OnboardingFlowView(start: start) { colorFlow = nil }
             }
             // The outfit is computed right away; weather updates it when it arrives.
             .onAppear { weather.refreshIfNeeded() }
@@ -140,8 +148,13 @@ struct HeuteView: View {
         case .starter:
             StarterView(
                 checklist: StarterChecklist(categories: items.map(\.category)),
-                done: placeName.map { ["Wetter: \($0)"] } ?? []
+                done: [
+                    colorProfile.profile.map { "Farbprofil: \($0.type.displayName)" },
+                    weather.placeName.map { "Wetter: \($0)" },
+                ].compactMap { $0 }
             )
+            // Below the checklist, so the first three items stay visible without scrolling.
+            if colorProfile.profile == nil { colorProfilePrompt }
         case .incomplete:
             VEmptyState(
                 systemImage: "tshirt",
@@ -216,6 +229,10 @@ struct HeuteView: View {
         }
     }
 
+    private var colorProfilePrompt: some View {
+        ColorProfilePrompt { colorFlow = .colors(opensAnalysis: false) }
+    }
+
     // MARK: - Wear tracking (H-03)
 
     private func wear(_ suggestion: OutfitSuggestion) {
@@ -260,7 +277,13 @@ struct HeuteView: View {
     // MARK: - Inputs
 
     private var request: OutfitRequest {
-        OutfitRequest(date: .now, weather: weather.displayStatus.context, recentlyWorn: recentlyWornIDs)
+        OutfitRequest(
+            date: .now,
+            weather: weather.displayStatus.context,
+            palette: colorProfile.profile?.palette ?? [],
+            paletteWeight: colorProfile.profile?.paletteWeight ?? OutfitRequest.defaultPaletteWeight,
+            recentlyWorn: recentlyWornIDs
+        )
     }
 
     /// Today's own log is left out, so wearing (or undoing) never changes today's suggestion.
@@ -270,16 +293,6 @@ struct HeuteView: View {
 
     private var itemsByID: [UUID: ClothingItem] {
         Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    }
-
-    /// The manually chosen place, or the station of the last reading.
-    private var placeName: String? {
-        guard weather.settings.isEnabled else { return nil }
-        if case .manual(let place) = weather.settings.location { return place.name }
-        switch weather.displayStatus {
-        case .current(let snapshot), .stale(let snapshot, _): return snapshot.stationName
-        case .off, .loading, .unavailable: return nil
-        }
     }
 
     static func dateLabel(_ date: Date) -> String {
@@ -331,12 +344,14 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
     HeuteView()
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(previewRain))
+        .environment(ColorProfileModel.preview())
 }
 
 #Preview("Dark · Outfit") {
     HeuteView()
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(previewRain))
+        .environment(ColorProfileModel.preview(.fruehling))
         .preferredColorScheme(.dark)
 }
 
@@ -344,12 +359,14 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
     HeuteView()
         .modelContainer(PreviewData.container(wornToday: true))
         .environment(WeatherModel.preview(previewRain))
+        .environment(ColorProfileModel.preview(.fruehling))
 }
 
 #Preview("Dark · Angezogen") {
     HeuteView()
         .modelContainer(PreviewData.container(wornToday: true))
         .environment(WeatherModel.preview(previewRain))
+        .environment(ColorProfileModel.preview(.fruehling))
         .preferredColorScheme(.dark)
 }
 
@@ -357,11 +374,13 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
     HeuteView()
         .modelContainer(PreviewData.container(withSamples: false))
         .environment(WeatherModel.preview(previewRain))
+        .environment(ColorProfileModel.preview())
 }
 
 #Preview("Dark · Erststart") {
     HeuteView()
         .modelContainer(PreviewData.container(withSamples: false))
         .environment(WeatherModel.preview(.unavailable(.locationDenied)))
+        .environment(ColorProfileModel.preview())
         .preferredColorScheme(.dark)
 }
