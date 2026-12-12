@@ -33,7 +33,7 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #49 | Onboarding part A, questionnaire path: 01 Willkommen → 02 Dein Alltag → 03 Deine Farben → 03a Fragebogen → 06 Farbprofil → 06a Passt das zu dir?, plus consent sheet, 04a Kamera nicht erlaubt and a "Selfie folgt" placeholder. Core: `ColorType` with palettes, `ColorQuestionnaire`, `ColorFeedback`, `ColorExplanation`, `OutfitRequest.paletteWeight`; Services: `ColorProfileStore` (UserDefaults). Profil → Farbprofil, prompt on Heute without a profile, suggestions use the palette | #1, #3, #6, #7, part of #4 |
 | #50 | Onboarding part B, selfie analysis: 04 Selfie (live front camera, library), 05 Analyse, 05a Analyse unterbrochen, selfie as draping picture on 06. Core: `LabColor`, `SelfieClassifier`, `SelfieThresholds`; Services: `ColorAnalysisService` (Vision), `SelfieCamera`, `ColorProfileStore.runningStep`. Profil → Farbprofil offers "Selfie-Analyse" and "Fragebogen" | #2, #4, #5 |
 | #51 | Onboarding decisions O8–O17: label by profile source, "schon kräftig" note, explicit colour families for the palettes, weather-only prompt on Heute, new consent text, "Licht und Bild prüfen" while running | — |
-| _colour-classifier_ | `ColorFamily(_:)` handles muted and dark colours (forest green, olive, dusty rose, lavender, mustard, rust), so garments match the palettes; consistency test against O13 | — |
+| #52 | `ColorFamily(_:)` handles muted and dark colours (forest green, olive, dusty rose, lavender, mustard, rust), so garments match the palettes; consistency test against O13 | — |
 
 ## Next, in this order
 
