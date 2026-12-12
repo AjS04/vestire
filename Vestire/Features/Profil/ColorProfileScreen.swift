@@ -11,12 +11,11 @@ struct ColorProfileScreen: View {
     var body: some View {
         Group {
             if let profile = colorProfile.profile {
-                ColorProfileContent(type: profile.type)
+                ColorProfileContent(type: profile.type) { redo }
                     // A repeated analysis starts again with the first colours.
                     .id(profile)
                     .vActionBar {
                         VButton("Meinen Kleiderschrank entdecken") { dismiss() }
-                        VButton("Analyse wiederholen", kind: .tertiary) { flow = .questionnaire }
                     }
             } else {
                 ScrollView {
@@ -42,6 +41,21 @@ struct ColorProfileScreen: View {
         .fullScreenCover(item: $flow) { start in
             OnboardingFlowView(start: start) { flow = nil }
         }
+    }
+
+    /// Both ways to a new profile. The old one stays until the new one is confirmed.
+    private var redo: some View {
+        VStack(alignment: .leading, spacing: VSpacing.sm) {
+            Text("Farbprofil neu bestimmen")
+                .vFont(VFont.sectionHeader)
+                .foregroundStyle(VColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            VListGroup(cornerRadius: VRadius.image) {
+                VListRow("Selfie-Analyse", systemImage: "camera") { flow = .colors(opensAnalysis: true) }
+                VListRow("Fragebogen", value: "ca. 1 Min.", systemImage: "paintpalette") { flow = .questionnaire }
+            }
+        }
+        .padding(.top, VSpacing.s)
     }
 }
 

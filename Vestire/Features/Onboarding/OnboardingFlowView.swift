@@ -2,7 +2,7 @@ import SwiftUI
 import DesignSystem
 import VestireCore
 
-/// Onboarding and colour questionnaire (Flows 01–06, A-01, A-03, A-04, A-06, A-07).
+/// Onboarding with selfie analysis and questionnaire (Flows 01–06, A-01 to A-07).
 /// Shown once at first launch; later Heute and Profil open it at "Deine Farben" or the questions.
 /// Every step has a close button; leaving early never stores a profile.
 struct OnboardingFlowView: View {
@@ -71,12 +71,12 @@ struct OnboardingFlowView: View {
                     .sharedBackgroundVisibility(.hidden)
                 } else if step == model.root {
                     ToolbarItem(placement: .topBarLeading) {
-                        Button("Zurück", systemImage: "chevron.left", action: onFinish)
+                        Button("Zurück", systemImage: "chevron.left", action: close)
                             .tint(VColor.textPrimary)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Schließen", systemImage: "xmark", action: onFinish)
+                    Button("Schließen", systemImage: "xmark", action: close)
                         .tint(VColor.textPrimary)
                         .accessibilityLabel(model.isFirstRun ? "Einführung schließen" : "Farbanalyse schließen")
                 }
@@ -91,7 +91,7 @@ struct OnboardingFlowView: View {
         case .everyday:
             EverydayView { model.show(.colors) }
         case .colors:
-            YourColorsView(onStart: startSelfie, onQuestionnaire: model.showQuestionnaire, onLater: onFinish)
+            YourColorsView(onStart: startSelfie, onQuestionnaire: model.showQuestionnaire, onLater: close)
         case .question(let index):
             QuestionnaireView(
                 index: index,
@@ -100,12 +100,35 @@ struct OnboardingFlowView: View {
                 onSelfie: startSelfie
             )
         case .selfie:
-            SelfiePlaceholderView(onQuestionnaire: model.showQuestionnaire, onLater: onFinish)
+            SelfieView(
+                failure: model.selfieFailure,
+                onSelfie: model.useSelfie,
+                onCaptureFailed: model.reportSelfieFailure,
+                onDenied: model.cameraWasDenied,
+                onQuestionnaire: model.showQuestionnaire
+            )
+        case .analysis:
+            AnalysisView(selfie: model.selfie, step: model.analysisStep, isDone: model.isAnalysisDone)
+                .task { await model.runAnalysis(record: colorProfile.setRunningStep) }
+        case .interrupted:
+            if case .interrupted(let step, _) = model.start {
+                AnalysisInterruptedView(
+                    step: step,
+                    onRestart: {
+                        colorProfile.clearInterruption()
+                        startSelfie()
+                    },
+                    onQuestionnaire: {
+                        colorProfile.clearInterruption()
+                        model.showQuestionnaire()
+                    }
+                )
+            }
         case .cameraDenied:
             CameraDeniedView(onQuestionnaire: model.showQuestionnaire)
         case .result:
             if let type = model.result {
-                ColorProfileContent(type: type)
+                ColorProfileContent(type: type, portrait: model.portrait)
                     .vActionBar {
                         VButton("Meinen Kleiderschrank entdecken") { model.show(.confirm) }
                     }
@@ -129,6 +152,11 @@ struct OnboardingFlowView: View {
     private func confirm() {
         guard let profile = model.confirmedProfile else { return }
         colorProfile.save(profile)
+        close()
+    }
+
+    private func close() {
+        colorProfile.clearInterruption()
         onFinish()
     }
 
@@ -140,6 +168,7 @@ struct OnboardingFlowView: View {
         case .everyday: 2
         case .colors: 3
         case .question, .selfie, .cameraDenied: 4
+        case .analysis, .interrupted: 5
         case .result, .confirm: 6
         }
     }
@@ -158,7 +187,10 @@ struct OnboardingFlowView: View {
 
 /// Shared layout of the steps: scrolling content with the spec's paddings on `surface/background`.
 struct OnboardingScreen<Content: View>: View {
+    /// Scrolls back to the top when this changes, so a new hint there is seen.
+    var topTrigger: ColorAnalysisFailure?
     @ViewBuilder var content: Content
+    @State private var position = ScrollPosition(edge: .top)
 
     var body: some View {
         ScrollView {
@@ -168,8 +200,12 @@ struct OnboardingScreen<Content: View>: View {
                 .padding(.top, VSpacing.m)
                 .padding(.bottom, VSpacing.xl)
         }
+        .scrollPosition($position)
         .scrollBounceBehavior(.basedOnSize)
         .background(VColor.background)
+        .onChange(of: topTrigger) { _, trigger in
+            if trigger != nil { position.scrollTo(edge: .top) }
+        }
     }
 }
 

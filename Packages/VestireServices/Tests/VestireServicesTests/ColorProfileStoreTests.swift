@@ -50,13 +50,25 @@ struct ColorProfileStoreTests {
         #expect(makeStore().profile == nil)
     }
 
-    @Test("Delete all clears profile and consent")
+    @Test("The running step survives a restart until it is cleared", arguments: ColorAnalysisStep.allCases)
+    func runningStep(step: ColorAnalysisStep) {
+        #expect(makeStore().runningStep == nil)
+        makeStore().runningStep = step
+        #expect(makeStore().runningStep == step)
+        #expect(makeStore().profile == nil)
+        makeStore().runningStep = nil
+        #expect(makeStore().runningStep == nil)
+    }
+
+    @Test("Delete all clears profile, consent and the analysis flag")
     func deleteAll() {
         let store = makeStore()
         store.profile = ColorProfile(result: .winter, feedback: .fits, source: .questionnaire, createdAt: Self.date)
         store.consentDate = Self.date
+        store.runningStep = .undertone
         store.deleteAll()
         #expect(store.profile == nil)
         #expect(store.consentDate == nil)
+        #expect(store.runningStep == nil)
     }
 }
