@@ -1,11 +1,15 @@
 import SwiftUI
 import DesignSystem
 import VestireCore
+import VestireServices
 
 /// Flow-06 / 06.1 · Farbprofil: name, AI label and the draping comparison.
 /// Used at the end of the onboarding and in Profil → Farbprofil; the caller adds the action bar.
-struct ColorProfileContent: View {
+struct ColorProfileContent<Footer: View>: View {
     let type: ColorType
+    /// The selfie right after the analysis; `nil` = neutral silhouette.
+    var portrait: SelfiePortrait?
+    @ViewBuilder var footer: Footer
 
     var body: some View {
         OnboardingScreen {
@@ -20,15 +24,23 @@ struct ColorProfileContent: View {
                 // Visible AI label (A-02, EU AI Act Art. 50).
                 VPill("KI-generiert · illustrativ")
             }
-            DrapingView(type: type)
+            DrapingView(type: type, selfie: portrait)
+            footer
         }
     }
 }
 
-/// Draping component (`97:423`): the selected colour as fabric below a neutral silhouette,
+extension ColorProfileContent where Footer == EmptyView {
+    init(type: ColorType, portrait: SelfiePortrait? = nil) {
+        self.init(type: type, portrait: portrait) { EmptyView() }
+    }
+}
+
+/// Draping component (`97:423`): the selected colour as fabric below the selfie or a neutral silhouette,
 /// the user's colours against five others, and one sentence about the selected colour.
 struct DrapingView: View {
     let type: ColorType
+    var selfie: SelfiePortrait?
 
     private enum Segment: Hashable { case own, comparison }
 
@@ -57,14 +69,15 @@ struct DrapingView: View {
     }
 
     private var portrait: some View {
-        PortraitIllustration(drape: selected)
+        picture
             .frame(height: dynamicTypeSize.isAccessibilitySize ? 300 : 236)
-            .overlay(alignment: .topLeading) {
+            // On a selfie the label sits on the fabric, so it doesn't cover the face.
+            .overlay(alignment: selfie == nil || dynamicTypeSize.isAccessibilitySize ? .topLeading : .bottomLeading) {
                 HStack(spacing: 6) {
                     Image(systemName: "lock")
                         .font(.system(size: 11, weight: .medium))
                         .accessibilityHidden(true)
-                    Text("Beispielfoto · dein Selfie bleibt auf dem iPhone")
+                    Text(selfie == nil ? "Beispielfoto · dein Selfie bleibt auf dem iPhone" : "Nur auf deinem iPhone")
                         .vFont(VFont.caption.weight(.medium).limited(to: 22))
                 }
                 .foregroundStyle(VColor.textSecondary)
@@ -80,8 +93,17 @@ struct DrapingView: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: VRadius.card, style: .continuous))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Neutrale Silhouette mit einem Stoff in \(selected.name)")
+            .accessibilityLabel("\(selfie == nil ? "Neutrale Silhouette" : "Dein Selfie") mit einem Stoff in \(selected.name)")
             .accessibilityAddTraits(.isImage)
+    }
+
+    @ViewBuilder
+    private var picture: some View {
+        if let selfie {
+            SelfieDrape(portrait: selfie, drape: selected)
+        } else {
+            PortraitIllustration(drape: selected)
+        }
     }
 
     private var swatches: some View {

@@ -31,13 +31,14 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #47 | Specs for onboarding and colour profile (`docs/design-specs.md` section 5, decisions O1–O7) | — |
 | #48 | Rain forecast: Bright Sky `/weather` for the rest of today → `WeatherContext.rainStartsAt` (first hour ≥ 0.1 mm before 22:00, `RainForecast` in Core); jacket rule, chip and weather card "Regen ab 15 Uhr". If only the forecast fails, the last known rain hour of today is kept | #27 |
 | #49 | Onboarding part A, questionnaire path: 01 Willkommen → 02 Dein Alltag → 03 Deine Farben → 03a Fragebogen → 06 Farbprofil → 06a Passt das zu dir?, plus consent sheet, 04a Kamera nicht erlaubt and a "Selfie folgt" placeholder. Core: `ColorType` with palettes, `ColorQuestionnaire`, `ColorFeedback`, `ColorExplanation`, `OutfitRequest.paletteWeight`; Services: `ColorProfileStore` (UserDefaults). Profil → Farbprofil, prompt on Heute without a profile, suggestions use the palette | #1, #3, #6, #7, part of #4 |
+| #50 | Onboarding part B, selfie analysis: 04 Selfie (live front camera, library), 05 Analyse, 05a Analyse unterbrochen, selfie as draping picture on 06. Core: `LabColor`, `SelfieClassifier`, `SelfieThresholds`; Services: `ColorAnalysisService` (Vision), `SelfieCamera`, `ColorProfileStore.runningStep`. Profil → Farbprofil offers "Selfie-Analyse" and "Fragebogen" | #2, #4, #5 |
 
 ## Next, in this order
 
-Onboarding part A (questionnaire) is done; the selfie analysis is next.
+The module "Einstieg & Farbanalyse" (#1–#7) is complete, apart from the device tests below. Not built: the name for the greeting (D7) has no field in Flows 01–06.
 
-1. **Onboarding part B: selfie analysis (#2, #5).** Screens 04, 05, 05a and `ColorAnalysisService` per `docs/design-specs.md` 5.2 and 5.7. Replace `SelfiePlaceholderView`; the consent sheet, 04a and the consent timestamp are ready. Not built yet: the name for the greeting (D7) has no field in Flows 01–06.
-2. Then #9 H-02 alternatives screen, #12 H-05 outfit detail, #19–#21 item detail / edit / archive, #22–#24 Entdecken & Statistik, #25–#26 privacy, #28 P-04 calendar.
+1. **Item detail, edit, archive (#19–#21).** Deleting an item must also call `ImageStore.delete`.
+2. Then #9 H-02 alternatives screen, #12 H-05 outfit detail, #22–#24 Entdecken & Statistik, #25–#26 privacy, #28 P-04 calendar.
 
 ## Open device tests — due 18 Dec 2026
 
@@ -75,6 +76,18 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - [ ] Camera switched off for Vestire: "Farbanalyse starten" → "Einwilligen und Kamera öffnen" shows 04a; "Kamera in Einstellungen erlauben" opens Settings. Allow it, return to the app, and note whether iOS restarted it (onboarding would begin at step 1). Vestire only appears under Kamera in Settings after it has asked once (add-item flow).
 - [ ] VoiceOver through 01 → 06a: step label, choices with "ausgewählt", colour names and the explanation are read in a sensible order.
 
+**Onboarding part B (selfie analysis)** — camera, shutter and Vision's landmarks have never run on a real iPhone.
+- [ ] First "Einwilligen und Kamera öffnen" → system prompt; allow → live preview, upright and mirrored, face guide visible, label "Beispielvorschau" gone.
+- [ ] Shutter → 05 shows the same crop as the preview, upright → 06 with a result, fabric below the chin. Repeat 3× in the same light: same type each time?
+- [ ] Switch camera → back camera works, picture upright and not mirrored.
+- [ ] Library: pick an existing selfie → result.
+- [ ] Several people with different skin tones, in daylight: nobody gets "Zu dunkel" in good light, and the types vary. Tune `SelfieThresholds` if they don't.
+- [ ] Too-dark photo → back to 04 with "Zu dunkel – bitte bei Tageslicht wiederholen." Two people in the picture → "Mehrere Gesichter erkannt …".
+- [ ] Refuse the camera → 04a → Settings → allow → back. iOS may restart the app; note what happens.
+- [ ] Kill the app during 05 → relaunch → 05a with the right step; "Analyse neu starten" and "Fragebogen nutzen" both work.
+- [ ] App switcher while the selfie is visible (04, 05, 06) → the selfie is not shown there.
+- [ ] VoiceOver: shutter, library and camera switch have names; the analysis steps and hints are announced.
+
 ## Known gaps and decisions
 
 - **Design pass:** screens follow `docs/design-specs.md` §3; every remaining difference is listed with its reason in `docs/design-qa.md`. Design questions decided on 12 Dec 2026: no tab bar on 09/15, no shadow token, "…" hidden in Release until Archiv/Teilen exist. Outfit titles are templates in `OutfitEngine.title(for:)` (appointment → rain → temperature band → season) and never affect ranking. Reason explanations on Heute are worded in the app (`OutfitReasons`) from the engine's chips.
@@ -83,10 +96,14 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - **Snow currently shows as rain:** `WeatherContext` has no snow flag, so snowfall (precipitation > 0) sets `isRaining` and the card says rain. Add a snow case if the engine should treat it differently (e.g. boots).
 - **Bright Sky's hourly precipitation covers the hour *before* its timestamp** (the 16:00 record is rain between 15 and 16). `BrightSkyForecastResponse.rainHours` shifts it, so the rest of the app only sees the start of the rainy hour. Later rain changes the jacket and the reasons, not the outfit title (as in Figma).
 - **Engine inputs prepared, not connected:** `.occasion` (→ P-04).
-- **Colour profile:** stored in `UserDefaults` by `ColorProfileStore` (O7). "Alle Daten löschen" (P-01) must call its `deleteAll()` and reset `hasCompletedOnboarding`. The palettes for Sommer, Herbst and Winter and questions 2 and 3 are proposals (O5, O6). In the questionnaire a neutral answer abstains: warm + neutral counts as warm; warm + cool or two neutrals count as neutral.
+- **Colour profile:** stored in `UserDefaults` by `ColorProfileStore` (O7). "Alle Daten löschen" (P-01) must call its `deleteAll()` (also clears consent and the analysis flag) and reset `hasCompletedOnboarding`. The palettes for Sommer, Herbst and Winter and questions 2 and 3 are proposals (O5, O6). In the questionnaire a neutral answer abstains: warm + neutral counts as warm; warm + cool or two neutrals count as neutral.
+- **Selfie analysis:** the picture and all measurements stay in memory; only the confirmed `ColorProfile` (type, feedback, source, date) is stored. `ColorAnalysisResult` must not get more fields (a test checks this). Never log Lab values or anything about the picture; DEBUG logs only the final type. The selfie is hidden while the app is not active, so it doesn't end up in the app switcher's screenshot.
+- **Selfie thresholds** are heuristics in `SelfieThresholds`, not yet tuned with real selfies. Contrast is measured relative to the skin's lightness, and a dark face alone never counts as "zu dunkel", so dark skin is neither rejected nor tied to one type.
+- **Simulator:** Vision's landmark model returns wrong positions there, so Simulator builds take the eye positions from `CIDetector` (`#if targetEnvironment(simulator)`); everything after that is the real code. The real landmark path runs on the Mac: `VESTIRE_VISION_TESTS=1 swift test --package-path Packages/VestireServices`.
+- **Analysis pace:** the calculation takes a fraction of a second; each step stays visible for at least 0.9 s (`OnboardingModel.minimumStepTime`).
 - **Palette → engine:** the existing classifier turns the five colours into `ColorFamily` values, some of them coarse (Waldgrün → Grau, Oliv → Gelb, Lavendel → Blau), so an item can match the palette by family without being that exact shade.
 - **Skipping Flow-02** switches weather off unless a reading is already loaded, so Heute does not ask for the location right after "Vorerst überspringen". It can be switched on in Profil → Wetter.
-- **Cut-out needs a real iPhone:** in the Simulator Vision fails with "Could not create inference context", so the flow always lands on the K-02 failure screen there — that is expected. The success path is covered by an opt-in test on the Mac (`VESTIRE_VISION_TESTS=1 swift test --package-path Packages/VestireServices`) and must be checked on device. DEBUG builds have "Beispielfoto verwenden" (bundled `sample-garment.jpg`, excluded from Release via `EXCLUDED_SOURCE_FILE_NAMES`).
+- **Cut-out needs a real iPhone:** in the Simulator Vision fails with "Could not create inference context", so the flow always lands on the K-02 failure screen there — that is expected. The success path is covered by an opt-in test on the Mac (`VESTIRE_VISION_TESTS=1 swift test --package-path Packages/VestireServices`) and must be checked on device. DEBUG builds have "Testporträt verwenden" on Flow-04 (three drawn faces, excluded from Release) and "Beispielfoto verwenden" (bundled `sample-garment.jpg`, excluded from Release via `EXCLUDED_SOURCE_FILE_NAMES`).
 - **Photos on disk:** cut-outs are stored as `.png` (shown fitted on `VColor.card`), photos saved without cut-out as `.jpg` (shown filling the tile) — `ItemImage` decides by extension. Only one file per item; nothing is written to temp. Any future item delete (#21 archive/delete) must also call `ImageStore.delete`.
 - **Suggestions (K-03):** Vision's classifier has no label for skirts, shirts/T-shirts, plain dresses, shorts or tank tops (checked against all 1303 identifiers; a test keeps `CategorySuggester.table` in sync). So Rock is never suggested, tops only via hoodie/polo, and the summer heuristic uses sandal/swimsuit/sunhat. No confident label → no category pre-selected (Save stays disabled until the user picks one). In the Simulator — and for the drawn sample photo even on a Mac — no category is suggested; colour and name still are (pixel analysis doesn't need Vision). The name follows category and colour until the user types.
 - **Undo after saving (K-04)** keeps the photo in memory and returns to the filled-in form; the item and its image file are deleted. `ClothingItem` gained optional `brand` and `size` (lightweight migration, no price field).

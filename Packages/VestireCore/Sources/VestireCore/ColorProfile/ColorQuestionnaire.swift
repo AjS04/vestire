@@ -86,7 +86,7 @@ public struct ColorQuestionnaire: Hashable, Sendable {
         return first == .neutral ? second : .neutral
     }
 
-    /// Shared table for the questionnaire and, later, the selfie analysis.
+    /// Shared table for the questionnaire and the selfie analysis (`SelfieClassifier`).
     public static func type(undertone: Undertone, contrast: Contrast) -> ColorType {
         switch (undertone, contrast) {
         case (.warm, .soft), (.warm, .medium): .fruehling
