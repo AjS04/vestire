@@ -57,7 +57,12 @@ final class OnboardingModel {
     /// Tells whether the camera was refused. Injected so previews and tests don't need a camera.
     private let isCameraDenied: () -> Bool
     /// Each step stays visible at least this long; the analysis itself takes a fraction of a second.
-    private static let minimumStepTime: Duration = .milliseconds(900)
+    private static let minimumStepTime: Duration = {
+        #if DEBUG
+        if let time = UITestEnvironment.analysisStepTime { return time }
+        #endif
+        return .milliseconds(900)
+    }()
 
     init(start: OnboardingStart, isCameraDenied: @escaping () -> Bool = { SelfieCamera.permission == .denied }) {
         self.start = start

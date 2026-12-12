@@ -111,6 +111,7 @@ Current `VButton`: height 52 → 48, radius 14 → 12, Secondary is card + borde
 Outfit title: needs a short title per outfit (e.g. from weather/occasion templates: "Leicht durch deinen Tag", "Warm eingepackt", "Bereit für den Regen"). Add to the engine's explanation output, deterministic, tested.
 
 ### Flow-07b/07c · Erststart 0 von 3 / 2 von 3 (`86:763`, `86:855`) — replaces "Noch zu wenig im Schrank"
+- Without a colour profile, the prompt card (07a) comes first, above this card (H-04).
 - Card `surface/card` r24 p16: illustration area 64 high (`surface/background`, r16) · "Dein erstes Outfit ist 3 Teile entfernt." (20 SB; counts down) · "Vestire kombiniert nur, was du wirklich hast." (15 R secondary).
 - "Schon erledigt" pills: 32 high, r full, `surface/brand-subtle`, check 14 + 13 M (e.g. "Wetter: Görlitz"; "Farbprofil: …" once onboarding exists).
 - Card "Deine ersten Teile" (r24, padding 12/16): header "Deine ersten Teile" 15 SB + "0 von 3" 13 SB secondary · progress bar 6 high r full (track `border/default`, fill `action/primary`) · 3 ChecklistRows: "Ein Oberteil — Pullover, Shirt oder Bluse", "Eine Hose oder ein Rock — Was du am häufigsten trägst", "Ein Paar Schuhe — Deine Alltagsschuhe reichen" (state from the wardrobe).

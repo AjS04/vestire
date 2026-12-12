@@ -9,10 +9,26 @@ struct VestireApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(weather)
-                .environment(colorProfile)
+            #if DEBUG
+            if let test = UITestEnvironment.current {
+                RootView()
+                    .environment(test.weather)
+                    .environment(test.colorProfile)
+                    .modelContainer(test.container)
+                    .defaultAppStorage(test.defaults)
+            } else {
+                root
+            }
+            #else
+            root
+            #endif
         }
-        .modelContainer(for: VestireSchema.models)
+    }
+
+    private var root: some View {
+        RootView()
+            .environment(weather)
+            .environment(colorProfile)
+            .modelContainer(for: VestireSchema.models)
     }
 }

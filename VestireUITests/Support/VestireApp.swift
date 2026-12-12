@@ -1,0 +1,139 @@
+import XCTest
+
+/// Drives Vestire in the UI tests. Every launch uses the isolated test data of `UITestEnvironment`
+/// (app target, DEBUG only), never the data of the installed app.
+@MainActor
+struct VestireApp {
+    enum Start: String {
+        /// No stored data.
+        case reset = "-uitest-reset"
+        /// The twelve sample items (together with `reset`).
+        case samples = "-uitest-samples"
+        /// Analysis steps stay visible for 4 s, long enough to close the app during one.
+        case slowAnalysis = "-uitest-slow-analysis"
+    }
+
+    /// Generous, because CI machines are slow; a wait ends as soon as the element is there.
+    static let timeout: TimeInterval = 30
+
+    let app = XCUIApplication()
+
+    /// Without `.reset` this is a relaunch: the data of the previous launch is still there.
+    func launch(_ options: Start...) {
+        app.launchArguments = ["-uitest", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + options.map(\.rawValue)
+        app.launch()
+    }
+
+    // MARK: - Looking
+
+    /// First element of any kind whose label contains the text.
+    func element(_ text: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    func see(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element(text).waitForExistence(timeout: Self.timeout), "Not shown: \(text)", file: file, line: line)
+    }
+
+    /// Call it after `see`, when the new screen is there.
+    func dontSee(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element(text).waitForNonExistence(timeout: 5), "Still shown: \(text)", file: file, line: line)
+    }
+
+    // MARK: - Tapping
+
+    /// Taps a button with exactly this label. If it is in the scrolling content, it is first moved
+    /// above the action bar, which would otherwise catch the tap.
+    func tap(_ label: String, inContent: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
+        tap(app.buttons[label].firstMatch, name: label, inContent: inContent, file: file, line: line)
+    }
+
+    func tap(
+        _ button: XCUIElement, name: String, inContent: Bool = false, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        guard button.waitForExistence(timeout: Self.timeout) else {
+            return XCTFail("No button: \(name)", file: file, line: line)
+        }
+        if inContent {
+            let limit = app.frame.maxY - 200
+            for _ in 0..<6 where button.frame.maxY > limit { app.swipeUp(velocity: .slow) }
+        }
+        XCTAssertTrue(button.wait(for: \.isHittable, toEqual: true, timeout: 10), "Not tappable: \(name)", file: file, line: line)
+        button.tap()
+    }
+
+    /// System back button of the current screen.
+    func goBack() {
+        app.navigationBars.buttons.firstMatch.tap()
+    }
+}
+
+// MARK: - Steps used by several tests
+
+extension VestireApp {
+    static let questionnaireLink = "Lieber ohne Selfie? Drei Fragen beantworten"
+
+    /// 01 Willkommen → 03 Deine Farben, without connecting the weather.
+    func goToColors() {
+        tap("Jetzt starten")
+        tap("Vorerst überspringen")
+        see("Farben, die dich")
+    }
+
+    /// 01 Willkommen → first question.
+    func goToQuestionnaire() {
+        goToColors()
+        tap(Self.questionnaireLink, inContent: true)
+        see("Venen")
+    }
+
+    /// Answers the three questions. The default gives "Klarer Winter".
+    func answer(_ veins: String = "Eher bläulich", _ jewellery: String = "Silber", _ contrast: String = "Eher stark") {
+        tap(veins)
+        tap("Weiter")
+        tap(jewellery)
+        tap("Weiter")
+        tap(contrast)
+        tap("Ergebnis ansehen")
+    }
+
+    /// Leaves the onboarding at the first step.
+    func skipOnboarding() {
+        tap("Einführung schließen")
+        see("Heute")
+    }
+
+    /// Profil tab → Farbprofil.
+    func openColorProfile() {
+        tap("Profil")
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Farbprofil'")).firstMatch
+        tap(row, name: "Farbprofil")
+    }
+
+    /// Picks one of the drawn test portraits on Flow-04 ("Warm", "Kühl", "Zu dunkel").
+    func usePortrait(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        tap("Testporträt verwenden", inContent: true, file: file, line: line)
+        // The first tap is sometimes lost while the camera starts.
+        if !app.buttons[name].waitForExistence(timeout: 5) { tap("Testporträt verwenden", file: file, line: line) }
+        tap(name, file: file, line: line)
+    }
+
+    /// 03 Deine Farben → consent → system camera prompt → 04.
+    /// Call `resetCameraPermission()` before launching.
+    func agreeAndOpenCamera(allow: Bool, file: StaticString = #filePath, line: UInt = #line) {
+        tap("Farbanalyse starten", file: file, line: line)
+        see("Bevor du ein Selfie machst", file: file, line: line)
+        tap("Einwilligen und Kamera öffnen", file: file, line: line)
+
+        let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: Self.timeout), "No camera prompt", file: file, line: line)
+        // English or German, depending on the simulator.
+        let refuse = NSPredicate(format: "label BEGINSWITH 'Don' OR label BEGINSWITH 'Nicht'")
+        let accept = NSPredicate(format: "label IN {'Allow', 'OK', 'Erlauben'}")
+        alert.buttons.matching(allow ? accept : refuse).firstMatch.tap()
+    }
+
+    func resetCameraPermission() {
+        app.resetAuthorizationStatus(for: .camera)
+    }
+}

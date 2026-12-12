@@ -1,0 +1,54 @@
+import XCTest
+
+/// Heute: the main path up to "Angezogen" (Q-03) and Heute without a colour profile (H-04).
+@MainActor
+final class HeuteUITests: XCTestCase {
+    private let vestire = VestireApp()
+
+    override func setUp() async throws { continueAfterFailure = false }
+
+    /// Onboarding → Heute → Anziehen → Angezogen → undo.
+    func testWearOutfitAndUndo() {
+        vestire.launch(.reset, .samples)
+        vestire.goToQuestionnaire()
+        vestire.answer()
+        vestire.tap("Meinen Kleiderschrank entdecken")
+        vestire.tap("Bestätigen")
+
+        vestire.tap("Anziehen")
+        vestire.see("Gut angezogen.")
+        vestire.app.buttons.matching(identifier: "Zurück zu Heute").element(boundBy: 1).tap()
+        vestire.see("Outfit heute angezogen")
+
+        // Still worn after a relaunch, then undone.
+        vestire.launch()
+        vestire.see("Outfit heute angezogen")
+        vestire.tap("Eintrag rückgängig machen")
+        XCTAssertTrue(vestire.app.buttons["Anziehen"].waitForExistence(timeout: VestireApp.timeout))
+        vestire.dontSee("Outfit heute angezogen")
+    }
+
+    /// The prompt is the first card in both states and leads into the colour analysis.
+    func testColorProfilePrompt() {
+        vestire.launch(.reset)
+        vestire.skipOnboarding()
+        checkPrompt(isAbove: "Dein erstes Outfit")
+
+        vestire.launch(.reset, .samples)
+        vestire.skipOnboarding()
+        checkPrompt(isAbove: "Darum passt es heute")
+        vestire.dontSee("In deinen Farben")
+
+        vestire.tap("Farbprofil erstellen")
+        vestire.see("Farben, die dich")
+        vestire.tap("Farbanalyse starten")
+        vestire.see("Bevor du ein Selfie machst")
+    }
+
+    private func checkPrompt(isAbove text: String, file: StaticString = #filePath, line: UInt = #line) {
+        let prompt = vestire.app.buttons["Farbprofil erstellen"]
+        XCTAssertTrue(prompt.waitForExistence(timeout: VestireApp.timeout), "No prompt", file: file, line: line)
+        vestire.see(text, file: file, line: line)
+        XCTAssertLessThan(prompt.frame.maxY, vestire.element(text).frame.minY, "Not above \(text)", file: file, line: line)
+    }
+}

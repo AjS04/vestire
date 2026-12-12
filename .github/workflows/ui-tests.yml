@@ -1,0 +1,46 @@
+name: UI tests
+
+# Slow, so not part of the pull request checks (ci.yml).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ui-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui-tests:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Run UI tests
+        run: |
+          xcodebuild test \
+            -project Vestire.xcodeproj \
+            -scheme VestireUITests \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -parallel-testing-enabled NO \
+            -resultBundlePath UITests.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            | grep -E "Test Case|error:|Executed|\*\* TEST"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Keep the result bundle of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: UITests.xcresult
+          path: UITests.xcresult
+          retention-days: 7

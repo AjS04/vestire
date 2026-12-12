@@ -32,6 +32,7 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #48 | Rain forecast: Bright Sky `/weather` for the rest of today → `WeatherContext.rainStartsAt` (first hour ≥ 0.1 mm before 22:00, `RainForecast` in Core); jacket rule, chip and weather card "Regen ab 15 Uhr". If only the forecast fails, the last known rain hour of today is kept | #27 |
 | #49 | Onboarding part A, questionnaire path: 01 Willkommen → 02 Dein Alltag → 03 Deine Farben → 03a Fragebogen → 06 Farbprofil → 06a Passt das zu dir?, plus consent sheet, 04a Kamera nicht erlaubt and a "Selfie folgt" placeholder. Core: `ColorType` with palettes, `ColorQuestionnaire`, `ColorFeedback`, `ColorExplanation`, `OutfitRequest.paletteWeight`; Services: `ColorProfileStore` (UserDefaults). Profil → Farbprofil, prompt on Heute without a profile, suggestions use the palette | #1, #3, #6, #7, part of #4 |
 | #50 | Onboarding part B, selfie analysis: 04 Selfie (live front camera, library), 05 Analyse, 05a Analyse unterbrochen, selfie as draping picture on 06. Core: `LabColor`, `SelfieClassifier`, `SelfieThresholds`; Services: `ColorAnalysisService` (Vision), `SelfieCamera`, `ColorProfileStore.runningStep`. Profil → Farbprofil offers "Selfie-Analyse" and "Fragebogen" | #2, #4, #5 |
+| #54 | UI test target `VestireUITests` (8 tests, see "Testing") with its own data via DEBUG launch arguments, workflow `ui-tests.yml`; "Noch kein Farbprofil" is the first card on Heute in every state; on-disk test that the wardrobe survives a relaunch | #11, #33 |
 | #51 | Onboarding decisions O8–O17: label by profile source, "schon kräftig" note, explicit colour families for the palettes, weather-only prompt on Heute, new consent text, "Licht und Bild prüfen" while running | — |
 | #52 | `ColorFamily(_:)` handles muted and dark colours (forest green, olive, dusty rose, lavender, mustard, rust), so garments match the palettes; consistency test against O13 | — |
 
@@ -42,7 +43,23 @@ The module "Einstieg & Farbanalyse" (#1–#7) is complete, apart from the device
 1. **Item detail, edit, archive (#19–#21).** Deleting an item must also call `ImageStore.delete`.
 2. Then #9 H-02 alternatives screen, #12 H-05 outfit detail, #22–#24 Entdecken & Statistik, #25–#26 privacy, #28 P-04 calendar.
 
-**Checked on 12 Dec 2026, still open:** #11 (H-04) has no appointments until P-04; #33 (Q-02) has no test that the SwiftData store survives a relaunch and an update; #34 (Q-03) has no test for "nur archivierte Teile" and no UI test target.
+**Still open:** #34 (Q-03) has no test for "nur archivierte Teile" — needs K-09 (#21). The appointments in #11 (H-04) come with P-04 (#28): add them to the suggestion and to the text of the prompt card.
+
+## Testing
+
+| What | Where | Run |
+|---|---|---|
+| Unit tests | `Packages/VestireCore`, `Packages/VestireServices` | ⌘U in the `Vestire` scheme, or `swift test --package-path Packages/VestireCore` |
+| UI tests | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below |
+
+```bash
+xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireUITests -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO
+```
+
+- UI tests cover the questionnaire path, closing on every step, the selfie path, an interrupted analysis, a refused camera, wearing and undoing an outfit, the prompt card and adding an item by hand. 8 tests, about 11 minutes on an iPhone 17 Pro simulator.
+- **They never touch the app's own data.** `UITestEnvironment` (DEBUG only) uses a separate store and separate defaults, fixed weather and no network. Launch arguments: `-uitest` (always), `-uitest-reset`, `-uitest-samples`, `-uitest-slow-analysis`. A launch without reset is a relaunch with the data kept. The only thing the tests change outside of it is the camera permission of Vestire on that simulator.
+- CI runs them on every push to `main` and by hand (Actions → "UI tests" → Run workflow), not on pull requests. Run them locally before opening a PR that changes a flow.
+- Keep the Mac awake and the simulator free meanwhile (`caffeinate -i` in front of the command helps); don't run two UI test runs at once.
 
 ## Open device tests — due 18 Dec 2026
 
@@ -74,6 +91,9 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - [ ] Erststart / leerer Kleiderschrank: "Erstes Teil hinzufügen" opens the camera directly, "Aus Fotos wählen" the photo picker.
 - [ ] Heute flat-lay with real cut-outs (3–5 items) looks balanced; nothing is clipped.
 - [ ] Dynamic Type (largest size): Heute, Kleiderschrank and the add flow still fit; action bar buttons stay readable.
+
+**Q-02 (#33)**
+- [ ] Install an older build, add items with photos, install the new build over it → all items and photos are still there.
 
 **Onboarding part A**
 - [ ] First launch on a device without the app: onboarding appears once; "Meinen Alltag verbinden" asks for the location, "Vorerst überspringen" does not.
