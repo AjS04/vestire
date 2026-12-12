@@ -43,6 +43,10 @@ public enum ColorFamily: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 
     /// Classifies a colour by lightness, saturation and hue.
+    ///
+    /// The limits are chosen so that every colour of the colour profiles gets its explicit family
+    /// (`PaletteColor.family`, O13); a test checks this. Otherwise a garment in exactly a palette
+    /// colour would not match that palette.
     public init(_ color: RGBColor) {
         let (hue, saturation, lightness) = color.hsl
 
@@ -50,28 +54,36 @@ public enum ColorFamily: String, CaseIterable, Codable, Sendable, Identifiable {
             self = .schwarz
         } else if lightness > 0.92 || (lightness > 0.85 && saturation < 0.15) {
             self = .weiss
+        } else if lightness < 0.35, saturation >= 0.08, (100..<170).contains(hue) {
+            // Forest green: very dark greens have little saturation and would count as grey.
+            self = .gruen
         } else if saturation < 0.12 {
             self = .grau
         } else {
             switch hue {
             case ..<15, 345...:
-                self = lightness > 0.75 ? .rosa : .rot
+                // Light or dusty reds look pink.
+                self = lightness > 0.75 || (lightness > 0.6 && saturation < 0.4) ? .rosa : .rot
             case 15..<45:
-                // Earth tones: dark → brown, muted light → beige, muted mid → brown, vivid → orange.
-                if lightness < 0.45 {
+                // Earth tones: dark → brown, muted light → beige, muted mid → brown,
+                // vivid → orange, or yellow near the yellow end (mustard). Rust is a dark but vivid, reddish orange.
+                if hue < 25, saturation >= 0.55, lightness >= 0.38 {
+                    self = .orange
+                } else if lightness < 0.45 {
                     self = .braun
                 } else if saturation < 0.55 {
                     self = lightness > 0.65 ? .beige : .braun
                 } else {
-                    self = .orange
+                    self = hue < 40 ? .orange : .gelb
                 }
             case 45..<70:
-                self = .gelb
+                // Dark yellow is olive.
+                self = lightness < 0.4 ? .gruen : .gelb
             case 70..<170:
                 self = .gruen
-            case 170..<260:
+            case 170..<248:
                 self = .blau
-            case 260..<290:
+            case 248..<290:
                 self = .lila
             default:
                 self = .rosa
