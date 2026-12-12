@@ -98,11 +98,15 @@ Calculated from the token values. WCAG AA asks for 4.5 : 1 for normal text.
 
 ## Needs a decision
 
-1. **Forecast in the weather card.** Figma shows "Teils bewölkt · Regen ab 15 Uhr". The app only loads the current weather. Showing this needs forecast data from Bright Sky, which is a feature.
-2. **"…" on Kleiderschrank, 09 and 15.** Figma shows the button but not what is in it. The app leaves it out in Release. Which actions belong there?
-3. **Text on 15.** Figma: "Dein Creme-Strick ist jetzt dabei." "Dein" is wrong for many names ("Dein Blaue Hose"). The app says "„Blaue Hose“ ist jetzt dabei." Keep it?
-4. **Tab bar on 09 and 15.** Figma shows it; the app covers it, because 09 is a full-screen cover and 15 is part of the add sheet. Showing it means presenting both screens differently.
-5. **Shadow token.** Figma has soft shadows on cards and photos. Add a token to the design system, or stay flat?
+Nothing open. All five questions were decided on 12 Dec 2026.
+
+### Decided
+
+1. **Forecast in the weather card: yes.** The card and the reason chip show "Regen ab 15 Uhr" from Bright Sky's hourly forecast, and the jacket rule uses it.
+2. **"…" on Kleiderschrank, 09 and 15:** stays hidden in Release until Archiv and Teilen exist.
+3. **Text on 15:** stays "„<Name>“ ist jetzt dabei."
+4. **Tab bar on 09 and 15:** no. Both screens keep covering it.
+5. **Shadows:** stay flat, no shadow token.
 
 ## How it was tested
 

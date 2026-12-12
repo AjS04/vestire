@@ -16,6 +16,21 @@ public struct WeatherSnapshot: Codable, Hashable, Sendable {
     }
 }
 
+extension WeatherSnapshot {
+    /// The same reading with a forecast added.
+    func withRain(startingAt date: Date?) -> WeatherSnapshot {
+        WeatherSnapshot(
+            context: WeatherContext(
+                temperatureC: context.temperatureC,
+                isRaining: context.isRaining,
+                rainStartsAt: date
+            ),
+            observedAt: observedAt,
+            stationName: stationName
+        )
+    }
+}
+
 /// Why fresh weather could not be loaded.
 public enum WeatherError: Error, Hashable, Sendable {
     case locationDenied

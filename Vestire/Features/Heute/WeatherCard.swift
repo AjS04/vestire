@@ -78,7 +78,7 @@ struct WeatherCard: View {
     }
 
     nonisolated static func symbol(for weather: WeatherContext) -> String {
-        if weather.isRaining { return "cloud.rain" }
+        if weather.isRaining || weather.laterRain(on: .now) != nil { return "cloud.rain" }
         return weather.temperatureC < OutfitEngine.jacketThresholdC ? "thermometer.low" : "sun.max"
     }
 
@@ -89,8 +89,10 @@ struct WeatherCard: View {
         return "\(degrees) · " + (weather.temperatureC < OutfitEngine.jacketThresholdC ? "Kühl" : "Trocken")
     }
 
+    /// "Regen ab 15 Uhr" when rain is forecast, otherwise what it means for the outfit.
     static func hint(for weather: WeatherContext) -> String {
-        weather.isRaining || weather.temperatureC < OutfitEngine.jacketThresholdC ? "Jacke eingeplant" : "Leichte Schichten reichen"
+        if let laterRain = weather.laterRainLabel(on: .now) { return laterRain }
+        return weather.isRaining || weather.temperatureC < OutfitEngine.jacketThresholdC ? "Jacke eingeplant" : "Leichte Schichten reichen"
     }
 
     /// "von 08:10 Uhr" or "von gestern, 18:00 Uhr"
@@ -133,6 +135,10 @@ private struct WeatherCardGallery: View {
             WeatherCard(status: .current(WeatherSnapshot(
                 context: WeatherContext(temperatureC: 19, isRaining: false), observedAt: .now, stationName: "Goerlitz"
             )))
+            WeatherCard(status: .current(WeatherSnapshot(
+                context: WeatherContext(temperatureC: 17, isRaining: false, rainStartsAt: .now),
+                observedAt: .now, stationName: "Goerlitz"
+            )), placeName: "Görlitz")
             WeatherCard(status: .loading)
             WeatherCard(status: .unavailable(.locationDenied))
         }

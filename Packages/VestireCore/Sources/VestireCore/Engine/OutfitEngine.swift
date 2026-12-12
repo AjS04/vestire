@@ -28,11 +28,31 @@ public struct EngineItem: Identifiable, Hashable, Sendable {
 /// Weather input, already reduced to what the engine needs.
 public struct WeatherContext: Hashable, Sendable, Codable {
     public let temperatureC: Double
+    /// It is raining right now.
     public let isRaining: Bool
+    /// Start of the first hour with expected rain on the day of the forecast (see `RainForecast`).
+    /// `nil` = no rain expected, or no forecast available. Optional so that readings cached
+    /// before the forecast existed can still be decoded.
+    public let rainStartsAt: Date?
 
-    public init(temperatureC: Double, isRaining: Bool) {
+    public init(temperatureC: Double, isRaining: Bool, rainStartsAt: Date? = nil) {
         self.temperatureC = temperatureC
         self.isRaining = isRaining
+        self.rainStartsAt = rainStartsAt
+    }
+
+    /// The forecast rain hour, but only on the day it was made for: a cached forecast from
+    /// yesterday says nothing about today. `nil` while it already rains.
+    public func laterRain(on date: Date, calendar: Calendar = .current) -> Date? {
+        guard !isRaining, let rainStartsAt, calendar.isDate(rainStartsAt, inSameDayAs: date) else { return nil }
+        return rainStartsAt
+    }
+
+    /// "Regen ab 15 Uhr", or `nil` when no rain is expected later that day.
+    public func laterRainLabel(on date: Date, calendar: Calendar = .current) -> String? {
+        laterRain(on: date, calendar: calendar).map {
+            "Regen ab \(calendar.component(.hour, from: $0)) Uhr"
+        }
     }
 
     /// "9 °C"
@@ -71,6 +91,9 @@ public struct OutfitRequest: Sendable {
     }
 
     public var season: Season { Season.current(for: date, calendar: calendar) }
+
+    /// "Regen ab 15 Uhr" when it is dry now but rain is forecast for later today.
+    public var laterRainLabel: String? { weather?.laterRainLabel(on: date, calendar: calendar) }
 }
 
 public struct OutfitSuggestion: Identifiable, Hashable, Sendable {
@@ -93,7 +116,8 @@ public struct OutfitSuggestion: Identifiable, Hashable, Sendable {
 /// 1. At least `minimumWardrobeCount` items, otherwise no suggestion.
 /// 2. Base outfit: a dress, or a top plus trousers/skirt. Items of the current season first;
 ///    if that gives nothing, all items.
-/// 3. Jacket below `jacketThresholdC` or when it rains; shoes when available.
+/// 3. Jacket below `jacketThresholdC`, when it rains or when rain is forecast for later today;
+///    shoes when available.
 /// 4. Score: +2 per item in the colour profile, −3 per item worn recently,
 ///    colour harmony +2 (at most one non-neutral colour) / −2 (three or more).
 /// 5. Ties are broken by a stable per-day hash, so the outfit varies day to day.
@@ -150,7 +174,9 @@ public enum OutfitEngine {
         }
         guard !bases.isEmpty else { return [] }
 
-        let needsJacket = request.weather.map { $0.temperatureC < jacketThresholdC || $0.isRaining } ?? false
+        let needsJacket = request.weather.map {
+            $0.temperatureC < jacketThresholdC || $0.isRaining || request.laterRainLabel != nil
+        } ?? false
         let jackets = byCategory[.jacke] ?? []
         let shoes = byCategory[.schuhe] ?? []
         let seed = dayOrdinal(request)
@@ -211,7 +237,11 @@ public enum OutfitEngine {
         var chips: [String] = []
         if let weather = request.weather {
             chips.append(weather.temperatureLabel)
-            if weather.isRaining { chips.append("Regen erwartet") }
+            if weather.isRaining {
+                chips.append("Regen erwartet")
+            } else if let laterRain = request.laterRainLabel {
+                chips.append(laterRain)
+            }
         }
         if seasonMatched { chips.append("Passt zum \(request.season.label)") }
         if isInPalette(outfit, request: request) { chips.append("In deinen Farben") }
@@ -221,7 +251,8 @@ public enum OutfitEngine {
     private static func sentence(for outfit: [EngineItem], request: OutfitRequest) -> String {
         var context: [String] = []
         if let weather = request.weather {
-            context.append(weather.temperatureLabel + (weather.isRaining ? " und Regen" : ""))
+            let rain = weather.isRaining ? "Regen" : request.laterRainLabel
+            context.append(weather.temperatureLabel + (rain.map { " und \($0)" } ?? ""))
         }
         if let occasion = request.occasion, !occasion.isEmpty {
             context.append("deinen Termin „\(occasion)“")

@@ -204,6 +204,7 @@ struct HeuteView: View {
                 Button("Kein Wetter") { weather.debugOverride = .unavailable(.offline) }
                 Button("5 °C, trocken") { weather.debugOverride = Self.simulated(5, rain: false) }
                 Button("9 °C, Regen") { weather.debugOverride = Self.simulated(9, rain: true) }
+                Button("17 °C, Regen in 2 Stunden") { weather.debugOverride = Self.simulated(17, rain: false, rainInHours: 2) }
                 Button("18 °C, trocken") { weather.debugOverride = Self.simulated(18, rain: false) }
                 Button("26 °C, trocken") { weather.debugOverride = Self.simulated(26, rain: false) }
                 Button("Offline, letzter Stand") {
@@ -288,16 +289,22 @@ struct HeuteView: View {
     // MARK: - Debug
 
     #if DEBUG
-    private static func snapshot(_ temperature: Double, rain: Bool, hoursAgo: Double = 0) -> WeatherSnapshot {
+    private static func snapshot(
+        _ temperature: Double, rain: Bool, rainInHours: Double? = nil, hoursAgo: Double = 0
+    ) -> WeatherSnapshot {
         WeatherSnapshot(
-            context: WeatherContext(temperatureC: temperature, isRaining: rain),
+            context: WeatherContext(
+                temperatureC: temperature,
+                isRaining: rain,
+                rainStartsAt: rainInHours.map { .now.addingTimeInterval($0 * 3600) }
+            ),
             observedAt: .now.addingTimeInterval(-hoursAgo * 3600),
             stationName: "Simuliert"
         )
     }
 
-    private static func simulated(_ temperature: Double, rain: Bool) -> WeatherStatus {
-        .current(snapshot(temperature, rain: rain))
+    private static func simulated(_ temperature: Double, rain: Bool, rainInHours: Double? = nil) -> WeatherStatus {
+        .current(snapshot(temperature, rain: rain, rainInHours: rainInHours))
     }
     #endif
 }

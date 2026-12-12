@@ -11,11 +11,16 @@ enum OutfitReasons {
 
         if let weather = request.weather {
             let temperature = "\(Int(weather.temperatureC.rounded()))°"
+            let laterRain = request.laterRainLabel
             let explanation: String
             if weather.isRaining {
                 explanation = hasJacket
                     ? "Bei \(temperature) soll es regnen – die Jacke hält dich trocken."
                     : "Bei \(temperature) soll es regnen – nimm am besten eine Jacke mit."
+            } else if let laterRain {
+                explanation = hasJacket
+                    ? "Noch ist es trocken, aber \(laterRain) ist angesagt – die Jacke hält dich trocken."
+                    : "Noch ist es trocken, aber \(laterRain) ist angesagt – nimm am besten eine Jacke mit."
             } else if weather.temperatureC < OutfitEngine.jacketThresholdC {
                 explanation = hasJacket
                     ? "Mit \(temperature) wird es kühl – die Jacke hält dich warm."
@@ -25,7 +30,7 @@ enum OutfitReasons {
             }
             reasons.append(OutfitReason(
                 id: "wetter",
-                title: weather.isRaining ? "\(temperature) · Regen" : temperature,
+                title: [temperature, weather.isRaining ? "Regen" : laterRain].compactMap { $0 }.joined(separator: " · "),
                 systemImage: WeatherCard.symbol(for: weather),
                 explanation: explanation
             ))
