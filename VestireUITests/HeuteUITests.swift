@@ -7,13 +7,10 @@ final class HeuteUITests: XCTestCase {
 
     override func setUp() async throws { continueAfterFailure = false }
 
-    /// Onboarding → Heute → Anziehen → Angezogen → undo.
+    /// Heute → Anziehen → Angezogen → undo. `OnboardingUITests.testQuestionnairePath` covers the way to Heute.
     func testWearOutfitAndUndo() {
         vestire.launch(.reset, .samples)
-        vestire.goToQuestionnaire()
-        vestire.answer()
-        vestire.tap("Meinen Kleiderschrank entdecken")
-        vestire.tap("Bestätigen")
+        vestire.skipOnboarding()
 
         vestire.tap("Anziehen")
         vestire.see("Gut angezogen.")

@@ -95,3 +95,20 @@ schemes:
       config: Debug
       targets:
         - VestireUITests
+  # The critical paths only: runs on every push to main, the full suite runs nightly (ui-tests.yml).
+  # A renamed test must be renamed here too, otherwise it is skipped without an error.
+  VestireSmokeTests:
+    build:
+      targets:
+        Vestire: all
+        VestireUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - name: VestireUITests
+          selectedTests:
+            - OnboardingUITests/testQuestionnairePath()
+            - WardrobeUITests/testAddItemManually()
+            - WardrobeUITests/testRestoreFromArchive()
+            - HeuteUITests/testWearOutfitAndUndo()
+            - OutfitUITests/testChooseOtherOutfit()
