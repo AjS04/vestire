@@ -36,7 +36,7 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #51 | Onboarding decisions O8–O17: label by profile source, "schon kräftig" note, explicit colour families for the palettes, weather-only prompt on Heute, new consent text, "Licht und Bild prüfen" while running | — |
 | #52 | `ColorFamily(_:)` handles muted and dark colours (forest green, olive, dusty rose, lavender, mustard, rust), so garments match the palettes; consistency test against O13 | — |
 | #56 | Kleidungsdetail (16) from a tap on a tile: wear count, matching outfits, palette, last wear dates, "Als getragen markieren" with undo. "Teil bearbeiten" with photo replacement. Archive with confirmation (16a) and undo toast, Archiv (16b) with restore and delete for good. Core: `ItemStats`, `WearTracker.wearSingle`, `OutfitEngine.suggestions(containing:…)`, `ClothingItem.archivedAt` with migration test; Services: `WardrobeStore`; design system: `VDialog`, `overlay/scrim` | #19, #20, #21, #34 |
-| _outfits_ | Andere Outfits (08): current outfit plus alternatives with a short reason, "Dieses Outfit wählen" replaces the suggestion on Heute for the day. Outfitdetail (17) from Heute and Kleidungsdetail: items, colour harmony, weather, "Anderes Outfit" and "Angezogen". "Warum dieses Outfit?" (07.1) with only the rows that apply and "Passt das zu dir?". Core: `OutfitEngine.alternatives(to:…)`, `shortReason`, `ColorHarmony`, `TodayChoice`, `WearTracker.longestUnworn`; Services: `TodayStore`. No schema or scoring change | #9, #12 |
+| #57 | Andere Outfits (08): current outfit plus alternatives with a short reason, "Dieses Outfit wählen" replaces the suggestion on Heute for the day. Outfitdetail (17) from Heute and Kleidungsdetail: items, colour harmony, weather, "Anderes Outfit" and "Angezogen". "Warum dieses Outfit?" (07.1) with only the rows that apply and "Passt das zu dir?". Core: `OutfitEngine.alternatives(to:…)`, `shortReason`, `ColorHarmony`, `TodayChoice`, `WearTracker.longestUnworn`; Services: `TodayStore`. No schema or scoring change | #9, #12 |
 
 ## Team — who is working on what
 
@@ -46,7 +46,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 | Person | AI | Modules | Now | Next |
 |---|---|---|---|---|
-| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | #9 Andere Outfits, #12 Outfitdetail (PR open) | #25 Daten löschen, #26 Datenschutz-Übersicht |
+| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | #9 Andere Outfits, #12 Outfitdetail (#57) | #25 Daten löschen, #26 Datenschutz-Übersicht |
 | @Phxn-tom (pausiert) | Codex | Kleiderschrank, Entdecken & Statistik | pausiert | #22–#24 Entdecken & Statistik (#19–#21 are done, #56) |
 | @Jitvan25 (pausiert) | Gemini | Profil & Datenschutz, accessibility | pausiert | #25 Daten löschen, #26 Datenschutz-Übersicht |
 
