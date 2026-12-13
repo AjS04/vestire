@@ -43,10 +43,24 @@ public enum WearTracker {
     }
 
     /// How often each item was worn (items never worn are absent, i.e. 0).
-    public static func wearCounts(_ records: [WearRecord]) -> [UUID: Int] {
+    /// An item marked on its own ("Als getragen markieren") and then worn in an outfit on the same
+    /// day counts once. The entry itself stays, so undoing the outfit is still exact.
+    public static func wearCounts(_ records: [WearRecord], calendar: Calendar = .current) -> [UUID: Int] {
+        struct Wear: Hashable { let item: UUID, day: Date }
         var counts: [UUID: Int] = [:]
-        for record in records {
-            for id in record.itemIDs { counts[id, default: 0] += 1 }
+        var wornInOutfit: Set<Wear> = []
+        for record in records where record.itemIDs.count > 1 {
+            let day = calendar.startOfDay(for: record.date)
+            for id in record.itemIDs {
+                counts[id, default: 0] += 1
+                wornInOutfit.insert(Wear(item: id, day: day))
+            }
+        }
+        for record in records where record.itemIDs.count == 1 {
+            let day = calendar.startOfDay(for: record.date)
+            for id in record.itemIDs where !wornInOutfit.contains(Wear(item: id, day: day)) {
+                counts[id, default: 0] += 1
+            }
         }
         return counts
     }

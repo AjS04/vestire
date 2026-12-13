@@ -45,6 +45,8 @@ public enum VFont {
     public static let screenTitle = VTextStyle(34, .semibold, lineHeight: 38, relativeTo: .largeTitle, maximumSize: 48)
     /// 32 SB — Kleiderschrank page title
     public static let pageTitle = VTextStyle(32, .semibold, lineHeight: 38, relativeTo: .largeTitle, maximumSize: 43)
+    /// 28 SB — item name and big numbers on detail pages (Flow-16, Flow-17)
+    public static let detailTitle = VTextStyle(28, .semibold, lineHeight: 34, relativeTo: .title, maximumSize: 43)
     /// 25 SB — wordmark "vestire"
     public static let wordmark = VTextStyle(25, .semibold, lineHeight: 30, relativeTo: .title2, maximumSize: 40)
     /// 24 SB — sheet and empty-state titles
@@ -71,6 +73,8 @@ public enum VFont {
     public static let footnote = VTextStyle(13, .regular, lineHeight: 18, relativeTo: .footnote)
     /// 12 R — tile meta, helper text
     public static let caption = VTextStyle(12, .regular, lineHeight: 16, relativeTo: .caption)
+    /// 11 R — names below colour swatches
+    public static let swatchLabel = VTextStyle(11, .regular, lineHeight: 14, relativeTo: .caption2)
     /// 12 SB — form labels, pills
     public static let captionEmphasized = VTextStyle(12, .semibold, lineHeight: 16, relativeTo: .caption)
 }

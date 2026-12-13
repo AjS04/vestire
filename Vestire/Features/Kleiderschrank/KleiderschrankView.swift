@@ -5,19 +5,28 @@ import VestireCore
 import VestireServices
 
 /// Kleiderschrank tab (Figma Flow-10, 10a, 10b).
-/// Issues: K-05 (search & filter), K-06 (empty wardrobe).
+/// Issues: K-05 (search & filter), K-06 (empty wardrobe), K-07 (tap a tile → Kleidungsdetail), K-09 (Archiv).
 struct KleiderschrankView: View {
     @Environment(\.modelContext) private var modelContext
 
     @Query(
-        filter: #Predicate<ClothingItem> { !$0.isArchived },
+        filter: ClothingItem.activeFilter,
         sort: \ClothingItem.createdAt,
         order: .reverse
     )
     private var items: [ClothingItem]
 
+    @Query(filter: ClothingItem.archivedFilter) private var archivedItems: [ClothingItem]
     @Query private var wearLogs: [WearLog]
 
+    private enum Route: Hashable {
+        case item(ClothingItem)
+        case archive
+    }
+
+    @State private var path: [Route] = []
+    /// Offers "Rückgängig" right after archiving.
+    @State private var justArchived: ClothingItem?
     @State private var filter = WardrobeFilter()
     @State private var addStart: AddItemStart?
     @FocusState private var isSearchFocused: Bool
@@ -37,17 +46,12 @@ struct KleiderschrankView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: VSpacing.m) {
                     VStack(alignment: .leading, spacing: VSpacing.m) {
                         VPageHeader("vestire", subtitle: "Kleiderschrank", style: .wordmark) {
-                            #if DEBUG
-                            debugMenu
-                            #else
-                            // Same width as Heute's "…", so the context line keeps its place.
-                            Color.clear.frame(width: VSize.buttonHeight, height: 1).accessibilityHidden(true)
-                            #endif
+                            moreMenu
                         }
                         VPageHeader("Kleiderschrank", subtitle: subtitle) {
                             VIconButton(.add, accessibilityLabel: "Teil hinzufügen", isProminent: true) { addStart = .options }
@@ -67,9 +71,92 @@ struct KleiderschrankView: View {
             .scrollDismissesKeyboard(.immediately)
             .background(VColor.background)
             .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .bottom, spacing: 0) { archivedToast }
             .sheet(item: $addStart) { start in
                 AddItemFlowView(start: start)
             }
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .item(let item): ItemDetailView(item: item) { archive(item) }
+                case .archive: ArchiveView()
+                }
+            }
+        }
+    }
+
+    // MARK: - Archive (K-09)
+
+    @ViewBuilder
+    private var archivedToast: some View {
+        if let item = justArchived {
+            VToast("Archiviert", kind: .undo { undoArchive(item) })
+                .padding(.horizontal, VSpacing.page)
+                .padding(.bottom, VSpacing.s)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .task(id: item.id) {
+                    // With VoiceOver the toast stays until the next archived item, so there is no rush.
+                    guard !UIAccessibility.isVoiceOverRunning else { return }
+                    try? await Task.sleep(for: .seconds(10))
+                    guard !Task.isCancelled else { return }
+                    withAnimation { justArchived = nil }
+                }
+        }
+    }
+
+    private func archive(_ item: ClothingItem) {
+        item.archive()
+        guard save() else { return item.restore() }
+        path = []
+        withAnimation { justArchived = item }
+        AccessibilityNotification.Announcement("\(item.name) archiviert. Rückgängig ist unten möglich.").post()
+    }
+
+    private func undoArchive(_ item: ClothingItem) {
+        let archivedAt = item.archivedAt
+        withAnimation {
+            item.restore()
+            justArchived = nil
+        }
+        guard save() else { return item.archive(on: archivedAt ?? .now) }
+        AccessibilityNotification.Announcement("\(item.name) ist wieder im Kleiderschrank.").post()
+    }
+
+    private func save() -> Bool {
+        do {
+            try modelContext.save()
+            return true
+        } catch {
+            assertionFailure("Wardrobe not saved: \(error)")
+            return false
+        }
+    }
+
+    /// "Archiv (n)", hidden while nothing is archived.
+    @ViewBuilder
+    private var moreMenu: some View {
+        #if DEBUG
+        let isVisible = true
+        #else
+        let isVisible = !archivedItems.isEmpty
+        #endif
+        if isVisible {
+            VIconMenu(.more, accessibilityLabel: "Mehr") {
+                if !archivedItems.isEmpty {
+                    Button("Archiv (\(archivedItems.count))", systemImage: "archivebox") {
+                        justArchived = nil
+                        path = [.archive]
+                    }
+                }
+                #if DEBUG
+                Section("Entwicklung") {
+                    Button("Beispieldaten einfügen", systemImage: "tray.and.arrow.down") { insertSamples() }
+                    Button("Alle Teile löschen", systemImage: "trash", role: .destructive) { deleteAll() }
+                }
+                #endif
+            }
+        } else {
+            // Same width as the menu, so the context line keeps its place.
+            Color.clear.frame(width: VSize.buttonHeight, height: 1).accessibilityHidden(true)
         }
     }
 
@@ -160,7 +247,11 @@ struct KleiderschrankView: View {
             let counts = WearTracker.wearCounts(wearLogs.map(\.record))
             LazyVGrid(columns: columns, spacing: VSpacing.m) {
                 ForEach(visibleItems) { item in
-                    ClothingTile(item: item, wearCount: counts[item.id] ?? 0)
+                    NavigationLink(value: Route.item(item)) {
+                        ClothingTile(item: item, wearCount: counts[item.id] ?? 0)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Öffnet die Details")
                 }
             }
         }
@@ -295,15 +386,6 @@ struct KleiderschrankView: View {
 
     // MARK: - Debug helpers
 
-    #if DEBUG
-    private var debugMenu: some View {
-        VIconMenu(.more, accessibilityLabel: "Entwicklung") {
-            Button("Beispieldaten einfügen", systemImage: "tray.and.arrow.down") { insertSamples() }
-            Button("Alle Teile löschen", systemImage: "trash", role: .destructive) { deleteAll() }
-        }
-    }
-    #endif
-
     private func insertSamples() {
         withAnimation {
             for item in ClothingItem.makeSamples() {
@@ -314,6 +396,7 @@ struct KleiderschrankView: View {
 
     /// Deletes every item and its photo file.
     private func deleteAll() {
+        justArchived = nil
         let fileNames = ((try? modelContext.fetch(FetchDescriptor<ClothingItem>())) ?? []).compactMap(\.imageFileName)
         withAnimation {
             try? modelContext.delete(model: ClothingItem.self)
@@ -327,21 +410,29 @@ struct KleiderschrankView: View {
 #Preview("Light · gefüllt") {
     KleiderschrankView()
         .modelContainer(PreviewData.container())
+        .environment(WeatherModel.preview(.loading))
+        .environment(ColorProfileModel.preview(.fruehling))
 }
 
 #Preview("Dark · gefüllt") {
     KleiderschrankView()
         .modelContainer(PreviewData.container())
+        .environment(WeatherModel.preview(.loading))
+        .environment(ColorProfileModel.preview(.fruehling))
         .preferredColorScheme(.dark)
 }
 
 #Preview("Light · leer") {
     KleiderschrankView()
         .modelContainer(PreviewData.container(withSamples: false))
+        .environment(WeatherModel.preview(.loading))
+        .environment(ColorProfileModel.preview(.fruehling))
 }
 
 #Preview("Dark · leer") {
     KleiderschrankView()
         .modelContainer(PreviewData.container(withSamples: false))
+        .environment(WeatherModel.preview(.loading))
+        .environment(ColorProfileModel.preview(.fruehling))
         .preferredColorScheme(.dark)
 }

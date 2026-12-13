@@ -10,11 +10,6 @@ struct ClothingTile: View {
     var wearCount = 0
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// Fallback while there is no photo (or it is still loading).
-    private var swatch: some View {
-        GarmentSwatch(colorHex: item.colorHex, symbolName: item.category.symbolName)
-    }
-
     private var meta: String {
         let color = ColorFamily(hex: item.colorHex)?.label ?? item.category.label
         return "\(color) · \(wearCount)× getragen"
@@ -24,13 +19,7 @@ struct ClothingTile: View {
         VStack(alignment: .leading, spacing: VSpacing.s) {
             Color.clear
                 .aspectRatio(169.0 / 168.0, contentMode: .fit)
-                .overlay {
-                    if let fileName = item.imageFileName {
-                        ItemImage(fileName: fileName) { swatch }
-                    } else {
-                        swatch
-                    }
-                }
+                .overlay { ItemPicture(item: item) }
                 .clipShape(RoundedRectangle(cornerRadius: VRadius.card, style: .continuous))
 
             VStack(alignment: .leading, spacing: VSpacing.s) {

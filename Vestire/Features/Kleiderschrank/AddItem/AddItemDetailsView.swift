@@ -6,6 +6,7 @@ import VestireCore
 /// Details form (K-03 · Flow-14 "Fast im Schrank."): pre-filled from Vision, every field editable.
 /// D4: list rows (Kategorie, Hauptfarbe, Marke, Größe, Saison) that open pickers.
 /// Name and category are required; brand and size are optional. No price field on purpose.
+/// The same form edits a stored item as "Teil bearbeiten" (K-08, see `EditItemView`).
 struct AddItemDetailsView: View {
     @Bindable var model: AddItemModel
     /// Closes the whole add flow (the x of the pushed form).
@@ -13,11 +14,14 @@ struct AddItemDetailsView: View {
 
     @Environment(\.modelContext) private var modelContext
     @State private var picker: DetailPicker?
+    @State private var isChangingPhoto = false
+
+    private var isEditing: Bool { model.editedItem != nil }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: VSpacing.m) {
-                Text("Fast im Schrank.")
+                Text(isEditing ? "Teil bearbeiten" : "Fast im Schrank.")
                     .vFont(VFont.screenTitle)
                     .foregroundStyle(VColor.textPrimary)
                     .accessibilityAddTraits(.isHeader)
@@ -40,9 +44,11 @@ struct AddItemDetailsView: View {
                     VListRow("Saison", value: seasonLabel) { picker = .seasons }
                 }
 
-                Text("Alle Angaben sind später jederzeit änderbar.")
-                    .vFont(VFont.footnote)
-                    .foregroundStyle(VColor.textSecondary)
+                if !isEditing {
+                    Text("Alle Angaben sind später jederzeit änderbar.")
+                        .vFont(VFont.footnote)
+                        .foregroundStyle(VColor.textSecondary)
+                }
             }
             .padding(.horizontal, VSpacing.page)
             .padding(.top, VSpacing.m)
@@ -51,8 +57,14 @@ struct AddItemDetailsView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(VColor.background)
         .vActionBar {
-            VButton("Teil speichern") {
-                Task { await model.save(in: modelContext) }
+            VButton(isEditing ? "Änderungen speichern" : "Teil speichern") {
+                Task {
+                    if isEditing {
+                        if await model.saveChanges(in: modelContext) { onClose() }
+                    } else {
+                        await model.save(in: modelContext)
+                    }
+                }
             }
             .disabled(!model.canSave)
             .accessibilityHint(model.saveHint)
@@ -68,13 +80,19 @@ struct AddItemDetailsView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Abbrechen", systemImage: "xmark", action: onClose)
                         .tint(VColor.textPrimary)
-                        .accessibilityLabel("Teil hinzufügen abbrechen")
+                        .accessibilityLabel(isEditing ? "Bearbeiten abbrechen" : "Teil hinzufügen abbrechen")
                 }
             }
         }
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $picker) { kind in
             DetailPickerSheet(model: model, kind: kind)
+        }
+        .sheet(isPresented: $isChangingPhoto) {
+            AddItemFlowView(model: AddItemModel(onPhoto: { photo in
+                model.replacePhoto(photo)
+                isChangingPhoto = false
+            }))
         }
         .alert(
             "Speichern fehlgeschlagen",
@@ -87,9 +105,7 @@ struct AddItemDetailsView: View {
     }
 
     private var seasonLabel: String {
-        if model.seasons.count == Season.allCases.count { return "Ganzjährig" }
-        if model.seasons.isEmpty { return "Keine" }
-        return Season.allCases.filter(model.seasons.contains).map(\.label).joined(separator: " / ")
+        model.seasons.isEmpty ? "Keine" : model.seasons.label
     }
 
     // MARK: - Identity row
@@ -104,7 +120,14 @@ struct AddItemDetailsView: View {
                 Text(model.name.isEmpty ? "Neues Teil" : model.name)
                     .vFont(VFont.cardTitle)
                     .foregroundStyle(VColor.textPrimary)
-                if model.isAnalyzing {
+                if isEditing {
+                    Button(hasPhoto ? "Foto ändern" : "Foto hinzufügen") { isChangingPhoto = true }
+                        .buttonStyle(.plain)
+                        .vFont(VFont.rowTitle)
+                        .foregroundStyle(VColor.actionPrimary)
+                        .frame(minHeight: VSize.minTouchTarget)
+                        .contentShape(Rectangle())
+                } else if model.isAnalyzing {
                     HStack(spacing: VSpacing.xs) {
                         ProgressView().controlSize(.small)
                         Text("Wird erkannt …")
@@ -122,13 +145,30 @@ struct AddItemDetailsView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .accessibilityElement(children: .combine)
+        // Combined, the photo button would lose its own tap target.
+        .accessibilityElement(children: isEditing ? .contain : .combine)
         .animation(.easeOut(duration: 0.2), value: model.isAnalyzing)
     }
 
+    private var hasPhoto: Bool { model.newPhoto != nil || model.editedItem?.imageFileName != nil }
+
     @ViewBuilder
     private var thumbnail: some View {
-        if let image = model.previewImage {
+        if let photo = model.newPhoto {
+            VColor.card.overlay {
+                if photo.isCutout {
+                    Image(uiImage: photo.image).resizable().scaledToFit().padding(VSpacing.s)
+                } else {
+                    Image(uiImage: photo.image).resizable().scaledToFill()
+                }
+            }
+            .accessibilityElement()
+            .accessibilityLabel("Neues Foto")
+        } else if let fileName = model.editedItem?.imageFileName {
+            ItemImage(fileName: fileName) { swatch }
+                .accessibilityElement()
+                .accessibilityLabel("Aktuelles Foto")
+        } else if let image = model.previewImage {
             VColor.card.overlay {
                 if model.savesOriginal {
                     Image(uiImage: image).resizable().scaledToFill()
@@ -138,9 +178,13 @@ struct AddItemDetailsView: View {
             }
             .accessibilityLabel(model.savesOriginal ? "Originalfoto" : "Freigestelltes Teil")
         } else {
-            // Manual item: garment colour + category symbol, like the wardrobe tile.
-            GarmentSwatch(colorHex: model.colorHex, symbolName: model.category?.symbolName ?? "tshirt", symbolSize: 32, cornerRadius: VRadius.image)
+            swatch
         }
+    }
+
+    /// Item without a photo: garment colour + category symbol, like the wardrobe tile.
+    private var swatch: some View {
+        GarmentSwatch(colorHex: model.colorHex, symbolName: model.category?.symbolName ?? "tshirt", symbolSize: 32, cornerRadius: VRadius.image)
     }
 }
 

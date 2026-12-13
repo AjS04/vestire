@@ -64,8 +64,10 @@ struct CutoutFailureView: View {
         }
         .vActionBar {
             VButton("Erneut fotografieren") { model.retake() }
-            VButton("Ohne Freistellen speichern", kind: .secondary) { model.continueWithoutCutout() }
-                .accessibilityHint("Das Originalfoto verwenden und Angaben prüfen")
+            VButton(model.isPhotoOnly ? "Ohne Freistellen verwenden" : "Ohne Freistellen speichern", kind: .secondary) {
+                model.continueWithoutCutout()
+            }
+            .accessibilityHint("Das Originalfoto verwenden und Angaben prüfen")
         }
         .onAppear {
             AccessibilityNotification.Announcement("Freistellen hat nicht geklappt").post()

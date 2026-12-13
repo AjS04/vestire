@@ -154,6 +154,25 @@ public enum OutfitEngine {
         return Array(ranked.prefix(limit))
     }
 
+    /// Ranked, distinct outfits that can be built with this item (K-07, decision R4).
+    /// Only filters, with the same rules and scores as `suggestions(from:request:limit:)`: the item is the only
+    /// candidate of its category, and it must be part of the result. So jackets appear only when the
+    /// weather asks for one, accessories never, and an item out of season is matched with all items.
+    public static func suggestions(
+        containing itemID: UUID,
+        from wardrobe: [EngineItem],
+        request: OutfitRequest
+    ) -> [OutfitSuggestion] {
+        guard wardrobe.count >= minimumWardrobeCount,
+              let item = wardrobe.first(where: { $0.id == itemID }) else { return [] }
+
+        let candidates = wardrobe.filter { $0.category != item.category || $0.id == item.id }
+        let inSeason = candidates.filter { $0.seasons.contains(request.season) }
+        let ranked = rank(inSeason, request: request, seasonMatched: true).filter { $0.items.contains(item) }
+        if !ranked.isEmpty { return ranked }
+        return rank(candidates, request: request, seasonMatched: false).filter { $0.items.contains(item) }
+    }
+
     /// Reasons and sentence for a fixed set of items, without ranking — used to show an outfit
     /// that was already worn today ("Angezogen" state on Heute).
     public static func explain(_ items: [EngineItem], request: OutfitRequest) -> OutfitSuggestion {

@@ -32,6 +32,15 @@ extension ClothingCategory {
     }
 }
 
+extension Set<Season> {
+    /// "Herbst / Winter"; all four read "Ganzjährig". Empty when none is chosen.
+    var label: String {
+        count == Season.allCases.count
+            ? "Ganzjährig"
+            : Season.allCases.filter(contains).map(\.label).joined(separator: " / ")
+    }
+}
+
 extension RGBColor {
     var swiftUIColor: Color {
         Color(red: red, green: green, blue: blue)

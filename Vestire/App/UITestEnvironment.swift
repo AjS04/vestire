@@ -6,7 +6,8 @@ import VestireServices
 
 /// Isolated data for the UI tests (target `VestireUITests`), switched on by launch arguments.
 /// Uses its own defaults and its own store on disk, so running the tests never touches the data of
-/// the installed app. Weather is fixed: no network and no location prompt. Not part of Release builds.
+/// the installed app. Only photo files share the normal folder; a test that adds one deletes it.
+/// Weather is fixed: no network and no location prompt. Not part of Release builds.
 @MainActor
 struct UITestEnvironment {
     /// Keep in sync with `VestireApp` in `VestireUITests/Support/VestireApp.swift`.
@@ -16,6 +17,8 @@ struct UITestEnvironment {
         static let reset = "-uitest-reset"
         /// Start with the twelve sample items. Use together with `reset`.
         static let samples = "-uitest-samples"
+        /// Archive all sample items (K-09). Use together with `samples`.
+        static let archived = "-uitest-archived"
         /// Keep each analysis step visible long enough to close the app during it.
         static let slowAnalysis = "-uitest-slow-analysis"
     }
@@ -49,7 +52,9 @@ struct UITestEnvironment {
                 configurations: ModelConfiguration(url: folder.appending(path: "wardrobe.store"))
             )
             if Self.arguments.contains(Argument.samples) {
-                ClothingItem.makeSamples().forEach(container.mainContext.insert)
+                let samples = ClothingItem.makeSamples()
+                samples.forEach(container.mainContext.insert)
+                if Self.arguments.contains(Argument.archived) { samples.forEach { $0.archive() } }
                 try container.mainContext.save()
             }
         } catch {
