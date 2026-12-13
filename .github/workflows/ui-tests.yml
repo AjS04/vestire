@@ -1,40 +1,76 @@
 name: UI tests
 
 # Slow, so not part of the pull request checks (ci.yml).
+# Push to main: smoke tests (scheme VestireSmokeTests). Every night and by default when started by hand: all.
 on:
   push:
     branches: [main]
+  schedule:
+    # UTC, so 03:00 in Berlin in winter and 04:00 in summer.
+    - cron: "0 2 * * *"
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Which tests to run
+        type: choice
+        options: [full, smoke]
+        default: full
 
+env:
+  SCHEME: ${{ (github.event_name == 'push' || inputs.suite == 'smoke') && 'VestireSmokeTests' || 'VestireUITests' }}
+
+# A push to main must not cancel the nightly run.
 concurrency:
-  group: ui-tests-${{ github.ref }}
+  group: ui-tests-${{ github.event_name }}-${{ inputs.suite }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   ui-tests:
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
       - name: Show Xcode version
         run: xcodebuild -version
 
+      # The first boot takes minutes, so it runs while the app is built.
+      - name: Start the simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices | to_entries | sort_by(.key)[] | select(.key | contains(".iOS-")) | .value[] | select(.name == "iPhone 17")] | last | .udid')
+          echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+
       - name: Generate Xcode project
         run: |
           brew install xcodegen
           xcodegen generate
 
+      - name: Build
+        run: |
+          xcodebuild build-for-testing \
+            -project Vestire.xcodeproj \
+            -scheme "$SCHEME" \
+            -destination "id=$SIMULATOR" \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            | tail -n 40
+          exit "${PIPESTATUS[0]}"
+
+      - name: Wait for the simulator
+        run: xcrun simctl bootstatus "$SIMULATOR"
+
       - name: Run UI tests
         run: |
-          xcodebuild test \
+          xcodebuild test-without-building \
             -project Vestire.xcodeproj \
-            -scheme VestireUITests \
-            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -scheme "$SCHEME" \
+            -destination "id=$SIMULATOR" \
+            -derivedDataPath DerivedData \
             -parallel-testing-enabled NO \
             -resultBundlePath UITests.xcresult \
-            CODE_SIGNING_ALLOWED=NO \
-            | grep -E "Test Case|error:|Executed|\*\* TEST"
+            | grep --line-buffered -E "Test Case|error:|Executed|\*\* TEST"
           exit "${PIPESTATUS[0]}"
 
       - name: Keep the result bundle of a failed run
