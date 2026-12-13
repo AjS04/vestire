@@ -10,7 +10,8 @@ Vestire is an iOS wardrobe and outfit app (HSZG student project). The app's UI c
 - Swift 6 (strict concurrency), SwiftUI, deployment target iOS 26
 - SwiftData for all persistence. No backend, no login, no cloud sync.
 - Vision for cut-out (`VNGenerateForegroundInstanceMaskRequest`), classification and face landmarks
-- EventKit (calendar), Bright Sky API (`https://api.brightsky.dev`) via `URLSession`, TelemetryDeck
+- EventKit (calendar), Bright Sky API (`https://api.brightsky.dev`) via `URLSession`
+- No analytics in v1 (decision R10) — no TelemetryDeck or other third-party SDKs
 - Tests: Swift Testing (`@Test`, `#expect`); XCUITest only for 2–3 critical flows
 
 ## Structure
