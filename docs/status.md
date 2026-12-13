@@ -1,6 +1,6 @@
 # Project status — read this before starting work
 
-_Last updated: 12 Dec 2026. Update this file at the end of every PR that changes what is done or what comes next._
+_Last updated: 13 Dec 2026. Update this file at the end of every PR that changes what is done or what comes next._
 
 Read `CLAUDE.md` first (stack, structure, rules), then this file. Requirements live in `docs/anforderungen.md` and as GitHub issues #1–#34; design rules and colour tokens in `docs/design.md`; phases in `docs/zeitplan.md`.
 
@@ -36,25 +36,28 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #51 | Onboarding decisions O8–O17: label by profile source, "schon kräftig" note, explicit colour families for the palettes, weather-only prompt on Heute, new consent text, "Licht und Bild prüfen" while running | — |
 | #52 | `ColorFamily(_:)` handles muted and dark colours (forest green, olive, dusty rose, lavender, mustard, rust), so garments match the palettes; consistency test against O13 | — |
 | #56 | Kleidungsdetail (16) from a tap on a tile: wear count, matching outfits, palette, last wear dates, "Als getragen markieren" with undo. "Teil bearbeiten" with photo replacement. Archive with confirmation (16a) and undo toast, Archiv (16b) with restore and delete for good. Core: `ItemStats`, `WearTracker.wearSingle`, `OutfitEngine.suggestions(containing:…)`, `ClothingItem.archivedAt` with migration test; Services: `WardrobeStore`; design system: `VDialog`, `overlay/scrim` | #19, #20, #21, #34 |
+| #57 | Andere Outfits (08): current outfit plus alternatives with a short reason, "Dieses Outfit wählen" replaces the suggestion on Heute for the day. Outfitdetail (17) from Heute and Kleidungsdetail: items, colour harmony, weather, "Anderes Outfit" and "Angezogen". "Warum dieses Outfit?" (07.1) with only the rows that apply and "Passt das zu dir?". Core: `OutfitEngine.alternatives(to:…)`, `shortReason`, `ColorHarmony`, `TodayChoice`, `WearTracker.longestUnworn`; Services: `TodayStore`. No schema or scoring change | #9, #12 |
 
 ## Team — who is working on what
 
 Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their own row** at the end of a PR (avoids merge conflicts).
 
+> **The split is paused for now (since 13 Dec 2026): @AjS04 builds all modules.** The other rows are marked "pausiert" and keep the planned ownership for later.
+
 | Person | AI | Modules | Now | Next |
 |---|---|---|---|---|
-| @AjS04 (lead) | Claude Code | Heute, Engine, design system, integration, reviews | #19–#21 item detail, edit, archive (#56) | #9 Andere Outfits, #12 Outfitdetail |
-| @Phxn-tom | Codex | Kleiderschrank, Entdecken & Statistik | Onboarding to the repo | #19–#21 detail, edit, archive |
-| @Jitvan25 | Gemini | Profil & Datenschutz, accessibility | Onboarding to the repo | #25 Daten löschen, #26 Datenschutz-Übersicht |
+| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | #9 Andere Outfits, #12 Outfitdetail (#57) | #25 Daten löschen, #26 Datenschutz-Übersicht |
+| @Phxn-tom (pausiert) | Codex | Kleiderschrank, Entdecken & Statistik | pausiert | #22–#24 Entdecken & Statistik (#19–#21 are done, #56) |
+| @Jitvan25 (pausiert) | Gemini | Profil & Datenschutz, accessibility | pausiert | #25 Daten löschen, #26 Datenschutz-Übersicht |
 
 ## Next, in this order
 
-The module "Einstieg & Farbanalyse" (#1–#7) is complete, apart from the device tests below. Open questions from it were decided on 12 Dec 2026 (O8–O17 in `docs/design-specs.md` 5.0).
+The modules "Einstieg & Farbanalyse" (#1–#7) and "Heute" (#8–#12) are complete, apart from the device tests below and the appointments (P-04). Open questions from it were decided on 12 Dec 2026 (O8–O17 in `docs/design-specs.md` 5.0).
 
-1. **#9 H-02 Andere Outfits, then #12 H-05 Outfitdetail** (specs 6.5 and 6.6). With #12, turn the outfit title on Kleidungsdetail ("So passt alles zusammen") into the link to Outfitdetail.
-2. Then #22–#24 Entdecken & Statistik, #25–#26 privacy, #28 P-04 calendar.
+1. **#25 P-01 Daten löschen, then #26 P-02 Datenschutz-Übersicht** (spec 6.12). "Alle App-Daten löschen" must also call `TodayStore.deleteAll()` and `ColorProfileStore.deleteAll()`.
+2. Then #28 P-04 calendar, #22–#24 Entdecken & Statistik.
 
-**Still open:** the appointments in #11 (H-04) come with P-04 (#28): add them to the suggestion and to the text of the prompt card.
+**Still open:** the appointments in #11 (H-04) come with P-04 (#28): add them to the suggestion and to the text of the prompt card. Setting `OutfitRequest.occasion` is enough for the row TERMINE in "Warum dieses Outfit?", the ✓ line on Outfitdetail and the line on Andere Outfits.
 
 ## Testing
 
@@ -67,8 +70,8 @@ The module "Einstieg & Farbanalyse" (#1–#7) is complete, apart from the device
 xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireUITests -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO
 ```
 
-- UI tests cover the questionnaire path, closing on every step, the selfie path, an interrupted analysis, a refused camera, wearing and undoing an outfit, the prompt card, and adding, wearing, editing, archiving, restoring and deleting an item. 13 tests, about 16 minutes on an iPhone 17 Pro simulator.
-- **They never touch the app's own data.** `UITestEnvironment` (DEBUG only) uses a separate store and separate defaults, fixed weather and no network. Launch arguments: `-uitest` (always), `-uitest-reset`, `-uitest-samples`, `-uitest-archived`, `-uitest-slow-analysis`. A launch without reset is a relaunch with the data kept. Outside of it, the tests change only the camera permission of Vestire on that simulator, and one test writes a photo to the normal image folder and deletes it again.
+- UI tests cover the questionnaire path, closing on every step, the selfie path, an interrupted analysis, a refused camera, wearing and undoing an outfit, the prompt card, choosing another outfit, Outfitdetail, "Warum dieses Outfit?", and adding, wearing, editing, archiving, restoring and deleting an item. 17 tests, about 18 minutes on an iPhone 17 Pro simulator.
+- **They never touch the app's own data.** `UITestEnvironment` (DEBUG only) uses a separate store and separate defaults, fixed weather and no network. Launch arguments: `-uitest` (always), `-uitest-reset`, `-uitest-samples`, `-uitest-archived`, `-uitest-history` (worn 12 days ago), `-uitest-slow-analysis`. A launch without reset is a relaunch with the data kept. Outside of it, the tests change only the camera permission of Vestire on that simulator, and one test writes a photo to the normal image folder and deletes it again.
 - CI runs them on every push to `main` and by hand (Actions → "UI tests" → Run workflow), not on pull requests. Run them locally before opening a PR that changes a flow.
 - Keep the Mac awake and the simulator free meanwhile (`caffeinate -i` in front of the command helps); don't run two UI test runs at once.
 
@@ -103,6 +106,11 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - [ ] Heute flat-lay with real cut-outs (3–5 items) looks balanced; nothing is clipped.
 - [ ] Dynamic Type (largest size): Heute, Kleiderschrank and the add flow still fit; action bar buttons stay readable.
 
+**Andere Outfits, Outfitdetail (#9, #12)**
+- [ ] With real cut-outs: the collages on Andere Outfits (152 high) and Outfitdetail (224 high) look balanced, the small item pictures show the whole garment.
+- [ ] Choose another outfit, leave the app open over midnight → the next morning Heute shows a new suggestion.
+- [ ] VoiceOver: the outfit card on Heute, the cards on Andere Outfits ("ausgewählt") and the rows of "Warum dieses Outfit?" are read sensibly.
+
 **Item detail, edit, archive (#19–#21)**
 - [ ] Edit an item with a real photo: "Foto ändern" → camera and library → cut-out → "Änderungen speichern" → the new photo shows in grid, detail and Heute.
 - [ ] VoiceOver: the archive dialog is read as a dialog and closes with the two-finger scrub; the "Archiviert" toast is announced and "Rückgängig" can be reached.
@@ -134,6 +142,10 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - **Wear tracking:** Heute shows today's latest worn outfit instead of a suggestion; today's logs are left out of `recentlyWorn`, so wearing or undoing never changes today's suggestion. Undo deletes only the `WearLog`; the `Outfit` stays (it may get more logs or become a favourite). Use `WearTracker.wearCounts` / `lastWorn` for Statistik (#22–#24) — don't add a counter field.
 - **Single-item entries (R3):** "Als getragen markieren" stores a one-item `Outfit` with a `WearLog`. Heute ignores it (`WearLog.isSingleItemEntry`), except for a dress, which is an outfit on its own. An item marked alone and then worn in an outfit on the same day counts once. If it was worn in an outfit first, the detail shows "Heute getragen ✓" without undo, because that entry belongs to the outfit on Heute.
 - **"Passende Outfits" (R4):** `OutfitEngine.suggestions(containing:…)` only filters; scores are the same as on Heute. Jackets have matches only in jacket weather, accessories never (the engine does not use them); the screen explains the 0. An item out of season is matched with the whole wardrobe.
+- **Today's outfit (H-02):** worn today → chosen today → best suggestion. `TodayStore` (UserDefaults) keeps date and item IDs of the choice; `TodayChoice.items(in:on:calendar:)` drops it on another day or when one of its items is archived or deleted. Wearing an outfit from Outfitdetail doesn't change the choice, so undo brings back exactly what Heute showed before.
+- **Alternatives (H-02):** `OutfitEngine.alternatives(to:…)` only filters and combines; scores are unchanged. Up to three of the season. Only if there are fewer than two: other shoes or jackets of the season, then items of other seasons, marked "Nicht alles für den … markiert". Still fewer than two → hint to add items.
+- **Outfit texts are facts only:** "ABWECHSLUNG" needs a known last day at least 7 days ago; "Harmonisch für deinen …" needs half of the items in the palette (the engine's rule for "In deinen Farben"); the ✓ for weather needs a jacket exactly when one is needed.
+- **"Passt das zu dir?" on an outfit** is stored per outfit and day (`TodayStore.feedback`); no rule uses it in v1.
 - **Archive:** use `ClothingItem.activeFilter` in every `@Query` that feeds the wardrobe or suggestions. An outfit worn today stays visible on Heute even if one of its items is archived later that day. Deleting for good keeps outfits and wear logs without the item.
 - **Snow currently shows as rain:** `WeatherContext` has no snow flag, so snowfall (precipitation > 0) sets `isRaining` and the card says rain. Add a snow case if the engine should treat it differently (e.g. boots).
 - **Bright Sky's hourly precipitation covers the hour *before* its timestamp** (the 16:00 record is rain between 15 and 16). `BrightSkyForecastResponse.rainHours` shifts it, so the rest of the app only sees the start of the rainy hour. Later rain changes the jacket and the reasons, not the outfit title (as in Figma).

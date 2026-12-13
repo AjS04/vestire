@@ -16,11 +16,12 @@ struct HeuteView: View {
     @Query(sort: \WearLog.date, order: .reverse)
     private var wearLogs: [WearLog]
 
-    /// Index into the ranked suggestions; "Anderes Outfit" moves to the next one.
-    @State private var alternativeIndex = 0
+    @State private var path: [DetailRoute] = []
+    /// Offers "Rückgängig" after archiving an item from its detail page.
+    @State private var justArchived: ClothingItem?
     /// Shows "Gut angezogen." right after "Anziehen" (or via "Angezogen ✓").
     @State private var showsWorn = false
-    @State private var showsAllReasons = false
+    @State private var showsWhy = false
     @State private var addStart: AddItemStart?
 
     @Environment(\.modelContext) private var modelContext
@@ -29,6 +30,8 @@ struct HeuteView: View {
     @Environment(WeatherModel.self) private var weather
     @Environment(\.scenePhase) private var scenePhase
     @Environment(ColorProfileModel.self) private var colorProfile
+    /// The outfit chosen under "Andere Outfits" (H-02).
+    @Environment(TodayModel.self) private var today
     /// "Farbprofil erstellen" (Flow-07a).
     @State private var colorFlow: OnboardingStart?
 
@@ -37,13 +40,15 @@ struct HeuteView: View {
         case worn(WearLog, [ClothingItem], OutfitSuggestion)
         case starter
         case incomplete
-        case suggestion(OutfitSuggestion, hasAlternatives: Bool)
+        case suggestion(OutfitSuggestion)
     }
 
     var body: some View {
+        // Read here, so Heute updates when the day changes, whatever it shows.
+        let _ = today.now
         let mode = currentMode
 
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: VSpacing.m) {
                     VPageHeader("vestire", subtitle: Self.dateLabel(.now).uppercased(), style: .wordmark) {
@@ -76,7 +81,8 @@ struct HeuteView: View {
             .background(VColor.background)
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(mode) }
-            .onChange(of: items.count) { alternativeIndex = 0 }
+            .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $justArchived) }
+            .detailDestinations(onArchive: archive, onShowToday: { path = [] })
             .fullScreenCover(isPresented: $showsWorn) {
                 if case .worn(let log, let worn, let suggestion) = mode {
                     WornView(
@@ -87,14 +93,8 @@ struct HeuteView: View {
                     )
                 }
             }
-            .sheet(isPresented: $showsAllReasons) {
-                if let suggestion = mode.suggestion {
-                    AllReasonsSheet(
-                        title: suggestion.title,
-                        sentence: suggestion.sentence,
-                        reasons: OutfitReasons.make(for: suggestion, request: request)
-                    )
-                }
+            .sheet(isPresented: $showsWhy) {
+                if let suggestion = mode.suggestion { whySheet(suggestion) }
             }
             .sheet(item: $addStart) { start in
                 AddItemFlowView(start: start)
@@ -105,23 +105,34 @@ struct HeuteView: View {
             // The outfit is computed right away; weather updates it when it arrives.
             .onAppear { weather.refreshIfNeeded() }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { weather.refreshIfNeeded() }
+                guard phase == .active else { return }
+                weather.refreshIfNeeded()
+                today.refreshDay()
             }
+            // Yesterday's outfit, worn or chosen, ends at midnight, also while the app is open.
+            .onReceive(
+                NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)
+            ) { _ in today.refreshDay() }
         }
     }
 
     // MARK: - Mode
 
     private var currentMode: Mode {
-        if let log = todaysLog, let worn = wornItems(log), !worn.isEmpty {
-            return .worn(log, worn, OutfitEngine.explain(worn.map(\.engineItem), request: request))
+        if let log = wearLogs.todaysOutfit {
+            let worn = log.sortedItems
+            if !worn.isEmpty {
+                return .worn(log, worn, OutfitEngine.explain(worn.map(\.engineItem), request: request))
+            }
         }
         if items.count < OutfitEngine.minimumWardrobeCount {
             return .starter
         }
-        let suggestions = OutfitEngine.suggestions(from: items.map(\.engineItem), request: request, limit: 3)
-        guard !suggestions.isEmpty else { return .incomplete }
-        return .suggestion(suggestions[alternativeIndex % suggestions.count], hasAlternatives: suggestions.count > 1)
+        let wardrobe = items.map(\.engineItem)
+        if let chosen = today.chosenItems(in: wardrobe) {
+            return .suggestion(OutfitEngine.explain(chosen, request: request))
+        }
+        return OutfitEngine.suggest(from: wardrobe, request: request).map(Mode.suggestion) ?? .incomplete
     }
 
     private func modeID(_ mode: Mode) -> String {
@@ -129,7 +140,7 @@ struct HeuteView: View {
         case .worn(let log, _, _): "worn-\(log.id)"
         case .starter: "starter"
         case .incomplete: "incomplete"
-        case .suggestion(let suggestion, _): suggestion.id
+        case .suggestion(let suggestion): suggestion.id
         }
     }
 
@@ -143,7 +154,8 @@ struct HeuteView: View {
                 suggestion: suggestion,
                 items: worn,
                 reasons: OutfitReasons.make(for: suggestion, request: request),
-                onShowAllReasons: { showsAllReasons = true }
+                onShowAllReasons: { showsWhy = true },
+                onOpen: { path = [.outfit(suggestion.items.map(\.id))] }
             )
             .id(suggestion.id)
             .transition(.opacity)
@@ -162,12 +174,13 @@ struct HeuteView: View {
                 message: "Füge ein Oberteil und eine Hose oder einen Rock hinzu – oder ein Kleid."
             )
             .frame(maxWidth: .infinity)
-        case .suggestion(let suggestion, _):
+        case .suggestion(let suggestion):
             OutfitCard(
                 suggestion: suggestion,
                 items: suggestion.items.compactMap { itemsByID[$0.id] },
                 reasons: OutfitReasons.make(for: suggestion, request: request),
-                onShowAllReasons: { showsAllReasons = true }
+                onShowAllReasons: { showsWhy = true },
+                onOpen: { path = [.outfit(suggestion.items.map(\.id))] }
             )
             .id(suggestion.id)
             .transition(.opacity)
@@ -194,10 +207,10 @@ struct HeuteView: View {
             VActionBar {
                 VButton("Zum Kleiderschrank", action: onOpenWardrobe)
             }
-        case .suggestion(let suggestion, let hasAlternatives):
+        case .suggestion(let suggestion):
             VActionBar(.horizontal) {
-                if hasAlternatives {
-                    VButton("Anderes Outfit", kind: .secondary) { alternativeIndex += 1 }
+                VButton("Anderes Outfit", kind: .secondary) {
+                    path = [.otherOutfits(suggestion.items.map(\.id))]
                 }
                 VButton("Anziehen") { wear(suggestion) }
                     .accessibilityHint("Speichert dieses Outfit als heute getragen.")
@@ -208,7 +221,7 @@ struct HeuteView: View {
     private func moreMenu(_ mode: Mode) -> some View {
         VIconMenu(.more, accessibilityLabel: "Mehr") {
             if mode.suggestion != nil {
-                Button("Warum dieses Outfit?", systemImage: "questionmark.circle") { showsAllReasons = true }
+                Button("Warum dieses Outfit?", systemImage: "questionmark.circle") { showsWhy = true }
             }
             Button("Zum Kleiderschrank", systemImage: "tshirt", action: onOpenWardrobe)
             #if DEBUG
@@ -229,46 +242,38 @@ struct HeuteView: View {
         }
     }
 
-    // MARK: - Wear tracking (H-03)
+    private func whySheet(_ suggestion: OutfitSuggestion) -> some View {
+        let itemIDs = Set(suggestion.items.map(\.id))
+        let unworn = WearTracker.longestUnworn(
+            of: suggestion.items, in: wearLogs.map(\.record), before: request.date, calendar: request.calendar
+        )
+        return WhyOutfitSheet(
+            title: suggestion.title,
+            itemCount: suggestion.items.count,
+            reasons: OutfitReasons.why(
+                for: suggestion.items, request: request, colorType: colorProfile.profile?.type, unworn: unworn
+            ),
+            answer: today.answer(for: itemIDs),
+            onAnswer: { today.save($0, for: itemIDs) }
+        )
+    }
+
+    // MARK: - Actions
 
     private func wear(_ suggestion: OutfitSuggestion) {
-        let chosen = suggestion.items.compactMap { itemsByID[$0.id] }
-        guard !chosen.isEmpty else { return }
-        do {
-            try WearTracker.wear(chosen, reasons: suggestion.reasons, in: modelContext)
-        } catch {
-            assertionFailure("Wear log not saved: \(error)")
-            return
-        }
-        showsWorn = true
+        showsWorn = modelContext.wearToday(
+            suggestion.items.compactMap { itemsByID[$0.id] }, reasons: suggestion.reasons
+        )
     }
 
     private func undo(_ log: WearLog) {
-        do {
-            try WearTracker.undo(log, in: modelContext)
-        } catch {
-            assertionFailure("Wear log not deleted: \(error)")
-            return
-        }
-        showsWorn = false
-        AccessibilityNotification.Announcement("Eintrag entfernt.").post()
+        if modelContext.undoWear(log) { showsWorn = false }
     }
 
-    /// The latest outfit worn today, if any. A single item marked on Kleidungsdetail (K-07) is no outfit.
-    private var todaysLog: WearLog? {
-        let outfits = wearLogs.filter { !$0.isSingleItemEntry }.map(\.record)
-        guard let record = WearTracker.latestRecord(on: .now, in: outfits, calendar: .current) else {
-            return nil
-        }
-        return wearLogs.first { $0.id == record.id }
-    }
-
-    /// The worn outfit's items in a stable order (SwiftData doesn't keep relationship order).
-    private func wornItems(_ log: WearLog) -> [ClothingItem]? {
-        let order = Dictionary(uniqueKeysWithValues: ClothingCategory.allCases.enumerated().map { ($1, $0) })
-        return log.outfit?.items.sorted {
-            (order[$0.category] ?? 0, $0.name) < (order[$1.category] ?? 0, $1.name)
-        }
+    private func archive(_ item: ClothingItem) {
+        guard modelContext.archive(item) else { return }
+        path = []
+        withAnimation { justArchived = item }
     }
 
     // MARK: - Inputs
@@ -316,7 +321,7 @@ private extension HeuteView.Mode {
 
     var suggestion: OutfitSuggestion? {
         switch self {
-        case .worn(_, _, let suggestion), .suggestion(let suggestion, _): suggestion
+        case .worn(_, _, let suggestion), .suggestion(let suggestion): suggestion
         case .starter, .incomplete: nil
         }
     }
@@ -331,6 +336,7 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(previewRain))
         .environment(ColorProfileModel.preview())
+        .environment(TodayModel.preview())
 }
 
 #Preview("Dark · Outfit") {
@@ -338,6 +344,7 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(previewRain))
         .environment(ColorProfileModel.preview(.fruehling))
+        .environment(TodayModel.preview())
         .preferredColorScheme(.dark)
 }
 
@@ -346,6 +353,7 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
         .modelContainer(PreviewData.container(wornToday: true))
         .environment(WeatherModel.preview(previewRain))
         .environment(ColorProfileModel.preview(.fruehling))
+        .environment(TodayModel.preview())
 }
 
 #Preview("Dark · Angezogen") {
@@ -353,6 +361,7 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
         .modelContainer(PreviewData.container(wornToday: true))
         .environment(WeatherModel.preview(previewRain))
         .environment(ColorProfileModel.preview(.fruehling))
+        .environment(TodayModel.preview())
         .preferredColorScheme(.dark)
 }
 
@@ -361,6 +370,7 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
         .modelContainer(PreviewData.container(withSamples: false))
         .environment(WeatherModel.preview(previewRain))
         .environment(ColorProfileModel.preview())
+        .environment(TodayModel.preview())
 }
 
 #Preview("Dark · Erststart") {
@@ -368,5 +378,6 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
         .modelContainer(PreviewData.container(withSamples: false))
         .environment(WeatherModel.preview(.unavailable(.locationDenied)))
         .environment(ColorProfileModel.preview())
+        .environment(TodayModel.preview())
         .preferredColorScheme(.dark)
 }

@@ -16,7 +16,7 @@ struct RootTabView: View {
                 HeuteView(onOpenWardrobe: { selection = .schrank })
             }
             Tab("Kleiderschrank", systemImage: "tshirt", value: AppTab.schrank) {
-                KleiderschrankView()
+                KleiderschrankView(onOpenToday: { selection = .heute })
             }
             Tab("Entdecken", systemImage: "safari", value: AppTab.entdecken) {
                 EntdeckenView()
@@ -34,6 +34,7 @@ struct RootTabView: View {
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(.loading))
         .environment(ColorProfileModel.preview(.fruehling))
+        .environment(TodayModel.preview())
 }
 
 #Preview("Dark") {
@@ -41,5 +42,6 @@ struct RootTabView: View {
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(.loading))
         .environment(ColorProfileModel.preview(.fruehling))
+        .environment(TodayModel.preview())
         .preferredColorScheme(.dark)
 }

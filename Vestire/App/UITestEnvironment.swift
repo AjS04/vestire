@@ -19,6 +19,8 @@ struct UITestEnvironment {
         static let samples = "-uitest-samples"
         /// Archive all sample items (K-09). Use together with `samples`.
         static let archived = "-uitest-archived"
+        /// Pullover, jeans and sneakers were worn 12 days ago. Use together with `samples`.
+        static let history = "-uitest-history"
         /// Keep each analysis step visible long enough to close the app during it.
         static let slowAnalysis = "-uitest-slow-analysis"
     }
@@ -37,6 +39,7 @@ struct UITestEnvironment {
     let container: ModelContainer
     let weather: WeatherModel
     let colorProfile: ColorProfileModel
+    let today: TodayModel
 
     private init() {
         guard let defaults = UserDefaults(suiteName: Self.suiteName) else { fatalError("No defaults for UI tests") }
@@ -55,6 +58,10 @@ struct UITestEnvironment {
                 let samples = ClothingItem.makeSamples()
                 samples.forEach(container.mainContext.insert)
                 if Self.arguments.contains(Argument.archived) { samples.forEach { $0.archive() } }
+                if Self.arguments.contains(Argument.history),
+                   let date = Calendar.current.date(byAdding: .day, value: -12, to: .now) {
+                    try WearTracker.wear([samples[1], samples[3], samples[9]], on: date, in: container.mainContext)
+                }
                 try container.mainContext.save()
             }
         } catch {
@@ -65,6 +72,7 @@ struct UITestEnvironment {
             context: WeatherContext(temperatureC: 18, isRaining: false), observedAt: .now, stationName: "Görlitz"
         )))
         colorProfile = ColorProfileModel(store: ColorProfileStore(defaults: defaults))
+        today = TodayModel(store: TodayStore(defaults: defaults))
     }
 }
 #endif

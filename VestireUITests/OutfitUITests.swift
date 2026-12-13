@@ -1,0 +1,134 @@
+import XCTest
+
+/// Andere Outfits (H-02), Outfitdetail (H-05) and "Warum dieses Outfit?".
+@MainActor
+final class OutfitUITests: XCTestCase {
+    private let vestire = VestireApp()
+
+    override func setUp() async throws { continueAfterFailure = false }
+
+    /// H-02: choose an alternative; Heute keeps it after a relaunch, and it can be worn.
+    func testChooseOtherOutfit() {
+        openHeute()
+        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        let suggested = itemNames(vestire.outfitCard)
+
+        vestire.tap("Anderes Outfit")
+        vestire.see("Heute auch schön.")
+        XCTAssertGreaterThanOrEqual(alternatives.count, 2)
+        XCTAssertEqual(selectedCard.label.components(separatedBy: ". ").last, suggested)
+
+        let alternative = alternatives.firstMatch
+        let chosen = alternative.label.components(separatedBy: ". ").last ?? ""
+        XCTAssertNotEqual(chosen, suggested)
+        vestire.tap(alternative, name: "alternative", inContent: true)
+        let isSelected = NSPredicate(format: "label CONTAINS 'Ausgewählt' AND label ENDSWITH %@", chosen)
+        XCTAssertTrue(vestire.app.buttons.matching(isSelected).firstMatch.waitForExistence(timeout: 5))
+        vestire.tap("Dieses Outfit wählen")
+        vestire.see("Darum passt es heute")
+        XCTAssertEqual(itemNames(vestire.outfitCard), chosen)
+
+        vestire.launch()
+        vestire.see("Darum passt es heute")
+        XCTAssertEqual(itemNames(vestire.outfitCard), chosen)
+
+        vestire.tap("Anziehen")
+        vestire.see("Gut angezogen.")
+        vestire.tap("Eintrag rückgängig machen")
+        vestire.see("Anderes Outfit")
+        XCTAssertEqual(itemNames(vestire.outfitCard), chosen)
+    }
+
+    /// H-05: Heute → Outfitdetail → item → back → Andere Outfits.
+    func testOutfitDetailFromHeute() {
+        openHeute()
+        vestire.openOutfit()
+        vestire.see("Teile sind dabei")
+        vestire.see("Ruhige Kombination")
+        vestire.see("Passt zu: 18° ohne Regen")
+        vestire.dontSee("Palette:")
+
+        // Which items are in the outfit depends on the season, so take any bottom or dress.
+        let item = vestire.app.buttons.matching(NSPredicate(format: "label ENDSWITH ', Hose' OR label ENDSWITH ', Kleid' OR label ENDSWITH ', Rock'")).firstMatch
+        vestire.tap(item, name: "item", inContent: true)
+        vestire.see("Kleidungsdetail")
+        vestire.goBack()
+        vestire.see("Outfitdetail")
+        vestire.tap("Anderes Outfit")
+        vestire.see("Heute auch schön.")
+        vestire.goBack()
+        vestire.goBack()
+        vestire.see("Darum passt es heute")
+    }
+
+    /// H-05: Kleidungsdetail → Outfitdetail → "Angezogen" ends on Heute.
+    func testWearFromItemDetail() {
+        openHeute()
+        vestire.tap("Kleiderschrank")
+        vestire.openItem("Dunkle Jeans, Hose")
+        let link = vestire.app.buttons.matching(NSPredicate(format: "label CONTAINS ': ' AND label CONTAINS 'Dunkle Jeans'")).firstMatch
+        vestire.tap(link, name: "matching outfit", inContent: true)
+        vestire.see("Outfitdetail")
+        vestire.tap("Angezogen")
+        vestire.see("Gut angezogen.")
+        vestire.app.buttons.matching(identifier: "Zurück zu Heute").element(boundBy: 1).tap()
+        vestire.see("Outfit heute angezogen")
+
+        // The worn outfit can be undone in its details, too.
+        vestire.openOutfit()
+        vestire.dontSee("Anderes Outfit")
+        vestire.tap("Eintrag rückgängig machen")
+        XCTAssertTrue(vestire.app.buttons["Angezogen"].waitForExistence(timeout: VestireApp.timeout))
+    }
+
+    /// Flow-07.1: only rows that apply; the answer is kept.
+    func testWhySheet() {
+        openHeute()
+        openWhySheet()
+        vestire.see("Wetter: 18°, trocken")
+        for row in ["Deine Farben:", "Abwechslung:", "Termine:"] { XCTAssertFalse(vestire.element(row).exists, row) }
+        vestire.tap("Verstanden")
+
+        vestire.launch(.reset, .samples, .history)
+        vestire.goToQuestionnaire()
+        vestire.answer()
+        vestire.tap("Meinen Kleiderschrank entdecken")
+        vestire.tap("Bestätigen")
+        openWhySheet()
+        vestire.see("Wetter: 18°, trocken")
+        vestire.see("Deine Farben: Klarer Winter")
+        vestire.see("seit 12 Tagen nicht getragen")
+        XCTAssertFalse(vestire.element("Termine:").exists)
+        vestire.tap("Eher nicht", inContent: true)
+        vestire.see("Danke, ist notiert.")
+
+        vestire.launch()
+        openWhySheet()
+        XCTAssertTrue(vestire.app.buttons["Eher nicht"].isSelected)
+        XCTAssertFalse(vestire.app.buttons["Ja, passt"].isSelected)
+    }
+
+    // MARK: - Helpers
+
+    private func openHeute() {
+        vestire.launch(.reset, .samples)
+        vestire.skipOnboarding()
+    }
+
+    private func openWhySheet() {
+        vestire.tap("Alle Gründe anzeigen", inContent: true)
+        vestire.see("Passt das zu dir?")
+    }
+
+    private var alternatives: XCUIElementQuery {
+        vestire.app.buttons.matching(NSPredicate(format: "label CONTAINS ' Teile · ' AND NOT label CONTAINS 'Ausgewählt'"))
+    }
+
+    private var selectedCard: XCUIElement {
+        vestire.app.buttons.matching(NSPredicate(format: "label CONTAINS 'Ausgewählt'")).firstMatch
+    }
+
+    private func itemNames(_ card: XCUIElement) -> String {
+        card.label.components(separatedBy: " Teile: ").last ?? ""
+    }
+}

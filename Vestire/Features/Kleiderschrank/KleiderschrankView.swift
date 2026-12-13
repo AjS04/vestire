@@ -7,6 +7,9 @@ import VestireServices
 /// Kleiderschrank tab (Figma Flow-10, 10a, 10b).
 /// Issues: K-05 (search & filter), K-06 (empty wardrobe), K-07 (tap a tile → Kleidungsdetail), K-09 (Archiv).
 struct KleiderschrankView: View {
+    /// After choosing or wearing an outfit from Outfitdetail.
+    var onOpenToday: () -> Void = {}
+
     @Environment(\.modelContext) private var modelContext
 
     @Query(
@@ -19,12 +22,7 @@ struct KleiderschrankView: View {
     @Query(filter: ClothingItem.archivedFilter) private var archivedItems: [ClothingItem]
     @Query private var wearLogs: [WearLog]
 
-    private enum Route: Hashable {
-        case item(ClothingItem)
-        case archive
-    }
-
-    @State private var path: [Route] = []
+    @State private var path: [DetailRoute] = []
     /// Offers "Rückgängig" right after archiving.
     @State private var justArchived: ClothingItem?
     @State private var filter = WardrobeFilter()
@@ -71,64 +69,23 @@ struct KleiderschrankView: View {
             .scrollDismissesKeyboard(.immediately)
             .background(VColor.background)
             .toolbar(.hidden, for: .navigationBar)
-            .safeAreaInset(edge: .bottom, spacing: 0) { archivedToast }
+            .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $justArchived) }
             .sheet(item: $addStart) { start in
                 AddItemFlowView(start: start)
             }
-            .navigationDestination(for: Route.self) { route in
-                switch route {
-                case .item(let item): ItemDetailView(item: item) { archive(item) }
-                case .archive: ArchiveView()
-                }
-            }
+            .detailDestinations(onArchive: archive, onShowToday: {
+                path = []
+                onOpenToday()
+            })
         }
     }
 
     // MARK: - Archive (K-09)
 
-    @ViewBuilder
-    private var archivedToast: some View {
-        if let item = justArchived {
-            VToast("Archiviert", kind: .undo { undoArchive(item) })
-                .padding(.horizontal, VSpacing.page)
-                .padding(.bottom, VSpacing.s)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-                .task(id: item.id) {
-                    // With VoiceOver the toast stays until the next archived item, so there is no rush.
-                    guard !UIAccessibility.isVoiceOverRunning else { return }
-                    try? await Task.sleep(for: .seconds(10))
-                    guard !Task.isCancelled else { return }
-                    withAnimation { justArchived = nil }
-                }
-        }
-    }
-
     private func archive(_ item: ClothingItem) {
-        item.archive()
-        guard save() else { return item.restore() }
+        guard modelContext.archive(item) else { return }
         path = []
         withAnimation { justArchived = item }
-        AccessibilityNotification.Announcement("\(item.name) archiviert. Rückgängig ist unten möglich.").post()
-    }
-
-    private func undoArchive(_ item: ClothingItem) {
-        let archivedAt = item.archivedAt
-        withAnimation {
-            item.restore()
-            justArchived = nil
-        }
-        guard save() else { return item.archive(on: archivedAt ?? .now) }
-        AccessibilityNotification.Announcement("\(item.name) ist wieder im Kleiderschrank.").post()
-    }
-
-    private func save() -> Bool {
-        do {
-            try modelContext.save()
-            return true
-        } catch {
-            assertionFailure("Wardrobe not saved: \(error)")
-            return false
-        }
     }
 
     /// "Archiv (n)", hidden while nothing is archived.
@@ -247,7 +204,7 @@ struct KleiderschrankView: View {
             let counts = WearTracker.wearCounts(wearLogs.map(\.record))
             LazyVGrid(columns: columns, spacing: VSpacing.m) {
                 ForEach(visibleItems) { item in
-                    NavigationLink(value: Route.item(item)) {
+                    NavigationLink(value: DetailRoute.item(item)) {
                         ClothingTile(item: item, wearCount: counts[item.id] ?? 0)
                     }
                     .buttonStyle(.plain)
@@ -412,6 +369,7 @@ struct KleiderschrankView: View {
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(.loading))
         .environment(ColorProfileModel.preview(.fruehling))
+        .environment(TodayModel.preview())
 }
 
 #Preview("Dark · gefüllt") {
@@ -419,6 +377,7 @@ struct KleiderschrankView: View {
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(.loading))
         .environment(ColorProfileModel.preview(.fruehling))
+        .environment(TodayModel.preview())
         .preferredColorScheme(.dark)
 }
 
@@ -427,6 +386,7 @@ struct KleiderschrankView: View {
         .modelContainer(PreviewData.container(withSamples: false))
         .environment(WeatherModel.preview(.loading))
         .environment(ColorProfileModel.preview(.fruehling))
+        .environment(TodayModel.preview())
 }
 
 #Preview("Dark · leer") {
@@ -434,5 +394,6 @@ struct KleiderschrankView: View {
         .modelContainer(PreviewData.container(withSamples: false))
         .environment(WeatherModel.preview(.loading))
         .environment(ColorProfileModel.preview(.fruehling))
+        .environment(TodayModel.preview())
         .preferredColorScheme(.dark)
 }

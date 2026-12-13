@@ -10,29 +10,12 @@ enum OutfitReasons {
         let hasJacket = suggestion.items.contains { $0.category == .jacke }
 
         if let weather = request.weather {
-            let temperature = "\(Int(weather.temperatureC.rounded()))°"
-            let laterRain = request.laterRainLabel
-            let explanation: String
-            if weather.isRaining {
-                explanation = hasJacket
-                    ? "Bei \(temperature) soll es regnen – die Jacke hält dich trocken."
-                    : "Bei \(temperature) soll es regnen – nimm am besten eine Jacke mit."
-            } else if let laterRain {
-                explanation = hasJacket
-                    ? "Noch ist es trocken, aber \(laterRain) ist angesagt – die Jacke hält dich trocken."
-                    : "Noch ist es trocken, aber \(laterRain) ist angesagt – nimm am besten eine Jacke mit."
-            } else if weather.temperatureC < OutfitEngine.jacketThresholdC {
-                explanation = hasJacket
-                    ? "Mit \(temperature) wird es kühl – die Jacke hält dich warm."
-                    : "Mit \(temperature) wird es kühl – zieh dir etwas Warmes drüber."
-            } else {
-                explanation = "\(temperature) und trocken – ohne Jacke bist du gut angezogen."
-            }
+            let temperature = degrees(weather)
             reasons.append(OutfitReason(
                 id: "wetter",
-                title: [temperature, weather.isRaining ? "Regen" : laterRain].compactMap { $0 }.joined(separator: " · "),
+                title: [temperature, weather.isRaining ? "Regen" : request.laterRainLabel].compactMap { $0 }.joined(separator: " · "),
                 systemImage: WeatherCard.symbol(for: weather),
-                explanation: explanation
+                explanation: weatherExplanation(weather, request: request, hasJacket: hasJacket)
             ))
         }
 
@@ -65,88 +48,78 @@ enum OutfitReasons {
         }
         return reasons
     }
-}
 
-/// Flow-07.1 "Warum dieses Outfit?" — for now a simple sheet listing all reasons.
-struct AllReasonsSheet: View {
-    let title: String
-    let sentence: String
-    let reasons: [OutfitReason]
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: VSpacing.m) {
-                    Text(title)
-                        .vFont(VFont.sheetTitle)
-                        .foregroundStyle(VColor.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(sentence)
-                        .vFont(VFont.body)
-                        .foregroundStyle(VColor.textSecondary)
-
-                    if reasons.isEmpty {
-                        Text("Ohne Wetter und Farbprofil wählt Vestire eine ausgewogene Kombination aus deinem Schrank.")
-                            .vFont(VFont.body)
-                            .foregroundStyle(VColor.textPrimary)
-                    } else {
-                        VListGroup(bordered: true) {
-                            ForEach(reasons) { reason in
-                                HStack(alignment: .top, spacing: VSpacing.sm) {
-                                    Image(systemName: reason.systemImage)
-                                        .font(.system(size: 18))
-                                        .foregroundStyle(VColor.actionPrimary)
-                                        .frame(width: 20)
-                                        .accessibilityHidden(true)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(reason.title)
-                                            .vFont(VFont.rowTitle)
-                                            .foregroundStyle(VColor.textPrimary)
-                                        Text(reason.explanation)
-                                            .vFont(VFont.subheadline)
-                                            .foregroundStyle(VColor.textSecondary)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                    Spacer(minLength: 0)
-                                }
-                                .padding(.horizontal, VSpacing.m)
-                                .padding(.vertical, VSpacing.sm)
-                                .accessibilityElement(children: .combine)
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, VSpacing.page)
-                .padding(.vertical, VSpacing.m)
-            }
-            .background(VColor.background)
-            .navigationTitle("Warum dieses Outfit?")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
-                }
-            }
+    /// Rows of "Warum dieses Outfit?" (Flow-07.1). Only what is known about this outfit.
+    static func why(
+        for items: [EngineItem], request: OutfitRequest, colorType: ColorType?, unworn: UnwornItem?
+    ) -> [WhyReason] {
+        var rows: [WhyReason] = []
+        if let weather = request.weather {
+            let hasJacket = items.contains { $0.category == .jacke }
+            rows.append(WhyReason(
+                kind: .weather,
+                systemImage: WeatherCard.symbol(for: weather),
+                headline: "\(degrees(weather)), \(weather.isRaining ? "Regen" : request.laterRainLabel ?? "trocken")",
+                text: weatherExplanation(weather, request: request, hasJacket: hasJacket)
+            ))
         }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        // Set from the calendar with P-04.
+        if let occasion = request.occasion, !occasion.isEmpty {
+            rows.append(WhyReason(
+                kind: .occasion, systemImage: "calendar", headline: occasion,
+                text: "Heute steht „\(occasion)“ in deinem Kalender."
+            ))
+        }
+        if let colorType, let text = ColorHarmony(items: items, type: colorType).paletteReason {
+            var swatches: [String] = []
+            for hex in items.map(\.colorHex) where !swatches.contains(hex) { swatches.append(hex) }
+            rows.append(WhyReason(
+                kind: .colors, systemImage: "camera.filters", headline: colorType.displayName, text: text, swatches: swatches
+            ))
+        }
+        if let unworn {
+            rows.append(WhyReason(
+                kind: .variety, systemImage: "arrow.triangle.2.circlepath", headline: unworn.text,
+                text: "Vestire vermeidet Teile, die du gerade erst getragen hast."
+            ))
+        }
+        return rows
     }
-}
 
-#Preview("Light") {
-    Color.clear.sheet(isPresented: .constant(true)) {
-        AllReasonsSheet(title: "Bereit für den Regen", sentence: "Für 9 °C und Regen: Regenjacke, Pullover und Jeans.",
-                        reasons: OutfitReason.previewList)
-    }
-}
+    /// "3 Teile"
+    static func countLabel(_ count: Int) -> String { count == 1 ? "1 Teil" : "\(count) Teile" }
 
-#Preview("Dark") {
-    Color.clear.sheet(isPresented: .constant(true)) {
-        AllReasonsSheet(title: "Bereit für den Regen", sentence: "Für 9 °C und Regen: Regenjacke, Pullover und Jeans.",
-                        reasons: OutfitReason.previewList)
+    /// "17° ohne Regen", "9° mit Regen", "17°, Regen ab 15 Uhr"; `nil` without weather.
+    static func weatherNote(_ request: OutfitRequest) -> String? {
+        request.weather.map { weather in
+            if weather.isRaining { return "\(degrees(weather)) mit Regen" }
+            return request.laterRainLabel.map { "\(degrees(weather)), \($0)" } ?? "\(degrees(weather)) ohne Regen"
+        }
     }
-    .preferredColorScheme(.dark)
+
+    private static func degrees(_ weather: WeatherContext) -> String { "\(Int(weather.temperatureC.rounded()))°" }
+
+    private static func weatherExplanation(_ weather: WeatherContext, request: OutfitRequest, hasJacket: Bool) -> String {
+        let temperature = degrees(weather)
+        if weather.isRaining {
+            return hasJacket
+                ? "Bei \(temperature) soll es regnen – die Jacke hält dich trocken."
+                : "Bei \(temperature) soll es regnen – nimm am besten eine Jacke mit."
+        }
+        if let laterRain = request.laterRainLabel {
+            return hasJacket
+                ? "Noch ist es trocken, aber \(laterRain) ist angesagt – die Jacke hält dich trocken."
+                : "Noch ist es trocken, aber \(laterRain) ist angesagt – nimm am besten eine Jacke mit."
+        }
+        if weather.temperatureC < OutfitEngine.jacketThresholdC {
+            return hasJacket
+                ? "Mit \(temperature) wird es kühl – die Jacke hält dich warm."
+                : "Mit \(temperature) wird es kühl – zieh dir etwas Warmes drüber."
+        }
+        return hasJacket
+            ? "\(temperature) und trocken – die Jacke kannst du auch weglassen."
+            : "\(temperature) und trocken – ohne Jacke bist du gut angezogen."
+    }
 }
 
 extension OutfitReason {

@@ -1,0 +1,172 @@
+import SwiftUI
+import SwiftData
+import DesignSystem
+import VestireCore
+
+/// Andere Outfits (Flow-08, H-02): the current outfit and alternatives with a short reason.
+/// "Dieses Outfit wählen" makes the selected one today's outfit on Heute.
+struct OtherOutfitsView: View {
+    /// The outfit the user came from, selected at first.
+    let currentIDs: [UUID]
+    let onChosen: () -> Void
+
+    @Query(filter: ClothingItem.activeFilter) private var wardrobe: [ClothingItem]
+    @Query private var wearLogs: [WearLog]
+    @Environment(WeatherModel.self) private var weather
+    @Environment(ColorProfileModel.self) private var colorProfile
+    @Environment(TodayModel.self) private var today
+    @State private var selectedID: OutfitSuggestion.ID?
+
+    /// Below this number the hint "Füge mehr Teile hinzu …" is shown.
+    private static let expectedAlternatives = 2
+
+    private struct Option: Identifiable {
+        let outfit: OutfitSuggestion
+        let title: String
+        let reason: String
+        var id: String { outfit.id }
+    }
+
+    var body: some View {
+        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, wearLogs: wearLogs)
+        let options = options(request)
+        let selected = options.first { $0.id == selectedID } ?? options.first
+
+        ScrollView {
+            VStack(alignment: .leading, spacing: VSpacing.m) {
+                VStack(alignment: .leading, spacing: VSpacing.s) {
+                    Text("Heute auch schön.")
+                        .vFont(VFont.screenTitle)
+                        .foregroundStyle(VColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Neue Kombinationen. Alles schon deins.")
+                        .vFont(VFont.body)
+                        .foregroundStyle(VColor.textSecondary)
+                }
+                ForEach(options) { option in
+                    card(option, isSelected: option.id == selected?.id, request: request)
+                }
+                if options.count <= Self.expectedAlternatives {
+                    VHintCard("Füge mehr Teile hinzu, um mehr Kombinationen zu sehen.", systemImage: "tshirt")
+                }
+            }
+            .padding(.horizontal, VSpacing.page)
+            .padding(.top, VSpacing.s)
+            .padding(.bottom, VSpacing.xl)
+        }
+        .background(VColor.background)
+        .vActionBar {
+            VButton("Dieses Outfit wählen") {
+                guard let selected else { return }
+                today.choose(selected.outfit.items.map(\.id))
+                onChosen()
+            }
+            .disabled(selected == nil)
+            .accessibilityHint("Heute zeigt dann dieses Outfit.")
+        }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text("Andere Outfits")
+                    .vFont(VFont.footnote.limited(to: 20))
+                    .foregroundStyle(VColor.textSecondary)
+            }
+        }
+    }
+
+    // MARK: - Outfits
+
+    private func options(_ request: OutfitRequest) -> [Option] {
+        let items = wardrobe.map(\.engineItem)
+        let records = wearLogs.map(\.record)
+        // If one of the items was archived meanwhile, start from the suggestion.
+        let currentItems = currentIDs.compactMap { id in items.first { $0.id == id } }
+        let isComplete = !currentItems.isEmpty && currentItems.count == currentIDs.count
+        guard let current = isComplete
+            ? OutfitEngine.explain(currentItems, request: request)
+            : OutfitEngine.suggest(from: items, request: request) else { return [] }
+
+        let currentSet = Set(current.items.map(\.id))
+        let others = OutfitEngine.alternatives(to: currentSet, from: items, request: request)
+        let titles = [current.title]
+            + OutfitEngine.alternativeTitles(for: others.map(\.items), comparedTo: currentSet)
+        return zip([current] + others, titles).map { outfit, title in
+            // A piece that is also in the current outfit says nothing about the alternative.
+            let isCurrent = outfit.id == current.id
+            let unworn = WearTracker.longestUnworn(
+                of: outfit.items.filter { isCurrent || !currentSet.contains($0.id) }, in: records, before: request.date, calendar: request.calendar
+            )
+            return Option(
+                outfit: outfit, title: title,
+                reason: OutfitEngine.shortReason(for: outfit.items, request: request, unworn: unworn)
+            )
+        }
+    }
+
+    // MARK: - Card
+
+    private func card(_ option: Option, isSelected: Bool, request: OutfitRequest) -> some View {
+        let items = option.outfit.items.compactMap { item in wardrobe.first { $0.id == item.id } }
+        let shape = RoundedRectangle(cornerRadius: VRadius.card, style: .continuous)
+        let meta = isSelected ? selectedMeta(items.count, request) : "\(OutfitReasons.countLabel(items.count)) · \(option.reason)"
+
+        return Button {
+            withAnimation(.easeOut(duration: 0.2)) { selectedID = option.id }
+        } label: {
+            VStack(alignment: .leading, spacing: VSpacing.s) {
+                FlatLay(
+                    items: items, height: 152,
+                    cornerRadius: isSelected ? VRadius.image : VRadius.card,
+                    surface: isSelected ? VColor.background : VColor.card
+                )
+                HStack(alignment: .top, spacing: VSpacing.s) {
+                    Text(option.title)
+                        .vFont(VFont.cardTitle)
+                        .foregroundStyle(VColor.textPrimary)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if isSelected {
+                        Image(systemName: "checkmark.circle")
+                            .font(.system(size: 22))
+                            .foregroundStyle(VColor.textPrimary)
+                            .frame(width: 24, height: 24)
+                    }
+                }
+                Text(meta)
+                    .vFont(VFont.footnote)
+                    .foregroundStyle(VColor.textSecondary)
+                    .multilineTextAlignment(.leading)
+            }
+            .padding(isSelected ? VSpacing.sm : 0)
+            .background(isSelected ? VColor.card : .clear, in: shape)
+            .overlay { if isSelected { shape.strokeBorder(VColor.actionPrimary, lineWidth: 1) } }
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(option.title), \(meta). \(items.map(\.name).joined(separator: ", "))")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityHint(isSelected ? "" : "Wählt dieses Outfit aus")
+    }
+
+    /// "Ausgewählt · 3 Teile · Meeting · 17° ohne Regen"
+    private func selectedMeta(_ count: Int, _ request: OutfitRequest) -> String {
+        ["Ausgewählt", OutfitReasons.countLabel(count), request.occasion, OutfitReasons.weatherNote(request)]
+            .compactMap { $0 }.joined(separator: " · ")
+    }
+}
+
+private struct OtherOutfitsPreview: View {
+    var container = PreviewData.container()
+
+    var body: some View {
+        NavigationStack { OtherOutfitsView(currentIDs: []) {} }
+            .modelContainer(container)
+            .environment(WeatherModel.preview(.loading))
+            .environment(ColorProfileModel.preview(.winter))
+            .environment(TodayModel.preview())
+    }
+}
+
+#Preview("Light") { OtherOutfitsPreview() }
+#Preview("Dark") { OtherOutfitsPreview().preferredColorScheme(.dark) }
+#Preview("Light · große Schrift") { OtherOutfitsPreview().dynamicTypeSize(.accessibility5) }

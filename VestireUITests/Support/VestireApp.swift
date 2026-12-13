@@ -11,6 +11,8 @@ struct VestireApp {
         case samples = "-uitest-samples"
         /// All sample items are archived (together with `samples`).
         case archived = "-uitest-archived"
+        /// Pullover, jeans and sneakers were worn 12 days ago (together with `samples`).
+        case history = "-uitest-history"
         /// Analysis steps stay visible for 4 s, long enough to close the app during one.
         case slowAnalysis = "-uitest-slow-analysis"
     }
@@ -64,6 +66,16 @@ struct VestireApp {
         button.tap()
     }
 
+    /// Taps a button that opens the next screen and waits for a text on it. On slow machines a tap during
+    /// the previous screen change can get lost, so it taps once more if the same button is still there.
+    func tap(_ label: String, opens text: String, file: StaticString = #filePath, line: UInt = #line) {
+        tap(label, file: file, line: line)
+        if !element(text).waitForExistence(timeout: 10), app.buttons[label].firstMatch.isHittable {
+            tap(label, file: file, line: line)
+        }
+        see(text, file: file, line: line)
+    }
+
     /// System back button of the current screen.
     func goBack() {
         app.navigationBars.buttons.firstMatch.tap()
@@ -77,9 +89,8 @@ extension VestireApp {
 
     /// 01 Willkommen → 03 Deine Farben, without connecting the weather.
     func goToColors() {
-        tap("Jetzt starten")
-        tap("Vorerst überspringen")
-        see("Farben, die dich")
+        tap("Jetzt starten", opens: "Dein Tag. Dein")
+        tap("Vorerst überspringen", opens: "Farben, die dich")
     }
 
     /// 01 Willkommen → first question.
@@ -120,6 +131,17 @@ extension VestireApp {
         tap("Teil archivieren", file: file, line: line)
         tap("Archivieren", file: file, line: line)
         see("Archiviert", file: file, line: line)
+    }
+
+    /// The outfit on Heute. Its label ends with the item names: "…, 3 Teile: Pullover, Jeans, Sneaker".
+    var outfitCard: XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS ' Teile: '")).firstMatch
+    }
+
+    /// Heute card → Outfitdetail.
+    func openOutfit(file: StaticString = #filePath, line: UInt = #line) {
+        tap(outfitCard, name: "outfit card", file: file, line: line)
+        see("Outfitdetail", file: file, line: line)
     }
 
     /// Profil tab → Farbprofil.

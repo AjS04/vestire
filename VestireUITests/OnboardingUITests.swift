@@ -41,7 +41,7 @@ final class OnboardingUITests: XCTestCase {
     func testCloseOnEveryStep() {
         let steps: [(name: String, go: () -> Void)] = [
             ("01 Willkommen", {}),
-            ("02 Dein Alltag", { self.vestire.tap("Jetzt starten"); self.vestire.see("Dein Tag. Dein") }),
+            ("02 Dein Alltag", { self.vestire.tap("Jetzt starten", opens: "Dein Tag. Dein") }),
             ("03 Deine Farben", { self.vestire.goToColors() }),
             ("03a Fragebogen", { self.vestire.goToQuestionnaire() }),
             ("06 Farbprofil", { self.vestire.goToQuestionnaire(); self.vestire.answer(); self.vestire.see("Klarer Winter") }),
