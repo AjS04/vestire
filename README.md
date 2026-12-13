@@ -114,6 +114,8 @@ Sketch → Pattern → Stitch → Fitting → Runway. Details: [docs/zeitplan.md
 
 | Name | Rolle |
 |---|---|
-| Sandeep | Produkt, iOS |
-| _Teammitglied 2_ | _eintragen_ |
-| _Teammitglied 3_ | _eintragen_ |
+| Sandeep (@AjS04) | Lead: Heute, Outfit-Engine, Design-System, Integration |
+| @Phxn-tom | Kleiderschrank, Entdecken & Statistik |
+| @Jitvan25 | Profil & Datenschutz, Barrierefreiheit |
+
+Wie wir zusammenarbeiten: [CONTRIBUTING.md](CONTRIBUTING.md)
