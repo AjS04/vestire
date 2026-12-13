@@ -15,16 +15,13 @@ struct ItemDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(WeatherModel.self) private var weather
     @Environment(ColorProfileModel.self) private var colorProfile
+    @Environment(TodayModel.self) private var today
     @State private var isEditing = false
     @State private var confirmsArchive = false
 
     var body: some View {
         let stats = WearTracker.stats(for: item.id, in: wearLogs.map(\.record))
-        let outfits = OutfitEngine.suggestions(
-            containing: item.id,
-            from: wardrobe.map(\.engineItem),
-            request: .today(weather: weather, colorProfile: colorProfile, wearLogs: wearLogs)
-        )
+        let outfits = matchingOutfits
 
         ScrollView {
             VStack(alignment: .leading, spacing: VSpacing.m) {
@@ -108,6 +105,16 @@ struct ItemDetailView: View {
 
     // MARK: - Colours and outfits
 
+    /// Best first. An outfit with this item that was chosen for today (H-02) comes before all others.
+    private var matchingOutfits: [OutfitSuggestion] {
+        let items = wardrobe.map(\.engineItem)
+        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, wearLogs: wearLogs)
+        let outfits = OutfitEngine.suggestions(containing: item.id, from: items, request: request)
+        guard let chosen = today.chosenItems(in: items), chosen.contains(where: { $0.id == item.id }) else { return outfits }
+        return [OutfitEngine.explain(chosen, request: request)]
+            + outfits.filter { Set($0.items.map(\.id)) != Set(chosen.map(\.id)) }
+    }
+
     /// The heading promises a match only if the item's colour is in the palette.
     private func colors(_ profile: ColorProfile) -> some View {
         let matches = ColorFamily(hex: item.colorHex).map(profile.palette.contains) ?? false
@@ -119,15 +126,24 @@ struct ItemDetailView: View {
     @ViewBuilder
     private func matchingOutfit(_ outfit: OutfitSuggestion?) -> some View {
         if let outfit {
-            let itemsByID = Dictionary(wardrobe.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-            FlatLay(
-                items: outfit.items.compactMap { itemsByID[$0.id] },
-                height: 200, cornerRadius: VRadius.card, surface: VColor.card
-            )
-            // Becomes the link to Outfitdetail (Flow-17) with H-05.
-            Text(outfit.title)
-                .vFont(VFont.bodyEmphasized)
-                .foregroundStyle(VColor.textPrimary)
+            let items = outfit.items.compactMap { item in wardrobe.first { $0.id == item.id } }
+            NavigationLink(value: DetailRoute.outfit(outfit.items.map(\.id))) {
+                VStack(alignment: .leading, spacing: VSpacing.s) {
+                    FlatLay(items: items, height: 200, cornerRadius: VRadius.card, surface: VColor.card)
+                    HStack(spacing: VSpacing.s) {
+                        Text(outfit.title)
+                            .vFont(VFont.bodyEmphasized)
+                            .multilineTextAlignment(.leading)
+                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+                    }
+                    .foregroundStyle(VColor.actionPrimary)
+                    .frame(minHeight: VSize.minTouchTarget)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(outfit.title): \(items.map(\.name).joined(separator: ", "))")
+            .accessibilityHint("Öffnet das Outfitdetail")
         } else {
             Text(noOutfitHint)
                 .vFont(VFont.subheadline)
@@ -200,13 +216,7 @@ struct ItemDetailView: View {
 
     private func undo(_ logID: UUID) {
         guard let log = wearLogs.first(where: { $0.id == logID }) else { return }
-        do {
-            try WearTracker.undo(log, in: modelContext)
-        } catch {
-            assertionFailure("Wear log not deleted: \(error)")
-            return
-        }
-        AccessibilityNotification.Announcement("Eintrag entfernt.").post()
+        _ = modelContext.undoWear(log)
     }
 
     // MARK: - Helpers
@@ -273,6 +283,7 @@ private struct ItemDetailPreview: View {
         .modelContainer(container)
         .environment(WeatherModel.preview(.loading))
         .environment(ColorProfileModel.preview(type))
+        .environment(TodayModel.preview())
     }
 }
 

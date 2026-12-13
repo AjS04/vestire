@@ -6,6 +6,7 @@ import VestireCore
 struct VestireApp: App {
     @State private var weather = WeatherModel()
     @State private var colorProfile = ColorProfileModel()
+    @State private var today = TodayModel()
 
     var body: some Scene {
         WindowGroup {
@@ -14,6 +15,7 @@ struct VestireApp: App {
                 RootView()
                     .environment(test.weather)
                     .environment(test.colorProfile)
+                    .environment(test.today)
                     .modelContainer(test.container)
                     .defaultAppStorage(test.defaults)
             } else {
@@ -29,6 +31,7 @@ struct VestireApp: App {
         RootView()
             .environment(weather)
             .environment(colorProfile)
+            .environment(today)
             .modelContainer(for: VestireSchema.models)
     }
 }

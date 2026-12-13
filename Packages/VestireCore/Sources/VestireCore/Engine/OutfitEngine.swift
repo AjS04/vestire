@@ -23,6 +23,8 @@ public struct EngineItem: Identifiable, Hashable, Sendable {
     }
 
     var colorFamily: ColorFamily? { ColorFamily(hex: colorHex) }
+    /// The name, or the category while there is none.
+    var displayName: String { name.isEmpty ? category.label : name }
 }
 
 /// Weather input, already reduced to what the engine needs.
@@ -100,6 +102,11 @@ public struct OutfitRequest: Sendable {
 
     /// "Regen ab 15 Uhr" when it is dry now but rain is forecast for later today.
     public var laterRainLabel: String? { weather?.laterRainLabel(on: date, calendar: calendar) }
+
+    /// Cold, raining, or rain later today. `false` without weather.
+    public var needsJacket: Bool {
+        weather.map { $0.temperatureC < OutfitEngine.jacketThresholdC || $0.isRaining || laterRainLabel != nil } ?? false
+    }
 }
 
 public struct OutfitSuggestion: Identifiable, Hashable, Sendable {
@@ -173,6 +180,35 @@ public enum OutfitEngine {
         return rank(candidates, request: request, seasonMatched: false).filter { $0.items.contains(item) }
     }
 
+    /// Outfits for "Andere Outfits" (H-02), best first, without the one with exactly the `current` items.
+    /// Same rules and scores as `suggestions(from:request:limit:)`, which gives up to `limit` outfits of
+    /// the season. Only if those are fewer than `minimum`, it is filled up: first with other shoes or
+    /// jackets of the season, then with the whole wardrobe.
+    public static func alternatives(
+        to current: Set<UUID>,
+        from wardrobe: [EngineItem],
+        request: OutfitRequest,
+        minimum: Int = 2,
+        limit: Int = 3
+    ) -> [OutfitSuggestion] {
+        guard wardrobe.count >= minimumWardrobeCount else { return [] }
+        let inSeason = wardrobe.filter { $0.seasons.contains(request.season) }
+
+        var seen: Set<Set<UUID>> = [current]
+        var result: [OutfitSuggestion] = []
+        func add(_ ranked: [OutfitSuggestion], upTo count: Int) {
+            for outfit in ranked where result.count < count && seen.insert(Set(outfit.items.map(\.id))).inserted {
+                result.append(outfit)
+            }
+        }
+        add(rank(inSeason, request: request, seasonMatched: true), upTo: limit)
+        let fallbacks: [([EngineItem], allAdditions: Bool)] = [(inSeason, true), (wardrobe, false), (wardrobe, true)]
+        for (items, allAdditions) in fallbacks where result.count < minimum {
+            add(rank(items, request: request, seasonMatched: false, allAdditions: allAdditions), upTo: minimum)
+        }
+        return result.map { explain($0.items, request: request) }
+    }
+
     /// Reasons and sentence for a fixed set of items, without ranking — used to show an outfit
     /// that was already worn today ("Angezogen" state on Heute).
     public static func explain(_ items: [EngineItem], request: OutfitRequest) -> OutfitSuggestion {
@@ -188,7 +224,10 @@ public enum OutfitEngine {
 
     // MARK: - Ranking
 
-    private static func rank(_ items: [EngineItem], request: OutfitRequest, seasonMatched: Bool) -> [OutfitSuggestion] {
+    /// - Parameter allAdditions: one outfit for every jacket and pair of shoes, instead of only the best ones.
+    private static func rank(
+        _ items: [EngineItem], request: OutfitRequest, seasonMatched: Bool, allAdditions: Bool = false
+    ) -> [OutfitSuggestion] {
         let byCategory = Dictionary(grouping: items, by: \.category)
         let bottoms = (byCategory[.hose] ?? []) + (byCategory[.rock] ?? [])
 
@@ -200,22 +239,21 @@ public enum OutfitEngine {
         }
         guard !bases.isEmpty else { return [] }
 
-        let needsJacket = request.weather.map {
-            $0.temperatureC < jacketThresholdC || $0.isRaining || request.laterRainLabel != nil
-        } ?? false
-        let jackets = byCategory[.jacke] ?? []
+        let jackets = request.needsJacket ? byCategory[.jacke] ?? [] : []
         let shoes = byCategory[.schuhe] ?? []
         let seed = dayOrdinal(request)
 
-        let scored = bases.map { base -> (outfit: [EngineItem], score: Int, tie: UInt64) in
-            var outfit = base
-            if needsJacket, let jacket = bestAddition(from: jackets, to: outfit, request: request, seed: seed) {
-                outfit.append(jacket)
+        let outfits = [jackets, shoes].reduce(bases) { outfits, candidates in
+            guard !candidates.isEmpty else { return outfits }
+            return outfits.flatMap { outfit in
+                let additions = allAdditions
+                    ? candidates
+                    : [bestAddition(from: candidates, to: outfit, request: request, seed: seed)].compactMap { $0 }
+                return additions.map { outfit + [$0] }
             }
-            if let pair = bestAddition(from: shoes, to: outfit, request: request, seed: seed) {
-                outfit.append(pair)
-            }
-            return (outfit, score(outfit, request: request), tieBreaker(outfit, seed: seed))
+        }
+        let scored = outfits.map { outfit -> (outfit: [EngineItem], score: Int, tie: UInt64) in
+            (outfit, score(outfit, request: request), tieBreaker(outfit, seed: seed))
         }
         .sorted { $0.score != $1.score ? $0.score > $1.score : $0.tie < $1.tie }
 
@@ -284,7 +322,7 @@ public enum OutfitEngine {
             context.append("deinen Termin „\(occasion)“")
         }
         let lead = context.isEmpty ? "Für heute" : "Für " + context.joined(separator: " und ")
-        let names = germanList(outfit.map { $0.name.isEmpty ? $0.category.label : $0.name })
+        let names = germanList(outfit.map(\.displayName))
         let tail = isInPalette(outfit, request: request) ? " – in deinen Farben." : "."
         return "\(lead): \(names)\(tail)"
     }
@@ -314,7 +352,7 @@ public enum OutfitEngine {
         }
     }
 
-    private static func isInPalette(_ outfit: [EngineItem], request: OutfitRequest) -> Bool {
+    static func isInPalette(_ outfit: [EngineItem], request: OutfitRequest) -> Bool {
         guard !request.palette.isEmpty else { return false }
         let matching = outfit.filter { $0.colorFamily.map(request.palette.contains) ?? false }.count
         return matching * 2 >= outfit.count

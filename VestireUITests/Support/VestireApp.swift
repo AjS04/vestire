@@ -11,6 +11,8 @@ struct VestireApp {
         case samples = "-uitest-samples"
         /// All sample items are archived (together with `samples`).
         case archived = "-uitest-archived"
+        /// Pullover, jeans and sneakers were worn 12 days ago (together with `samples`).
+        case history = "-uitest-history"
         /// Analysis steps stay visible for 4 s, long enough to close the app during one.
         case slowAnalysis = "-uitest-slow-analysis"
     }
@@ -120,6 +122,17 @@ extension VestireApp {
         tap("Teil archivieren", file: file, line: line)
         tap("Archivieren", file: file, line: line)
         see("Archiviert", file: file, line: line)
+    }
+
+    /// The outfit on Heute. Its label ends with the item names: "…, 3 Teile: Pullover, Jeans, Sneaker".
+    var outfitCard: XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS ' Teile: '")).firstMatch
+    }
+
+    /// Heute card → Outfitdetail.
+    func openOutfit(file: StaticString = #filePath, line: UInt = #line) {
+        tap(outfitCard, name: "outfit card", file: file, line: line)
+        see("Outfitdetail", file: file, line: line)
     }
 
     /// Profil tab → Farbprofil.

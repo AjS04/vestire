@@ -40,6 +40,7 @@ struct RootView: View {
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(.loading))
         .environment(ColorProfileModel.preview())
+        .environment(TodayModel.preview())
 }
 
 #Preview("Dark") {
@@ -47,5 +48,6 @@ struct RootView: View {
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(.loading))
         .environment(ColorProfileModel.preview())
+        .environment(TodayModel.preview())
         .preferredColorScheme(.dark)
 }

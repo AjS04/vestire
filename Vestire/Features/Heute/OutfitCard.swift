@@ -9,22 +9,34 @@ struct OutfitCard: View {
     let items: [ClothingItem]
     let reasons: [OutfitReason]
     var onShowAllReasons: () -> Void = {}
+    /// Tap on the title or the picture.
+    var onOpen: () -> Void = {}
 
     var body: some View {
         VCard {
             VStack(alignment: .leading, spacing: VSpacing.sm) {
-                VAdaptiveStack(alignment: .firstTextBaseline) {
-                    Text(suggestion.title)
-                        .vFont(VFont.cardTitle)
-                        .foregroundStyle(VColor.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(items.count == 1 ? "1 Teil" : "\(items.count) Teile")
-                        .vFont(VFont.footnote)
-                        .foregroundStyle(VColor.textSecondary)
+                Button(action: onOpen) {
+                    VStack(alignment: .leading, spacing: VSpacing.sm) {
+                        VAdaptiveStack(alignment: .firstTextBaseline) {
+                            Text(suggestion.title)
+                                .vFont(VFont.cardTitle)
+                                .foregroundStyle(VColor.textPrimary)
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Text(OutfitReasons.countLabel(items.count))
+                                .vFont(VFont.footnote)
+                                .foregroundStyle(VColor.textSecondary)
+                        }
+                        FlatLay(items: items)
+                    }
+                    .contentShape(Rectangle())
                 }
-
-                FlatLay(items: items)
+                .buttonStyle(.plain)
+                .accessibilityLabel(
+                    "\(suggestion.title), \(OutfitReasons.countLabel(items.count)): \(items.map(\.name).joined(separator: ", "))"
+                )
+                .accessibilityHint("Öffnet das Outfitdetail")
+                .accessibilityAddTraits(.isHeader)
 
                 VAdaptiveStack {
                     Text("Darum passt es heute")
