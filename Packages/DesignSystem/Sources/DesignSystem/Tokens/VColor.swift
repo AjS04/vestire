@@ -15,6 +15,9 @@ public enum VColor {
     /// `surface/warm` — weather card
     public static let warm = Color(light: 0xEEE7DA, dark: 0x2B2823)
 
+    /// `overlay/scrim` — dims the screen behind a dialog (Flow-16a: ink at 40 %)
+    public static let scrim = Color(light: 0x1A1C20, dark: 0x000000, alpha: (light: 0.4, dark: 0.6))
+
     // MARK: Text
     /// `text/primary`
     public static let textPrimary = Color(light: 0x1A1C20, dark: 0xF4F3EF)
@@ -38,9 +41,10 @@ public enum VColor {
 
 extension Color {
     /// Creates a colour that switches between two sRGB hex values with the system appearance.
-    init(light: UInt32, dark: UInt32) {
+    init(light: UInt32, dark: UInt32, alpha: (light: CGFloat, dark: CGFloat) = (1, 1)) {
         self.init(uiColor: UIColor { traits in
-            UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
+            let isDark = traits.userInterfaceStyle == .dark
+            return UIColor(hex: isDark ? dark : light).withAlphaComponent(isDark ? alpha.dark : alpha.light)
         })
     }
 }

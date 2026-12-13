@@ -81,11 +81,7 @@ struct ItemSavedView: View {
 
     /// "Uniqlo · M · Herbst / Winter" — empty parts are left out; all four seasons read "Ganzjährig".
     static func meta(for item: ClothingItem) -> String {
-        let seasons = Set(item.seasons)
-        let seasonLabel = seasons.count == Season.allCases.count
-            ? "Ganzjährig"
-            : Season.allCases.filter(seasons.contains).map(\.label).joined(separator: " / ")
-        return [item.brand, item.size, seasonLabel]
+        [item.brand, item.size, item.seasons.label]
             .compactMap { $0?.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
             .joined(separator: " · ")

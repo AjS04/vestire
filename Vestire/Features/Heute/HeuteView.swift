@@ -10,7 +10,7 @@ import VestireServices
 struct HeuteView: View {
     var onOpenWardrobe: () -> Void = {}
 
-    @Query(filter: #Predicate<ClothingItem> { !$0.isArchived })
+    @Query(filter: ClothingItem.activeFilter)
     private var items: [ClothingItem]
 
     @Query(sort: \WearLog.date, order: .reverse)
@@ -31,9 +31,6 @@ struct HeuteView: View {
     @Environment(ColorProfileModel.self) private var colorProfile
     /// "Farbprofil erstellen" (Flow-07a).
     @State private var colorFlow: OnboardingStart?
-
-    /// Items worn in the last 3 days are avoided.
-    private static let recentDays = 3
 
     /// What Heute shows; decides the content and the sticky action bar.
     fileprivate enum Mode {
@@ -257,9 +254,10 @@ struct HeuteView: View {
         AccessibilityNotification.Announcement("Eintrag entfernt.").post()
     }
 
-    /// The latest log of today, if any.
+    /// The latest outfit worn today, if any. A single item marked on Kleidungsdetail (K-07) is no outfit.
     private var todaysLog: WearLog? {
-        guard let record = WearTracker.latestRecord(on: .now, in: wearLogs.map(\.record), calendar: .current) else {
+        let outfits = wearLogs.filter { !$0.isSingleItemEntry }.map(\.record)
+        guard let record = WearTracker.latestRecord(on: .now, in: outfits, calendar: .current) else {
             return nil
         }
         return wearLogs.first { $0.id == record.id }
@@ -276,18 +274,7 @@ struct HeuteView: View {
     // MARK: - Inputs
 
     private var request: OutfitRequest {
-        OutfitRequest(
-            date: .now,
-            weather: weather.displayStatus.context,
-            palette: colorProfile.profile?.palette ?? [],
-            paletteWeight: colorProfile.profile?.paletteWeight ?? OutfitRequest.defaultPaletteWeight,
-            recentlyWorn: recentlyWornIDs
-        )
-    }
-
-    /// Today's own log is left out, so wearing (or undoing) never changes today's suggestion.
-    private var recentlyWornIDs: Set<UUID> {
-        WearTracker.recentlyWorn(before: .now, days: Self.recentDays, in: wearLogs.map(\.record), calendar: .current)
+        .today(weather: weather, colorProfile: colorProfile, wearLogs: wearLogs)
     }
 
     private var itemsByID: [UUID: ClothingItem] {

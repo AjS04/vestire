@@ -18,6 +18,8 @@ public final class ClothingItem {
     public var size: String?
     public var createdAt: Date
     public var isArchived: Bool
+    /// When the item was archived (K-09, decision R1). Optional, so lightweight migration works.
+    public var archivedAt: Date?
 
     @Relationship(inverse: \Outfit.items)
     public var outfits: [Outfit] = []

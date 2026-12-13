@@ -7,6 +7,9 @@ import VestireServices
 /// State of the "Teil hinzufügen" sheet.
 /// Photo → cut-out → result or failure (K-01, K-02) → details with suggestions (K-03)
 /// → "Ein Liebling mehr." with undo (K-04).
+///
+/// Also used to edit a stored item (K-08): `init(editing:)` fills the same form with its values,
+/// and `init(onPhoto:)` runs only the photo steps and hands over the result ("Foto ändern").
 @MainActor
 @Observable
 final class AddItemModel {
@@ -27,6 +30,19 @@ final class AddItemModel {
     var isCameraPresented = false
     var isLibraryPresented = false
     var showsDetails = false
+
+    /// A new photo for an item that is being edited.
+    struct ChosenPhoto {
+        let data: Data
+        let image: UIImage
+        let isCutout: Bool
+    }
+
+    /// The item whose values the form changes; `nil` when adding a new one.
+    let editedItem: ClothingItem?
+    /// Replaces the photo of `editedItem` once the changes are saved.
+    private(set) var newPhoto: ChosenPhoto?
+    private let onPhoto: ((ChosenPhoto) -> Void)?
 
     private(set) var original: UIImage?
     private(set) var cutout: UIImage?
@@ -63,10 +79,34 @@ final class AddItemModel {
 
     let isCameraAvailable = UIImagePickerController.isSourceTypeAvailable(.camera)
 
-    init(service: CutoutService = CutoutService(), analyzer: ItemAnalysisService = ItemAnalysisService()) {
+    init(
+        service: CutoutService = CutoutService(),
+        analyzer: ItemAnalysisService = ItemAnalysisService(),
+        onPhoto: ((ChosenPhoto) -> Void)? = nil
+    ) {
         self.service = service
         self.analyzer = analyzer
+        self.onPhoto = onPhoto
+        editedItem = nil
     }
+
+    /// "Teil bearbeiten": the current values, none of them marked as suggested.
+    init(editing item: ClothingItem) {
+        service = CutoutService()
+        analyzer = ItemAnalysisService()
+        onPhoto = nil
+        editedItem = item
+        name = item.name
+        category = item.category
+        colorHex = item.colorHex
+        seasons = item.seasons
+        brand = item.brand ?? ""
+        size = item.size ?? ""
+        editedFields = [.name, .category, .color, .seasons]
+    }
+
+    /// "Foto ändern": only the photo steps, no details.
+    var isPhotoOnly: Bool { onPhoto != nil }
 
     // MARK: - Source
 
@@ -108,7 +148,7 @@ final class AddItemModel {
                     cutout = UIImage(data: png)
                     phase = .result
                     // Flow-13 already shows "Automatisch erkannt", so analyse right away.
-                    startAnalysis(of: png, isCutout: true)
+                    if !isPhotoOnly { startAnalysis(of: png, isCutout: true) }
                 case .failure(let reason):
                     phase = .failure(reason)
                 }
@@ -125,11 +165,21 @@ final class AddItemModel {
     }
 
     func continueWithCutout() {
+        if let onPhoto {
+            if let cutoutData, let cutout { onPhoto(ChosenPhoto(data: cutoutData, image: cutout, isCutout: true)) }
+            return
+        }
         savesOriginal = false
         showsDetails = true
     }
 
     func continueWithoutCutout() {
+        if let onPhoto {
+            if let originalData, let original {
+                onPhoto(ChosenPhoto(data: originalData, image: original, isCutout: false))
+            }
+            return
+        }
         savesOriginal = true
         resetDetails()
         if let originalData { startAnalysis(of: originalData, isCutout: false) }
@@ -304,6 +354,50 @@ final class AddItemModel {
         phaseBeforeSave = phase
         phase = .saved
         showsDetails = false
+        return true
+    }
+
+    // MARK: - Edit (K-08)
+
+    func replacePhoto(_ photo: ChosenPhoto) {
+        newPhoto = photo
+    }
+
+    /// "Änderungen speichern": updates the item; a replaced photo file is deleted afterwards.
+    /// - Returns: `true` when the changes were saved.
+    func saveChanges(in context: ModelContext, store: ImageStore? = .shared) async -> Bool {
+        guard canSave, let item = editedItem, let category, let store else {
+            saveError = "Speichern ist gerade nicht möglich."
+            return false
+        }
+        isSaving = true
+        defer { isSaving = false }
+
+        var photo: WardrobeStore.Photo?
+        if let newPhoto {
+            if newPhoto.isCutout {
+                photo = .init(data: newPhoto.data, fileExtension: "png")
+            } else if let jpeg = await service.normalizedJPEG(from: newPhoto.data) {
+                photo = .init(data: jpeg, fileExtension: "jpg")
+            } else {
+                saveError = "Das Foto konnte nicht gelesen werden."
+                return false
+            }
+        }
+        let details = WardrobeStore.Details(
+            name: trimmedName,
+            category: category,
+            colorHex: colorHex,
+            seasons: seasons.isEmpty ? Set(Season.allCases) : seasons,
+            brand: Self.optional(brand),
+            size: Self.optional(size)
+        )
+        do {
+            try await WardrobeStore.update(item, with: details, photo: photo, in: context, images: store)
+        } catch {
+            saveError = "Die Änderungen konnten nicht gespeichert werden."
+            return false
+        }
         return true
     }
 

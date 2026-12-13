@@ -69,7 +69,7 @@ struct AddItemFlowView: View {
                         ToolbarItem(placement: .topBarTrailing) {
                             Button("Abbrechen", systemImage: "xmark", action: close)
                                 .tint(VColor.textPrimary)
-                                .accessibilityLabel("Teil hinzufügen abbrechen")
+                                .accessibilityLabel(model.isPhotoOnly ? "Foto ändern abbrechen" : "Teil hinzufügen abbrechen")
                         }
                     }
                 }
@@ -113,10 +113,11 @@ struct AddItemFlowView: View {
     /// Height that hugs the options (Flow-12): paddings, gaps and 24 pt padding per row plus the text lines.
     /// Calculated, not measured: changing the detent while the sheet opens makes it jump to full height.
     private var optionsHeight: CGFloat {
+        var rows: CGFloat = 1
+        if model.isCameraAvailable { rows += 1 }
+        if !model.isPhotoOnly { rows += 1 }
         #if DEBUG
-        let rows: CGFloat = model.isCameraAvailable ? 4 : 3
-        #else
-        let rows: CGFloat = model.isCameraAvailable ? 3 : 2
+        rows += 1
         #endif
         return 60 + 25 * rows + (72 + 40 * rows) * textScale
     }
@@ -157,11 +158,11 @@ struct AddItemOptionsView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: VSpacing.xs) {
-                    Text("Teile hinzufügen")
+                    Text(model.isPhotoOnly ? "Foto ändern" : "Teile hinzufügen")
                         .vFont(VFont.sheetTitle)
                         .foregroundStyle(VColor.textPrimary)
                         .accessibilityAddTraits(.isHeader)
-                    Text("Ein Foto pro Teil reicht.")
+                    Text(model.isPhotoOnly ? "Das neue Foto ersetzt das alte beim Speichern." : "Ein Foto pro Teil reicht.")
                         .vFont(VFont.subheadline)
                         .foregroundStyle(VColor.textSecondary)
                 }
@@ -182,7 +183,9 @@ struct AddItemOptionsView: View {
                     option("camera", "Foto aufnehmen", "Ein Teil, direkt mit der Kamera") { model.takePhoto() }
                 }
                 option("photo", "Aus Fotos wählen", "Ein Foto aus deiner Mediathek") { model.chooseFromLibrary() }
-                option("pencil", "Manuell hinzufügen", "Ohne Foto, nur Name und Kategorie") { model.startManual() }
+                if !model.isPhotoOnly {
+                    option("pencil", "Manuell hinzufügen", "Ohne Foto, nur Name und Kategorie") { model.startManual() }
+                }
                 #if DEBUG
                 option("ladybug", "Beispielfoto verwenden", "Nur in Entwicklungs-Builds") { model.processSamplePhoto() }
                 #endif

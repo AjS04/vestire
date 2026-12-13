@@ -19,6 +19,7 @@ public struct ComponentGallery: View {
                 section("Typografie") {
                     VStack(alignment: .leading, spacing: VSpacing.xs) {
                         Text("Screen 34").vFont(VFont.screenTitle)
+                        Text("Detail 28").vFont(VFont.detailTitle)
                         Text("Wordmark 25").vFont(VFont.wordmark)
                         Text("Sheet 24").vFont(VFont.sheetTitle)
                         Text("Card 20").vFont(VFont.cardTitle)

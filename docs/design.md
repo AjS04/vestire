@@ -37,6 +37,7 @@ Grundidee: Die Farbe kommt aus der Kleidung und dem Farbprofil – die Oberfläc
 | `surface/card` | `#FCFBF8` | `#1E1F23` | Karten, Listen |
 | `surface/brand-subtle` | `#E4EAF4` | `#263248` | Chips, Hinweise, aktiver Tab |
 | `surface/warm` | `#EEE7DA` | `#2B2823` | Wetterkarte |
+| `overlay/scrim` | `#1A1C20` 40 % | `#000000` 60 % | Abdunkelung hinter Dialogen (nur im Code) |
 | `text/primary` | `#1A1C20` | `#F4F3EF` | Text |
 | `text/secondary` | `#5E6168` | `#A7AAB0` | Sekundärtext |
 | `text/on-primary` | `#FFFFFF` | `#141518` | Text auf Primärbutton |

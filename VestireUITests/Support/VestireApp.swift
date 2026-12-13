@@ -9,6 +9,8 @@ struct VestireApp {
         case reset = "-uitest-reset"
         /// The twelve sample items (together with `reset`).
         case samples = "-uitest-samples"
+        /// All sample items are archived (together with `samples`).
+        case archived = "-uitest-archived"
         /// Analysis steps stay visible for 4 s, long enough to close the app during one.
         case slowAnalysis = "-uitest-slow-analysis"
     }
@@ -101,6 +103,23 @@ extension VestireApp {
     func skipOnboarding() {
         tap("Einführung schließen")
         see("Heute")
+    }
+
+    /// Tile in the Kleiderschrank, e.g. "Dunkle Jeans, Hose".
+    func tile(_ label: String) -> XCUIElement { app.buttons[label].firstMatch }
+
+    /// Kleiderschrank → Kleidungsdetail.
+    func openItem(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
+        tap(label, inContent: true, file: file, line: line)
+        see("Kleidungsdetail", file: file, line: line)
+    }
+
+    /// Kleidungsdetail → "…" → "Teil archivieren" → confirm. Ends in the Kleiderschrank with the toast.
+    func archiveOpenItem(file: StaticString = #filePath, line: UInt = #line) {
+        tap("Mehr", file: file, line: line)
+        tap("Teil archivieren", file: file, line: line)
+        tap("Archivieren", file: file, line: line)
+        see("Archiviert", file: file, line: line)
     }
 
     /// Profil tab → Farbprofil.
