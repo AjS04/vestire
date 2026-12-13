@@ -34,18 +34,18 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      # The first boot takes minutes, so it runs while the app is built.
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      # The first boot takes minutes, so it runs while the app is built. Not earlier: it slows down brew a lot.
       - name: Start the simulator
         run: |
           udid=$(xcrun simctl list devices available -j \
             | jq -r '[.devices | to_entries | sort_by(.key)[] | select(.key | contains(".iOS-")) | .value[] | select(.name == "iPhone 17")] | last | .udid')
           echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
-
-      - name: Generate Xcode project
-        run: |
-          brew install xcodegen
-          xcodegen generate
 
       - name: Build
         run: |
@@ -55,6 +55,7 @@ jobs:
             -destination "id=$SIMULATOR" \
             -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             | tail -n 40
           exit "${PIPESTATUS[0]}"
 
