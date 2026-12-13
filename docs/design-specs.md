@@ -352,3 +352,138 @@ Store the answer with the profile; changes are visible in Profil → Farbprofil.
 - Output only the colour type and undertone. **Never** output, store or log skin tone names, ethnicity or other sensitive attributes (A-02, AI Act Art. 5).
 - The selfie lives only in memory. If a temporary file is unavoidable, write it to the caches/tmp directory with `isExcludedFromBackup = true` and delete it right after the analysis. Persist an "analysis in progress" flag at start and clear it at the end — if it is still set on launch, show 05a.
 - Thresholds are heuristics: put them in one place, document them, and test the classifier with synthetic Lab values. The UI must always say "illustrativ".
+
+## 6. Remaining screens (Flows 07.1, 08, 09a, 16–24a)
+
+_Added 13 Dec 2026. Reference PNGs (2x): `docs/figma-reference/remaining/`. Shared chrome, typography, buttons and list rows as in sections 1–2; content padding 24, gap 16, sticky action bar._
+
+### 6.0 Decisions (defaults chosen — change them if you disagree)
+
+| # | Question | Figma | Default for the code |
+|---|---|---|---|
+| R1 | Archive date ("Archiviert am 12. Okt.") | Shown in Flow-16b | Add **one optional field `archivedAt: Date?`** to `ClothingItem` (lightweight migration). Set on archive, cleared on restore |
+| R2 | "… bis du sie wiederherstellst **oder löschst**" (16b) | No delete control drawn | Each archive row gets a trailing menu with **"Wiederherstellen"** and **"Endgültig löschen"** (destructive, confirmation dialog). Deleting removes the item **and** its image file; outfits and wear logs keep existing without that item |
+| R3 | "Als getragen markieren" on Kleidungsdetail (16) | Primary action | Records a wear entry for **this single item** (an outfit with one item), max. one per item per day, undo like H-03 |
+| R4 | "3 passende Outfits" and "So passt alles zusammen" (16) | Example values | Count = number of distinct outfits the engine can build **with this item** today (new filter-only engine API, no scoring change); the image/link shows the best of them → Outfitdetail |
+| R5 | Profile header with photo and name "Lea · Berlin" (21) | Avatar + name | **No name, no photo** (O14). Header = title "Dein Vestire." + weather place as subtitle |
+| R6 | "Sprache" rows (21, 23) | Deutsch › | **Omit** — the app is German only in v1 |
+| R7 | "Kontrast erhöhen", "Bewegung reduzieren", "Textgröße" (23) | Own settings | Show the **system state read-only** ("An"/"Aus"/"Systemstandard") with a link to iOS Settings; the app follows the system (P-05/Q-01). Only "System / Hell / Dunkel" is an in-app setting |
+| R8 | "Selfies und Farbprofil löschen" (22) | Button label | Keep the label (it matches A-02/P-01 wording); it deletes the colour profile, consent and any in-flight analysis — selfies are never stored, the confirmation says so |
+| R9 | "Für Wetter wird die gewählte Stadt übermittelt" (22) and P-02 "nur Stadt" | City | Text must match the code: **"Für das Wetter wird nur ein auf etwa 10 km gerundeter Standort oder die von dir gewählte Stadt an den Wetterdienst Bright Sky übermittelt – niemals dein Selfie."** |
+| R10 | Analytics (TelemetryDeck in `CLAUDE.md`) | — | **No analytics in v1.** Remove TelemetryDeck from the stack, so the privacy screen can truthfully say "keine Daten an Dritte außer der Wetterabfrage" |
+| R11 | Statistik entry point | Profil → "Deine Statistik" (21) | Profil row as in Figma **and** a card on Entdecken linking to it (the Statistik tab was removed in D1) |
+| R12 | "Dein Stil: entspannt & klar" card (18) | Free text | **Omit in v1** — no reliable basis in the data |
+| R13 | Bookmark icon on outfit cards (18) | Shown | **Omit** until favourites exist |
+
+### 6.1 Flow-16 · Kleidungsdetail (`50:744`) — K-07 #19
+Nav: back · "Kleidungsdetail" · `…` (menu: "Bearbeiten", "Teil archivieren"). Content gap 16:
+- Image 240 × 240, r24 (cut-out on `surface/card`, else photo; no image → colour swatch + symbol).
+- Name 28 SB · "<Marke> · <Größe> · <Kategorie plural>" 14 R secondary · "<Farbe> · <Saisons>" 13 R secondary (omit empty parts).
+- Two stat cards side by side (gap 16, `surface/card`, r24, p16): big number 28 SB ("12×" / "3") + 13 R secondary label ("getragen" / "passende Outfits").
+- "Passt zu deinen Farben" 20 SB + palette swatches 64 × 48 r12 with 11 R name below (hidden without a colour profile).
+- "Zuletzt getragen" 20 SB + up to 3 dates 14 R secondary, "·"-separated ("Noch nie getragen" if none).
+- "So passt alles zusammen" 20 SB + flat-lay of the best outfit 354 × 200 r24 + link "<Outfittitel> →" 16 SB → Outfitdetail (17).
+- "Teil verwalten" 20 SB · "Bearbeiten" (Secondary) · "Teil archivieren" (Tertiary) · note 14 R secondary: "Archivierte Teile verschwinden aus Vorschlägen und lassen sich unter Kleiderschrank → Archiv wiederherstellen."
+- Action bar: "Als getragen markieren" (Primary, R3); after wearing: "Heute getragen ✓" + undo.
+- No price or cost-per-wear anywhere (K-07).
+- Entry: tap a tile in the Kleiderschrank grid.
+
+### 6.2 Flow-16a · Archivieren bestätigen (`62:653`) — K-09 #21
+Centered dialog 338 wide, `surface/card`, r24, padding 24, gap 12, over a dim layer:
+- "<Name> archivieren?" 20 SB
+- "Das Teil verschwindet aus Kleiderschrank und Vorschlägen. Trageverlauf und Statistik bleiben erhalten." 16 R secondary
+- "Wiederherstellen kannst du es jederzeit unter Kleiderschrank → Archiv." 13 R secondary
+- "Archivieren" (Primary) · "Abbrechen" (Tertiary). After archiving: back to the grid with an undo toast ("Archiviert" · "Rückgängig").
+
+### 6.3 Flow-16b · Archiv (`62:732`) — K-09 #21
+Entry: Kleiderschrank header `…` → "Archiv (n)" (hidden when empty). Nav: back · "Archiv".
+- "Archiv" 34 SB · "<n> Teile · erscheinen nicht in Vorschlägen" 16 R secondary.
+- Rows `surface/card`, r16, padding 12, gap 12: image 64 r12 · name 16 R + "Archiviert am <d. MMM> · <n>× getragen" 13 R secondary · trailing "Wiederherstellen" 13 R `action/primary` (+ menu with "Endgültig löschen", R2).
+- Footnote 13 R secondary: "Archivierte Teile bleiben auf deinem iPhone, bis du sie wiederherstellst oder löschst."
+- Empty: VEmptyState "Das Archiv ist leer."
+
+### 6.4 Edit (K-08 #20)
+"Bearbeiten" opens the Flow-14 form ("Fast im Schrank." → title "Teil bearbeiten") with the current values, no "Vorgeschlagen" hints, button "Änderungen speichern". Photo can be replaced ("Foto ändern" → add-flow source choice; old file deleted after saving). Changes show immediately in grid, detail and today's suggestion.
+
+### 6.5 Flow-08 · Andere Outfits (`51:271`) — H-02 #9
+Nav: back · "Andere Outfits".
+- "Heute auch schön." 34 SB · "Neue Kombinationen. Alles schon deins." 16 R secondary.
+- Selected outfit card: `surface/card`, r24, padding 12, gap 8, **1 pt `action/primary` border**; flat-lay 330 × 152 r16 · title 19 SB + `checkmark.circle` 24 · "Ausgewählt · <n> Teile · <Anlass> · <Wetter>" 13 R secondary.
+- Alternatives (≥ 2): no card; flat-lay 354 × 152 r24 · title 19 SB · "<n> Teile · <kurze Begründung>" 13 R secondary. Tap selects.
+- Action bar: "Dieses Outfit wählen" (Primary) → replaces today's suggestion on Heute and pops back.
+- Entry: "Anderes Outfit" on Heute and Outfitdetail.
+
+### 6.6 Flow-17 · Outfitdetail (`50:351`) — H-05 #12
+Nav: back · "Outfitdetail".
+- Flat-lay 354 × 224 r24 · title 28 SB · "<n> vertraute Teile. Eine frische Kombination." 14 R secondary.
+- "Diese <n> Teile sind dabei" 20 SB + row of item thumbnails 83 × 88 r12 with 12 R name (tap → Kleidungsdetail).
+- Harmony card `surface/brand-subtle`, r24, p16: "Harmonisch für deinen <Farbtyp>" 16 SB + explanation 14 R (template from palette families; without profile: "Ruhige Kombination mit <n> Akzentfarbe(n)").
+- Suitability row: "✓ <Wetter>" · "✓ <Termine>" 13 R (only what is known).
+- Weather card (as on Heute) and, with P-04, the next event card.
+- Palette swatches row (as in 6.1).
+- Action bar: "Anderes Outfit" (Secondary) | "Angezogen" (Primary), side by side.
+- Entry: tap the outfit card on Heute; the "Alle Gründe" link stays the 07.1 sheet.
+
+### 6.7 Flow-07.1 · Warum dieses Outfit? (sheet `86:610`)
+Sheet `surface/card`, padding 8/20/28/20, gap 14, grabber; header "Warum dieses Outfit?" 24 SB + "<Titel> · <n> Teile" 14 R secondary + close 44.
+Reason rows (gap 14; icon tile 40 r12 + overline 12 SB secondary uppercase + 15 SB headline + 14 R text): WETTER (`surface/warm`), TERMINE, DEINE FARBEN (with 22 pt swatch dots), ABWECHSLUNG ("<Teil> seit <n> Tagen nicht getragen"). Show only rows that apply.
+Divider · "Passt das zu dir?" with "Ja, passt" / "Eher nicht" (stored as feedback, no rule change in v1) · lock note 13 R: "Vestire schlägt vor, du entscheidest. Die Farbeinordnung ist illustrativ, nicht wissenschaftlich. Alles wird auf deinem iPhone berechnet." · "Verstanden" (Primary).
+
+### 6.8 Flow-18 · Entdecken (`50:818`) — E-01 #22
+Header row: wordmark "vestire" + "Entdecken".
+- "Mehr aus deinem Stil." 34 SB · "Inspiration beginnt in deinem Kleiderschrank." 16 R secondary.
+- Palette card (`Vestire/PaletteCard`, `surface/card`, r24, padding 24, border): "Deine Farbrichtung" + type name + "<Eigenschaften> Nuancen für deinen Alltag. Deine illustrative Farbrichtung." + swatches. Without profile: prompt card → analysis.
+- "Zusammen noch schöner" 21 SB + colour-idea rows (image 144 × 136 r24 + title 19 SB "Creme trifft Camel" + 14 R text + "Kombination ansehen →" 14 SB) → Flow-19. Only pairs of palette colours that exist in the wardrobe.
+- Statistik card linking to Flow-20 (R11).
+- "Neu kombiniert, nicht neu gekauft" 21 SB + outfit cards (`surface/card`, r24, p16, border): flat-lay 322 × 208 r16 · title 18 SB · "<n> Teile aus deinem Kleiderschrank" 14 R · pills 12 SB ("Alltag", "Passt zu deiner Palette").
+- No shopping, no prices, no links to shops (E-01).
+
+### 6.9 Flow-19 · Farbkombination (`50:869`)
+Nav: back · "Farbkombination". "<Farbe A> trifft <Farbe B>." 34 SB · subtitle 16 R · flat-lay 354 × 252 r24 · colour pair (40 swatch r12 + 15 SB name, two columns) · "Darum funktioniert's" 21 SB + 16 R explanation (template) · card "Mit deinen vorhandenen Teilen" 15 SB + item names 14 R + optional tip 13 R secondary · pill "Passt zu <Farbtyp>" · Action bar "Diese Kombination anziehen" (Primary → wear flow H-03).
+
+### 6.10 Flow-20 / 20a · Statistik (`50:916`, `62:818`) — E-02 #23, E-03 #24
+Nav: back · "Statistik". "Mehr getragen." 34 SB · "Letzte 30 Tage" 14 SB + date range 12 R secondary.
+- Usage card `surface/brand-subtle`, r24, p16: "67 %" **48 SB** + "deiner Garderobe getragen · 32 von 48 Teilen" 15 R; bar 8 high r8 (used `action/primary-pressed`, rest `surface/card`).
+- Two stat cards: "58 Trageeinträge" (`surface/card`) · "8 Teile wiederentdeckt" (`surface/brand-subtle`; = items worn again after ≥ 30 days).
+- "Getragen im Verlauf" 16 SB + "Einträge" 12 R: 4 weekly bars (value label 12 R above, bar `accent/line`, current week `action/primary-pressed`), labels "Woche 1–4" 11 R. Use Swift Charts.
+- Most worn: image 64 r12 + "Dein meistgetragenes Teil" 16 SB + "<Name> · <n>× getragen" 13 R.
+- Average card: "Durchschnittlich getragen pro Teil" 16 SB + "1,8×" 24 SB + explanation 13 R.
+- Rarely worn card: image 88 r16 + "Dein <Name>" 16 SB + "<n>× getragen · Lust auf ein Wiedersehen?" 13 R + "Neu kombinieren" (Secondary → Entdecken/Andere Outfits with that item).
+- Footnote: "Mehr aus Vorhandenem machen – ganz ohne Vergleich und ohne Kaufdruck."
+- No prices, no comparison with others (E-02).
+- **Empty (20a, < 3 entries):** 64 circle with chart icon · "Noch keine Statistik." 20 SB · "Markiere Outfits als getragen. Nach den ersten Einträgen siehst du hier, was du oft und was du selten trägst." 16 R · progress card "<n> von 3 Einträgen bis zur ersten Auswertung" + bar · "Zum heutigen Outfit" (Primary → Heute tab) · "Ganz ohne Vergleich mit anderen." 13 R.
+
+### 6.11 Flow-21 · Profil (`50:1000`)
+Header: wordmark + "Profil". "Dein Vestire." 34 SB (R5: no avatar/name; weather place as 14 R secondary subtitle).
+Grouped sections with 13 SB uppercase overline and `VListRow`s (icon 20 + label 16 R + value 13 R secondary + chevron):
+- DEIN STIL: Farbprofil (<Typ>) · Deine Statistik (Letzte 30 Tage)
+- DEIN ALLTAG: Wetter (<Ort> / Aus) · Kalender (<Kalender> / Nicht verbunden)
+- APP & DATENSCHUTZ: Datenschutz · Erscheinungsbild (System/Hell/Dunkel)
+- Footer "Vestire · Version <x.y>" 12 R secondary.
+
+### 6.12 Flow-22 · Datenschutz (`50:1095`) — P-01 #25, P-02 #26
+Nav: back · "Datenschutz". "Deine Daten bleiben deine." 34 SB.
+- Card `surface/brand-subtle`, r24, p16: shield 32 + "Privat. Auf deinem iPhone." 20 SB · privacy line.
+- "Kein Selfie-Upload." 20 SB + "Dein Selfie wird nur lokal verarbeitet, nie hochgeladen und nicht für das Training von Modellen genutzt. Dein Farbprofil bleibt auf diesem Gerät." 16 R.
+- "Du entscheidest, was du teilst." 20 SB + rows Kalenderzugriff (An/Aus) · Wetterstandort (<Ort> · automatisch/manuell) + note (R9 wording).
+- Retention (P-01 AC): "Alle Daten bleiben auf deinem iPhone, bis du sie hier löschst oder die App entfernst. Selfies werden nie gespeichert." 13 R.
+- "Löschen heißt löschen." 20 SB + "Entferne Selfies und Farbprofil von diesem iPhone. Deine Kleidung bleibt erhalten. Alle App-Daten kannst du separat löschen; vorher fragen wir zur Bestätigung." 14 R + "Selfies und Farbprofil löschen" (Secondary) + "Alle App-Daten löschen" (Tertiary, destructive confirmation; deletes SwiftData store, all image files, UserDefaults, caches → app restarts at onboarding).
+- Status of calendar and location must be identical on Profil, Datenschutz and Heute (P-02) — read from one shared source.
+
+### 6.13 Flow-23 · Erscheinungsbild (`50:1156`) — P-05 #29
+Nav: back · "Erscheinungsbild". "So fühlt sich Vestire an." 34 SB.
+- Segmented pills (48 high, r full, padding 12/16, border): "System" · "Hell" · "Dunkel" (selected `surface/brand-subtle` + "✓", 14 SB).
+- Two previews 170 × 218 r20 (light / dark mini Heute; selected one with `action/primary` border) — greeting text without name.
+- Note "„System" folgt der Darstellung deines iPhones. Deine Auswahl gilt für die ganze App." 13 R.
+- LESBARKEIT rows read-only (R7): Textgröße · Kontrast erhöhen · Bewegung reduzieren + note "Vestire unterstützt die Textgröße und Bedienungshilfen deines iPhones." No language section (R6).
+
+### 6.14 Flow-24 / 24a · Kalender (`50:1228`, `61:726`) — P-04 #28
+Nav: back · "Kalender". "Dein Tag im Blick." 34 SB.
+- Card `surface/brand-subtle`: calendar-check 28 + "Optional: Nur Uhrzeit und Anlass helfen bei Outfitideen. Vestire ändert keine Termine und lädt sie nicht hoch." 15 R.
+- "Deine Kalender auswählen" 20 SB + one row per EventKit calendar ("Ausgewählt" + check / "Nicht ausgewählt").
+- Example events block (before connecting) · note "Die iOS-Freigabe folgt erst beim Verbinden. Zugriff jederzeit in den Einstellungen widerrufbar."
+- Action bar: "Ausgewählte Kalender verbinden" (Primary → EventKit read access) · "Ohne Kalender fortfahren" (Tertiary).
+- **24a (denied):** 64 circle + "Kein Kalenderzugriff." 34 SB + "Vestire funktioniert auch ohne Termine. Vorschläge richten sich dann nach Wetter und Farbprofil." + hint card "Vestire liest nur Uhrzeit und Anlass, ändert nichts und lädt nichts hoch. Den Zugriff kannst du jederzeit in den iOS-Einstellungen erlauben." · "In Einstellungen erlauben" (Primary) · "Ohne Kalender weiter" (Secondary).
+
+### 6.15 Flow-09a · Outfit teilen (sheet `62:377`) — P-06 #30 (Kann)
+Sheet: "Outfit teilen" 20 SB · share card (`surface/background`, r20, p12: flat-lay 330 × 180 r12 + title 16 R + "vestire" 13 R) · hint `surface/brand-subtle`: "Geteilt wird nur dieses Bild – kein Selfie, kein Farbprofil, kein Standort." · "Teilen …" (Primary → system share sheet with the rendered image) · "Abbrechen" (Tertiary).
