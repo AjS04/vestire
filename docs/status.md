@@ -35,7 +35,7 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #54 | UI test target `VestireUITests` (8 tests, see "Testing") with its own data via DEBUG launch arguments, workflow `ui-tests.yml`; "Noch kein Farbprofil" is the first card on Heute in every state; on-disk test that the wardrobe survives a relaunch | #11, #33 |
 | #51 | Onboarding decisions O8–O17: label by profile source, "schon kräftig" note, explicit colour families for the palettes, weather-only prompt on Heute, new consent text, "Licht und Bild prüfen" while running | — |
 | #52 | `ColorFamily(_:)` handles muted and dark colours (forest green, olive, dusty rose, lavender, mustard, rust), so garments match the palettes; consistency test against O13 | — |
-| _item-detail_ | Kleidungsdetail (16) from a tap on a tile: wear count, matching outfits, palette, last wear dates, "Als getragen markieren" with undo. "Teil bearbeiten" with photo replacement. Archive with confirmation (16a) and undo toast, Archiv (16b) with restore and delete for good. Core: `ItemStats`, `WearTracker.wearSingle`, `OutfitEngine.suggestions(containing:…)`, `ClothingItem.archivedAt` with migration test; Services: `WardrobeStore`; design system: `VDialog`, `overlay/scrim` | #19, #20, #21, #34 |
+| #56 | Kleidungsdetail (16) from a tap on a tile: wear count, matching outfits, palette, last wear dates, "Als getragen markieren" with undo. "Teil bearbeiten" with photo replacement. Archive with confirmation (16a) and undo toast, Archiv (16b) with restore and delete for good. Core: `ItemStats`, `WearTracker.wearSingle`, `OutfitEngine.suggestions(containing:…)`, `ClothingItem.archivedAt` with migration test; Services: `WardrobeStore`; design system: `VDialog`, `overlay/scrim` | #19, #20, #21, #34 |
 
 ## Team — who is working on what
 
@@ -43,7 +43,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 | Person | AI | Modules | Now | Next |
 |---|---|---|---|---|
-| @AjS04 (lead) | Claude Code | Heute, Engine, design system, integration, reviews | #19–#21 item detail, edit, archive (PR open) | #9 Andere Outfits, #12 Outfitdetail |
+| @AjS04 (lead) | Claude Code | Heute, Engine, design system, integration, reviews | #19–#21 item detail, edit, archive (#56) | #9 Andere Outfits, #12 Outfitdetail |
 | @Phxn-tom | Codex | Kleiderschrank, Entdecken & Statistik | Onboarding to the repo | #19–#21 detail, edit, archive |
 | @Jitvan25 | Gemini | Profil & Datenschutz, accessibility | Onboarding to the repo | #25 Daten löschen, #26 Datenschutz-Übersicht |
 
