@@ -324,7 +324,9 @@ Als Nutzerin möchte ich, dass jede Datenschutzaussage in der App stimmt.
 
 - [ ] „Deine Selfies bleiben auf deinem iPhone“ stimmt technisch (Backup-Ausschluss)
 - [ ] Status von Kalender und Standort ist auf Profil, Datenschutz und Heute identisch
-- [ ] Keine Daten an Dritte außer der Wetterabfrage (nur Stadt)
+- [ ] Keine Daten an Dritte außer der Wetterabfrage bei Bright Sky (auf ca. 10 km gerundeter Standort) und – nur bei der Ortssuche – dem Suchtext an Apple; beides wird in der App genannt.
+
+**Hinweis:** iCloud-Backup: Kleiderschrank, Fotos und Farbprofil sind Teil des iOS-Backups, damit sie auf ein neues iPhone umziehen; Selfies werden nie gespeichert. In der App genannt (R9a).
 
 **Priorität:** Muss  
 **Modul:** Profil & Datenschutz  
@@ -584,3 +586,10 @@ Als Nutzerin möchte ich mein Tagesoutfit auf dem Homescreen sehen.
 **Figma:** –  
 **Anforderungs-ID:** P-07
 
+---
+
+## Änderungen
+
+| Datum | Anforderung | Änderung | Grund |
+|---|---|---|---|
+| 14.12.2026 | P-02 (#26) | Drittes Kriterium: statt „nur Stadt“ stehen dort der auf ca. 10 km gerundete Standort an Bright Sky und der Suchtext der Ortssuche an Apple. Neuer Hinweis zum iCloud-Backup | Die Prüfung in #59 zeigte, dass die Ortssuche Apple nutzt und dass Kleiderschrank, Fotos und Farbprofil im iOS-Backup liegen. Beides bleibt so und wird in der App genannt (R9, R9a in `docs/design-specs.md`) |
