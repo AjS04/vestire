@@ -53,10 +53,9 @@ public struct VButtonStyle: ButtonStyle {
             .padding(.vertical, VSpacing.s)
             .frame(maxWidth: .infinity, minHeight: VSize.buttonHeight)
             .padding(.horizontal, VSpacing.m)
-            .background(isEnabled ? background(pressed: configuration.isPressed) : VColor.border, in: shape)
+            .background(isEnabled ? background(pressed: configuration.isPressed) : VColor.track, in: shape)
             .contentShape(shape)
-            .opacity(isEnabled ? 1 : 0.55)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .vAnimation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 
     private var foreground: Color {
@@ -69,8 +68,8 @@ public struct VButtonStyle: ButtonStyle {
     private func background(pressed: Bool) -> Color {
         switch kind {
         case .primary: pressed ? VColor.actionPrimaryPressed : VColor.actionPrimary
-        case .secondary: pressed ? VColor.accentLine : VColor.brandSubtle
-        case .tertiary: pressed ? VColor.border : VColor.card
+        case .secondary: pressed ? VColor.brandPressed : VColor.buttonSecondary
+        case .tertiary: pressed ? VColor.track : VColor.card
         }
     }
 }

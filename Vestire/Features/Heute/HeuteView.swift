@@ -76,7 +76,7 @@ struct HeuteView: View {
                 }
                 .padding(.horizontal, VSpacing.page)
                 .padding(.bottom, VSpacing.xl)
-                .animation(.easeOut(duration: 0.25), value: modeID(mode))
+                .vAnimation(.easeOut(duration: 0.25), value: modeID(mode))
             }
             .background(VColor.background)
             .toolbar(.hidden, for: .navigationBar)
@@ -272,7 +272,7 @@ struct HeuteView: View {
     private func archive(_ item: ClothingItem) {
         guard modelContext.archive(item) else { return }
         path = []
-        withAnimation { justArchived = item }
+        withVAnimation { justArchived = item }
     }
 
     // MARK: - Inputs

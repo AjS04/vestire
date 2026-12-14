@@ -25,6 +25,9 @@ jobs:
       - name: Test VestireServices
         run: swift test --package-path Packages/VestireServices
 
+      - name: Test DesignSystem (contrast, motion)
+        run: swift test --package-path Packages/DesignSystem
+
       - name: Generate Xcode project
         run: |
           brew install xcodegen

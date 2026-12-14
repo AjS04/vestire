@@ -147,7 +147,7 @@ struct AddItemDetailsView: View {
         }
         // Combined, the photo button would lose its own tap target.
         .accessibilityElement(children: isEditing ? .contain : .combine)
-        .animation(.easeOut(duration: 0.2), value: model.isAnalyzing)
+        .vAnimation(.easeOut(duration: 0.2), value: model.isAnalyzing)
     }
 
     private var hasPhoto: Bool { model.newPhoto != nil || model.editedItem?.imageFileName != nil }
@@ -176,6 +176,7 @@ struct AddItemDetailsView: View {
                     Image(uiImage: image).resizable().scaledToFit().padding(VSpacing.s)
                 }
             }
+            .accessibilityElement()
             .accessibilityLabel(model.savesOriginal ? "Originalfoto" : "Freigestelltes Teil")
         } else {
             swatch

@@ -10,5 +10,5 @@ public enum AppDefaults {
     static let colorProfileKeys = ColorProfileStore.keys
 
     /// Removed by "Alle App-Daten löschen".
-    static let allKeys = colorProfileKeys + TodayStore.keys + WeatherStore.keys + [onboardingKey]
+    static let allKeys = colorProfileKeys + TodayStore.keys + WeatherStore.keys + [onboardingKey, AppearanceSetting.key]
 }

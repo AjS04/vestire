@@ -5,10 +5,11 @@ import VestireServices
 /// Flow-21 · Profil (P-02): what Vestire knows and may use, and the way to change it.
 /// No name, photo (R5) or language row (R6).
 struct ProfilView: View {
-    private enum Route: Hashable { case colorProfile, weather, privacy }
+    private enum Route: Hashable { case colorProfile, weather, privacy, appearance }
 
     @Environment(WeatherModel.self) private var weather
     @Environment(ColorProfileModel.self) private var colorProfile
+    @AppStorage(AppearanceSetting.key) private var appearance = AppearanceSetting.system
     @State private var path: [Route] = []
 
     var body: some View {
@@ -45,8 +46,9 @@ struct ProfilView: View {
                     }
                     section("App & Datenschutz") {
                         VListRow("Datenschutz", systemImage: "checkmark.shield") { path = [.privacy] }
-                        // Opens with #29; until then the app always follows the system.
-                        VListRow("Erscheinungs\u{AD}bild", value: "System", systemImage: "circle.lefthalf.filled")
+                        VListRow("Erscheinungs\u{AD}bild", value: appearance.label, systemImage: "circle.lefthalf.filled") {
+                            path = [.appearance]
+                        }
                     }
                     #if DEBUG
                     ProfilDebugSection()
@@ -67,6 +69,7 @@ struct ProfilView: View {
                 case .colorProfile: ColorProfileScreen()
                 case .weather: WeatherSettingsView()
                 case .privacy: DatenschutzView()
+                case .appearance: ErscheinungsbildView()
                 }
             }
         }

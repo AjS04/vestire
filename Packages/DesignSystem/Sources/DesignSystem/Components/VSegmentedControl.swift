@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Segmented control of the draping component (Flow-06): 52 high, radius 14, track `border/default`,
+/// Segmented control of the draping component (Flow-06): 52 high, radius 14, track `surface/track`,
 /// the selected segment on `surface/card` with a check mark.
 public struct VSegmentedControl<Value: Hashable>: View {
     private let options: [(value: Value, label: String)]
@@ -39,8 +39,8 @@ public struct VSegmentedControl<Value: Hashable>: View {
             }
         }
         .padding(VSpacing.xs)
-        .background(VColor.border, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .animation(.easeOut(duration: 0.15), value: selection)
+        .background(VColor.track, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .vAnimation(.easeOut(duration: 0.15), value: selection)
     }
 }
 

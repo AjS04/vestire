@@ -55,14 +55,14 @@ Implement as `VFont` tokens with exact sizes that still scale with Dynamic Type 
 
 | Kind | Default fill / label | Pressed fill | Disabled |
 |---|---|---|---|
-| Primary | `action/primary` / `text/on-primary` | `action/primary-pressed` (label stays on-primary, D6) | fill `border/default`, label `text/secondary`, opacity 0.55 |
-| Secondary | `surface/brand-subtle` / `text/primary`, no border | `accent/line` | same as above |
-| Tertiary | `surface/card` / `text/primary`, no border | `border/default` | same as above |
+| Primary | `action/primary` / `text/on-primary` | `action/primary-pressed` (label stays on-primary, D6) | fill `surface/track`, label `text/secondary`, no opacity (with Figma's 0.55 the label is not readable, #32) |
+| Secondary | `surface/button-secondary` / `text/primary`, no border | `surface/brand-pressed` | same as above |
+| Tertiary | `surface/card` / `text/primary`, no border | `surface/track` | same as above |
 
 Current `VButton`: height 52 → 48, radius 14 → 12, Secondary is card + border → brand-subtle without border, Tertiary is clear + blue label → card fill + `text/primary` label, disabled uses opacity 0.4 → spec above.
 
 ### IconButton `Vestire/IconButton` (`68:660`)
-- 48 × 48 circle (radius 24), `surface/card` + 1 pt `border/default`, icon 24 (`plus`, `heart`, `ellipsis`). Pressed: `surface/brand-subtle`.
+- 48 × 48 circle (radius 24), `surface/card` + 1 pt `border/control`, icon 24 (`plus`, `heart`, `ellipsis`). Pressed: `surface/brand-subtle`.
 - Used as "Teil hinzufügen" in the Kleiderschrank header (replaces the toolbar "+").
 
 ### CategoryChip `Vestire/CategoryChip` (`68:1041`)
@@ -79,7 +79,7 @@ Current `VButton`: height 52 → 48, radius 14 → 12, Secondary is card + borde
 ### Reason chips + explanation `Vestire/Heute-Begründung` (`92:91`)
 - Row of chips, gap 8, height **44**, padding 0/14, gap 6, radius full, label **14 M**.
   - Selected: `surface/brand-subtle`, stroke 1.5 `action/primary`, leading 16 pt check.
-  - Default: `surface/card`, stroke 1.5 `border/default`.
+  - Default: `surface/card`, stroke 1.5 `border/control`.
 - Below: explanation box `surface/background`, radius 12, padding 12, gap 10, 18 pt icon + text **14 R** `text/primary`.
 - Behaviour: tapping a chip selects it and shows that reason's explanation (Wetter / Termine / Farben). First chip selected by default.
 - Current `ReasonChip` is a small passive label → turn the Heute reasons into this interactive group (keep `ReasonChip` for passive use elsewhere).
@@ -89,7 +89,7 @@ Current `VButton`: height 52 → 48, radius 14 → 12, Secondary is card + borde
 
 ### FormInput `Vestire/FormInput` (`68:1239`)
 - Card `surface/card`, radius 24, padding 16, 1 pt `border/default`, gap 8.
-- Label **12 SB** `text/secondary` · field 48 high, radius 12, 1 pt border, padding 0/16, text **16 R** · helper **12 R** `text/secondary`. States: Default, Focused (border `action/primary`), Error.
+- Label **12 SB** `text/secondary` · field 48 high, radius 12, 1 pt `border/control`, padding 0/16, text **16 R** · helper **12 R** `text/secondary`. States: Default, Focused (border `action/primary`), Error.
 
 ### ChecklistRow `Vestire/ChecklistRow` (`84:49`)
 - 56 high, padding 8/10, gap 12, radius 14. Marker 24 circle (Offen: 2 pt `text/secondary` stroke; Erledigt: filled check; Als Nächstes: highlighted). Title **15 SB**, hint **13 R** secondary.

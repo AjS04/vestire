@@ -89,7 +89,7 @@ struct ArchiveView: View {
     private func restore(_ item: ClothingItem) {
         let name = item.name
         let archivedAt = item.archivedAt
-        withAnimation { item.restore() }
+        withVAnimation { item.restore() }
         do {
             try modelContext.save()
             AccessibilityNotification.Announcement("\(name) ist wieder im Kleiderschrank.").post()

@@ -143,7 +143,7 @@ struct ProgressBar: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Capsule().fill(VColor.border)
+                Capsule().fill(VColor.track)
                 Capsule().fill(VColor.actionPrimary)
                     .frame(width: proxy.size.width * min(max(value, 0), 1))
             }

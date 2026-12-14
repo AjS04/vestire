@@ -58,6 +58,7 @@ final class DataEraserTests {
         weather.settings = WeatherSettings(isEnabled: false)
         weather.cache(PermissionStatusTests.reading, for: WeatherSettings())
         defaults.set(true, forKey: AppDefaults.onboardingKey)
+        defaults.set(AppearanceSetting.dark.rawValue, forKey: AppearanceSetting.key)
     }
 
     private func contents(_ folder: URL) throws -> [String] {

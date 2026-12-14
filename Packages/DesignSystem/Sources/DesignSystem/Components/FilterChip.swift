@@ -53,7 +53,7 @@ public struct FilterChip<Options: View>: View {
             }
         }
         .background(value == nil ? VColor.card : VColor.brandSubtle, in: Capsule())
-        .animation(.easeOut(duration: 0.15), value: value)
+        .vAnimation(.easeOut(duration: 0.15), value: value)
     }
 }
 

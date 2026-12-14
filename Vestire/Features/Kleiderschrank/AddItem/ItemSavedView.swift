@@ -37,7 +37,9 @@ struct ItemSavedView: View {
                     .frame(width: 184, height: 184)
                     .clipShape(RoundedRectangle(cornerRadius: VRadius.card, style: .continuous))
                     .frame(maxWidth: .infinity)
-                    .accessibilityLabel(model.savedItem.map { "Foto von \($0.name)" } ?? "Foto")
+                    .accessibilityElement()
+                    .accessibilityLabel(model.previewImage == nil ? "Noch kein Foto" : "Foto von \(model.savedItem?.name ?? "deinem Teil")")
+                    .accessibilityAddTraits(.isImage)
 
                 if let item = model.savedItem {
                     VStack(alignment: .leading, spacing: VSpacing.xs) {

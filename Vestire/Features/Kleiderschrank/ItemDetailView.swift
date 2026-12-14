@@ -86,6 +86,7 @@ struct ItemDetailView: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement()
             .accessibilityLabel(item.imageFileName == nil ? "Noch kein Foto" : "Foto von \(item.name)")
+            .accessibilityAddTraits(.isImage)
     }
 
     private var header: some View {

@@ -42,7 +42,7 @@ struct ArchivedToast: View {
     var body: some View {
         if let item {
             VToast("Archiviert", kind: .undo {
-                withAnimation {
+                withVAnimation {
                     modelContext.undoArchive(item)
                     self.item = nil
                 }
@@ -55,7 +55,7 @@ struct ArchivedToast: View {
                 guard !UIAccessibility.isVoiceOverRunning else { return }
                 try? await Task.sleep(for: .seconds(10))
                 guard !Task.isCancelled else { return }
-                withAnimation { self.item = nil }
+                withVAnimation { self.item = nil }
             }
         }
     }

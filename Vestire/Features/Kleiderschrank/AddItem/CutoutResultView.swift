@@ -94,7 +94,7 @@ struct CutoutResultView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(VColor.brandSubtle, in: RoundedRectangle(cornerRadius: VRadius.card, style: .continuous))
             .accessibilityElement(children: .combine)
-            .animation(.easeOut(duration: 0.2), value: parts)
+            .vAnimation(.easeOut(duration: 0.2), value: parts)
         }
     }
 }

@@ -53,7 +53,7 @@ struct AddItemFlowView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(showsOptions ? VColor.card : VColor.background)
-            .animation(.easeInOut(duration: 0.25), value: model.phase)
+            .vAnimation(.easeInOut(duration: 0.25), value: model.phase)
             .toolbar {
                 if !showsOptions {
                     ToolbarItem(placement: .principal) {

@@ -31,6 +31,7 @@ struct CutoutFailureView: View {
                         .frame(height: 220)
                         .frame(maxWidth: .infinity)
                         .clipShape(RoundedRectangle(cornerRadius: VRadius.card, style: .continuous))
+                        .accessibilityElement()
                         .accessibilityLabel("Dein Originalfoto")
                 }
 

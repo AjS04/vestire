@@ -13,6 +13,8 @@ struct VestireApp {
         case archived = "-uitest-archived"
         /// Pullover, jeans and sneakers were worn 12 days ago (together with `samples`).
         case history = "-uitest-history"
+        /// "Dunkel" is chosen under Profil → Erscheinungsbild.
+        case dark = "-uitest-dark"
         /// Analysis steps stay visible for 4 s, long enough to close the app during one.
         case slowAnalysis = "-uitest-slow-analysis"
     }
@@ -23,7 +25,9 @@ struct VestireApp {
     let app = XCUIApplication()
 
     /// Without `.reset` this is a relaunch: the data of the previous launch is still there.
-    func launch(_ options: Start...) {
+    func launch(_ options: Start...) { launch(options) }
+
+    func launch(_ options: [Start]) {
         app.launchArguments = ["-uitest", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + options.map(\.rawValue)
         app.launch()
     }

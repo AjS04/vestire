@@ -162,10 +162,10 @@ struct SelfieView: View {
     private var shutter: some View {
         Button(action: capture) {
             Circle()
-                .fill(isRunning ? VColor.actionPrimary : VColor.border)
+                .fill(isRunning ? VColor.actionPrimary : VColor.track)
                 .frame(width: 60, height: 60)
                 .frame(width: 72, height: 72)
-                .overlay { Circle().strokeBorder(isRunning ? VColor.actionPrimary : VColor.border, lineWidth: 3) }
+                .overlay { Circle().strokeBorder(isRunning ? VColor.actionPrimary : VColor.controlBorder, lineWidth: 3) }
                 .contentShape(Circle())
         }
         .disabled(!isRunning || isBusy)

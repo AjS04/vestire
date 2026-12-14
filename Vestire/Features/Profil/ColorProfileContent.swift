@@ -67,7 +67,7 @@ struct DrapingView: View {
             swatches
             explanationCard
         }
-        .animation(.easeOut(duration: 0.2), value: selected)
+        .vAnimation(.easeOut(duration: 0.2), value: selected)
     }
 
     private var portrait: some View {
@@ -123,7 +123,7 @@ struct DrapingView: View {
         Button(action: action) {
             Circle()
                 .fill(color.swiftUIColor)
-                .overlay { Circle().strokeBorder(VColor.border, lineWidth: 1) }
+                .overlay { Circle().strokeBorder(VColor.controlBorder, lineWidth: 1) }
                 .overlay {
                     if isSelected {
                         Image(systemName: "checkmark")
