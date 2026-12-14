@@ -190,6 +190,20 @@ struct WardrobeStatsTests {
         #expect(stats(records, items: tops).rediscovery(in: tops, request: request) == nil)
     }
 
+    @Test("An item worn today needs no reunion")
+    func rediscoverySkipsToday() {
+        let wardrobe = [pullover, jeans, boots, shirt]
+        let request = OutfitRequest(date: today, calendar: berlin)
+        let before = [
+            worn(pullover, jeans, boots, on: date(10)), worn(pullover, jeans, boots, on: date(11)),
+            worn(pullover, jeans, on: date(12)),
+        ]
+        #expect(stats(before).rediscovery(in: wardrobe, request: request)?.id == shirt.id)
+        let after = before + [worn(shirt, jeans, boots, on: date(14, 0, 0))]
+        // Not the shirt and the boots, although they have fewer entries.
+        #expect(stats(after).rediscovery(in: wardrobe, request: request)?.id == pullover.id)
+    }
+
     /// Also reads the records back from SwiftData.
     @Test("Sample history for previews and UI tests")
     @MainActor func sampleHistory() throws {

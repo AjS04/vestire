@@ -124,8 +124,10 @@ public struct WardrobeStats: Hashable, Sendable {
 
     /// The item for "Lust auf ein Wiedersehen?": the first rarely worn one that fits the season and that
     /// the engine can build an outfit with. So no scarf, no summer dress in winter, and no jacket on a warm day.
+    /// Nothing that was already worn today either: its only outfit may be the one just worn.
     public func rediscovery(in wardrobe: [EngineItem], request: OutfitRequest) -> ItemWear? {
         rarelyWorn.first { wear in
+            if let last = lastWorn[wear.id], last >= lastDay { return false }
             guard let item = wardrobe.first(where: { $0.id == wear.id }), item.seasons.contains(request.season) else { return false }
             return !OutfitEngine.suggestions(containing: item.id, from: wardrobe, request: request).isEmpty
         }

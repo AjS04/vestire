@@ -55,6 +55,8 @@ struct ContrastTests {
         for surface in [ColorToken.background, .card] {
             #expect(ColorToken.border.contrast(to: surface, in: appearance) >= 3)
         }
+        // Bars of earlier weeks on Statistik.
+        #expect(ColorToken.accentLine.contrast(to: .card, in: appearance) >= 3)
     }
 
     /// Secondary text and the fill of the secondary button get clearly stronger.

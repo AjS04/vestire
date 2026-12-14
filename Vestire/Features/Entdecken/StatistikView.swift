@@ -86,7 +86,7 @@ struct StatistikView: View {
         if let rare = stats.rediscovery(in: items, request: request), let item = item(rare.id) {
             rarelyWorn(item, count: rare.count, wasWornBefore: stats.wasWornBefore(rare.id))
         }
-        Text("Mehr aus Vorhandenem machen – ganz ohne Vergleich und ohne Kaufdruck.")
+        Text("Mehr aus Vorhandenem machen – ganz ohne Vergleich.")
             .vFont(VFont.footnote)
             .foregroundStyle(VColor.textSecondary)
     }
@@ -131,7 +131,8 @@ struct StatistikView: View {
         VCard {
             VStack(alignment: .leading, spacing: VSpacing.s) {
                 Text("Durchschnittlich getragen pro Teil")
-                    .vFont(VFont.bodyEmphasized)
+                    // "Durchschnittlich" fills the line at this size. Any larger and iOS breaks it without a hyphen.
+                    .vFont(VFont.bodyEmphasized.limited(to: 40))
                 Text(stats.averageWears.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "de_DE"))) + "×")
                     .vFont(VFont.sheetTitle)
                 Text("So oft hast du die getragenen Teile im Schnitt angezogen.")

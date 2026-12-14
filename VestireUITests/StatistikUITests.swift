@@ -23,14 +23,13 @@ final class StatistikUITests: XCTestCase {
         vestire.tap("Profil")
         vestire.see("1 von 3 Einträgen")
 
-        // 2 and 3: single items that are never part of today's outfit (no summer clothes in winter and the
-        // other way round, no scarf)
+        // 2 and 3: single items that are not part of today's outfit
         vestire.tap("Kleiderschrank")
-        wearSingle("Seidenschal, Accessoire")
+        wearSingle("Weißes Leinenhemd, Oberteil")
         vestire.tap("Profil")
         vestire.see("2 von 3 Einträgen")
         vestire.tap("Kleiderschrank")
-        wearSingle("Wollmantel, Jacke")
+        wearSingle("Salbeigrünes T-Shirt, Oberteil")
         vestire.tap("Profil")
         vestire.see("deiner Garderobe getragen")
         vestire.dontSee("Noch keine Statistik.")
@@ -58,6 +57,35 @@ final class StatistikUITests: XCTestCase {
         vestire.tap("Dieses Outfit wählen")
         vestire.see("Darum passt es heute")
         XCTAssertTrue(vestire.outfitCard.label.contains(item), "\(item) is missing: \(vestire.outfitCard.label)")
+    }
+
+    /// Heute keeps an outfit that was already worn, so "Neu kombinieren" offers to wear the new one.
+    func testCombineAgainAfterWearing() {
+        vestire.launch(.reset, .samples, .month)
+        vestire.skipOnboarding()
+        vestire.tap("Anziehen")
+        vestire.see("Gut angezogen.")
+        vestire.tap("Zurück zu Heute")
+        openFromProfil()
+        vestire.see("15, Trageeinträge")
+        vestire.tap("Neu kombinieren", inContent: true)
+        vestire.see("Neu kombiniert mit: ")
+        vestire.dontSee("Dieses Outfit wählen")
+        vestire.tap("Anziehen")
+        vestire.tap("Profil")
+        vestire.see("16, Trageeinträge")
+    }
+
+    /// No prices and nothing about buying (#23).
+    func testNoPricesOrShopping() {
+        vestire.launch(.reset, .samples, .month)
+        vestire.skipOnboarding()
+        openFromProfil()
+        for word in ["kauf", "€", "shop", "preis"] {
+            let match = vestire.app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS[c] %@", word)).firstMatch
+            XCTAssertFalse(match.exists, "\"\(word)\" on Statistik")
+        }
     }
 
     private func openFromProfil() {

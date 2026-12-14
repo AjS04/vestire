@@ -48,7 +48,7 @@ Grundidee: Die Farbe kommt aus der Kleidung und dem Farbprofil – die Oberfläc
 | `border/control` | `#7F8188` | `#7C7F87` | Umrandung, an der man ein Bedienelement erkennt: Textfeld, Auswahlkreis, Grund-Chip, Icon-Button (nur im Code) |
 | `action/primary` | `#2F4F86` | `#A9BCE0` | Primärbutton |
 | `action/primary-pressed` | `#223B68` | `#8FA6CC` | gedrückt |
-| `accent/line` | `#8FA6CC` | `#5B76A6` | Illustrationen, Diagramme |
+| `accent/line` | `#8FA6CC` | `#5B76A6` | Illustrationen, Diagramme (mit „Kontrast erhöhen“ in Hell `#6682B5`) |
 | `status/positive` | `#3E7B5E` | `#7FB89A` | Erfolg |
 
 Im Code stehen die Werte in `ColorToken.swift` (Package DesignSystem), Views nutzen `VColor`.
