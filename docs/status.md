@@ -72,8 +72,8 @@ New screens need an entry in `AccessibilityUITests`.
 | What | Where | Run |
 |---|---|---|
 | Unit tests | `Packages/DesignSystem` (contrast, text sizes, motion), `Packages/VestireCore`, `Packages/VestireServices` | ⌘U in the `Vestire` scheme, or `swift test --package-path Packages/VestireCore` |
-| UI tests, smoke (7, about 6 minutes) | `VestireUITests/` | ⌘U in the `VestireSmokeTests` scheme, or the command below |
-| UI tests, all (35, about 50 minutes; the accessibility audits take 22 of them) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
+| UI tests, smoke (8, about 7 minutes) | `VestireUITests/` | ⌘U in the `VestireSmokeTests` scheme, or the command below |
+| UI tests, all (36, about 50 minutes; the accessibility audits take 22 of them) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
 
 ```bash
 xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO
@@ -84,7 +84,8 @@ xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests
 - **They never touch the app's own data.** `UITestEnvironment` (DEBUG only) uses a separate folder (`StorageLocations.current`) and separate defaults, fixed weather and no network. Launch arguments: `-uitest` (always), `-uitest-reset`, `-uitest-samples`, `-uitest-archived`, `-uitest-history` (worn 12 days ago), `-uitest-month` (14 entries in the last 30 days, for Statistik), `-uitest-profile` (colour profile "Klarer Winter"), `-uitest-slow-analysis`. A launch without reset is a relaunch with the data kept. Outside of it, the tests change only the camera permission of Vestire on that simulator.
 - On GitHub the smoke tests run on every push to `main`, all tests every night (03:00 in winter, 04:00 in summer) and by hand (Actions → "UI tests" → Run workflow, "full" or "smoke"). None run on pull requests: run the smoke tests locally before opening a PR, and all of them when it changes a flow.
 - The VestireServices tests need an unlocked Mac: photos are written with complete file protection, which macOS refuses while the screen is locked ("Operation not permitted").
-- `AppearanceUITests`: the simulator on GitHub can lose a switch of the iPhone's appearance, so the test repeats it if the Settings app didn't change either. **Open:** once in more than 360 switches (14 Dec, iOS 27.2 simulator, "System" chosen) iOS told Vestire "light" and the screen stayed dark. Not reproducible so far; the test then says "Vestire doesn't follow".
+- Use a simulator that nobody touches (no live panel): a tap in between fails the running test. That happened three times on 14 Dec and looked like bugs in Vestire.
+- Some simulators ignore every change between light and dark. `AppearanceUITests/testSystemFollowsIPhone` is then skipped. On GitHub that is always so (as of 14 Dec), **so only a local run checks that Vestire follows the iPhone**. Locally a restart of the simulator helped.
 - Keep the Mac awake and the simulator free meanwhile (`caffeinate -i` in front of the command helps); don't run two UI test runs at once.
 
 ## Open device tests — due 18 Dec 2026

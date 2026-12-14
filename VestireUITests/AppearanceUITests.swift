@@ -35,18 +35,44 @@ final class AppearanceUITests: XCTestCase {
         vestire.see("Darum passt es heute")
         try expectDark(true)
 
-        // "Hell" wins over the iPhone's setting, "System" follows it.
-        XCUIDevice.shared.appearance = .dark
         openAppearance(current: "Dunkel")
         vestire.tap("Hell")
         try expectDark(false)
         vestire.tap("System")
-        try expectFollowing(.dark)
-        XCUIDevice.shared.appearance = .light
-        try expectFollowing(.light)
+        try expectDark(false)
 
         vestire.launch()
         openAppearance(current: "System")
+    }
+
+    /// "Hell" wins over the iPhone's setting, "System" follows it. Smoke test. Skipped if the
+    /// simulator ignores the switch, as the one on GitHub does.
+    func testSystemFollowsIPhone() throws {
+        try switchIPhone(to: .dark)
+        vestire.launch(.reset, .samples)
+        vestire.skipOnboarding()
+        try expectDark(true)
+
+        openAppearance(current: "System")
+        vestire.tap("Hell")
+        try expectDark(false)
+        vestire.tap("System")
+        try expectDark(true)
+        XCUIDevice.shared.appearance = .light
+        try expectDark(false)
+    }
+
+    /// Checks in the Settings app that the switch arrived, so that a failure is always Vestire's.
+    private func switchIPhone(to style: XCUIDevice.Appearance) throws {
+        XCUIDevice.shared.appearance = style
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+        defer { settings.terminate() }
+        let isDark = style == .dark
+        try XCTSkipUnless(
+            Self.matches(try brightness(of: settings, until: isDark), isDark),
+            "This simulator doesn't switch to \(isDark ? "dark" : "light")"
+        )
     }
 
     private func openAppearance(current: String) {
@@ -64,33 +90,6 @@ final class AppearanceUITests: XCTestCase {
             Self.matches(brightness, isDark), "Expected \(isDark ? "dark" : "light"), brightness is \(brightness)",
             file: file, line: line
         )
-    }
-
-    /// With "System", after the iPhone was switched. On GitHub the simulator sometimes loses the switch. The
-    /// Settings app shows whether it did; only then the switch is repeated. Otherwise Vestire is wrong.
-    private func expectFollowing(
-        _ style: XCUIDevice.Appearance, file: StaticString = #filePath, line: UInt = #line
-    ) throws {
-        let isDark = style == .dark
-        for _ in 0..<3 {
-            let brightness = try brightness(of: vestire.app, until: isDark)
-            if Self.matches(brightness, isDark) { return }
-
-            let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
-            settings.launch()
-            let hasSwitched = Self.matches(try self.brightness(of: settings, until: isDark), isDark)
-            settings.terminate()
-            guard !hasSwitched else {
-                return XCTFail(
-                    "The iPhone is \(isDark ? "dark" : "light"), Vestire doesn't follow: brightness \(brightness)",
-                    file: file, line: line
-                )
-            }
-            XCUIDevice.shared.appearance = isDark ? .light : .dark
-            XCUIDevice.shared.appearance = style
-            vestire.app.activate()
-        }
-        XCTFail("The simulator doesn't switch to \(isDark ? "dark" : "light")", file: file, line: line)
     }
 
     /// Looks at the pixels: the mean brightness of the screen, as soon as it fits or after about 5 s.
