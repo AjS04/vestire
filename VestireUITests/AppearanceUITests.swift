@@ -41,9 +41,9 @@ final class AppearanceUITests: XCTestCase {
         vestire.tap("Hell")
         try expectDark(false)
         vestire.tap("System")
-        try expectDark(true)
+        try expectFollowing(.dark)
         XCUIDevice.shared.appearance = .light
-        try expectDark(false)
+        try expectFollowing(.light)
 
         vestire.launch()
         openAppearance(current: "System")
@@ -58,14 +58,53 @@ final class AppearanceUITests: XCTestCase {
         vestire.see("So fühlt sich Vestire an.")
     }
 
-    /// Looks at the pixels: the mean brightness of the screen, after the change has settled.
     private func expectDark(_ isDark: Bool, file: StaticString = #filePath, line: UInt = #line) throws {
+        let brightness = try brightness(of: vestire.app, until: isDark)
+        XCTAssertTrue(
+            Self.matches(brightness, isDark), "Expected \(isDark ? "dark" : "light"), brightness is \(brightness)",
+            file: file, line: line
+        )
+    }
+
+    /// With "System", after the iPhone was switched. On GitHub the simulator sometimes loses the switch. The
+    /// Settings app shows whether it did; only then the switch is repeated. Otherwise Vestire is wrong.
+    private func expectFollowing(
+        _ style: XCUIDevice.Appearance, file: StaticString = #filePath, line: UInt = #line
+    ) throws {
+        let isDark = style == .dark
+        for _ in 0..<3 {
+            let brightness = try brightness(of: vestire.app, until: isDark)
+            if Self.matches(brightness, isDark) { return }
+
+            let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+            settings.launch()
+            let hasSwitched = Self.matches(try self.brightness(of: settings, until: isDark), isDark)
+            settings.terminate()
+            guard !hasSwitched else {
+                return XCTFail(
+                    "The iPhone is \(isDark ? "dark" : "light"), Vestire doesn't follow: brightness \(brightness)",
+                    file: file, line: line
+                )
+            }
+            XCUIDevice.shared.appearance = isDark ? .light : .dark
+            XCUIDevice.shared.appearance = style
+            vestire.app.activate()
+        }
+        XCTFail("The simulator doesn't switch to \(isDark ? "dark" : "light")", file: file, line: line)
+    }
+
+    /// Looks at the pixels: the mean brightness of the screen, as soon as it fits or after about 5 s.
+    private func brightness(of app: XCUIApplication, until isDark: Bool) throws -> Double {
         var brightness = 0.0
         for _ in 0..<20 {
-            brightness = try vestire.app.screenshot().image.meanBrightness()
-            if isDark ? brightness < 0.4 : brightness > 0.6 { return }
+            brightness = try app.screenshot().image.meanBrightness()
+            if Self.matches(brightness, isDark) { break }
             Thread.sleep(forTimeInterval: 0.25)
         }
-        XCTFail("Expected \(isDark ? "dark" : "light"), brightness is \(brightness)", file: file, line: line)
+        return brightness
+    }
+
+    private static func matches(_ brightness: Double, _ isDark: Bool) -> Bool {
+        isDark ? brightness < 0.4 : brightness > 0.6
     }
 }
