@@ -15,6 +15,8 @@ struct VestireApp {
         case history = "-uitest-history"
         /// Outfits and single items worn in the last weeks, for Statistik (together with `samples`).
         case month = "-uitest-month"
+        /// Colour profile "Klarer Winter", the result of the questionnaire with the default answers.
+        case profile = "-uitest-profile"
         /// "Dunkel" is chosen under Profil → Erscheinungsbild.
         case dark = "-uitest-dark"
         /// Analysis steps stay visible for 4 s, long enough to close the app during one.
@@ -159,6 +161,11 @@ extension VestireApp {
     /// The outfit on Heute. Its label ends with the item names: "…, 3 Teile: Pullover, Jeans, Sneaker".
     var outfitCard: XCUIElement {
         app.buttons.matching(NSPredicate(format: "label CONTAINS ' Teile: '")).firstMatch
+    }
+
+    /// First colour idea on Entdecken: "Reinweiß trifft Königsblau: Pullover, Jeans, Sneaker".
+    var colorIdea: XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS ' trifft '")).firstMatch
     }
 
     /// Heute card → Outfitdetail.

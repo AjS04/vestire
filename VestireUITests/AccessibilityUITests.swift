@@ -123,8 +123,6 @@ final class AccessibilityUITests: XCTestCase {
             launch(.reset, .samples, .month, mode)
             vestire.skipOnboarding()
             vestire.tap("Entdecken")
-            vestire.see("Deine Statistik")
-            try audit("Entdecken")
             vestire.tap("Deine Statistik", inContent: true)
             vestire.see("Mehr getragen.")
             try audit("Statistik")
@@ -135,6 +133,25 @@ final class AccessibilityUITests: XCTestCase {
             vestire.tap("Deine Statistik", inContent: true)
             vestire.see("Noch keine Statistik.")
             try audit("Statistik leer")
+        }
+    }
+
+    func testEntdecken() throws {
+        try inLightAndDark { mode in
+            launch(.reset, .samples, .profile, mode)
+            vestire.skipOnboarding()
+            vestire.tap("Entdecken")
+            vestire.see("Zusammen noch schöner")
+            try audit("Entdecken")
+            vestire.tap(vestire.colorIdea, name: "colour idea", inContent: true)
+            vestire.see("Darum funktioniert")
+            try audit("Farbkombination")
+
+            launch(.reset, mode)
+            vestire.skipOnboarding()
+            vestire.tap("Entdecken")
+            vestire.see("Noch 3 Teile")
+            try audit("Entdecken ohne Profil und Teile")
         }
     }
 

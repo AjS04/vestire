@@ -23,6 +23,8 @@ struct UITestEnvironment {
         static let history = "-uitest-history"
         /// Outfits and single items worn in the last weeks, for Statistik. Use together with `samples`.
         static let month = "-uitest-month"
+        /// Start with the colour profile "Klarer Winter".
+        static let profile = "-uitest-profile"
         /// Start in "Dunkel".
         static let dark = "-uitest-dark"
         /// Keep each analysis step visible long enough to close the app during it.
@@ -50,6 +52,9 @@ struct UITestEnvironment {
             if Self.arguments.contains(Argument.reset) { try eraser.eraseAll() }
             if Self.arguments.contains(Argument.dark) {
                 defaults.set(AppearanceSetting.dark.rawValue, forKey: AppearanceSetting.key)
+            }
+            if Self.arguments.contains(Argument.profile) {
+                ColorProfileStore(defaults: defaults).profile = ColorProfile(result: .winter, feedback: .fits, source: .questionnaire)
             }
             let container = try AppData.makeContainer()
             if Self.arguments.contains(Argument.samples) {
