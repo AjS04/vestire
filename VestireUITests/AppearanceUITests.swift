@@ -1,0 +1,71 @@
+import XCTest
+
+/// Profil → Erscheinungsbild (P-05).
+@MainActor
+final class AppearanceUITests: XCTestCase {
+    private let vestire = VestireApp()
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.appearance = .light
+    }
+
+    override func tearDown() async throws { XCUIDevice.shared.appearance = .light }
+
+    /// Dunkel, Hell and System change the whole app at once and stay after a relaunch. Smoke test.
+    func testChoiceAppliesAndPersists() throws {
+        vestire.launch(.reset, .samples)
+        vestire.skipOnboarding()
+        openAppearance(current: "System")
+        XCTAssertTrue(vestire.app.buttons["System"].isSelected)
+        try expectDark(false)
+
+        vestire.tap("Dunkel")
+        try expectDark(true)
+        vestire.goBack()
+        vestire.see("Dein Vestire.")
+        try expectDark(true)
+        // Sheets follow, too.
+        vestire.tap("Heute")
+        vestire.tap("Alle Gründe anzeigen", inContent: true)
+        vestire.see("Passt das zu dir?")
+        try expectDark(true)
+
+        vestire.launch()
+        vestire.see("Darum passt es heute")
+        try expectDark(true)
+
+        // "Hell" wins over the iPhone's setting, "System" follows it.
+        XCUIDevice.shared.appearance = .dark
+        openAppearance(current: "Dunkel")
+        vestire.tap("Hell")
+        try expectDark(false)
+        vestire.tap("System")
+        try expectDark(true)
+        XCUIDevice.shared.appearance = .light
+        try expectDark(false)
+
+        vestire.launch()
+        openAppearance(current: "System")
+    }
+
+    private func openAppearance(current: String) {
+        vestire.tap("Profil")
+        let row = vestire.app.buttons["Erscheinungsbild"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: VestireApp.timeout))
+        XCTAssertEqual(row.value as? String, current)
+        vestire.tap(row, name: "Erscheinungsbild")
+        vestire.see("So fühlt sich Vestire an.")
+    }
+
+    /// Looks at the pixels: the mean brightness of the screen, after the change has settled.
+    private func expectDark(_ isDark: Bool, file: StaticString = #filePath, line: UInt = #line) throws {
+        var brightness = 0.0
+        for _ in 0..<20 {
+            brightness = try vestire.app.screenshot().image.meanBrightness()
+            if isDark ? brightness < 0.4 : brightness > 0.6 { return }
+            Thread.sleep(forTimeInterval: 0.25)
+        }
+        XCTFail("Expected \(isDark ? "dark" : "light"), brightness is \(brightness)", file: file, line: line)
+    }
+}

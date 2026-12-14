@@ -30,6 +30,7 @@ struct ArchiveView: View {
         .frame(maxWidth: .infinity)
         .background(VColor.background)
         .navigationBarTitleDisplayMode(.inline)
+        .vOpaqueNavigationBar()
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Archiv")
@@ -89,7 +90,7 @@ struct ArchiveView: View {
     private func restore(_ item: ClothingItem) {
         let name = item.name
         let archivedAt = item.archivedAt
-        withAnimation { item.restore() }
+        withVAnimation { item.restore() }
         do {
             try modelContext.save()
             AccessibilityNotification.Announcement("\(name) ist wieder im Kleiderschrank.").post()
@@ -191,13 +192,8 @@ private struct ArchiveRow: View {
     }
 
     private var restoreButton: some View {
-        Button("Wiederherstellen", action: onRestore)
-            .buttonStyle(.plain)
-            // Limited like all button labels, so the long word never breaks.
-            .vFont(VFont.footnote.limited(to: 24))
-            .foregroundStyle(VColor.actionPrimary)
-            .frame(minHeight: VSize.minTouchTarget)
-            .contentShape(Rectangle())
+        // Limited like all button labels, so the long word never breaks.
+        VTextButton("Wiederherstellen", style: VFont.footnote.limited(to: 24), action: onRestore)
             .accessibilityLabel("\(item.name) wiederherstellen")
     }
 }

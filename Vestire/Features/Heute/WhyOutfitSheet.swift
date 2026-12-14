@@ -81,6 +81,7 @@ struct WhyOutfitSheet: View {
                     .foregroundStyle(VColor.textPrimary)
                     .frame(width: VSize.minTouchTarget, height: VSize.minTouchTarget)
                     .background(VColor.background, in: Circle())
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Schließen")
@@ -162,7 +163,7 @@ struct WhyOutfitSheet: View {
             .foregroundStyle(VColor.textPrimary)
             .frame(maxWidth: .infinity, minHeight: VSize.minTouchTarget)
             .background(isSelected ? VColor.brandSubtle : .clear, in: Capsule())
-            .overlay { Capsule().strokeBorder(isSelected ? VColor.actionPrimary : VColor.border, lineWidth: 1) }
+            .overlay { Capsule().strokeBorder(isSelected ? VColor.actionPrimary : VColor.controlBorder, lineWidth: 1) }
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

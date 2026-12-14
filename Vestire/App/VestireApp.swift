@@ -27,6 +27,7 @@ struct VestireApp: App {
                     VColor.background.ignoresSafeArea()
                 }
             }
+            .modifier(AppAppearance())
             #if DEBUG
             .defaultAppStorage(UITestEnvironment.current?.defaults ?? .standard)
             #endif

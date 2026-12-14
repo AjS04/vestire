@@ -34,7 +34,7 @@ public struct VChoiceList<Value: Hashable>: View {
                         .frame(width: 20, height: 20)
                 } else {
                     Circle()
-                        .strokeBorder(VColor.border, lineWidth: 1.5)
+                        .strokeBorder(VColor.controlBorder, lineWidth: 1.5)
                         .frame(width: 20, height: 20)
                 }
             }

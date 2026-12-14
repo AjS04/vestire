@@ -75,6 +75,7 @@ public struct VDialog: View {
     }
 }
 
+#if os(iOS) // The package also compiles for macOS, only for its tests.
 extension View {
     /// Shows a `VDialog` over everything, including the tab bar. It appears in place instead of sliding in.
     public func vDialog(isPresented: Binding<Bool>, @ViewBuilder dialog: @escaping () -> VDialog) -> some View {
@@ -84,6 +85,7 @@ extension View {
         .transaction(value: isPresented.wrappedValue) { $0.disablesAnimations = true }
     }
 }
+#endif
 
 private struct VDialogPreview: View {
     var body: some View {

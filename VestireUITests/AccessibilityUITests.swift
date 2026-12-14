@@ -1,0 +1,240 @@
+import XCTest
+
+/// Apple's accessibility audit on every main screen (Q-01), in Light and Dark. Full suite only.
+/// Exceptions are listed, with the reason, in `isException`.
+@MainActor
+final class AccessibilityUITests: XCTestCase {
+    private let vestire = VestireApp()
+    private var issues: [String] = []
+
+    override func setUp() async throws { continueAfterFailure = false }
+
+    func testOnboarding() throws {
+        try inLightAndDark { mode in
+            launch(.reset, mode)
+            vestire.see("Weniger Grübeln")
+            try audit("01 Willkommen")
+            vestire.tap("Jetzt starten", opens: "Dein Tag. Dein")
+            try audit("02 Dein Alltag")
+            vestire.tap("Vorerst überspringen", opens: "Farben, die dich")
+            try audit("03 Deine Farben")
+            vestire.tap("Farbanalyse starten")
+            vestire.see("Bevor du ein Selfie machst")
+            try audit("03b Einwilligung", isSheet: true)
+            launch(.reset, mode)
+            vestire.goToQuestionnaire()
+            try audit("03a Fragebogen")
+            vestire.answer()
+            vestire.see("Klarer Winter")
+            try audit("06 Farbprofil")
+            vestire.tap("Meinen Kleiderschrank entdecken")
+            vestire.see("Passt das zu dir?")
+            try audit("06a Passt das zu dir?")
+        }
+    }
+
+    func testHeuteAndOutfits() throws {
+        try inLightAndDark { mode in
+            launch(.reset, mode)
+            vestire.skipOnboarding()
+            vestire.see("Dein erstes Outfit")
+            try audit("Heute ohne Teile")
+
+            launch(.reset, .samples, .history, mode)
+            vestire.skipOnboarding()
+            vestire.see("Darum passt es heute")
+            try audit("Heute")
+            vestire.tap("Alle Gründe anzeigen", inContent: true)
+            vestire.see("Passt das zu dir?")
+            try audit("Warum dieses Outfit?", isSheet: true)
+            vestire.tap("Verstanden")
+            vestire.tap("Anderes Outfit")
+            vestire.see("Heute auch schön.")
+            try audit("Andere Outfits")
+            vestire.goBack()
+            vestire.openOutfit()
+            try audit("Outfitdetail")
+            vestire.goBack()
+            vestire.tap("Anziehen")
+            vestire.see("Gut angezogen.")
+            try audit("Angezogen")
+        }
+    }
+
+    func testEmptyWardrobeAndAddItem() throws {
+        try inLightAndDark { mode in
+            launch(.reset, mode)
+            vestire.skipOnboarding()
+            vestire.tap("Kleiderschrank")
+            vestire.see("Hier beginnt dein Kleiderschrank")
+            try audit("Kleiderschrank leer")
+            vestire.tap("Teil hinzufügen")
+            let manual = vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Manuell hinzufügen'")).firstMatch
+            XCTAssertTrue(manual.waitForExistence(timeout: VestireApp.timeout))
+            try audit("Teil hinzufügen", isSheet: true)
+            vestire.tap(manual, name: "Manuell hinzufügen")
+            vestire.see("Teil speichern")
+            try audit("Teil hinzufügen · Angaben", isSheet: true)
+        }
+    }
+
+    func testWardrobe() throws {
+        try inLightAndDark { mode in
+            launch(.reset, .samples, mode)
+            vestire.skipOnboarding()
+            vestire.tap("Kleiderschrank")
+            vestire.see("12 Teile")
+            try audit("Kleiderschrank")
+            vestire.openItem("Weißes Leinenhemd, Oberteil")
+            try audit("Kleidungsdetail")
+            vestire.archiveOpenItem()
+            vestire.tap("Mehr")
+            vestire.tap("Archiv (1)")
+            vestire.see("1 Teil · erscheint nicht in Vorschlägen")
+            try audit("Archiv")
+        }
+    }
+
+    func testProfil() throws {
+        try inLightAndDark { mode in
+            launch(.reset, .samples, mode)
+            vestire.skipOnboarding()
+            vestire.tap("Entdecken")
+            try audit("Entdecken")
+            vestire.tap("Profil")
+            vestire.see("Dein Vestire.")
+            try audit("Profil")
+            vestire.tap("Datenschutz")
+            vestire.see("Deine Daten bleiben deine.")
+            try audit("Datenschutz")
+            vestire.goBack()
+            vestire.tap("Erscheinungsbild")
+            vestire.see("So fühlt sich Vestire an.")
+            try audit("Erscheinungsbild")
+            vestire.goBack()
+            vestire.tap("Wetter")
+            vestire.see("Wetter berücksichtigen")
+            try audit("Wetter")
+        }
+    }
+
+    // MARK: - Audit
+
+    private func launch(_ options: VestireApp.Start?...) {
+        vestire.launch(options.compactMap { $0 })
+    }
+
+    /// Runs the steps in both appearances, then reports everything that was found at once.
+    private func inLightAndDark(_ steps: (VestireApp.Start?) throws -> Void) throws {
+        for mode in [nil, VestireApp.Start.dark] {
+            appearance = mode == nil ? "Hell" : "Dunkel"
+            try XCTContext.runActivity(named: appearance) { _ in try steps(mode) }
+        }
+        XCTAssertEqual(issues.count, 0, "\n" + issues.joined(separator: "\n"))
+    }
+
+    private var appearance = ""
+
+    /// Audits what is visible, scrolls on until the end of the page, then back to the top.
+    /// A sheet stays where it is, because pulling it down would close it.
+    private func audit(_ screen: String, isSheet: Bool = false) throws {
+        /// Texts that were completely visible on at least one page of this screen.
+        var seen: Set<String> = []
+        var covered: [(label: String, issue: String)] = []
+        var page = try stillPage()
+        var count = 0
+        while count < 8 {
+            count += 1
+            seen.formUnion(page.texts.filter { !page.covers($0.frame) }.map(\.label))
+            try vestire.app.performAccessibilityAudit(
+                for: [.hitRegion, .contrast, .dynamicType, .sufficientElementDescription]
+            ) { issue in
+                // Text that grows, but only up to a limit: titles, buttons, chips and bar titles (`VFont`), so
+                // long German words don't break. `TypographyTests` checks the limits. Fixed sizes are still
+                // reported. Checked first, because looking up the element takes long.
+                if issue.auditType == .dynamicType, issue.compactDescription.contains("partially") { return true }
+                let label = issue.element?.label ?? ""
+                let frame = issue.element?.frame ?? .null
+                let text = "\(self.appearance) · \(screen) · \(count): \(issue.compactDescription) · „\(label)“ \(frame)"
+                if try self.isException(issue, label: label, frame: frame) { return true }
+                if issue.auditType == .contrast, page.covers(frame) {
+                    covered.append((label, text))
+                } else {
+                    self.issues.append(text)
+                    self.attachScreenshot(named: text)
+                }
+                return true
+            }
+            vestire.app.swipeUp(velocity: .slow)
+            let next = try stillPage()
+            if next.texts == page.texts { break }
+            page = next
+        }
+        // Behind a bar the contrast can't be measured. That is only fine if another page showed the text.
+        issues += covered.filter { !seen.contains($0.label) }.map(\.issue)
+        guard !isSheet else { return }
+        for _ in 1..<max(count, 2) { vestire.app.swipeDown(velocity: .fast) }
+        _ = try stillPage()
+    }
+
+    /// Waits until nothing moves any more: while scrolling the audit measures wrong colours.
+    private func stillPage() throws -> Page {
+        var last: Page?
+        for _ in 0..<15 {
+            Thread.sleep(forTimeInterval: 0.7)
+            let page = try Page(vestire.app)
+            if page.texts == last?.texts { return page }
+            last = page
+        }
+        return try XCTUnwrap(last)
+    }
+
+    /// Contrast findings that are no problem. Keep the list short, and say why.
+    private func isException(_ issue: XCUIAccessibilityAuditIssue, label: String, frame: CGRect) throws -> Bool {
+        // Measures the picture of a dark blue garment on the dark page instead of its name. The colour is data.
+        if issue.auditType == .contrast, label.hasPrefix("Marine Strickpullover") { return true }
+        // The audit sometimes reports a title that is fine ("Kein Selfie-Upload.", text/primary on the page).
+        // So the screenshot decides: text colour against background, measured in the pixels.
+        if issue.auditType == .contrast, !label.isEmpty,
+           try vestire.app.screenshot().image.textContrast(in: frame) >= 4.5 { return true }
+        return false
+    }
+
+    private func attachScreenshot(named name: String) {
+        let attachment = XCTAttachment(screenshot: vestire.app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
+
+/// The texts on the screen and the part of it that no bar covers.
+@MainActor
+private struct Page {
+    struct Text: Equatable {
+        let label: String
+        let frame: CGRect
+    }
+
+    private(set) var texts: [Text] = []
+    private var top: CGFloat = 62 // Status bar with the Dynamic Island.
+    private var bottom: CGFloat
+
+    init(_ app: XCUIApplication) throws {
+        let root = try app.snapshot()
+        bottom = root.frame.maxY
+        visit(root)
+    }
+
+    private mutating func visit(_ element: any XCUIElementSnapshot) {
+        switch element.elementType {
+        case .staticText where element.frame.height > 0: texts.append(Text(label: element.label, frame: element.frame))
+        case .navigationBar: top = max(top, element.frame.maxY)
+        case .tabBar: bottom = min(bottom, element.frame.minY)
+        default: if element.identifier == "VActionBar" { bottom = min(bottom, element.frame.minY) }
+        }
+        element.children.forEach { visit($0) }
+    }
+
+    func covers(_ frame: CGRect) -> Bool { frame.minY < top || frame.maxY > bottom }
+}

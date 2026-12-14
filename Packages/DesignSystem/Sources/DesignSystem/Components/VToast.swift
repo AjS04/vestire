@@ -34,11 +34,7 @@ public struct VToast: View {
                 .foregroundStyle(VColor.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if case .undo(let action) = kind {
-                Button("Rückgängig", action: action)
-                    .vFont(VFont.button)
-                    .foregroundStyle(VColor.textPrimary)
-                    .frame(minHeight: VSize.minTouchTarget)
-                    .buttonStyle(.plain)
+                VTextButton("Rückgängig", style: VFont.button, color: VColor.textPrimary, action: action)
             }
         }
         .padding(.horizontal, VSpacing.m)

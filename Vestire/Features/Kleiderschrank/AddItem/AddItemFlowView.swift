@@ -53,7 +53,8 @@ struct AddItemFlowView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(showsOptions ? VColor.card : VColor.background)
-            .animation(.easeInOut(duration: 0.25), value: model.phase)
+            .vAnimation(.easeInOut(duration: 0.25), value: model.phase)
+            .vOpaqueNavigationBar()
             .toolbar {
                 if !showsOptions {
                     ToolbarItem(placement: .principal) {
@@ -173,6 +174,7 @@ struct AddItemOptionsView: View {
                         .foregroundStyle(VColor.textPrimary)
                         .frame(width: VSize.minTouchTarget, height: VSize.minTouchTarget)
                         .background(VColor.background, in: Circle())
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Schließen")

@@ -37,17 +37,66 @@ Grundidee: Die Farbe kommt aus der Kleidung und dem Farbprofil – die Oberfläc
 | `surface/card` | `#FCFBF8` | `#1E1F23` | Karten, Listen |
 | `surface/brand-subtle` | `#E4EAF4` | `#263248` | Chips, Hinweise, aktiver Tab |
 | `surface/warm` | `#EEE7DA` | `#2B2823` | Wetterkarte |
+| `surface/button-secondary` | `#E4EAF4` | `#263248` | Sekundärbutton (nur im Code) |
+| `surface/brand-pressed` | `#8FA6CC` | `#4A6391` | Sekundärbutton gedrückt (nur im Code) |
+| `surface/track` | `#E3E1DA` | `#2D2F34` | leerer Teil von Fortschritt, Umschalter, deaktivierter Button (nur im Code) |
 | `overlay/scrim` | `#1A1C20` 40 % | `#000000` 60 % | Abdunkelung hinter Dialogen (nur im Code) |
 | `text/primary` | `#1A1C20` | `#F4F3EF` | Text |
 | `text/secondary` | `#5E6168` | `#A7AAB0` | Sekundärtext |
 | `text/on-primary` | `#FFFFFF` | `#141518` | Text auf Primärbutton |
-| `border/default` | `#E3E1DA` | `#2D2F34` | Linien |
+| `border/default` | `#E3E1DA` | `#2D2F34` | Trennlinien, Umrandung von Karten und Farbflächen (nur Dekoration) |
+| `border/control` | `#7F8188` | `#7C7F87` | Umrandung, an der man ein Bedienelement erkennt: Textfeld, Auswahlkreis, Grund-Chip, Icon-Button (nur im Code) |
 | `action/primary` | `#2F4F86` | `#A9BCE0` | Primärbutton |
 | `action/primary-pressed` | `#223B68` | `#8FA6CC` | gedrückt |
-| `accent/line` | `#8FA6CC` | `#5B76A6` | Fortschritt, Diagramme |
+| `accent/line` | `#8FA6CC` | `#5B76A6` | Illustrationen, Diagramme |
 | `status/positive` | `#3E7B5E` | `#7FB89A` | Erfolg |
 
-Kontrast: Primärbutton Weiß auf `#2F4F86` ≈ 8 : 1 (WCAG AA erfüllt).
+Im Code stehen die Werte in `ColorToken.swift` (Package DesignSystem), Views nutzen `VColor`.
+
+### Kontrast erhöhen
+
+Ist in iOS „Kontrast erhöhen“ an, gelten für diese Tokens stärkere Werte. Alle anderen bleiben gleich.
+
+| Token | Hell, erhöht | Dunkel, erhöht |
+|---|---|---|
+| `text/secondary` | `#3A3D43` | `#D3D5DA` |
+| `border/default` | `#7C7E85` | `#8A8D95` |
+| `border/control` | `#5E6168` | `#A7AAB0` |
+| `surface/button-secondary` | `#C3D1EA` | `#3A4D72` |
+| `surface/track` | `#D0CDC3` | `#3F4249` |
+
+### Kontrastwerte (WCAG 2.1 AA, Q-01)
+
+Mindestens 4,5 : 1 für Text, mindestens 3 : 1 für große Schrift (ab 24 pt oder ab 18,66 pt fett), Icons und Umrandungen von Bedienelementen. `ContrastTests` prüft alle Paare bei jedem Pull Request; ein neues Paar gehört dort in die Liste. Tabelle neu erzeugen: `CONTRAST_TABLE=1 swift test --package-path Packages/DesignSystem --filter printTable`.
+
+| Paar | Mindestens | Hell | Dunkel | Hell, erhöht | Dunkel, erhöht |
+|---|---|---|---|---|---|
+| `text/primary` auf `surface/background` | 4.5 | 15.37 | 16.44 | 15.37 | 16.44 |
+| `text/primary` auf `surface/card` | 4.5 | 16.49 | 14.83 | 16.49 | 14.83 |
+| `text/primary` auf `surface/brand-subtle` | 4.5 | 14.12 | 11.59 | 14.12 | 11.59 |
+| `text/primary` auf `surface/warm` | 4.5 | 13.87 | 13.22 | 13.87 | 13.22 |
+| `text/primary` auf `surface/button-secondary` | 4.5 | 14.12 | 11.59 | 11.07 | 7.61 |
+| `text/primary` auf `surface/brand-pressed` | 4.5 | 6.90 | 5.43 | 6.90 | 5.43 |
+| `text/primary` auf `surface/track` | 4.5 | 13.04 | 12.06 | 10.73 | 9.06 |
+| `text/secondary` auf `surface/background` | 4.5 | 5.59 | 7.84 | 9.81 | 12.43 |
+| `text/secondary` auf `surface/card` | 4.5 | 5.99 | 7.07 | 10.52 | 11.21 |
+| `text/secondary` auf `surface/brand-subtle` | 4.5 | 5.13 | 5.53 | 9.01 | 8.76 |
+| `text/secondary` auf `surface/warm` | 4.5 | 5.04 | 6.31 | 8.86 | 10.00 |
+| `text/secondary` auf `surface/track` | 4.5 | 4.74 | 5.75 | 6.85 | 6.85 |
+| `action/primary` auf `surface/background` | 4.5 | 7.32 | 9.53 | 7.32 | 9.53 |
+| `action/primary` auf `surface/card` | 4.5 | 7.85 | 8.59 | 7.85 | 8.59 |
+| `action/primary` auf `surface/brand-subtle` | 4.5 | 6.73 | 6.71 | 6.73 | 6.71 |
+| `action/primary` auf `surface/warm` | 4.5 | 6.61 | 7.66 | 6.61 | 7.66 |
+| `text/on-primary` auf `action/primary` | 4.5 | 8.13 | 9.53 | 8.13 | 9.53 |
+| `text/on-primary` auf `action/primary-pressed` | 4.5 | 11.09 | 7.39 | 11.09 | 7.39 |
+| `status/positive` auf `surface/card` | 3 | 4.83 | 7.23 | 4.83 | 7.23 |
+| `border/control` auf `surface/background` | 3 | 3.50 | 4.56 | 5.59 | 7.84 |
+| `border/control` auf `surface/card` | 3 | 3.76 | 4.11 | 5.99 | 7.07 |
+| `border/control` auf `surface/brand-subtle` | 3 | 3.22 | 3.21 | 5.13 | 5.53 |
+| `border/control` auf `surface/warm` | 3 | 3.16 | 3.66 | 5.04 | 6.31 |
+| `action/primary` auf `surface/track` | 3 | 6.21 | 6.99 | 5.11 | 5.25 |
+
+`accent/line` erreicht in Hell nur etwa 2,2 : 1. In Diagrammen (#23) braucht es deshalb immer einen Wert als Text daneben.
 
 ## Designregeln
 

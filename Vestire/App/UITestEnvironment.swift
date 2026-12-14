@@ -21,6 +21,8 @@ struct UITestEnvironment {
         static let archived = "-uitest-archived"
         /// Pullover, jeans and sneakers were worn 12 days ago. Use together with `samples`.
         static let history = "-uitest-history"
+        /// Start in "Dunkel".
+        static let dark = "-uitest-dark"
         /// Keep each analysis step visible long enough to close the app during it.
         static let slowAnalysis = "-uitest-slow-analysis"
     }
@@ -44,6 +46,9 @@ struct UITestEnvironment {
         eraser = DataEraser(defaults: defaults, defaultsDomain: Self.suiteName)
         do {
             if Self.arguments.contains(Argument.reset) { try eraser.eraseAll() }
+            if Self.arguments.contains(Argument.dark) {
+                defaults.set(AppearanceSetting.dark.rawValue, forKey: AppearanceSetting.key)
+            }
             let container = try AppData.makeContainer()
             if Self.arguments.contains(Argument.samples) {
                 let samples = ClothingItem.makeSamples()

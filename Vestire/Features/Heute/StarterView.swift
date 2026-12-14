@@ -136,22 +136,21 @@ private enum GarmentOutline: Shape {
     }
 }
 
-/// 6 pt progress bar: track `border/default`, fill `action/primary`.
+/// 6 pt progress bar: track `surface/track`, fill `action/primary`.
 struct ProgressBar: View {
     let value: Double
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Capsule().fill(VColor.border)
+                Capsule().fill(VColor.track)
                 Capsule().fill(VColor.actionPrimary)
                     .frame(width: proxy.size.width * min(max(value, 0), 1))
             }
         }
         .frame(height: 6)
-        .accessibilityElement()
-        .accessibilityLabel("Fortschritt")
-        .accessibilityValue("\(Int((value * 100).rounded())) Prozent")
+        // "1 von 3" next to it says the same.
+        .accessibilityHidden(true)
     }
 }
 

@@ -65,6 +65,7 @@ struct OtherOutfitsView: View {
             .accessibilityHint("Heute zeigt dann dieses Outfit.")
         }
         .navigationBarTitleDisplayMode(.inline)
+        .vOpaqueNavigationBar()
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Andere Outfits")
@@ -111,7 +112,7 @@ struct OtherOutfitsView: View {
         let meta = isSelected ? selectedMeta(items.count, request) : "\(OutfitReasons.countLabel(items.count)) · \(option.reason)"
 
         return Button {
-            withAnimation(.easeOut(duration: 0.2)) { selectedID = option.id }
+            withVAnimation(.easeOut(duration: 0.2)) { selectedID = option.id }
         } label: {
             VStack(alignment: .leading, spacing: VSpacing.s) {
                 FlatLay(

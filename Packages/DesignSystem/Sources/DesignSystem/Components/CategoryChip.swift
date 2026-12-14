@@ -37,7 +37,7 @@ public struct CategoryChip: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .animation(.easeOut(duration: 0.15), value: isSelected)
+        .vAnimation(.easeOut(duration: 0.15), value: isSelected)
     }
 }
 

@@ -22,6 +22,7 @@ struct WornView: View {
         NavigationStack {
             content
                 .navigationBarTitleDisplayMode(.inline)
+                .vOpaqueNavigationBar()
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Zurück zu Heute", systemImage: "chevron.left", action: onDone)

@@ -23,17 +23,21 @@ struct WeatherSettingsView: View {
                 ))
             } footer: {
                 Text("Vestire fragt das Wetter beim Deutschen Wetterdienst (über Bright Sky) ab. An den Wetterdienst geht nur ein auf etwa 10 km gerundeter Ort – sonst nichts.")
+                    .foregroundStyle(VColor.textSecondary)
             }
             .listRowBackground(VColor.card)
 
             if weather.settings.isEnabled {
-                Section("Ort") {
+                Section {
                     Picker("Ort", selection: $mode) {
                         Text("Ungefährer Standort").tag(Mode.approximate)
                         Text("Ort selbst wählen").tag(Mode.manual)
                     }
                     .pickerStyle(.inline)
                     .labelsHidden()
+                } header: {
+                    // The system grey is too light on this background.
+                    Text("Ort").foregroundStyle(VColor.textPrimary)
                 }
                 .listRowBackground(VColor.card)
 
@@ -57,9 +61,9 @@ struct WeatherSettingsView: View {
     private var manualSection: some View {
         Section {
             if case .manual(let place) = weather.settings.location {
-                LabeledContent("Aktueller Ort", value: place.name)
+                LabeledContent("Aktueller Ort") { Text(place.name).foregroundStyle(VColor.textSecondary) }
             }
-            TextField("Stadt suchen, z. B. Görlitz", text: $query)
+            TextField("Stadt suchen", text: $query, prompt: Text("Stadt suchen, z. B. Görlitz").foregroundStyle(VColor.textSecondary))
                 .textContentType(.addressCity)
                 .submitLabel(.search)
                 .onSubmit { Task { await search() } }
@@ -84,6 +88,7 @@ struct WeatherSettingsView: View {
             }
         } footer: {
             Text("Ohne Standortfreigabe: Vestire nutzt dann nur diesen Ort. Dein Suchbegriff geht an Apple, um die Stadt zu finden.")
+                .foregroundStyle(VColor.textSecondary)
         }
         .listRowBackground(VColor.card)
     }

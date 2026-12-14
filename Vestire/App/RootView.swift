@@ -26,7 +26,7 @@ struct RootView: View {
                     .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.25), value: hasCompletedOnboarding)
+        .vAnimation(.easeInOut(duration: 0.25), value: hasCompletedOnboarding)
     }
 
     private var firstRunStart: OnboardingStart {

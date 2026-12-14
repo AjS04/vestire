@@ -46,7 +46,7 @@ public struct VFormInput: View {
             .background(VColor.card, in: RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: VRadius.input, style: .continuous)
-                    .strokeBorder(isFocused ? VColor.actionPrimary : VColor.border, lineWidth: isFocused ? 1.5 : 1)
+                    .strokeBorder(isFocused ? VColor.actionPrimary : VColor.controlBorder, lineWidth: isFocused ? 1.5 : 1)
             }
 
             if let message = error ?? helper {

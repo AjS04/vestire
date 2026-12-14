@@ -83,6 +83,7 @@ schemes:
     test:
       config: Debug
       targets:
+        - package: DesignSystem/DesignSystemTests
         - package: VestireCore/VestireCoreTests
         - package: VestireServices/VestireServicesTests
   # Slow, so separate from the unit tests (⌘U in the Vestire scheme stays fast).
@@ -113,3 +114,4 @@ schemes:
             - HeuteUITests/testWearOutfitAndUndo()
             - OutfitUITests/testChooseOtherOutfit()
             - PrivacyUITests/testDeleteAllData()
+            - AppearanceUITests/testChoiceAppliesAndPersists()

@@ -47,6 +47,7 @@ struct ItemDetailView: View {
         .background(VColor.background)
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(stats.today) }
         .navigationBarTitleDisplayMode(.inline)
+        .vOpaqueNavigationBar()
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Kleidungsdetail")
@@ -86,6 +87,7 @@ struct ItemDetailView: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement()
             .accessibilityLabel(item.imageFileName == nil ? "Noch kein Foto" : "Foto von \(item.name)")
+            .accessibilityAddTraits(.isImage)
     }
 
     private var header: some View {

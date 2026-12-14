@@ -64,7 +64,7 @@ struct KleiderschrankView: View {
                 }
                 .padding(.horizontal, VSpacing.page)
                 .padding(.bottom, VSpacing.xl)
-                .animation(.easeOut(duration: 0.2), value: filter)
+                .vAnimation(.easeOut(duration: 0.2), value: filter)
             }
             .scrollDismissesKeyboard(.immediately)
             .background(VColor.background)
@@ -85,7 +85,7 @@ struct KleiderschrankView: View {
     private func archive(_ item: ClothingItem) {
         guard modelContext.archive(item) else { return }
         path = []
-        withAnimation { justArchived = item }
+        withVAnimation { justArchived = item }
     }
 
     /// "Archiv (n)", hidden while nothing is archived.
@@ -240,6 +240,7 @@ struct KleiderschrankView: View {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(VColor.textSecondary)
                         .frame(width: VSize.minTouchTarget, height: VSize.minTouchTarget)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Suche löschen")
@@ -251,7 +252,7 @@ struct KleiderschrankView: View {
         .background(VColor.card, in: RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: VRadius.input, style: .continuous)
-                .strokeBorder(isSearchFocused ? VColor.actionPrimary : .clear, lineWidth: 1)
+                .strokeBorder(isSearchFocused ? VColor.actionPrimary : VColor.controlBorder, lineWidth: 1)
         }
         .contentShape(Rectangle())
         .onTapGesture { isSearchFocused = true }
@@ -321,7 +322,7 @@ struct KleiderschrankView: View {
                     .foregroundStyle(VColor.textSecondary)
             }
             VButton("Filter zurücksetzen", kind: .secondary) {
-                withAnimation { filter.reset() }
+                withVAnimation { filter.reset() }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -344,7 +345,7 @@ struct KleiderschrankView: View {
     // MARK: - Debug helpers
 
     private func insertSamples() {
-        withAnimation {
+        withVAnimation {
             for item in ClothingItem.makeSamples() {
                 modelContext.insert(item)
             }
@@ -355,7 +356,7 @@ struct KleiderschrankView: View {
     private func deleteAll() {
         justArchived = nil
         let fileNames = ((try? modelContext.fetch(FetchDescriptor<ClothingItem>())) ?? []).compactMap(\.imageFileName)
-        withAnimation {
+        withVAnimation {
             try? modelContext.delete(model: ClothingItem.self)
             try? modelContext.save()
         }

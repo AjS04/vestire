@@ -75,12 +75,12 @@ struct AnalysisView: View {
             HStack(spacing: VSpacing.s) {
                 ForEach(ColorAnalysisStep.allCases, id: \.self) { step in
                     RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(step.rawValue <= current.rawValue ? VColor.actionPrimary : VColor.border)
+                        .fill(step.rawValue <= current.rawValue ? VColor.actionPrimary : VColor.track)
                         .frame(height: 8)
                 }
             }
             // Only the bars are animated; changing texts would overlap while fading.
-            .animation(.easeOut(duration: 0.25), value: current)
+            .vAnimation(.easeOut(duration: 0.25), value: current)
             .accessibilityHidden(true)
             Text(status)
                 .vFont(VFont.subheadline)

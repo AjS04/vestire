@@ -137,8 +137,8 @@ struct DatenschutzView: View {
     }
 
     private func show(_ new: Outcome) {
-        withAnimation { outcome = new } completion: {
-            withAnimation { position.scrollTo(edge: .bottom) }
+        withVAnimation { outcome = new } completion: {
+            withVAnimation { position.scrollTo(edge: .bottom) }
         }
         AccessibilityNotification.Announcement(
             new == .deleted ? "Farbprofil gelöscht" : "Nicht alles konnte gelöscht werden."

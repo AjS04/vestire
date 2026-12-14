@@ -87,12 +87,12 @@ struct VIconButtonStyle: ButtonStyle {
             .foregroundStyle(VColor.textPrimary)
             .frame(width: VSize.buttonHeight, height: VSize.buttonHeight)
             .background(background(isPressed: configuration.isPressed), in: Circle())
-            .overlay { Circle().strokeBorder(VColor.border, lineWidth: 1) }
+            .overlay { Circle().strokeBorder(VColor.controlBorder, lineWidth: 1) }
             .contentShape(Circle())
     }
 
     private func background(isPressed: Bool) -> Color {
-        if isProminent { return isPressed ? VColor.accentLine : VColor.brandSubtle }
+        if isProminent { return isPressed ? VColor.brandPressed : VColor.brandSubtle }
         return isPressed ? VColor.brandSubtle : VColor.card
     }
 }

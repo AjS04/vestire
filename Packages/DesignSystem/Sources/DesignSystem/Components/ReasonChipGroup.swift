@@ -61,7 +61,7 @@ public struct ReasonChipGroup: View {
                 .transition(.opacity)
             }
         }
-        .animation(.easeOut(duration: 0.15), value: selectedID)
+        .vAnimation(.easeOut(duration: 0.15), value: selectedID)
     }
 
     private func chip(_ reason: OutfitReason, isSelected: Bool) -> some View {
@@ -85,7 +85,7 @@ public struct ReasonChipGroup: View {
             .frame(minHeight: VSize.minTouchTarget)
             .background(isSelected ? VColor.brandSubtle : VColor.card, in: Capsule())
             .overlay {
-                Capsule().strokeBorder(isSelected ? VColor.actionPrimary : VColor.border, lineWidth: 1.5)
+                Capsule().strokeBorder(isSelected ? VColor.actionPrimary : VColor.controlBorder, lineWidth: 1.5)
             }
             .contentShape(Capsule())
         }
