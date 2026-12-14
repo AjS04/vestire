@@ -10,6 +10,7 @@ public struct ColorProfileStore: @unchecked Sendable {
     static let profileKey = "color.profile"
     static let consentKey = "color.selfieConsentDate"
     static let runningStepKey = "color.analysisRunningStep"
+    static let keys = [profileKey, consentKey, runningStepKey]
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -48,10 +49,8 @@ public struct ColorProfileStore: @unchecked Sendable {
         }
     }
 
-    /// Removes profile, consent and the analysis flag (used by "Alle App-Daten löschen", P-01).
+    /// Removes profile, consent and the analysis flag.
     public func deleteAll() {
-        defaults.removeObject(forKey: Self.profileKey)
-        defaults.removeObject(forKey: Self.consentKey)
-        defaults.removeObject(forKey: Self.runningStepKey)
+        Self.keys.forEach(defaults.removeObject)
     }
 }

@@ -1,37 +1,42 @@
 import SwiftUI
 import SwiftData
-import VestireCore
+import DesignSystem
 
 @main
 struct VestireApp: App {
-    @State private var weather = WeatherModel()
-    @State private var colorProfile = ColorProfileModel()
-    @State private var today = TodayModel()
+    @State private var session = Self.makeSession()
 
     var body: some Scene {
         WindowGroup {
-            #if DEBUG
-            if let test = UITestEnvironment.current {
-                RootView()
-                    .environment(test.weather)
-                    .environment(test.colorProfile)
-                    .environment(test.today)
-                    .modelContainer(test.container)
-                    .defaultAppStorage(test.defaults)
-            } else {
-                root
+            Group {
+                if let data = session.data {
+                    RootView()
+                        .environment(data.weather)
+                        .environment(data.colorProfile)
+                        .environment(data.today)
+                        .modelContainer(data.container)
+                        .environment(\.erase, EraseActions(
+                            colorProfile: session.eraseColorProfile,
+                            all: { Task { await session.eraseAll() } }
+                        ))
+                        // After deleting, every view starts from zero.
+                        .id(data.id)
+                } else if session.eraseFailed {
+                    EraseFailedView { Task { await session.eraseAll() } }
+                } else {
+                    VColor.background.ignoresSafeArea()
+                }
             }
-            #else
-            root
+            #if DEBUG
+            .defaultAppStorage(UITestEnvironment.current?.defaults ?? .standard)
             #endif
         }
     }
 
-    private var root: some View {
-        RootView()
-            .environment(weather)
-            .environment(colorProfile)
-            .environment(today)
-            .modelContainer(for: VestireSchema.models)
+    private static func makeSession() -> AppSession {
+        #if DEBUG
+        if let test = UITestEnvironment.current { return AppSession(eraser: test.eraser, load: test.makeData) }
+        #endif
+        return AppSession()
     }
 }

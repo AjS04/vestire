@@ -18,15 +18,6 @@ struct ImageStoreTests {
         #expect(try await store.load(name) == data)
     }
 
-    @Test("deleteAll removes every file")
-    func deleteAll() async throws {
-        let store = try makeStore()
-        try await store.save(Data([0x01]))
-        try await store.save(Data([0x02]))
-        try await store.deleteAll()
-        #expect(try await store.count() == 0)
-    }
-
     @Test("Loading a missing file throws notFound")
     func missing() async throws {
         let store = try makeStore()

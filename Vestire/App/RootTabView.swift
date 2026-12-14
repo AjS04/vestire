@@ -9,6 +9,8 @@ enum AppTab: Hashable {
 /// Statistik lives inside Entdecken.
 struct RootTabView: View {
     @State private var selection: AppTab = .heute
+    @Environment(WeatherModel.self) private var weather
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $selection) {
@@ -26,6 +28,10 @@ struct RootTabView: View {
             }
         }
         .tint(VColor.actionPrimary)
+        // The location permission may have changed in the iOS settings; every tab shows it.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { weather.refreshIfNeeded() }
+        }
     }
 }
 

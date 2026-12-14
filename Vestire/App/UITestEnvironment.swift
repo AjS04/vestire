@@ -5,8 +5,8 @@ import VestireCore
 import VestireServices
 
 /// Isolated data for the UI tests (target `VestireUITests`), switched on by launch arguments.
-/// Uses its own defaults and its own store on disk, so running the tests never touches the data of
-/// the installed app. Only photo files share the normal folder; a test that adds one deletes it.
+/// Uses its own defaults and its own folder (`StorageLocations.current`), so running the tests never
+/// touches the data of the installed app, not even "Alle App-Daten löschen".
 /// Weather is fixed: no network and no location prompt. Not part of Release builds.
 @MainActor
 struct UITestEnvironment {
@@ -36,24 +36,15 @@ struct UITestEnvironment {
     }
 
     let defaults: UserDefaults
-    let container: ModelContainer
-    let weather: WeatherModel
-    let colorProfile: ColorProfileModel
-    let today: TodayModel
+    let eraser: DataEraser
 
     private init() {
         guard let defaults = UserDefaults(suiteName: Self.suiteName) else { fatalError("No defaults for UI tests") }
-        let folder = URL.applicationSupportDirectory.appending(path: "UITests", directoryHint: .isDirectory)
-        if Self.arguments.contains(Argument.reset) {
-            defaults.removePersistentDomain(forName: Self.suiteName)
-            try? FileManager.default.removeItem(at: folder)
-        }
+        self.defaults = defaults
+        eraser = DataEraser(defaults: defaults, defaultsDomain: Self.suiteName)
         do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            container = try ModelContainer(
-                for: Schema(VestireSchema.models),
-                configurations: ModelConfiguration(url: folder.appending(path: "wardrobe.store"))
-            )
+            if Self.arguments.contains(Argument.reset) { try eraser.eraseAll() }
+            let container = try AppData.makeContainer()
             if Self.arguments.contains(Argument.samples) {
                 let samples = ClothingItem.makeSamples()
                 samples.forEach(container.mainContext.insert)
@@ -67,12 +58,18 @@ struct UITestEnvironment {
         } catch {
             fatalError("UI test store failed: \(error)")
         }
-        self.defaults = defaults
-        weather = .preview(.current(WeatherSnapshot(
-            context: WeatherContext(temperatureC: 18, isRaining: false), observedAt: .now, stationName: "Görlitz"
-        )))
-        colorProfile = ColorProfileModel(store: ColorProfileStore(defaults: defaults))
-        today = TodayModel(store: TodayStore(defaults: defaults))
+    }
+
+    /// What is stored now; after "Alle App-Daten löschen" nothing.
+    func makeData() throws -> AppData {
+        AppData(
+            container: try AppData.makeContainer(),
+            weather: .preview(.current(WeatherSnapshot(
+                context: WeatherContext(temperatureC: 18, isRaining: false), observedAt: .now, stationName: "Görlitz"
+            ))),
+            colorProfile: ColorProfileModel(store: ColorProfileStore(defaults: defaults)),
+            today: TodayModel(store: TodayStore(defaults: defaults))
+        )
     }
 }
 #endif

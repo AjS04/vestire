@@ -6,6 +6,8 @@ import Synchronization
 /// Gives the device's approximate position.
 public protocol LocationProviding: Sendable {
     func currentCoordinate() async throws(WeatherError) -> Coordinate
+    /// The current permission. Reading it never asks the user.
+    var authorization: LocationAuthorization { get }
 }
 
 /// CoreLocation, when-in-use. Reduced ("approximate") accuracy is enough — the coordinate is
@@ -15,6 +17,14 @@ public struct CoreLocationProvider: LocationProviding {
 
     public init(timeout: Duration = .seconds(10)) {
         self.timeout = timeout
+    }
+
+    public var authorization: LocationAuthorization {
+        switch CLLocationManager().authorizationStatus {
+        case .notDetermined: .notDetermined
+        case .denied, .restricted: .denied
+        default: .allowed
+        }
     }
 
     public func currentCoordinate() async throws(WeatherError) -> Coordinate {

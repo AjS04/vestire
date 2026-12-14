@@ -22,7 +22,7 @@ struct WeatherSettingsView: View {
                     set: { weather.setEnabled($0) }
                 ))
             } footer: {
-                Text("Vestire fragt das Wetter beim Deutschen Wetterdienst (über Bright Sky) ab. Übertragen wird nur ein auf etwa 10 km gerundeter Ort – sonst nichts.")
+                Text("Vestire fragt das Wetter beim Deutschen Wetterdienst (über Bright Sky) ab. An den Wetterdienst geht nur ein auf etwa 10 km gerundeter Ort – sonst nichts.")
             }
             .listRowBackground(VColor.card)
 
@@ -83,7 +83,7 @@ struct WeatherSettingsView: View {
                 }
             }
         } footer: {
-            Text("Ohne Standortfreigabe: Vestire nutzt dann nur diesen Ort.")
+            Text("Ohne Standortfreigabe: Vestire nutzt dann nur diesen Ort. Dein Suchbegriff geht an Apple, um die Stadt zu finden.")
         }
         .listRowBackground(VColor.card)
     }

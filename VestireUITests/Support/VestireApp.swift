@@ -62,8 +62,22 @@ struct VestireApp {
             let limit = app.frame.maxY - 200
             for _ in 0..<6 where button.frame.maxY > limit { app.swipeUp(velocity: .slow) }
         }
+        waitUntilStill(button)
         XCTAssertTrue(button.wait(for: \.isHittable, toEqual: true, timeout: 10), "Not tappable: \(name)", file: file, line: line)
         button.tap()
+    }
+
+    /// While a screen appears, a button moves or has no valid position yet. A tap then gets lost, and
+    /// asking whether it is hittable can even fail the test.
+    private func waitUntilStill(_ element: XCUIElement) {
+        let deadline = Date.now.addingTimeInterval(10)
+        var last = CGRect.null
+        while Date.now < deadline, element.exists {
+            let frame = element.frame
+            if !frame.isEmpty, frame == last { return }
+            last = frame
+            Thread.sleep(forTimeInterval: 0.1)
+        }
     }
 
     /// Taps a button that opens the next screen and waits for a text on it. On slow machines a tap during

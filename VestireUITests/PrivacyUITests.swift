@@ -1,0 +1,95 @@
+import XCTest
+
+/// Profil → Datenschutz: deleting data (P-01) and the same state everywhere (P-02).
+@MainActor
+final class PrivacyUITests: XCTestCase {
+    private let vestire = VestireApp()
+
+    override func setUp() async throws { continueAfterFailure = false }
+
+    /// Only the colour profile goes; the wardrobe stays.
+    func testDeleteColorProfile() {
+        vestire.launch(.reset, .samples)
+        vestire.goToQuestionnaire()
+        vestire.answer()
+        vestire.tap("Meinen Kleiderschrank entdecken")
+        vestire.tap("Bestätigen")
+        vestire.see("Anziehen")
+        vestire.tap("Profil")
+        XCTAssertEqual(row("Farbprofil").value as? String, "Klarer Winter")
+        openPrivacy()
+
+        vestire.tap("Selfies und Farbprofil löschen", inContent: true)
+        vestire.see("Selfies und Farbprofil löschen?")
+        vestire.tap("Abbrechen")
+        vestire.tap("Selfies und Farbprofil löschen", inContent: true)
+        vestire.tap("Löschen")
+        vestire.see("Farbprofil gelöscht")
+        // The message must not cover the other button.
+        vestire.tap("Alle App-Daten löschen")
+        vestire.see("Das lässt sich nicht rückgängig machen.")
+        vestire.tap("Abbrechen")
+        vestire.goBack()
+        XCTAssertEqual(row("Farbprofil").value as? String, "Noch keins")
+
+        vestire.launch()
+        vestire.see("Farbprofil erstellen")
+        vestire.tap("Kleiderschrank")
+        vestire.see("12 Teile")
+    }
+
+    /// Everything goes, and the app starts again without a relaunch. Smoke test.
+    func testDeleteAllData() {
+        vestire.launch(.reset, .samples)
+        vestire.skipOnboarding()
+        vestire.tap("Profil")
+        openPrivacy()
+        vestire.tap("Alle App-Daten löschen", inContent: true)
+        vestire.see("Das lässt sich nicht rückgängig machen.")
+        vestire.tap("Alles löschen")
+
+        vestire.see("Weniger Grübeln")
+        vestire.skipOnboarding()
+        vestire.see("Dein erstes Outfit")
+        vestire.tap("Kleiderschrank")
+        vestire.see("Hier beginnt dein Kleiderschrank")
+
+        // The new, empty store works and is on disk.
+        vestire.launch()
+        vestire.see("Dein erstes Outfit")
+    }
+
+    /// P-02: Heute, Profil and Datenschutz agree about the weather location.
+    func testSameStatusEverywhere() {
+        vestire.launch(.reset, .samples)
+        vestire.skipOnboarding()
+        vestire.see("Görlitz")
+        vestire.tap("Profil")
+        XCTAssertEqual(row("Wetter").value as? String, "Görlitz")
+        vestire.see("Nicht verbunden")
+        openPrivacy()
+        XCTAssertEqual(row("Wetterstandort").value as? String, "Görlitz · automatisch")
+        vestire.see("Nicht verbunden")
+
+        vestire.tap(row("Wetterstandort"), name: "Wetterstandort", inContent: true)
+        vestire.app.switches.firstMatch.switches.firstMatch.tap()
+        vestire.goBack()
+        XCTAssertEqual(row("Wetterstandort").value as? String, "Aus")
+        vestire.goBack()
+        XCTAssertEqual(row("Wetter").value as? String, "Aus")
+        vestire.tap("Heute")
+        vestire.see("Wetter aus")
+    }
+
+    private func openPrivacy() {
+        vestire.tap(row("Datenschutz"), name: "Datenschutz")
+        vestire.see("Deine Daten bleiben deine.")
+    }
+
+    /// Waits for the row, so its value can be read.
+    private func row(_ label: String) -> XCUIElement {
+        let row = vestire.app.buttons[label].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: VestireApp.timeout), "No row: \(label)")
+        return row
+    }
+}

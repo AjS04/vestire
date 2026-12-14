@@ -110,6 +110,7 @@ private struct StubFetcher: WeatherFetching {
 
 private struct StubLocation: LocationProviding {
     let result: Result<Coordinate, WeatherError>
+    var authorization: LocationAuthorization { .allowed }
     func currentCoordinate() async throws(WeatherError) -> Coordinate { try result.get() }
 }
 

@@ -149,7 +149,7 @@ struct KleiderschrankView: View {
                 #endif
             }
 
-            Label("Deine Fotos bleiben auf deinem iPhone.", systemImage: "lock")
+            Label("Vestire lädt deine Fotos nicht hoch.", systemImage: "lock")
                 .vFont(VFont.footnote)
                 .foregroundStyle(VColor.textSecondary)
 

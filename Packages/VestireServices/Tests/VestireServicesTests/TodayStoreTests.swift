@@ -57,13 +57,4 @@ struct TodayStoreTests {
         #expect(makeStore().choice == nil)
         #expect(makeStore().feedback.isEmpty)
     }
-
-    @Test("Delete all")
-    func deleteAll() {
-        makeStore().choice = TodayChoice(date: Self.date, itemIDs: [a])
-        makeStore().save(OutfitFeedback(date: Self.date, itemIDs: [a], answer: .fits))
-        makeStore().deleteAll()
-        #expect(makeStore().choice == nil)
-        #expect(makeStore().feedback.isEmpty)
-    }
 }

@@ -2,79 +2,118 @@ import SwiftUI
 import DesignSystem
 import VestireServices
 
-/// Profil tab (Flow-21–24). For now the colour profile (A-06) and the weather setting (P-03); privacy follows.
+/// Flow-21 · Profil (P-02): what Vestire knows and may use, and the way to change it.
+/// No name, photo (R5) or language row (R6).
 struct ProfilView: View {
+    private enum Route: Hashable { case colorProfile, weather, privacy }
+
     @Environment(WeatherModel.self) private var weather
     @Environment(ColorProfileModel.self) private var colorProfile
-    #if DEBUG
-    @AppStorage(RootView.hasCompletedOnboardingKey) private var hasCompletedOnboarding = false
-    #endif
+    @State private var path: [Route] = []
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section("Dein Stil") {
-                    NavigationLink {
-                        ColorProfileScreen()
-                    } label: {
-                        LabeledContent {
-                            Text(colorProfile.profile?.type.displayName ?? "Noch keins")
-                        } label: {
-                            Label("Farbprofil", systemImage: "paintpalette")
+        let permissions = weather.permissions
+
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: VSpacing.l) {
+                    VPageHeader("vestire", subtitle: "Profil", style: .wordmark) {}
+                    VStack(alignment: .leading, spacing: VSpacing.s) {
+                        Text("Dein Vestire.")
+                            .vFont(VFont.screenTitle)
+                            .foregroundStyle(VColor.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        if let place = permissions.location.place {
+                            Text(place)
+                                .vFont(VFont.subheadline)
+                                .foregroundStyle(VColor.textSecondary)
+                                .accessibilityLabel("Wetter für \(place)")
                         }
                     }
-                }
-                .listRowBackground(VColor.card)
 
-                Section {
-                    NavigationLink {
-                        WeatherSettingsView()
-                    } label: {
-                        LabeledContent {
-                            Text(weather.settings.summary)
-                        } label: {
-                            Label("Wetter", systemImage: "cloud.sun")
+                    section("Dein Stil") {
+                        VListRow("Farbprofil", value: colorProfile.profile?.type.displayName ?? "Noch keins", systemImage: "paintpalette") {
+                            path = [.colorProfile]
                         }
+                        // Opens with #23.
+                        VListRow("Deine Statistik", value: "Folgt bald", systemImage: "chart.bar")
                     }
-                } header: {
-                    Text("Vorschläge")
-                } footer: {
-                    Text("Der Datenschutz-Bereich folgt hier bald.")
-                }
-                .listRowBackground(VColor.card)
+                    section("Dein Alltag") {
+                        VListRow("Wetter", value: permissions.location.label, systemImage: "cloud.sun") { path = [.weather] }
+                        // Opens with #28.
+                        VListRow("Kalender", value: permissions.calendar.label, systemImage: "calendar")
+                    }
+                    section("App & Datenschutz") {
+                        VListRow("Datenschutz", systemImage: "checkmark.shield") { path = [.privacy] }
+                        // Opens with #29; until then the app always follows the system.
+                        VListRow("Erscheinungs\u{AD}bild", value: "System", systemImage: "circle.lefthalf.filled")
+                    }
+                    #if DEBUG
+                    ProfilDebugSection()
+                    #endif
 
-                #if DEBUG
-                Section("Entwicklung") {
-                    NavigationLink {
-                        ComponentGallery()
-                            .navigationTitle("Komponenten")
-                            .navigationBarTitleDisplayMode(.inline)
-                    } label: {
-                        Label("Komponenten", systemImage: "square.grid.2x2")
-                    }
-                    Button("Onboarding erneut zeigen", systemImage: "arrow.counterclockwise") {
-                        hasCompletedOnboarding = false
-                    }
-                    Button("Farbprofil und Einwilligung löschen", systemImage: "trash") { colorProfile.deleteAll() }
+                    Text("Vestire · Version \(Self.version)")
+                        .vFont(VFont.caption)
+                        .foregroundStyle(VColor.textSecondary)
+                        .frame(maxWidth: .infinity)
                 }
-                .listRowBackground(VColor.card)
-                #endif
+                .padding(.horizontal, VSpacing.page)
+                .padding(.bottom, VSpacing.xl)
             }
-            .scrollContentBackground(.hidden)
             .background(VColor.background)
-            .tint(VColor.actionPrimary)
-            .navigationTitle("Profil")
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .colorProfile: ColorProfileScreen()
+                case .weather: WeatherSettingsView()
+                case .privacy: DatenschutzView()
+                }
+            }
         }
     }
+
+    private func section(_ title: String, @ViewBuilder rows: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: VSpacing.s) {
+            Text(title.uppercased())
+                .vFont(VFont.footnote.weight(.semibold))
+                .foregroundStyle(VColor.textSecondary)
+                // VoiceOver should not spell the capitals.
+                .accessibilityLabel(title)
+                .accessibilityAddTraits(.isHeader)
+            VListGroup(content: rows)
+        }
+    }
+
+    private static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–"
 }
+
+#if DEBUG
+/// Component gallery and a way back to the onboarding. Not part of Release builds.
+private struct ProfilDebugSection: View {
+    @AppStorage(AppDefaults.onboardingKey) private var hasCompletedOnboarding = false
+    @State private var showsComponents = false
+
+    var body: some View {
+        VListGroup {
+            VListRow("Komponenten (Debug)", systemImage: "square.grid.2x2") { showsComponents = true }
+            VListRow("Onboarding zeigen (Debug)", systemImage: "arrow.counterclockwise") { hasCompletedOnboarding = false }
+        }
+        .sheet(isPresented: $showsComponents) { ComponentGallery() }
+    }
+}
+#endif
+
+private let previewWeather = WeatherStatus.current(WeatherSnapshot(
+    context: .init(temperatureC: 18, isRaining: false), observedAt: .now, stationName: "Görlitz"
+))
 
 #Preview("Light") {
     ProfilView()
-        .environment(WeatherModel.preview(.loading))
+        .environment(WeatherModel.preview(previewWeather))
         .environment(ColorProfileModel.preview(.fruehling))
 }
 
-#Preview("Dark") {
+#Preview("Dark · nichts verbunden") {
     ProfilView()
         .environment(WeatherModel.preview(.off, settings: WeatherSettings(isEnabled: false)))
         .environment(ColorProfileModel.preview())
