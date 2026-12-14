@@ -52,6 +52,7 @@ struct OnboardingFlowView: View {
     private func screen(_ step: OnboardingModel.Step) -> some View {
         content(step)
             .navigationBarTitleDisplayMode(.inline)
+            .vOpaqueNavigationBar()
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text(label(step))
@@ -62,7 +63,7 @@ struct OnboardingFlowView: View {
                 if step == .welcome {
                     ToolbarItem(placement: .topBarLeading) {
                         Text("vestire")
-                            .vFont(VFont.wordmark.limited(to: 25))
+                            .vFont(VFont.wordmark.limited(to: 32))
                             .foregroundStyle(VColor.textPrimary)
                             .fixedSize()
                             // Aligns with the content margin below.

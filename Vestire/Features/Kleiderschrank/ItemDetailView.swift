@@ -47,6 +47,7 @@ struct ItemDetailView: View {
         .background(VColor.background)
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(stats.today) }
         .navigationBarTitleDisplayMode(.inline)
+        .vOpaqueNavigationBar()
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Kleidungsdetail")

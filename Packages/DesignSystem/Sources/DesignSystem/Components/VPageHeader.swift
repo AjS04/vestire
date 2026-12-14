@@ -97,6 +97,17 @@ extension VPageHeader where Trailing == EmptyView {
     }
 }
 
+#if os(iOS) // The package also compiles for macOS, only for its tests.
+extension View {
+    /// Navigation bar in the page colour instead of glass. For screens with a small grey title, which is
+    /// hard to read when pictures scroll behind it (Q-01).
+    public func vOpaqueNavigationBar() -> some View {
+        toolbarBackground(VColor.background, for: .navigationBar)
+            .toolbarBackgroundVisibility(.visible, for: .navigationBar)
+    }
+}
+#endif
+
 private struct VPageHeaderGallery: View {
     var body: some View {
         VStack(alignment: .leading, spacing: VSpacing.l) {

@@ -240,6 +240,7 @@ struct KleiderschrankView: View {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(VColor.textSecondary)
                         .frame(width: VSize.minTouchTarget, height: VSize.minTouchTarget)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Suche löschen")

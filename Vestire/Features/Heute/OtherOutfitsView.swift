@@ -65,6 +65,7 @@ struct OtherOutfitsView: View {
             .accessibilityHint("Heute zeigt dann dieses Outfit.")
         }
         .navigationBarTitleDisplayMode(.inline)
+        .vOpaqueNavigationBar()
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Andere Outfits")

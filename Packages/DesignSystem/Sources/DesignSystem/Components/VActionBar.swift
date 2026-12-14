@@ -26,6 +26,9 @@ public struct VActionBar<Content: View>: View {
         .padding(.bottom, VSpacing.s)
         .frame(maxWidth: .infinity)
         .background(VColor.background)
+        .accessibilityElement(children: .contain)
+        // Lets the accessibility audit see which content is behind the bar.
+        .accessibilityIdentifier("VActionBar")
     }
 }
 

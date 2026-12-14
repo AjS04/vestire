@@ -62,22 +62,10 @@ final class AppearanceUITests: XCTestCase {
     private func expectDark(_ isDark: Bool, file: StaticString = #filePath, line: UInt = #line) throws {
         var brightness = 0.0
         for _ in 0..<20 {
-            brightness = try meanBrightness(of: vestire.app.screenshot().image)
+            brightness = try vestire.app.screenshot().image.meanBrightness()
             if isDark ? brightness < 0.4 : brightness > 0.6 { return }
             Thread.sleep(forTimeInterval: 0.25)
         }
         XCTFail("Expected \(isDark ? "dark" : "light"), brightness is \(brightness)", file: file, line: line)
-    }
-
-    private func meanBrightness(of image: UIImage) throws -> Double {
-        let image = try XCTUnwrap(image.cgImage)
-        let side = 32
-        var pixels = [UInt8](repeating: 0, count: side * side)
-        let context = try XCTUnwrap(CGContext(
-            data: &pixels, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side,
-            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
-        ))
-        context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
-        return Double(pixels.reduce(0) { $0 + Int($1) }) / Double(pixels.count * 255)
     }
 }

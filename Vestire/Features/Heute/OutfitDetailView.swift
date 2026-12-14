@@ -57,6 +57,7 @@ struct OutfitDetailView: View {
         .background(VColor.background)
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(items, outfit: outfit, entry: entry) }
         .navigationBarTitleDisplayMode(.inline)
+        .vOpaqueNavigationBar()
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Outfitdetail")

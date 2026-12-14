@@ -95,6 +95,7 @@ public struct ComponentGallery: View {
                 }
 
                 section("Toasts") {
+                    VTextButton("Foto ändern") {}
                     VToast("Outfit gespeichert")
                     VToast("Dein Teil ist im Kleiderschrank", kind: .undo {})
                 }

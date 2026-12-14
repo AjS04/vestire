@@ -136,7 +136,7 @@ private enum GarmentOutline: Shape {
     }
 }
 
-/// 6 pt progress bar: track `border/default`, fill `action/primary`.
+/// 6 pt progress bar: track `surface/track`, fill `action/primary`.
 struct ProgressBar: View {
     let value: Double
 
@@ -149,9 +149,8 @@ struct ProgressBar: View {
             }
         }
         .frame(height: 6)
-        .accessibilityElement()
-        .accessibilityLabel("Fortschritt")
-        .accessibilityValue("\(Int((value * 100).rounded())) Prozent")
+        // "1 von 3" next to it says the same.
+        .accessibilityHidden(true)
     }
 }
 

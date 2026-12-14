@@ -24,11 +24,14 @@ struct VestireApp {
 
     let app = XCUIApplication()
 
+    /// Added to every launch, e.g. the text size.
+    var extraArguments: [String] = []
+
     /// Without `.reset` this is a relaunch: the data of the previous launch is still there.
     func launch(_ options: Start...) { launch(options) }
 
     func launch(_ options: [Start]) {
-        app.launchArguments = ["-uitest", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + options.map(\.rawValue)
+        app.launchArguments = ["-uitest", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + options.map(\.rawValue) + extraArguments
         app.launch()
     }
 

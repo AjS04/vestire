@@ -10,7 +10,6 @@ public struct VListRow: View {
     private let action: (() -> Void)?
 
     /// - Parameters:
-    ///   - label: may contain soft hyphens (`\u{AD}`) for long words at large text sizes.
     ///   - action: when set, the row is a button with a trailing chevron.
     public init(_ label: String, value: String? = nil, systemImage: String? = nil, action: (() -> Void)? = nil) {
         self.label = label
@@ -23,7 +22,7 @@ public struct VListRow: View {
         if let action {
             Button(action: action) { content }
                 .buttonStyle(VListRowButtonStyle())
-                .accessibilityLabel(label.replacing("\u{AD}", with: ""))
+                .accessibilityLabel(label)
                 .accessibilityValue(value ?? "")
         } else {
             content
@@ -42,7 +41,8 @@ public struct VListRow: View {
             }
             VAdaptiveStack(spacing: VSpacing.sm) {
                 Text(label)
-                    .vFont(VFont.body)
+                    // "Erscheinungsbild" fills the line at this size. Any larger and iOS breaks it without a hyphen.
+                    .vFont(VFont.body.limited(to: 36))
                     .foregroundStyle(VColor.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let value {

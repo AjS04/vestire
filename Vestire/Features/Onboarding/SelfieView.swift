@@ -35,11 +35,7 @@ struct SelfieView: View {
             hints
             if failure != nil {
                 // A way on when the selfie keeps failing.
-                Button("Lieber drei Fragen beantworten", action: onQuestionnaire)
-                    .buttonStyle(.plain)
-                    .vFont(VFont.rowTitle)
-                    .foregroundStyle(VColor.actionPrimary)
-                    .frame(minHeight: VSize.minTouchTarget)
+                VTextButton("Lieber drei Fragen beantworten", action: onQuestionnaire)
             }
             VPrivacyLine("Deine Selfies bleiben auf deinem iPhone. Die Farbanalyse erfolgt direkt auf deinem Gerät.")
             #if DEBUG

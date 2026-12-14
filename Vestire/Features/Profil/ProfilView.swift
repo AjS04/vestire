@@ -46,7 +46,7 @@ struct ProfilView: View {
                     }
                     section("App & Datenschutz") {
                         VListRow("Datenschutz", systemImage: "checkmark.shield") { path = [.privacy] }
-                        VListRow("Erscheinungs\u{AD}bild", value: appearance.label, systemImage: "circle.lefthalf.filled") {
+                        VListRow("Erscheinungsbild", value: appearance.label, systemImage: "circle.lefthalf.filled") {
                             path = [.appearance]
                         }
                     }

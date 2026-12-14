@@ -69,6 +69,7 @@ struct AddItemDetailsView: View {
             .disabled(!model.canSave)
             .accessibilityHint(model.saveHint)
         }
+        .vOpaqueNavigationBar()
         .toolbar {
             // In manual mode the form is the flow's root, which already shows "Angaben".
             if !model.isManual {
@@ -121,12 +122,7 @@ struct AddItemDetailsView: View {
                     .vFont(VFont.cardTitle)
                     .foregroundStyle(VColor.textPrimary)
                 if isEditing {
-                    Button(hasPhoto ? "Foto ändern" : "Foto hinzufügen") { isChangingPhoto = true }
-                        .buttonStyle(.plain)
-                        .vFont(VFont.rowTitle)
-                        .foregroundStyle(VColor.actionPrimary)
-                        .frame(minHeight: VSize.minTouchTarget)
-                        .contentShape(Rectangle())
+                    VTextButton(hasPhoto ? "Foto ändern" : "Foto hinzufügen") { isChangingPhoto = true }
                 } else if model.isAnalyzing {
                     HStack(spacing: VSpacing.xs) {
                         ProgressView().controlSize(.small)
@@ -316,6 +312,7 @@ struct DetailPickerSheet: View {
                     Circle().strokeBorder(isSelected ? VColor.actionPrimary : .clear, lineWidth: 2)
                 }
                 .frame(width: VSize.minTouchTarget, height: VSize.minTouchTarget)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

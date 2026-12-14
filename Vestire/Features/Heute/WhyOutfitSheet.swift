@@ -81,6 +81,7 @@ struct WhyOutfitSheet: View {
                     .foregroundStyle(VColor.textPrimary)
                     .frame(width: VSize.minTouchTarget, height: VSize.minTouchTarget)
                     .background(VColor.background, in: Circle())
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Schließen")
