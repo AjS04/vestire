@@ -5,7 +5,7 @@ import Testing
 /// Some styles stop growing at accessibility sizes. The limits may not make them useless (Q-01).
 struct TypographyTests {
     static let styles: [VTextStyle] = [
-        VFont.screenTitle, VFont.pageTitle, VFont.detailTitle, VFont.wordmark, VFont.sheetTitle, VFont.cardTitle,
+        VFont.bigNumber, VFont.screenTitle, VFont.pageTitle, VFont.detailTitle, VFont.wordmark, VFont.sheetTitle, VFont.cardTitle,
         VFont.sectionHeader, VFont.body, VFont.bodyEmphasized, VFont.button, VFont.rowTitle, VFont.callout, VFont.chip,
         VFont.subheadline, VFont.footnote, VFont.caption, VFont.swatchLabel, VFont.captionEmphasized,
     ]

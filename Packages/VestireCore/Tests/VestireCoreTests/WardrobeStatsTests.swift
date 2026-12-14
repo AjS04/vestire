@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 @testable import VestireCore
 
@@ -187,5 +188,23 @@ struct WardrobeStatsTests {
         // Without trousers there is nothing to combine.
         let tops = [pullover, shirt, boots]
         #expect(stats(records, items: tops).rediscovery(in: tops, request: request) == nil)
+    }
+
+    /// Also reads the records back from SwiftData.
+    @Test("Sample history for previews and UI tests")
+    @MainActor func sampleHistory() throws {
+        let container = try ModelContainer(
+            for: Schema(VestireSchema.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let samples = ClothingItem.makeSamples(now: today)
+        samples.forEach(container.mainContext.insert)
+        try WearTracker.wearSampleHistory(samples, now: today, calendar: berlin, in: container.mainContext)
+        let records = try container.mainContext.fetch(FetchDescriptor<WearLog>()).map(\.record)
+        let result = stats(records, items: samples.map(\.engineItem))
+        #expect(result.entries == 14)
+        #expect(result.weeks.map(\.entries) == [3, 4, 3, 4])
+        #expect(result.rediscovered == 2)
+        #expect(result.mostWorn?.id == samples[3].id)
+        #expect(result.sharePercent == 58)
     }
 }

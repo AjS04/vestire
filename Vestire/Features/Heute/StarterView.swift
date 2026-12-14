@@ -136,24 +136,6 @@ private enum GarmentOutline: Shape {
     }
 }
 
-/// 6 pt progress bar: track `surface/track`, fill `action/primary`.
-struct ProgressBar: View {
-    let value: Double
-
-    var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule().fill(VColor.track)
-                Capsule().fill(VColor.actionPrimary)
-                    .frame(width: proxy.size.width * min(max(value, 0), 1))
-            }
-        }
-        .frame(height: 6)
-        // "1 von 3" next to it says the same.
-        .accessibilityHidden(true)
-    }
-}
-
 #Preview("Light · 0 von 3") {
     ScrollView { StarterView(checklist: StarterChecklist(categories: []), done: ["Wetter: Görlitz"]).padding(VSpacing.page) }
         .background(VColor.background)

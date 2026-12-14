@@ -38,6 +38,8 @@ struct ContrastTests {
         add(.controlBorder, on: pages, .largeTextOrControl)
         // Selected and focused controls; filled progress next to the empty part.
         add(.actionPrimary, on: [.track], .largeTextOrControl)
+        // Bars on Statistik. The lighter ones (`accent/line`) always have their number as text.
+        add(.actionPrimaryPressed, on: [.card, .brandSubtle], .largeTextOrControl)
         return pairs
     }()
 

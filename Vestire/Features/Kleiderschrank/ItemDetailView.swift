@@ -250,26 +250,6 @@ struct ItemDetailView: View {
     }
 }
 
-/// One number with its label (Flow-16).
-private struct StatCard: View {
-    let value: String
-    let label: String
-
-    var body: some View {
-        VCard {
-            VStack(alignment: .leading, spacing: VSpacing.s) {
-                Text(value)
-                    .vFont(VFont.detailTitle)
-                    .foregroundStyle(VColor.textPrimary)
-                Text(label)
-                    .vFont(VFont.footnote)
-                    .foregroundStyle(VColor.textSecondary)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 private struct ItemDetailPreview: View {
     var type: ColorType?
     let index: Int
