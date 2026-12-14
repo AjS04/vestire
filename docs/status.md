@@ -40,7 +40,6 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #58 | UI tests split: scheme `VestireSmokeTests` on every push to `main`, all tests every night and by hand | — |
 | #59 | Profil (21) with grouped rows and Datenschutz (22) with checked sentences, "Selfies und Farbprofil löschen" and "Alle App-Daten löschen" (the app starts at the onboarding again without a relaunch). Services: `DataEraser`, `StorageLocations`, `AppDefaults`, `PermissionStatus`; app: `AppSession`. `PrivacyAuditTests` read the source code and fail for unregistered keys, storage and network calls | #25, #26 |
 | #61 | Erscheinungsbild (23): System / Hell / Dunkel for the whole app, readability settings of iOS shown read-only. Accessibility: stronger colours for "Kontrast erhöhen", visible outlines on all controls, no animations with "Bewegung reduzieren", 44 pt tap areas, VoiceOver labels; `ContrastTests`, `MotionAuditTests`, `TypographyTests` and audits of every screen in Light and Dark | #29, #32 |
-
 | #62 | Statistik (20) for the last 30 days: share of the wardrobe worn, entries, rediscovered items, 4 weekly bars (Swift Charts), most worn item, average, a rarely worn item with "Neu kombinieren" (only outfits with that item); empty state (20a) below 3 entries. Opens from Profil and Entdecken. Core: `WardrobeStats` (pure); no schema or scoring change | #23, #24 |
 
 ## Team — who is working on what
