@@ -13,6 +13,8 @@ struct VestireApp {
         case archived = "-uitest-archived"
         /// Pullover, jeans and sneakers were worn 12 days ago (together with `samples`).
         case history = "-uitest-history"
+        /// Outfits and single items worn in the last weeks, for Statistik (together with `samples`).
+        case month = "-uitest-month"
         /// "Dunkel" is chosen under Profil → Erscheinungsbild.
         case dark = "-uitest-dark"
         /// Analysis steps stay visible for 4 s, long enough to close the app during one.

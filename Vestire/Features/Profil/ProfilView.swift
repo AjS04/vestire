@@ -5,7 +5,9 @@ import VestireServices
 /// Flow-21 · Profil (P-02): what Vestire knows and may use, and the way to change it.
 /// No name, photo (R5) or language row (R6).
 struct ProfilView: View {
-    private enum Route: Hashable { case colorProfile, weather, privacy, appearance }
+    private enum Route: Hashable { case colorProfile, statistics, weather, privacy, appearance }
+
+    var onOpenToday: () -> Void = {}
 
     @Environment(WeatherModel.self) private var weather
     @Environment(ColorProfileModel.self) private var colorProfile
@@ -36,8 +38,7 @@ struct ProfilView: View {
                         VListRow("Farbprofil", value: colorProfile.profile?.type.displayName ?? "Noch keins", systemImage: "paintpalette") {
                             path = [.colorProfile]
                         }
-                        // Opens with #23.
-                        VListRow("Deine Statistik", value: "Folgt bald", systemImage: "chart.bar")
+                        VListRow("Deine Statistik", value: "Letzte 30 Tage", systemImage: "chart.bar") { path = [.statistics] }
                     }
                     section("Dein Alltag") {
                         VListRow("Wetter", value: permissions.location.label, systemImage: "cloud.sun") { path = [.weather] }
@@ -67,6 +68,7 @@ struct ProfilView: View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .colorProfile: ColorProfileScreen()
+                case .statistics: StatistikView(onShowToday: onOpenToday)
                 case .weather: WeatherSettingsView()
                 case .privacy: DatenschutzView()
                 case .appearance: ErscheinungsbildView()

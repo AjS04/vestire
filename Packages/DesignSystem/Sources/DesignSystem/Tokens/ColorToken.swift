@@ -48,6 +48,6 @@ extension ColorToken {
     static let controlBorder = ColorToken("border/control", light: 0x7F8188, dark: 0x7C7F87, highContrast: (0x5E6168, 0xA7AAB0))
     static let actionPrimary = ColorToken("action/primary", light: 0x2F4F86, dark: 0xA9BCE0)
     static let actionPrimaryPressed = ColorToken("action/primary-pressed", light: 0x223B68, dark: 0x8FA6CC)
-    static let accentLine = ColorToken("accent/line", light: 0x8FA6CC, dark: 0x5B76A6)
+    static let accentLine = ColorToken("accent/line", light: 0x8FA6CC, dark: 0x5B76A6, highContrast: (0x6682B5, 0x5B76A6))
     static let positive = ColorToken("status/positive", light: 0x3E7B5E, dark: 0x7FB89A)
 }

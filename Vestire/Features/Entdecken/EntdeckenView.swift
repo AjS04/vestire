@@ -1,9 +1,12 @@
 import SwiftUI
 import DesignSystem
 
-/// Entdecken tab: new combinations and, below, the Statistik section (decision D1).
-/// Both are placeholders until #22–#24.
+/// Entdecken tab: new combinations (placeholder until #22) and the way to Statistik (R11).
 struct EntdeckenView: View {
+    private enum Route: Hashable { case statistics }
+
+    var onOpenToday: () -> Void = {}
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -15,11 +18,8 @@ struct EntdeckenView: View {
                         title: "Neue Kombinationen",
                         message: "Hier findest du bald Outfits aus deinem Schrank, die du noch nie getragen hast."
                     )
-                    placeholderCard(
-                        systemImage: "chart.bar",
-                        title: "Statistik",
-                        message: "Hier siehst du bald, was du oft trägst – und was im Schrank wartet."
-                    )
+                    NavigationLink(value: Route.statistics) { StatistikCard() }
+                        .buttonStyle(.plain)
                 }
                 .padding(.horizontal, VSpacing.page)
                 .padding(.top, VSpacing.m)
@@ -27,6 +27,11 @@ struct EntdeckenView: View {
             }
             .background(VColor.background)
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .statistics: StatistikView(onShowToday: onOpenToday)
+                }
+            }
         }
     }
 

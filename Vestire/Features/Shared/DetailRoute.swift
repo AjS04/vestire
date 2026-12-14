@@ -25,7 +25,7 @@ extension View {
             switch route {
             case .item(let item): ItemDetailView(item: item) { onArchive(item) }
             case .outfit(let itemIDs): OutfitDetailView(itemIDs: itemIDs, onShowToday: onShowToday)
-            case .otherOutfits(let itemIDs): OtherOutfitsView(currentIDs: itemIDs, onChosen: onShowToday)
+            case .otherOutfits(let itemIDs): OtherOutfitsView(start: .outfit(itemIDs), onChosen: onShowToday)
             case .archive: ArchiveView()
             }
         }

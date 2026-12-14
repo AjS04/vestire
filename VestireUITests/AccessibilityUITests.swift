@@ -118,6 +118,26 @@ final class AccessibilityUITests: XCTestCase {
         }
     }
 
+    func testStatistik() throws {
+        try inLightAndDark { mode in
+            launch(.reset, .samples, .month, mode)
+            vestire.skipOnboarding()
+            vestire.tap("Entdecken")
+            vestire.see("Deine Statistik")
+            try audit("Entdecken")
+            vestire.tap("Deine Statistik", inContent: true)
+            vestire.see("Mehr getragen.")
+            try audit("Statistik")
+
+            launch(.reset, .samples, mode)
+            vestire.skipOnboarding()
+            vestire.tap("Profil")
+            vestire.tap("Deine Statistik", inContent: true)
+            vestire.see("Noch keine Statistik.")
+            try audit("Statistik leer")
+        }
+    }
+
     // MARK: - Audit
 
     private func launch(_ options: VestireApp.Start?...) {

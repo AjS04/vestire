@@ -21,6 +21,8 @@ struct UITestEnvironment {
         static let archived = "-uitest-archived"
         /// Pullover, jeans and sneakers were worn 12 days ago. Use together with `samples`.
         static let history = "-uitest-history"
+        /// Outfits and single items worn in the last weeks, for Statistik. Use together with `samples`.
+        static let month = "-uitest-month"
         /// Start in "Dunkel".
         static let dark = "-uitest-dark"
         /// Keep each analysis step visible long enough to close the app during it.
@@ -57,6 +59,9 @@ struct UITestEnvironment {
                 if Self.arguments.contains(Argument.history),
                    let date = Calendar.current.date(byAdding: .day, value: -12, to: .now) {
                     try WearTracker.wear([samples[1], samples[3], samples[9]], on: date, in: container.mainContext)
+                }
+                if Self.arguments.contains(Argument.month) {
+                    try WearTracker.wearSampleHistory(samples, in: container.mainContext)
                 }
                 try container.mainContext.save()
             }

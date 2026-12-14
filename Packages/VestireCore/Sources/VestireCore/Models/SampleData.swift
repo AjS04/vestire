@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 extension ClothingItem {
     /// Twelve example items for previews and the debug "Beispieldaten" menu.
@@ -26,6 +27,29 @@ extension ClothingItem {
                 seasons: row.3,
                 createdAt: now.addingTimeInterval(Double(-index) * 86_400)
             )
+        }
+    }
+}
+
+extension WearTracker {
+    /// Wears the sample items as if Vestire had been used for two months. For previews and UI tests of
+    /// Statistik. Gives 14 entries in the last 30 days, and the boots and the coat as rediscovered.
+    public static func wearSampleHistory(
+        _ samples: [ClothingItem], now: Date = .now, calendar: Calendar = .current, in context: ModelContext
+    ) throws {
+        let pullover = samples[1], jeans = samples[3], chino = samples[4], skirt = samples[5]
+        let coat = samples[7], sneakers = samples[9], boots = samples[10]
+        let history: [(daysAgo: Int, items: [ClothingItem])] = [
+            (60, [samples[2], skirt, boots, coat]),
+            (27, [pullover, jeans, sneakers]), (25, [pullover, chino, sneakers]), (23, [jeans]),
+            (19, [pullover, jeans, sneakers]), (17, [pullover, jeans, sneakers]), (16, [chino]),
+            (15, [pullover, jeans, boots]), (12, [pullover, jeans, sneakers]), (10, [jeans]),
+            (8, [pullover, jeans, boots, coat]), (5, [pullover, jeans, sneakers]), (4, [pullover, chino, boots]),
+            (2, [pullover, jeans, sneakers]), (1, [jeans, samples[0], sneakers]),
+        ]
+        for entry in history {
+            guard let date = calendar.date(byAdding: .day, value: -entry.daysAgo, to: now) else { continue }
+            try wear(entry.items, on: date, calendar: calendar, in: context)
         }
     }
 }

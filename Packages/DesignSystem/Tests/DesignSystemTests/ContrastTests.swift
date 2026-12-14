@@ -38,6 +38,8 @@ struct ContrastTests {
         add(.controlBorder, on: pages, .largeTextOrControl)
         // Selected and focused controls; filled progress next to the empty part.
         add(.actionPrimary, on: [.track], .largeTextOrControl)
+        // Bars on Statistik. The lighter ones (`accent/line`) always have their number as text.
+        add(.actionPrimaryPressed, on: [.card, .brandSubtle], .largeTextOrControl)
         return pairs
     }()
 
@@ -53,6 +55,8 @@ struct ContrastTests {
         for surface in [ColorToken.background, .card] {
             #expect(ColorToken.border.contrast(to: surface, in: appearance) >= 3)
         }
+        // Bars of earlier weeks on Statistik.
+        #expect(ColorToken.accentLine.contrast(to: .card, in: appearance) >= 3)
     }
 
     /// Secondary text and the fill of the secondary button get clearly stronger.

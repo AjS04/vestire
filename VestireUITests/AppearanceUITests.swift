@@ -35,18 +35,44 @@ final class AppearanceUITests: XCTestCase {
         vestire.see("Darum passt es heute")
         try expectDark(true)
 
-        // "Hell" wins over the iPhone's setting, "System" follows it.
-        XCUIDevice.shared.appearance = .dark
         openAppearance(current: "Dunkel")
+        vestire.tap("Hell")
+        try expectDark(false)
+        vestire.tap("System")
+        try expectDark(false)
+
+        vestire.launch()
+        openAppearance(current: "System")
+    }
+
+    /// "Hell" wins over the iPhone's setting, "System" follows it. Smoke test. Skipped if the
+    /// simulator ignores the switch, as the one on GitHub does.
+    func testSystemFollowsIPhone() throws {
+        try switchIPhone(to: .dark)
+        vestire.launch(.reset, .samples)
+        vestire.skipOnboarding()
+        try expectDark(true)
+
+        openAppearance(current: "System")
         vestire.tap("Hell")
         try expectDark(false)
         vestire.tap("System")
         try expectDark(true)
         XCUIDevice.shared.appearance = .light
         try expectDark(false)
+    }
 
-        vestire.launch()
-        openAppearance(current: "System")
+    /// Checks in the Settings app that the switch arrived, so that a failure is always Vestire's.
+    private func switchIPhone(to style: XCUIDevice.Appearance) throws {
+        XCUIDevice.shared.appearance = style
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+        defer { settings.terminate() }
+        let isDark = style == .dark
+        try XCTSkipUnless(
+            Self.matches(try brightness(of: settings, until: isDark), isDark),
+            "This simulator doesn't switch to \(isDark ? "dark" : "light")"
+        )
     }
 
     private func openAppearance(current: String) {
@@ -58,14 +84,26 @@ final class AppearanceUITests: XCTestCase {
         vestire.see("So fühlt sich Vestire an.")
     }
 
-    /// Looks at the pixels: the mean brightness of the screen, after the change has settled.
     private func expectDark(_ isDark: Bool, file: StaticString = #filePath, line: UInt = #line) throws {
+        let brightness = try brightness(of: vestire.app, until: isDark)
+        XCTAssertTrue(
+            Self.matches(brightness, isDark), "Expected \(isDark ? "dark" : "light"), brightness is \(brightness)",
+            file: file, line: line
+        )
+    }
+
+    /// Looks at the pixels: the mean brightness of the screen, as soon as it fits or after about 5 s.
+    private func brightness(of app: XCUIApplication, until isDark: Bool) throws -> Double {
         var brightness = 0.0
         for _ in 0..<20 {
-            brightness = try vestire.app.screenshot().image.meanBrightness()
-            if isDark ? brightness < 0.4 : brightness > 0.6 { return }
+            brightness = try app.screenshot().image.meanBrightness()
+            if Self.matches(brightness, isDark) { break }
             Thread.sleep(forTimeInterval: 0.25)
         }
-        XCTFail("Expected \(isDark ? "dark" : "light"), brightness is \(brightness)", file: file, line: line)
+        return brightness
+    }
+
+    private static func matches(_ brightness: Double, _ isDark: Bool) -> Bool {
+        isDark ? brightness < 0.4 : brightness > 0.6
     }
 }

@@ -6,7 +6,7 @@ enum AppTab: Hashable {
 }
 
 /// The app's four main areas (decision D1). Native `TabView` (D2) with Figma's labels and icons.
-/// Statistik lives inside Entdecken.
+/// Statistik opens from Entdecken and Profil (R11).
 struct RootTabView: View {
     @State private var selection: AppTab = .heute
     @Environment(WeatherModel.self) private var weather
@@ -21,10 +21,10 @@ struct RootTabView: View {
                 KleiderschrankView(onOpenToday: { selection = .heute })
             }
             Tab("Entdecken", systemImage: "safari", value: AppTab.entdecken) {
-                EntdeckenView()
+                EntdeckenView(onOpenToday: { selection = .heute })
             }
             Tab("Profil", systemImage: "person", value: AppTab.profil) {
-                ProfilView()
+                ProfilView(onOpenToday: { selection = .heute })
             }
         }
         .tint(VColor.actionPrimary)
