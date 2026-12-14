@@ -38,7 +38,7 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #56 | Kleidungsdetail (16) from a tap on a tile: wear count, matching outfits, palette, last wear dates, "Als getragen markieren" with undo. "Teil bearbeiten" with photo replacement. Archive with confirmation (16a) and undo toast, Archiv (16b) with restore and delete for good. Core: `ItemStats`, `WearTracker.wearSingle`, `OutfitEngine.suggestions(containing:…)`, `ClothingItem.archivedAt` with migration test; Services: `WardrobeStore`; design system: `VDialog`, `overlay/scrim` | #19, #20, #21, #34 |
 | #57 | Andere Outfits (08): current outfit plus alternatives with a short reason, "Dieses Outfit wählen" replaces the suggestion on Heute for the day. Outfitdetail (17) from Heute and Kleidungsdetail: items, colour harmony, weather, "Anderes Outfit" and "Angezogen". "Warum dieses Outfit?" (07.1) with only the rows that apply and "Passt das zu dir?". Core: `OutfitEngine.alternatives(to:…)`, `shortReason`, `ColorHarmony`, `TodayChoice`, `WearTracker.longestUnworn`; Services: `TodayStore`. No schema or scoring change | #9, #12 |
 | #58 | UI tests split: scheme `VestireSmokeTests` on every push to `main`, all tests every night and by hand | — |
-| _privacy_ | Profil (21) with grouped rows and Datenschutz (22) with checked sentences, "Selfies und Farbprofil löschen" and "Alle App-Daten löschen" (the app starts at the onboarding again without a relaunch). Services: `DataEraser`, `StorageLocations`, `AppDefaults`, `PermissionStatus`; app: `AppSession`. `PrivacyAuditTests` read the source code and fail for unregistered keys, storage and network calls | #25, #26 |
+| #59 | Profil (21) with grouped rows and Datenschutz (22) with checked sentences, "Selfies und Farbprofil löschen" and "Alle App-Daten löschen" (the app starts at the onboarding again without a relaunch). Services: `DataEraser`, `StorageLocations`, `AppDefaults`, `PermissionStatus`; app: `AppSession`. `PrivacyAuditTests` read the source code and fail for unregistered keys, storage and network calls | #25, #26 |
 
 ## Team — who is working on what
 
@@ -48,7 +48,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 | Person | AI | Modules | Now | Next |
 |---|---|---|---|---|
-| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | #25 Daten löschen, #26 Datenschutz-Übersicht (PR open) | #29 Erscheinungsbild, #32 Barrierefreiheit |
+| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | #25 Daten löschen, #26 Datenschutz-Übersicht (#59) | #29 Erscheinungsbild, #32 Barrierefreiheit |
 | @Phxn-tom (pausiert) | Codex | Kleiderschrank, Entdecken & Statistik | pausiert | #22–#24 Entdecken & Statistik (#19–#21 are done, #56) |
 | @Jitvan25 (pausiert) | Gemini | Profil & Datenschutz, accessibility | pausiert | #28, #29, #32 (#25 and #26 are done) |
 
