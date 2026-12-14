@@ -41,6 +41,7 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #59 | Profil (21) with grouped rows and Datenschutz (22) with checked sentences, "Selfies und Farbprofil löschen" and "Alle App-Daten löschen" (the app starts at the onboarding again without a relaunch). Services: `DataEraser`, `StorageLocations`, `AppDefaults`, `PermissionStatus`; app: `AppSession`. `PrivacyAuditTests` read the source code and fail for unregistered keys, storage and network calls | #25, #26 |
 | #61 | Erscheinungsbild (23): System / Hell / Dunkel for the whole app, readability settings of iOS shown read-only. Accessibility: stronger colours for "Kontrast erhöhen", visible outlines on all controls, no animations with "Bewegung reduzieren", 44 pt tap areas, VoiceOver labels; `ContrastTests`, `MotionAuditTests`, `TypographyTests` and audits of every screen in Light and Dark | #29, #32 |
 | #62 | Statistik (20) for the last 30 days: share of the wardrobe worn, entries, rediscovered items, 4 weekly bars (Swift Charts), most worn item, average, a rarely worn item with "Neu kombinieren" (only outfits with that item); empty state (20a) below 3 entries. Opens from Profil and Entdecken. Core: `WardrobeStats` (pure); no schema or scoring change | #23, #24 |
+| #63 | Entdecken (18): palette card, "Zusammen noch schöner" (pairs of palette colours from the user's own items), Statistik card, "Neu kombiniert, nicht neu gekauft" (outfits never worn before); Farbkombination (19) with explanation and "Diese Kombination anziehen". Next steps for no profile, fewer than 3 items and no colour pair. Core: `ColorIdea` (pairs and text templates), `OutfitEngine.newOutfits`, `suggestions(containingAll:)`. `NoShoppingTests` reads the texts of Entdecken. No schema or scoring change | #22 |
 
 ## Team — who is working on what
 
@@ -50,7 +51,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 | Person | AI | Modules | Now | Next |
 |---|---|---|---|---|
-| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | #22 Entdecken & Farbkombination | #28 Kalender |
+| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | #28 Kalender | Device tests (due 18 Dec) |
 | @Phxn-tom (pausiert) | Codex | Kleiderschrank, Entdecken & Statistik | pausiert | #22–#24 Entdecken & Statistik (#19–#21 are done, #56) |
 | @Jitvan25 (pausiert) | Gemini | Profil & Datenschutz, accessibility | pausiert | #28 (#25, #26, #29 and #32 are done) |
 
@@ -60,8 +61,7 @@ The modules "Einstieg & Farbanalyse" (#1–#7) and "Heute" (#8–#12) are comple
 
 **All Muss requirements are built**; what is left of them are the device tests below (due 18 Dec).
 
-1. **#22 Entdecken & Farbkombination** (the card "Neue Kombinationen" on Entdecken is still a placeholder).
-2. **#28 P-04 calendar** (its state goes into `PermissionStatus.Calendar`; the rows in Profil and Datenschutz then show and open it).
+1. **#28 P-04 calendar** (its state goes into `PermissionStatus.Calendar`; the rows in Profil and Datenschutz then show and open it).
 
 New screens need an entry in `AccessibilityUITests`.
 
@@ -73,15 +73,15 @@ New screens need an entry in `AccessibilityUITests`.
 |---|---|---|
 | Unit tests | `Packages/DesignSystem` (contrast, text sizes, motion), `Packages/VestireCore`, `Packages/VestireServices` | ⌘U in the `Vestire` scheme, or `swift test --package-path Packages/VestireCore` |
 | UI tests, smoke (7, about 6 minutes) | `VestireUITests/` | ⌘U in the `VestireSmokeTests` scheme, or the command below |
-| UI tests, all (31, about 45 minutes; the accessibility audits take 19 of them) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
+| UI tests, all (35, about 50 minutes; the accessibility audits take 22 of them) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
 
 ```bash
 xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO
 ```
 
-- UI tests cover the questionnaire path, closing on every step, the selfie path, an interrupted analysis, a refused camera, wearing and undoing an outfit, the prompt card, choosing another outfit, Outfitdetail, "Warum dieses Outfit?", and adding, wearing, editing, archiving, restoring and deleting an item, deleting the colour profile or all data, the same weather location on Heute, Profil and Datenschutz, the choice on Erscheinungsbild, and Statistik from the empty state to "Neu kombinieren". `AccessibilityUITests` audits every screen in Light and Dark (tap areas, contrast, Dynamic Type, VoiceOver labels). Times are from an iPhone 17 Pro simulator.
+- UI tests cover the questionnaire path, closing on every step, the selfie path, an interrupted analysis, a refused camera, wearing and undoing an outfit, the prompt card, choosing another outfit, Outfitdetail, "Warum dieses Outfit?", and adding, wearing, editing, archiving, restoring and deleting an item, deleting the colour profile or all data, the same weather location on Heute, Profil and Datenschutz, the choice on Erscheinungsbild, Statistik from the empty state to "Neu kombinieren", and wearing a colour idea from Entdecken. `AccessibilityUITests` audits every screen in Light and Dark (tap areas, contrast, Dynamic Type, VoiceOver labels). Times are from an iPhone 17 Pro simulator.
 - **Smoke tests** are the critical paths: questionnaire, adding an item by hand, archive and restore, Anziehen with undo, choosing another outfit, "Alle App-Daten löschen", Erscheinungsbild. They are listed under `VestireSmokeTests` in `project.yml`; a renamed test must be renamed there too, otherwise it is skipped without an error. Keep them few: the run on GitHub took about 15 minutes with five tests, 9 of them for building the app and booting the simulator (all tests: about 36).
-- **They never touch the app's own data.** `UITestEnvironment` (DEBUG only) uses a separate folder (`StorageLocations.current`) and separate defaults, fixed weather and no network. Launch arguments: `-uitest` (always), `-uitest-reset`, `-uitest-samples`, `-uitest-archived`, `-uitest-history` (worn 12 days ago), `-uitest-month` (14 entries in the last 30 days, for Statistik), `-uitest-slow-analysis`. A launch without reset is a relaunch with the data kept. Outside of it, the tests change only the camera permission of Vestire on that simulator.
+- **They never touch the app's own data.** `UITestEnvironment` (DEBUG only) uses a separate folder (`StorageLocations.current`) and separate defaults, fixed weather and no network. Launch arguments: `-uitest` (always), `-uitest-reset`, `-uitest-samples`, `-uitest-archived`, `-uitest-history` (worn 12 days ago), `-uitest-month` (14 entries in the last 30 days, for Statistik), `-uitest-profile` (colour profile "Klarer Winter"), `-uitest-slow-analysis`. A launch without reset is a relaunch with the data kept. Outside of it, the tests change only the camera permission of Vestire on that simulator.
 - On GitHub the smoke tests run on every push to `main`, all tests every night (03:00 in winter, 04:00 in summer) and by hand (Actions → "UI tests" → Run workflow, "full" or "smoke"). None run on pull requests: run the smoke tests locally before opening a PR, and all of them when it changes a flow.
 - The VestireServices tests need an unlocked Mac: photos are written with complete file protection, which macOS refuses while the screen is locked ("Operation not permitted").
 - Keep the Mac awake and the simulator free meanwhile (`caffeinate -i` in front of the command helps); don't run two UI test runs at once.
