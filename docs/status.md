@@ -85,7 +85,7 @@ xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests
 - On GitHub the smoke tests run on every push to `main`, all tests every night (03:00 in winter, 04:00 in summer) and by hand (Actions → "UI tests" → Run workflow, "full" or "smoke"). None run on pull requests: run the smoke tests locally before opening a PR, and all of them when it changes a flow.
 - The VestireServices tests need an unlocked Mac: photos are written with complete file protection, which macOS refuses while the screen is locked ("Operation not permitted").
 - Use a simulator that nobody touches (no live panel): a tap in between fails the running test. That happened three times on 14 Dec and looked like bugs in Vestire.
-- A new simulator sometimes ignores every change between light and dark after its first boot. `AppearanceUITests/testSystemFollowsIPhone` is then skipped. Restart the simulator (the workflow on GitHub always does).
+- Some simulators ignore every change between light and dark. `AppearanceUITests/testSystemFollowsIPhone` is then skipped. On GitHub that is always so (as of 14 Dec), **so only a local run checks that Vestire follows the iPhone**. Locally a restart of the simulator helped.
 - Keep the Mac awake and the simulator free meanwhile (`caffeinate -i` in front of the command helps); don't run two UI test runs at once.
 
 ## Open device tests — due 18 Dec 2026

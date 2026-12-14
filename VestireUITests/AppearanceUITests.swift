@@ -46,7 +46,7 @@ final class AppearanceUITests: XCTestCase {
     }
 
     /// "Hell" wins over the iPhone's setting, "System" follows it. Smoke test. Skipped if the
-    /// simulator ignores the switch, which happens after its first boot; a restart helps.
+    /// simulator ignores the switch, as the one on GitHub does.
     func testSystemFollowsIPhone() throws {
         try switchIPhone(to: .dark)
         vestire.launch(.reset, .samples)
@@ -71,7 +71,7 @@ final class AppearanceUITests: XCTestCase {
         let isDark = style == .dark
         try XCTSkipUnless(
             Self.matches(try brightness(of: settings, until: isDark), isDark),
-            "This simulator doesn't switch to \(isDark ? "dark" : "light"). Restart it."
+            "This simulator doesn't switch to \(isDark ? "dark" : "light")"
         )
     }
 
