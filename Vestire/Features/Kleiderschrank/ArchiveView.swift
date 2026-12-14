@@ -77,7 +77,7 @@ struct ArchiveView: View {
                     onDelete: { itemToDelete = item }
                 )
             }
-            Text("Archivierte Teile bleiben auf deinem iPhone, bis du sie wiederherstellst oder löschst.")
+            Text("Archivierte Teile bleiben gespeichert, bis du sie wiederherstellst oder löschst.")
                 .vFont(VFont.footnote)
                 .foregroundStyle(VColor.textSecondary)
         }

@@ -106,7 +106,6 @@ struct HeuteView: View {
             .onAppear { weather.refreshIfNeeded() }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
-                weather.refreshIfNeeded()
                 today.refreshDay()
             }
             // Yesterday's outfit, worn or chosen, ends at midnight, also while the app is open.

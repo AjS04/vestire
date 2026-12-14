@@ -1,6 +1,6 @@
 # Project status — read this before starting work
 
-_Last updated: 13 Dec 2026. Update this file at the end of every PR that changes what is done or what comes next._
+_Last updated: 14 Dec 2026. Update this file at the end of every PR that changes what is done or what comes next._
 
 Read `CLAUDE.md` first (stack, structure, rules), then this file. Requirements live in `docs/anforderungen.md` and as GitHub issues #1–#34; design rules and colour tokens in `docs/design.md`; phases in `docs/zeitplan.md`.
 
@@ -37,6 +37,8 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #52 | `ColorFamily(_:)` handles muted and dark colours (forest green, olive, dusty rose, lavender, mustard, rust), so garments match the palettes; consistency test against O13 | — |
 | #56 | Kleidungsdetail (16) from a tap on a tile: wear count, matching outfits, palette, last wear dates, "Als getragen markieren" with undo. "Teil bearbeiten" with photo replacement. Archive with confirmation (16a) and undo toast, Archiv (16b) with restore and delete for good. Core: `ItemStats`, `WearTracker.wearSingle`, `OutfitEngine.suggestions(containing:…)`, `ClothingItem.archivedAt` with migration test; Services: `WardrobeStore`; design system: `VDialog`, `overlay/scrim` | #19, #20, #21, #34 |
 | #57 | Andere Outfits (08): current outfit plus alternatives with a short reason, "Dieses Outfit wählen" replaces the suggestion on Heute for the day. Outfitdetail (17) from Heute and Kleidungsdetail: items, colour harmony, weather, "Anderes Outfit" and "Angezogen". "Warum dieses Outfit?" (07.1) with only the rows that apply and "Passt das zu dir?". Core: `OutfitEngine.alternatives(to:…)`, `shortReason`, `ColorHarmony`, `TodayChoice`, `WearTracker.longestUnworn`; Services: `TodayStore`. No schema or scoring change | #9, #12 |
+| #58 | UI tests split: scheme `VestireSmokeTests` on every push to `main`, all tests every night and by hand | — |
+| _privacy_ | Profil (21) with grouped rows and Datenschutz (22) with checked sentences, "Selfies und Farbprofil löschen" and "Alle App-Daten löschen" (the app starts at the onboarding again without a relaunch). Services: `DataEraser`, `StorageLocations`, `AppDefaults`, `PermissionStatus`; app: `AppSession`. `PrivacyAuditTests` read the source code and fail for unregistered keys, storage and network calls | #25, #26 |
 
 ## Team — who is working on what
 
@@ -46,16 +48,16 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 | Person | AI | Modules | Now | Next |
 |---|---|---|---|---|
-| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | #9 Andere Outfits, #12 Outfitdetail (#57) | #25 Daten löschen, #26 Datenschutz-Übersicht |
+| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | #25 Daten löschen, #26 Datenschutz-Übersicht (PR open) | #29 Erscheinungsbild, #32 Barrierefreiheit |
 | @Phxn-tom (pausiert) | Codex | Kleiderschrank, Entdecken & Statistik | pausiert | #22–#24 Entdecken & Statistik (#19–#21 are done, #56) |
-| @Jitvan25 (pausiert) | Gemini | Profil & Datenschutz, accessibility | pausiert | #25 Daten löschen, #26 Datenschutz-Übersicht |
+| @Jitvan25 (pausiert) | Gemini | Profil & Datenschutz, accessibility | pausiert | #28, #29, #32 (#25 and #26 are done) |
 
 ## Next, in this order
 
 The modules "Einstieg & Farbanalyse" (#1–#7) and "Heute" (#8–#12) are complete, apart from the device tests below and the appointments (P-04). Open questions from it were decided on 12 Dec 2026 (O8–O17 in `docs/design-specs.md` 5.0).
 
-1. **#25 P-01 Daten löschen, then #26 P-02 Datenschutz-Übersicht** (spec 6.12). "Alle App-Daten löschen" must also call `TodayStore.deleteAll()` and `ColorProfileStore.deleteAll()`.
-2. Then #28 P-04 calendar, #22–#24 Entdecken & Statistik.
+1. **#29 P-05 Erscheinungsbild** (spec 6.13) and **#32 Q-01 Barrierefreiheit**. The row "Erscheinungsbild" in Profil shows "System" and opens nothing yet. A new setting needs its key in `AppDefaults`.
+2. Then #28 P-04 calendar (its state goes into `PermissionStatus.Calendar`; the rows in Profil and Datenschutz then show and open it), #22–#24 Entdecken & Statistik ("Deine Statistik" in Profil says "Folgt bald" until #23).
 
 **Still open:** the appointments in #11 (H-04) come with P-04 (#28): add them to the suggestion and to the text of the prompt card. Setting `OutfitRequest.occasion` is enough for the row TERMINE in "Warum dieses Outfit?", the ✓ line on Outfitdetail and the line on Andere Outfits.
 
@@ -64,16 +66,16 @@ The modules "Einstieg & Farbanalyse" (#1–#7) and "Heute" (#8–#12) are comple
 | What | Where | Run |
 |---|---|---|
 | Unit tests | `Packages/VestireCore`, `Packages/VestireServices` | ⌘U in the `Vestire` scheme, or `swift test --package-path Packages/VestireCore` |
-| UI tests, smoke (5, about 4 minutes) | `VestireUITests/` | ⌘U in the `VestireSmokeTests` scheme, or the command below |
-| UI tests, all (17, about 18 minutes) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
+| UI tests, smoke (6, about 5 minutes) | `VestireUITests/` | ⌘U in the `VestireSmokeTests` scheme, or the command below |
+| UI tests, all (20, about 23 minutes) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
 
 ```bash
 xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO
 ```
 
-- UI tests cover the questionnaire path, closing on every step, the selfie path, an interrupted analysis, a refused camera, wearing and undoing an outfit, the prompt card, choosing another outfit, Outfitdetail, "Warum dieses Outfit?", and adding, wearing, editing, archiving, restoring and deleting an item. Times are from an iPhone 17 Pro simulator.
-- **Smoke tests** are the critical paths: questionnaire, adding an item by hand, archive and restore, Anziehen with undo, choosing another outfit. They are listed under `VestireSmokeTests` in `project.yml`; a renamed test must be renamed there too, otherwise it is skipped without an error. Keep them few: the run on GitHub takes about 15 minutes, 9 of them for building the app and booting the simulator (all tests: about 36).
-- **They never touch the app's own data.** `UITestEnvironment` (DEBUG only) uses a separate store and separate defaults, fixed weather and no network. Launch arguments: `-uitest` (always), `-uitest-reset`, `-uitest-samples`, `-uitest-archived`, `-uitest-history` (worn 12 days ago), `-uitest-slow-analysis`. A launch without reset is a relaunch with the data kept. Outside of it, the tests change only the camera permission of Vestire on that simulator, and one test writes a photo to the normal image folder and deletes it again.
+- UI tests cover the questionnaire path, closing on every step, the selfie path, an interrupted analysis, a refused camera, wearing and undoing an outfit, the prompt card, choosing another outfit, Outfitdetail, "Warum dieses Outfit?", and adding, wearing, editing, archiving, restoring and deleting an item, deleting the colour profile or all data, and the same weather location on Heute, Profil and Datenschutz. Times are from an iPhone 17 Pro simulator.
+- **Smoke tests** are the critical paths: questionnaire, adding an item by hand, archive and restore, Anziehen with undo, choosing another outfit, "Alle App-Daten löschen". They are listed under `VestireSmokeTests` in `project.yml`; a renamed test must be renamed there too, otherwise it is skipped without an error. Keep them few: the run on GitHub took about 15 minutes with five tests, 9 of them for building the app and booting the simulator (all tests: about 36).
+- **They never touch the app's own data.** `UITestEnvironment` (DEBUG only) uses a separate folder (`StorageLocations.current`) and separate defaults, fixed weather and no network. Launch arguments: `-uitest` (always), `-uitest-reset`, `-uitest-samples`, `-uitest-archived`, `-uitest-history` (worn 12 days ago), `-uitest-slow-analysis`. A launch without reset is a relaunch with the data kept. Outside of it, the tests change only the camera permission of Vestire on that simulator.
 - On GitHub the smoke tests run on every push to `main`, all tests every night (03:00 in winter, 04:00 in summer) and by hand (Actions → "UI tests" → Run workflow, "full" or "smoke"). None run on pull requests: run the smoke tests locally before opening a PR, and all of them when it changes a flow.
 - Keep the Mac awake and the simulator free meanwhile (`caffeinate -i` in front of the command helps); don't run two UI test runs at once.
 
@@ -137,6 +139,11 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - [ ] App switcher while the selfie is visible (04, 05, 06) → the selfie is not shown there.
 - [ ] VoiceOver: shutter, library and camera switch have names; the analysis steps and hints are announced.
 
+**#25 / #26 — Datenschutz and deleting**
+- [ ] "Alle App-Daten löschen" with real photos → onboarding appears; in Xcode (Devices → Download Container) no photos, an empty database, no `SplashBoard/Snapshots` with the wardrobe.
+- [ ] Refuse the location in the iOS settings and come back → Heute, Profil and Datenschutz all say it is not allowed; allow it again → all show the place.
+- [ ] VoiceOver: both dialogs, "Farbprofil gelöscht" is announced.
+
 ## Known gaps and decisions
 
 - **Design pass:** screens follow `docs/design-specs.md` §3; every remaining difference is listed with its reason in `docs/design-qa.md`. Design questions decided on 12 Dec 2026: no tab bar on 09/15, no shadow token, "…" hidden in Release until Archiv/Teilen exist. Outfit titles are templates in `OutfitEngine.title(for:)` (appointment → rain → temperature band → season) and never affect ranking. Reason explanations on Heute are worded in the app (`OutfitReasons`) from the engine's chips.
@@ -152,7 +159,10 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - **Snow currently shows as rain:** `WeatherContext` has no snow flag, so snowfall (precipitation > 0) sets `isRaining` and the card says rain. Add a snow case if the engine should treat it differently (e.g. boots).
 - **Bright Sky's hourly precipitation covers the hour *before* its timestamp** (the 16:00 record is rain between 15 and 16). `BrightSkyForecastResponse.rainHours` shifts it, so the rest of the app only sees the start of the rainy hour. Later rain changes the jacket and the reasons, not the outfit title (as in Figma).
 - **Engine inputs prepared, not connected:** `.occasion` (→ P-04).
-- **Colour profile:** stored in `UserDefaults` by `ColorProfileStore` (O7). "Alle Daten löschen" (P-01) must call its `deleteAll()` (also clears consent and the analysis flag) and reset `hasCompletedOnboarding`. The label under the result depends on the stored source (`ColorProfile.Source.resultLabel`): only selfie results say "KI-generiert". In the questionnaire a neutral answer abstains: warm + neutral counts as warm; warm + cool or two neutrals count as neutral.
+- **Stored data (P-01):** files go only into the folders of `StorageLocations`, settings only under keys listed in `AppDefaults`. `DataEraser` empties both. A new store: declare its keys as `static let …Key`, add `keys` to `AppDefaults`, fill them in `DataEraserTests`; `StorageRegistryTests` fails until that is done. "Alle App-Daten löschen" runs in `AppSession.eraseAll()`: close the views, the weather request and the database, delete, load again.
+- **Privacy sentences (P-02)** are in `PrivacyCopy.swift`. They name Apple's city search and the iCloud backup (R9a). `PrivacyAuditTests` fails when a file starts using the network or MapKit; check the sentences before extending its lists.
+- **Location state:** always read `WeatherModel.permissions` (`PermissionStatus`), never the settings or the weather status directly, so Heute, Profil and Datenschutz agree.
+- **Colour profile:** stored in `UserDefaults` by `ColorProfileStore` (O7). Profile, consent and analysis flag are deleted by `DataEraser` (see "Stored data"). The label under the result depends on the stored source (`ColorProfile.Source.resultLabel`): only selfie results say "KI-generiert". In the questionnaire a neutral answer abstains: warm + neutral counts as warm; warm + cool or two neutrals count as neutral.
 - **Selfie analysis:** the picture and all measurements stay in memory; only the confirmed `ColorProfile` (type, feedback, source, date) is stored. `ColorAnalysisResult` must not get more fields (a test checks this). Never log Lab values or anything about the picture; DEBUG logs only the final type. The selfie is hidden while the app is not active, so it doesn't end up in the app switcher's screenshot.
 - **Selfie thresholds** are heuristics in `SelfieThresholds`, not yet tuned with real selfies. Contrast is measured relative to the skin's lightness, and a dark face alone never counts as "zu dunkel", so dark skin is neither rejected nor tied to one type.
 - **Simulator:** Vision's landmark model returns wrong positions there, so Simulator builds take the eye positions from `CIDetector` (`#if targetEnvironment(simulator)`); everything after that is the real code. The real landmark path runs on the Mac: `VESTIRE_VISION_TESTS=1 swift test --package-path Packages/VestireServices`.

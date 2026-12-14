@@ -43,6 +43,7 @@ public struct WeatherStore: @unchecked Sendable {
 
     static let settingsKey = "weather.settings"
     static let cacheKey = "weather.lastSnapshot"
+    static let keys = [settingsKey, cacheKey]
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -66,12 +67,6 @@ public struct WeatherStore: @unchecked Sendable {
 
     func cache(_ snapshot: WeatherSnapshot, for settings: WeatherSettings) {
         write(CachedSnapshot(placeKey: settings.placeKey, snapshot: snapshot), forKey: Self.cacheKey)
-    }
-
-    /// Removes settings and cached weather (used by "Alle App-Daten löschen", P-01).
-    public func deleteAll() {
-        defaults.removeObject(forKey: Self.settingsKey)
-        defaults.removeObject(forKey: Self.cacheKey)
     }
 
     private func read<T: Decodable>(_ type: T.Type, forKey key: String) -> T? {

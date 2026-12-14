@@ -1,0 +1,97 @@
+import Foundation
+import Observation
+import SwiftData
+import SwiftUI
+import VestireCore
+import VestireServices
+
+/// Everything the app has loaded from disk.
+@MainActor
+struct AppData {
+    let id = UUID()
+    let container: ModelContainer
+    let weather: WeatherModel
+    let colorProfile: ColorProfileModel
+    let today: TodayModel
+
+    static func load() throws -> AppData {
+        AppData(
+            container: try makeContainer(), weather: WeatherModel(), colorProfile: ColorProfileModel(), today: TodayModel()
+        )
+    }
+
+    static func makeContainer() throws -> ModelContainer {
+        let locations = StorageLocations.current
+        try locations.prepare()
+        return try ModelContainer(
+            for: Schema(VestireSchema.models), configurations: ModelConfiguration(url: locations.store)
+        )
+    }
+}
+
+/// Holds the loaded data and deletes it (P-01). After "Alle App-Daten löschen" it loads everything
+/// again from the empty folders, so the app starts at the onboarding without a relaunch.
+@MainActor
+@Observable
+final class AppSession {
+    /// `nil` while all data is being deleted, or after that failed.
+    private(set) var data: AppData?
+    private(set) var eraseFailed = false
+
+    @ObservationIgnored private let eraser: DataEraser
+    @ObservationIgnored private let load: @MainActor () throws -> AppData
+
+    init(eraser: DataEraser = DataEraser(), load: @escaping @MainActor () throws -> AppData = AppData.load) {
+        self.eraser = eraser
+        self.load = load
+        do {
+            data = try load()
+        } catch {
+            // Without its store the app can't do anything, as with `.modelContainer(for:)`.
+            fatalError("Stored data can't be opened: \(error)")
+        }
+    }
+
+    /// "Selfies und Farbprofil löschen". Returns `false` if something is left.
+    func eraseColorProfile() -> Bool {
+        data?.colorProfile.deleteAll()
+        do {
+            try eraser.eraseColorProfile()
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// "Alle App-Daten löschen". First everything that uses the data goes away: views, the weather
+    /// request and the database. Then the files are deleted.
+    func eraseAll() async {
+        eraseFailed = false
+        let weather = data?.weather
+        var container = data?.container
+        // The confirmation dialog closes first; a dialog over a view that disappears would stay.
+        try? await Task.sleep(for: .milliseconds(300))
+        data = nil
+        try? await Task.sleep(for: .milliseconds(300))
+        await weather?.stop()
+        try? container?.erase()
+        container = nil
+        ThumbnailCache.shared.removeAll()
+        do {
+            try eraser.eraseAll()
+            data = try load()
+        } catch {
+            eraseFailed = true
+        }
+    }
+}
+
+/// The two actions on Datenschutz; set by `VestireApp`.
+struct EraseActions {
+    var colorProfile: @MainActor () -> Bool = { true }
+    var all: @MainActor () -> Void = {}
+}
+
+extension EnvironmentValues {
+    @Entry var erase = EraseActions()
+}

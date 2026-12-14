@@ -112,3 +112,4 @@ schemes:
             - WardrobeUITests/testRestoreFromArchive()
             - HeuteUITests/testWearOutfitAndUndo()
             - OutfitUITests/testChooseOtherOutfit()
+            - PrivacyUITests/testDeleteAllData()

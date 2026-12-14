@@ -13,11 +13,9 @@ public actor ImageStore {
     public nonisolated let directory: URL
     private let fileManager = FileManager.default
 
-    /// - Parameter directory: Override for tests. Defaults to `Application Support/Images`.
+    /// - Parameter directory: Override for tests.
     public init(directory: URL? = nil) throws {
-        let base = try directory ?? FileManager.default
-            .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-            .appending(path: "Images", directoryHint: .isDirectory)
+        let base = directory ?? StorageLocations.current.images
         try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         self.directory = base
     }
@@ -25,6 +23,8 @@ public actor ImageStore {
     /// Saves image data and returns the generated file name.
     @discardableResult
     public func save(_ data: Data, fileExtension: String = "png") throws -> String {
+        // "Alle App-Daten löschen" removes the folder while the app is running.
+        try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
         let name = "\(UUID().uuidString).\(fileExtension)"
         try data.write(to: url(for: name), options: [.atomic, .completeFileProtection])
         return name
@@ -47,13 +47,6 @@ public actor ImageStore {
     public func delete(_ fileNames: some Sequence<String>) throws {
         for name in fileNames {
             try delete(name)
-        }
-    }
-
-    /// Removes every stored image ("Alle Daten löschen" in Profil → Datenschutz).
-    public func deleteAll() throws {
-        for file in try fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) {
-            try fileManager.removeItem(at: file)
         }
     }
 

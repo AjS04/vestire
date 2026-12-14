@@ -26,6 +26,8 @@ public struct WeatherService: Sendable {
 
     public var settings: WeatherSettings { store.settings }
 
+    public var locationAuthorization: LocationAuthorization { location.authorization }
+
     /// What to show immediately, before any network request.
     public func initialStatus() -> WeatherStatus {
         let settings = store.settings
@@ -47,6 +49,8 @@ public struct WeatherService: Sendable {
             // Both at once, so the forecast doesn't make Heute wait longer.
             async let forecast = rainStart(at: coordinate, settings: settings)
             let snapshot = try await fetcher.currentWeather(at: coordinate).withRain(startingAt: forecast)
+            // Nothing may be stored any more once the app deletes its data.
+            guard !Task.isCancelled else { return .current(snapshot) }
             store.cache(snapshot, for: settings)
             return .current(snapshot)
         } catch {

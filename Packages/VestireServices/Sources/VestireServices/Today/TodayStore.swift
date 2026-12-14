@@ -9,6 +9,7 @@ public struct TodayStore: @unchecked Sendable {
 
     static let choiceKey = "today.choice"
     static let feedbackKey = "today.outfitFeedback"
+    static let keys = [choiceKey, feedbackKey]
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -29,12 +30,6 @@ public struct TodayStore: @unchecked Sendable {
             $0.itemIDs != new.itemIDs || !calendar.isDate($0.date, inSameDayAs: new.date)
         }
         write(others + [new], Self.feedbackKey)
-    }
-
-    /// Used by "Alle App-Daten löschen" (P-01).
-    public func deleteAll() {
-        defaults.removeObject(forKey: Self.choiceKey)
-        defaults.removeObject(forKey: Self.feedbackKey)
     }
 
     private func read<Value: Decodable>(_ type: Value.Type, _ key: String) -> Value? {

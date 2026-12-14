@@ -9,7 +9,9 @@ public struct VListRow: View {
     private let systemImage: String?
     private let action: (() -> Void)?
 
-    /// - Parameter action: when set, the row is a button with a trailing chevron.
+    /// - Parameters:
+    ///   - label: may contain soft hyphens (`\u{AD}`) for long words at large text sizes.
+    ///   - action: when set, the row is a button with a trailing chevron.
     public init(_ label: String, value: String? = nil, systemImage: String? = nil, action: (() -> Void)? = nil) {
         self.label = label
         self.value = value
@@ -21,7 +23,7 @@ public struct VListRow: View {
         if let action {
             Button(action: action) { content }
                 .buttonStyle(VListRowButtonStyle())
-                .accessibilityLabel(label)
+                .accessibilityLabel(label.replacing("\u{AD}", with: ""))
                 .accessibilityValue(value ?? "")
         } else {
             content

@@ -52,6 +52,7 @@ final class ColorProfileModel {
         store.runningStep = nil
     }
 
+    /// Use `AppSession.eraseColorProfile()` in the app, which also empties the temporary files.
     func deleteAll() {
         store.deleteAll()
         interruptedStep = nil

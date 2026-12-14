@@ -143,7 +143,7 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 - Illustration area 220 × 136 (empty rail — use an SF Symbol composition or a simple drawing; no external assets needed).
 - "Hier beginnt dein Kleiderschrank" 24 SB · "Fotografiere ein Teil. Vestire stellt es frei und erkennt Kategorie und Farbe – du prüfst nur noch." 15 R secondary.
 - Buttons (gap 10): "Erstes Teil hinzufügen" (Primary) · "Aus Fotos wählen" (Secondary).
-- Privacy line: lock 14 + "Deine Fotos bleiben auf deinem iPhone." 13 R secondary.
+- Privacy line: lock 14 + "Vestire lädt deine Fotos nicht hoch." 13 R secondary (R9a).
 - Tip card: `surface/card` r16 p14, 1 pt border, gap 12 · 36 pt square r10 `surface/warm` with sun 18 · "So wird dein Foto richtig gut" 14 SB + "Teil flach hinlegen, ruhiger Untergrund, Tageslicht." 13 R secondary.
 
 ### Flow-10b · Keine Filtertreffer (`62:537`)
@@ -370,6 +370,7 @@ _Added 13 Dec 2026. Reference PNGs (2x): `docs/figma-reference/remaining/`. Shar
 | R7 | "Kontrast erhöhen", "Bewegung reduzieren", "Textgröße" (23) | Own settings | Show the **system state read-only** ("An"/"Aus"/"Systemstandard") with a link to iOS Settings; the app follows the system (P-05/Q-01). Only "System / Hell / Dunkel" is an in-app setting |
 | R8 | "Selfies und Farbprofil löschen" (22) | Button label | Keep the label (it matches A-02/P-01 wording); it deletes the colour profile, consent and any in-flight analysis — selfies are never stored, the confirmation says so |
 | R9 | "Für Wetter wird die gewählte Stadt übermittelt" (22) and P-02 "nur Stadt" | City | Text must match the code: **"Für das Wetter wird nur ein auf etwa 10 km gerundeter Standort oder die von dir gewählte Stadt an den Wetterdienst Bright Sky übermittelt – niemals dein Selfie."** |
+| R9a | iCloud backup and city search (decided 14 Dec 2026) | "Alle Daten bleiben auf deinem iPhone" | Wardrobe, photos and colour profile stay **in** the device backup, so the wardrobe survives a new iPhone, and the text says so: **"Nutzt du iCloud-Backup, sind sie auch in deinem Backup enthalten."** "Dein Farbprofil bleibt auf diesem Gerät" became **"Vestire lädt dein Farbprofil nicht hoch."** The city search uses Apple's geocoding; R9 ends with **"Suchst du selbst nach einer Stadt, geht dein Suchbegriff an Apple."** The texts are in `PrivacyCopy.swift` |
 | R10 | Analytics (TelemetryDeck in `CLAUDE.md`) | — | **No analytics in v1.** Remove TelemetryDeck from the stack, so the privacy screen can truthfully say "keine Daten an Dritte außer der Wetterabfrage" |
 | R11 | Statistik entry point | Profil → "Deine Statistik" (21) | Profil row as in Figma **and** a card on Entdecken linking to it (the Statistik tab was removed in D1) |
 | R12 | "Dein Stil: entspannt & klar" card (18) | Free text | **Omit in v1** — no reliable basis in the data |
@@ -399,7 +400,7 @@ Centered dialog 338 wide, `surface/card`, r24, padding 24, gap 12, over a dim la
 Entry: Kleiderschrank header `…` → "Archiv (n)" (hidden when empty). Nav: back · "Archiv".
 - "Archiv" 34 SB · "<n> Teile · erscheinen nicht in Vorschlägen" 16 R secondary.
 - Rows `surface/card`, r16, padding 12, gap 12: image 64 r12 · name 16 R + "Archiviert am <d. MMM> · <n>× getragen" 13 R secondary · trailing "Wiederherstellen" 13 R `action/primary` (+ menu with "Endgültig löschen", R2).
-- Footnote 13 R secondary: "Archivierte Teile bleiben auf deinem iPhone, bis du sie wiederherstellst oder löschst."
+- Footnote 13 R secondary: "Archivierte Teile bleiben gespeichert, bis du sie wiederherstellst oder löschst." (R9a)
 - Empty: VEmptyState "Das Archiv ist leer."
 
 ### 6.4 Edit (K-08 #20)

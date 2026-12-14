@@ -12,6 +12,8 @@ final class WeatherModel {
 
     private(set) var status: WeatherStatus
     private(set) var settings: WeatherSettings
+    /// Location permission; read again whenever the app becomes active.
+    private(set) var authorization: LocationAuthorization
 
     #if DEBUG
     /// Set from the ☁️ debug menu on Heute; overrides the real status.
@@ -28,22 +30,33 @@ final class WeatherModel {
         self.store = store
         self.settings = store.settings
         self.status = service.initialStatus()
+        self.authorization = service.locationAuthorization
     }
 
     /// Fixed status, never refreshes — for previews.
-    private init(fixed status: WeatherStatus, settings: WeatherSettings) {
+    private init(fixed status: WeatherStatus, settings: WeatherSettings, authorization: LocationAuthorization) {
         self.service = nil
         self.store = WeatherStore(defaults: UserDefaults(suiteName: "WeatherModel.preview")!)
         self.settings = settings
         self.status = status
+        self.authorization = authorization
     }
 
-    static func preview(_ status: WeatherStatus, settings: WeatherSettings = WeatherSettings()) -> WeatherModel {
-        WeatherModel(fixed: status, settings: settings)
+    static func preview(
+        _ status: WeatherStatus, settings: WeatherSettings = WeatherSettings(), authorization: LocationAuthorization = .allowed
+    ) -> WeatherModel {
+        WeatherModel(fixed: status, settings: settings, authorization: authorization)
+    }
+
+    /// What Vestire may use. Profil, Datenschutz and Heute all read this (P-02).
+    var permissions: PermissionStatus {
+        PermissionStatus(settings: settings, weather: shownStatus, authorization: authorization)
     }
 
     /// What Heute shows and feeds into the engine.
-    var displayStatus: WeatherStatus {
+    var displayStatus: WeatherStatus { shownStatus.matching(permissions.location) }
+
+    private var shownStatus: WeatherStatus {
         #if DEBUG
         if let debugOverride { return debugOverride }
         #endif
@@ -51,14 +64,7 @@ final class WeatherModel {
     }
 
     /// The manually chosen place, or the station of the last reading.
-    var placeName: String? {
-        guard settings.isEnabled else { return nil }
-        if case .manual(let place) = settings.location { return place.name }
-        switch displayStatus {
-        case .current(let snapshot), .stale(let snapshot, _): return snapshot.stationName
-        case .off, .loading, .unavailable: return nil
-        }
-    }
+    var placeName: String? { permissions.location.place }
 
     // MARK: - Settings
 
@@ -94,9 +100,22 @@ final class WeatherModel {
         await refreshTask?.value
     }
 
-    /// Refreshes unless a recent request already succeeded. Never blocks the caller's UI.
+    /// Refreshes unless a recent request already succeeded or the location permission changed.
+    /// Never blocks the caller's UI.
     func refreshIfNeeded() {
-        startRefresh(force: false)
+        let old = authorization
+        updateAuthorization()
+        startRefresh(force: old != authorization && old != .notDetermined)
+    }
+
+    /// Ends a running request and waits for it, so it can't store anything afterwards (P-01).
+    func stop() async {
+        refreshTask?.cancel()
+        await refreshTask?.value
+    }
+
+    private func updateAuthorization() {
+        if let service { authorization = service.locationAuthorization }
     }
 
     private func startRefresh(force: Bool) {
@@ -110,6 +129,8 @@ final class WeatherModel {
         refreshTask?.cancel()
         refreshTask = Task {
             let result = await service.refresh()
+            // The user may just have answered the location prompt.
+            updateAuthorization()
             guard !Task.isCancelled else { return }
             status = result
             lastRefresh = .now

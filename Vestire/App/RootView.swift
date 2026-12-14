@@ -1,12 +1,11 @@
 import SwiftUI
 import DesignSystem
+import VestireServices
 
 /// Shows the onboarding once at first launch, then the tabs. Closing the onboarding counts as done.
 /// If the app was closed during a selfie analysis, "Analyse unterbrochen" comes first (A-05).
 struct RootView: View {
-    static let hasCompletedOnboardingKey = "hasCompletedOnboarding"
-
-    @AppStorage(RootView.hasCompletedOnboardingKey) private var hasCompletedOnboarding = false
+    @AppStorage(AppDefaults.onboardingKey) private var hasCompletedOnboarding = false
 
     @Environment(ColorProfileModel.self) private var colorProfile
     /// "Analyse unterbrochen" above the tabs.
