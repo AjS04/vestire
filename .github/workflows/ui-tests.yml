@@ -59,8 +59,13 @@ jobs:
             | tail -n 40
           exit "${PIPESTATUS[0]}"
 
-      - name: Wait for the simulator
-        run: xcrun simctl bootstatus "$SIMULATOR"
+      # After its first boot a simulator sometimes ignores every change between light and dark until it is restarted.
+      - name: Wait for the simulator and restart it
+        run: |
+          xcrun simctl bootstatus "$SIMULATOR"
+          xcrun simctl shutdown "$SIMULATOR"
+          xcrun simctl boot "$SIMULATOR"
+          xcrun simctl bootstatus "$SIMULATOR"
 
       - name: Run UI tests
         run: |
