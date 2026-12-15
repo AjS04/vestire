@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import SwiftUI
+import DesignSystem
 import VestireCore
 
 /// Wear tracking (H-03) as used by Heute, Outfitdetail and Kleidungsdetail.
@@ -12,7 +13,6 @@ extension ModelContext {
             try WearTracker.wear(items, reasons: reasons, in: self)
             return true
         } catch {
-            assertionFailure("Wear log not saved: \(error)")
             return false
         }
     }
@@ -22,7 +22,6 @@ extension ModelContext {
         do {
             try WearTracker.undo(log, in: self)
         } catch {
-            assertionFailure("Wear log not deleted: \(error)")
             return false
         }
         AccessibilityNotification.Announcement("Eintrag entfernt.").post()
@@ -52,6 +51,29 @@ extension WearLog {
         let order = Dictionary(uniqueKeysWithValues: ClothingCategory.allCases.enumerated().map { ($1, $0) })
         return (outfit?.items ?? []).sorted {
             (order[$0.category] ?? 0, $0.name) < (order[$1.category] ?? 0, $1.name)
+        }
+    }
+}
+
+/// Saving or removing a wear entry failed (rare: the database refused). Beleg P5: never fail silently.
+enum WearFailure: Identifiable {
+    case wear, undo
+    var id: Self { self }
+
+    var message: String {
+        switch self {
+        case .wear: "Der Eintrag konnte nicht gespeichert werden. Versuch es noch einmal."
+        case .undo: "Der Eintrag konnte nicht entfernt werden. Versuch es noch einmal."
+        }
+    }
+}
+
+extension View {
+    func wearFailureAlert(_ failure: Binding<WearFailure?>) -> some View {
+        alert("Das hat nicht geklappt", isPresented: Binding(get: { failure.wrappedValue != nil }, set: { if !$0 { failure.wrappedValue = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(failure.wrappedValue?.message ?? "")
         }
     }
 }

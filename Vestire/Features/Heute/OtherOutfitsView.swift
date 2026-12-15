@@ -37,6 +37,8 @@ struct OtherOutfitsView: View {
         var id: String { outfit.id }
     }
 
+    @State private var wearFailure: WearFailure?
+
     var body: some View {
         let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
         let options = options(request)
@@ -52,6 +54,13 @@ struct OtherOutfitsView: View {
                     Text(focusItem.map { "Neu kombiniert mit: \($0.name)" } ?? "Neue Kombinationen. Alles schon deins.")
                         .vFont(VFont.body)
                         .foregroundStyle(VColor.textSecondary)
+                }
+                if options.isEmpty {
+                    VEmptyState(
+                        systemImage: "tshirt",
+                        title: "Gerade keine Kombination",
+                        message: "Heute lässt sich daraus nichts Passendes kombinieren. Mit mehr Teilen im Kleiderschrank klappt es."
+                    )
                 }
                 ForEach(options) { option in
                     card(option, isSelected: option.id == selected?.id, request: request)
@@ -85,6 +94,7 @@ struct OtherOutfitsView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .vOpaqueNavigationBar()
+        .wearFailureAlert($wearFailure)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Andere Outfits")
@@ -102,9 +112,11 @@ struct OtherOutfitsView: View {
     }
 
     private func wear(_ outfit: OutfitSuggestion) -> Bool {
-        modelContext.wearToday(
+        let saved = modelContext.wearToday(
             outfit.items.compactMap { item in wardrobe.first { $0.id == item.id } }, reasons: outfit.reasons
         )
+        if !saved { wearFailure = .wear }
+        return saved
     }
 
     private func options(_ request: OutfitRequest) -> [Option] {

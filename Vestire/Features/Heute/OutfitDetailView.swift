@@ -18,6 +18,7 @@ struct OutfitDetailView: View {
     @Environment(ColorProfileModel.self) private var colorProfile
     @Environment(CalendarModel.self) private var calendar
     @State private var showsWorn = false
+    @State private var wearFailure: WearFailure?
 
     private var items: [ClothingItem] {
         itemIDs.compactMap { id in allItems.first { $0.id == id } }
@@ -62,6 +63,7 @@ struct OutfitDetailView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(items, outfit: outfit, entry: entry) }
         .navigationBarTitleDisplayMode(.inline)
         .vOpaqueNavigationBar()
+        .wearFailureAlert($wearFailure)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Outfitdetail")
@@ -187,6 +189,7 @@ struct OutfitDetailView: View {
                 }
                 VButton("Angezogen") {
                     showsWorn = modelContext.wearToday(items, reasons: outfit.reasons)
+                    if !showsWorn { wearFailure = .wear }
                 }
                 .disabled(items.isEmpty || items.contains(where: \.isArchived))
                 .accessibilityHint("Speichert dieses Outfit als heute getragen.")
@@ -195,7 +198,7 @@ struct OutfitDetailView: View {
     }
 
     private func undo(_ entry: WearLog) {
-        if modelContext.undoWear(entry) { showsWorn = false }
+        if modelContext.undoWear(entry) { showsWorn = false } else { wearFailure = .undo }
     }
 }
 
