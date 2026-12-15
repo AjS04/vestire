@@ -35,6 +35,8 @@ struct UITestEnvironment {
         static let noWeather = "-uitest-weather-offline"
         /// iOS has never asked for the location (the weather stays fixed).
         static let locationUnasked = "-uitest-location-unasked"
+        /// The database file is damaged, so it can't be opened (`StoreFailedView`). Use with `reset`.
+        static let brokenStore = "-uitest-broken-store"
     }
 
     private static let suiteName = "de.hszg.vestire.uitests"
@@ -62,23 +64,37 @@ struct UITestEnvironment {
             if Self.arguments.contains(Argument.profile) {
                 ColorProfileStore(defaults: defaults).profile = ColorProfile(result: .winter, feedback: .fits, source: .questionnaire)
             }
-            let container = try AppData.makeContainer()
-            if Self.arguments.contains(Argument.samples) {
-                let samples = ClothingItem.makeSamples()
-                samples.forEach(container.mainContext.insert)
-                if Self.arguments.contains(Argument.archived) { samples.forEach { $0.archive() } }
-                if Self.arguments.contains(Argument.history),
-                   let date = Calendar.current.date(byAdding: .day, value: -12, to: .now) {
-                    try WearTracker.wear([samples[1], samples[3], samples[9]], on: date, in: container.mainContext)
+            if Self.arguments.contains(Argument.brokenStore) {
+                try StorageLocations.current.prepare()
+                try Self.damageStore()
+            } else {
+                let container = try AppData.makeContainer()
+                if Self.arguments.contains(Argument.samples) {
+                    let samples = ClothingItem.makeSamples()
+                    samples.forEach(container.mainContext.insert)
+                    if Self.arguments.contains(Argument.archived) { samples.forEach { $0.archive() } }
+                    if Self.arguments.contains(Argument.history),
+                       let date = Calendar.current.date(byAdding: .day, value: -12, to: .now) {
+                        try WearTracker.wear([samples[1], samples[3], samples[9]], on: date, in: container.mainContext)
+                    }
+                    if Self.arguments.contains(Argument.month) {
+                        try WearTracker.wearSampleHistory(samples, in: container.mainContext)
+                    }
+                    try container.mainContext.save()
                 }
-                if Self.arguments.contains(Argument.month) {
-                    try WearTracker.wearSampleHistory(samples, in: container.mainContext)
-                }
-                try container.mainContext.save()
             }
         } catch {
             fatalError("UI test store failed: \(error)")
         }
+    }
+
+    /// Replaces the database with bytes SQLite can't read; "Alle App-Daten löschen" removes them.
+    private static func damageStore() throws {
+        let store = StorageLocations.current.store
+        for suffix in ["-wal", "-shm"] {
+            try? FileManager.default.removeItem(at: URL(fileURLWithPath: store.path(percentEncoded: false) + suffix))
+        }
+        try Data(repeating: 0x42, count: 8192).write(to: store)
     }
 
     private static var weather: WeatherStatus {

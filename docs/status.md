@@ -60,7 +60,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flutter + Riverpod; Swift/SwiftUI was approved on 15 Dec 2026. The documents for the examiner are in `docs/beleg/` (German). Issues #66–#71, one PR each, all merged.
 
-**Tests after the Beleg PRs:** 350 unit tests (VestireCore 226, VestireServices 115, DesignSystem 9) and 43 UI tests (smoke 9). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
+**Tests after the Beleg PRs:** 350 unit tests (VestireCore 226, VestireServices 115, DesignSystem 9) and 45 UI tests (smoke 9). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
 
 | Deliverable | What | Where | State |
 |---|---|---|---|
@@ -77,7 +77,6 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 
 **Open from the Beleg work**
 - [ ] Decide: move the options assembly of Andere Outfits and the other screens without a view model into view models (Part 1 audit)?
-- [ ] Decide: the app stops with `fatalError` when the database can't be opened (`AppSession`). Show a recovery screen instead (Part 3)?
 - [ ] Sources: the literature behind the four colour types and `SelfieThresholds`, and where `sample-garment.jpg` comes from (`docs/beleg/quellen-und-ki.md`).
 - [ ] Device test: camera refused for Vestire → "Foto aufnehmen" shows "Die Kamera ist aus." with "In Einstellungen erlauben" and "Aus Fotos wählen" (new in PR #75; the simulator has no camera).
 
@@ -100,7 +99,7 @@ New screens need an entry in `AccessibilityUITests`.
 |---|---|---|
 | Unit tests | `Packages/DesignSystem` (contrast, text sizes, motion), `Packages/VestireCore`, `Packages/VestireServices` | ⌘U in the `Vestire` scheme, or `swift test --package-path Packages/VestireCore` |
 | UI tests, smoke (9, about 9 minutes) | `VestireUITests/` | ⌘U in the `VestireSmokeTests` scheme, or the command below |
-| UI tests, all (43, about 80 minutes on GitHub; the accessibility audits take 30 of them) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
+| UI tests, all (45, about 85 minutes on GitHub; the accessibility audits take 30 of them) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
 
 ```bash
 xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO

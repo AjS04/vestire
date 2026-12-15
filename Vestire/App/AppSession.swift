@@ -36,9 +36,13 @@ struct AppData {
 @MainActor
 @Observable
 final class AppSession {
-    /// `nil` while all data is being deleted, or after that failed.
+    /// `nil` while all data is being deleted, after that failed, or when the data can't be opened.
     private(set) var data: AppData?
     private(set) var eraseFailed = false
+    /// The stored data could not be opened (`StoreFailedView`).
+    private(set) var loadFailed = false
+    /// "Erneut versuchen" failed again; nothing was deleted.
+    private(set) var retryFailed = false
 
     @ObservationIgnored private let eraser: DataEraser
     @ObservationIgnored private let load: @MainActor () throws -> AppData
@@ -49,8 +53,19 @@ final class AppSession {
         do {
             data = try load()
         } catch {
-            // Without its store the app can't do anything, as with `.modelContainer(for:)`.
-            fatalError("Stored data can't be opened: \(error)")
+            // Never deletes on its own: the user decides on `StoreFailedView`.
+            loadFailed = true
+        }
+    }
+
+    /// "Erneut versuchen" on `StoreFailedView`.
+    func retryLoad() {
+        do {
+            data = try load()
+            loadFailed = false
+            retryFailed = false
+        } catch {
+            retryFailed = true
         }
     }
 
@@ -69,6 +84,8 @@ final class AppSession {
     /// request and the database. Then the files are deleted.
     func eraseAll() async {
         eraseFailed = false
+        loadFailed = false
+        retryFailed = false
         let weather = data?.weather
         var container = data?.container
         // The confirmation dialog closes first; a dialog over a view that disappears would stay.
@@ -81,9 +98,14 @@ final class AppSession {
         ThumbnailCache.shared.removeAll()
         do {
             try eraser.eraseAll()
-            data = try load()
         } catch {
             eraseFailed = true
+            return
+        }
+        do {
+            data = try load()
+        } catch {
+            loadFailed = true
         }
     }
 }

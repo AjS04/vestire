@@ -59,6 +59,22 @@ final class PrivacyUITests: XCTestCase {
         vestire.see("Dein erstes Outfit")
     }
 
+    /// A damaged database shows the recovery screen instead of stopping the app. "Erneut versuchen"
+    /// keeps everything; only "Alle App-Daten löschen" after the confirmation starts over.
+    func testDamagedStoreCanBeRecovered() {
+        vestire.launch(.reset, .brokenStore)
+        vestire.see("Deine Daten lassen sich nicht öffnen")
+        vestire.tap("Erneut versuchen")
+        vestire.see("Hat wieder nicht geklappt. Es wurde nichts gelöscht.")
+
+        vestire.tap("Alle App-Daten löschen")
+        vestire.see("Das lässt sich nicht rückgängig machen.")
+        vestire.tap("Alles löschen")
+        vestire.see("Weniger Grübeln")
+        vestire.skipOnboarding()
+        vestire.see("Dein erstes Outfit")
+    }
+
     /// P-02: Heute, Profil and Datenschutz agree about the weather location.
     func testSameStatusEverywhere() {
         vestire.launch(.reset, .samples)

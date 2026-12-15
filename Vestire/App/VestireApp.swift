@@ -24,6 +24,12 @@ struct VestireApp: App {
                         .id(data.id)
                 } else if session.eraseFailed {
                     EraseFailedView { Task { await session.eraseAll() } }
+                } else if session.loadFailed {
+                    StoreFailedView(
+                        retryFailed: session.retryFailed,
+                        onRetry: session.retryLoad,
+                        onEraseAll: { Task { await session.eraseAll() } }
+                    )
                 } else {
                     VColor.background.ignoresSafeArea()
                 }
