@@ -58,7 +58,9 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 ## Beleg-Ergebnisse A1–V2
 
-The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flutter + Riverpod; Swift/SwiftUI was approved on 15 Dec 2026. The documents for the examiner are in `docs/beleg/` (German). Issues #66–#71, one PR each.
+The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flutter + Riverpod; Swift/SwiftUI was approved on 15 Dec 2026. The documents for the examiner are in `docs/beleg/` (German). Issues #66–#71, one PR each, all merged.
+
+**Tests after the Beleg PRs:** 349 unit tests (VestireCore 226, VestireServices 114, DesignSystem 9) and 42 UI tests (smoke 9). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
 
 | Deliverable | What | Where | State |
 |---|---|---|---|
@@ -100,7 +102,7 @@ New screens need an entry in `AccessibilityUITests`.
 |---|---|---|
 | Unit tests | `Packages/DesignSystem` (contrast, text sizes, motion), `Packages/VestireCore`, `Packages/VestireServices` | ⌘U in the `Vestire` scheme, or `swift test --package-path Packages/VestireCore` |
 | UI tests, smoke (9, about 9 minutes) | `VestireUITests/` | ⌘U in the `VestireSmokeTests` scheme, or the command below |
-| UI tests, all (40, about 60 minutes; the accessibility audits take 30 of them) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
+| UI tests, all (42, about 80 minutes on GitHub; the accessibility audits take 30 of them) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
 
 ```bash
 xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO
