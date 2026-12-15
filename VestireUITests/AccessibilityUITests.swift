@@ -210,24 +210,26 @@ final class AccessibilityUITests: XCTestCase {
         while count < 8 {
             count += 1
             seen.formUnion(page.texts.filter { !page.covers($0.frame) }.map(\.label))
-            try vestire.app.performAccessibilityAudit(
-                for: [.hitRegion, .contrast, .dynamicType, .sufficientElementDescription]
-            ) { issue in
-                // Text that grows, but only up to a limit: titles, buttons, chips and bar titles (`VFont`), so
-                // long German words don't break. `TypographyTests` checks the limits. Fixed sizes are still
-                // reported. Checked first, because looking up the element takes long.
-                if issue.auditType == .dynamicType, issue.compactDescription.contains("partially") { return true }
-                let label = issue.element?.label ?? ""
-                let frame = issue.element?.frame ?? .null
-                let text = "\(self.appearance) · \(screen) · \(count): \(issue.compactDescription) · „\(label)“ \(frame)"
-                if try self.isException(issue, label: label, frame: frame) { return true }
-                if issue.auditType == .contrast, page.covers(frame) {
-                    covered.append((label, text))
-                } else {
-                    self.issues.append(text)
-                    self.attachScreenshot(named: text)
+            // Contrast in a pass of its own: after the Dynamic Type check, iOS 26.5 reports contrast findings
+            // without their element, so the pixel check below can't measure them (nightly run of 14 Dec 2026).
+            for types: XCUIAccessibilityAuditType in [[.hitRegion, .dynamicType, .sufficientElementDescription], .contrast] {
+                try vestire.app.performAccessibilityAudit(for: types) { issue in
+                    // Text that grows, but only up to a limit: titles, buttons, chips and bar titles (`VFont`), so
+                    // long German words don't break. `TypographyTests` checks the limits. Fixed sizes are still
+                    // reported. Checked first, because looking up the element takes long.
+                    if issue.auditType == .dynamicType, issue.compactDescription.contains("partially") { return true }
+                    let label = issue.element?.label ?? ""
+                    let frame = issue.element?.frame ?? .null
+                    let text = "\(self.appearance) · \(screen) · \(count): \(issue.compactDescription) · „\(label)“ \(frame)"
+                    if try self.isException(issue, label: label, frame: frame) { return true }
+                    if issue.auditType == .contrast, page.covers(frame) {
+                        covered.append((label, text))
+                    } else {
+                        self.issues.append(text)
+                        self.attachScreenshot(named: text)
+                    }
+                    return true
                 }
-                return true
             }
             vestire.app.swipeUp(velocity: .slow)
             let next = try stillPage()
@@ -292,7 +294,9 @@ private struct Page {
 
     private mutating func visit(_ element: any XCUIElementSnapshot) {
         switch element.elementType {
-        case .staticText where element.frame.height > 0: texts.append(Text(label: element.label, frame: element.frame))
+        // Buttons too: their label is the text the contrast check measures (e.g. "Alle App-Daten löschen").
+        case .staticText where element.frame.height > 0, .button where element.frame.height > 0 && !element.label.isEmpty:
+            texts.append(Text(label: element.label, frame: element.frame))
         case .navigationBar: top = max(top, element.frame.maxY)
         case .tabBar: bottom = min(bottom, element.frame.minY)
         default: if element.identifier == "VActionBar" { bottom = min(bottom, element.frame.minY) }

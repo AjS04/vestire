@@ -88,6 +88,7 @@ xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests
 - The VestireServices tests need an unlocked Mac: photos are written with complete file protection, which macOS refuses while the screen is locked ("Operation not permitted").
 - Use a simulator that nobody touches (no live panel): a tap in between fails the running test. That happened three times on 14 Dec and looked like bugs in Vestire.
 - Some simulators ignore every change between light and dark. `AppearanceUITests/testSystemFollowsIPhone` is then skipped. On GitHub that is always so (as of 14 Dec), **so only a local run checks that Vestire follows the iPhone**. Locally a restart of the simulator helped.
+- **GitHub tests on iOS 26.5** (Xcode 26.6; the runners have no Xcode 27), locally we use iOS 27.2. Both matter: the app supports iOS 26. The nightly run of 14 Dec found a real iOS 26 problem: scrolled content faded the small bar titles to 1.8 : 1, so `vOpaqueNavigationBar` now uses a hard scroll edge. iOS 26.5 also reports buttons with 13 : 1 as low contrast when the contrast check runs together with the others and then names no element; the audit therefore runs contrast in its own pass, so the screenshot check can measure them. To check a layout on iOS 26, install the runtime with `xcodebuild -downloadPlatform iOS -buildVersion 26.5` (8.5 GB).
 - Keep the Mac awake and the simulator free meanwhile (`caffeinate -i` in front of the command helps); don't run two UI test runs at once.
 
 ## Open device tests — due 18 Dec 2026
