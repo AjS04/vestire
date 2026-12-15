@@ -211,7 +211,8 @@ extension VestireApp {
     /// Profil → Kalender. Call `resetCalendarPermission()` before launching, so iOS asks again.
     func openCalendar(file: StaticString = #filePath, line: UInt = #line) {
         tap("Profil", file: file, line: line)
-        tap(app.buttons["Kalender"].firstMatch, name: "Kalender", file: file, line: line)
+        // At large text sizes the row is below the screen.
+        tap(app.buttons["Kalender"].firstMatch, name: "Kalender", inContent: true, file: file, line: line)
         see("Dein Tag im Blick.", file: file, line: line)
     }
 

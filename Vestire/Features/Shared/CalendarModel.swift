@@ -27,7 +27,6 @@ final class CalendarModel {
         refresh()
     }
 
-    #if DEBUG
     static func preview(
         _ source: any CalendarSource = PreviewCalendarSource(), settings: CalendarSettings = CalendarSettings()
     ) -> CalendarModel {
@@ -40,7 +39,6 @@ final class CalendarModel {
     static func previewConnected() -> CalendarModel {
         preview(settings: CalendarSettings(isConnected: true, selectedIDs: ["arbeit", "privat"]))
     }
-    #endif
 
     /// What Profil, Datenschutz and Heute say about the calendar (P-02).
     var permission: PermissionStatus.Calendar {
@@ -109,7 +107,6 @@ final class CalendarModel {
     }
 }
 
-#if DEBUG
 /// Fixed calendars and events for previews and UI tests: "Arbeit", "Privat" and "Geburtstage" with two
 /// events later today. Uses the real permission unless `authorization` is given, so UI tests go through
 /// the iOS prompt.
@@ -156,4 +153,3 @@ struct PreviewCalendarSource: CalendarSource {
         return all.filter { calendarIDs.contains($0.calendarID) }
     }
 }
-#endif

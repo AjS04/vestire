@@ -60,7 +60,8 @@ struct StorageRegistryTests {
             "StorageLocations.swift", "DataEraser.swift", "RootView.swift", "AppSession.swift", "ProfilView.swift",
             "AppAppearance.swift", "ErscheinungsbildView.swift",
             // DEBUG only: previews and UI tests with their own data.
-            "ColorProfileModel.swift", "TodayModel.swift", "WeatherModel.swift", "PreviewData.swift", "UITestEnvironment.swift",
+            "ColorProfileModel.swift", "TodayModel.swift", "WeatherModel.swift", "CalendarModel.swift", "PreviewData.swift",
+            "UITestEnvironment.swift",
         ])
     }
 }
