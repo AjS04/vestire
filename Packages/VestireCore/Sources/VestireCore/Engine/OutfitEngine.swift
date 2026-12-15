@@ -173,6 +173,20 @@ public enum OutfitEngine {
         suggestions(containingAll: [itemID], from: wardrobe, request: request)
     }
 
+    /// Outfits with this item for Kleidungsdetail (K-07): if the outfit chosen for today (H-02) contains the
+    /// item, it comes first, and the same combination is not listed again.
+    public static func suggestions(
+        containing itemID: UUID,
+        from wardrobe: [EngineItem],
+        request: OutfitRequest,
+        chosenToday: [EngineItem]?
+    ) -> [OutfitSuggestion] {
+        let outfits = suggestions(containing: itemID, from: wardrobe, request: request)
+        guard let chosen = chosenToday, chosen.contains(where: { $0.id == itemID }) else { return outfits }
+        let chosenIDs = Set(chosen.map(\.id))
+        return [explain(chosen, request: request)] + outfits.filter { Set($0.items.map(\.id)) != chosenIDs }
+    }
+
     /// Same for several items at once, e.g. a colour pair (E-01). Empty if they can't be worn together.
     public static func suggestions(
         containingAll itemIDs: Set<UUID>,

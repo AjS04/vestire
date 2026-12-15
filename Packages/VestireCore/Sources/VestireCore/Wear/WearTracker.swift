@@ -35,6 +35,17 @@ public enum WearTracker {
         records.first { $0.itemIDs == itemIDs && calendar.isDate($0.date, inSameDayAs: date) }
     }
 
+    /// Whether exactly this combination was worn on an earlier day ("bewährt" vs. "frisch" on Outfitdetail).
+    public static func wasWorn(
+        _ itemIDs: Set<UUID>,
+        before date: Date,
+        in records: [WearRecord],
+        calendar: Calendar
+    ) -> Bool {
+        let startOfDay = calendar.startOfDay(for: date)
+        return records.contains { $0.itemIDs == itemIDs && $0.date < startOfDay }
+    }
+
     /// The most recent log on the given day — the outfit Heute shows as "Angezogen".
     public static func latestRecord(on date: Date, in records: [WearRecord], calendar: Calendar) -> WearRecord? {
         records
