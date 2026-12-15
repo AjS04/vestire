@@ -300,17 +300,32 @@ final class AddItemModel {
     // MARK: - Save
 
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
-    var canSave: Bool { !trimmedName.isEmpty && category != nil && !isSaving }
+    var canSave: Bool { invalidFields.isEmpty && !isSaving }
+
+    // MARK: - Validation (rules in `ItemValidation`, VestireCore)
+
+    var invalidFields: [ItemValidation.Field] {
+        ItemValidation.invalidFields(name: name, category: category, seasons: seasons, brand: brand, size: size)
+    }
+
+    /// Shown under the name once the user typed or a category is chosen, not on an untouched form.
+    var nameError: String? {
+        guard editedFields.contains(.name) || category != nil else { return nil }
+        return ItemValidation.nameError(name)
+    }
+
+    var brandError: String? { ItemValidation.brandError(brand) }
+    var sizeError: String? { ItemValidation.sizeError(size) }
+    var seasonsError: String? { ItemValidation.seasonsError(seasons) }
+
+    /// "Zum Speichern fehlt noch etwas bei: …" under the form while "Speichern" is disabled.
+    var saveSummary: String? { isSaving ? nil : ItemValidation.summary(invalidFields) }
 
     /// Something was pre-filled from the photo ("Automatisch erkannt" pill).
     var hasSuggestion: Bool { suggestion.category != nil || suggestion.colorHex != nil }
 
     /// VoiceOver hint for a disabled "Speichern".
-    var saveHint: String {
-        if trimmedName.isEmpty { return "Gib zuerst einen Namen ein" }
-        if category == nil { return "Wähle zuerst eine Kategorie" }
-        return ""
-    }
+    var saveHint: String { saveSummary ?? "" }
     var previewImage: UIImage? { savesOriginal ? original : cutout }
 
     /// Stores exactly one image (cut-out PNG, or the original as JPEG), inserts the item and
