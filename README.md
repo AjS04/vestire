@@ -12,6 +12,7 @@ Hochschulprojekt „Kleiderempfehler“ · Hochschule Zittau/Görlitz · Winters
 
 - [Funktionsumfang v1](#funktionsumfang-v1)
 - [Technik](#technik)
+- [App starten](#app-starten)
 - [Projektstruktur](#projektstruktur)
 - [Aufgaben & Anforderungen](#aufgaben--anforderungen)
 - [Design](#design)
@@ -40,20 +41,47 @@ Hochschulprojekt „Kleiderempfehler“ · Hochschule Zittau/Görlitz · Winters
 - **Vision** – `VNGenerateForegroundInstanceMaskRequest` zum Freistellen
 - **EventKit** – Kalender (nur Lesen, optional)
 - **Bright Sky API** – Wetter des DWD (kostenlos, kein API-Key)
-- **TelemetryDeck** – datensparsame Nutzungsstatistik
+- **Keine Analyse- oder Tracking-SDKs** (Entscheidung R10 in `docs/design-specs.md`)
 - **Swift Testing** – Tests für Outfitlogik und Dienste; XCUITest für den Hauptpfad
 - **XcodeGen** – erzeugt das Xcode-Projekt aus `project.yml`
 
-## Loslegen (Mac mit Xcode 26)
+## App starten
+
+**Voraussetzungen**
+
+- Mac mit **Xcode 26** (getestet mit Xcode 26.6 in der CI; Xcode 27 baut das Projekt ebenfalls) und dem iOS-Simulator für **iOS 26** oder neuer
+- [Homebrew](https://brew.sh) – das Startskript installiert damit **XcodeGen**
+- Kein API-Key und kein Konto nötig: Bright Sky ist frei zugänglich, alle Daten bleiben auf dem Gerät
+
+**Projekt erzeugen und öffnen**
 
 ```bash
 git clone https://github.com/AjS04/vestire.git
 cd vestire
-./scripts/bootstrap.sh      # installiert XcodeGen, erzeugt Vestire.xcodeproj, öffnet Xcode
+./scripts/bootstrap.sh
 ```
 
-Danach in Xcode ein iPhone wählen und **⌘R**. Tests: **⌘U**.
-`Vestire.xcodeproj` wird nicht eingecheckt – nach jedem `git pull` mit neuen Dateien einmal `xcodegen` ausführen.
+Das Skript installiert XcodeGen, falls es fehlt, fragt einmal nach deiner Apple-Team-ID (Enter überspringt; für den Simulator ist keine nötig), erzeugt `Vestire.xcodeproj` aus `project.yml` und öffnet Xcode. `Vestire.xcodeproj` wird nicht eingecheckt – nach jedem `git pull` mit neuen Dateien einmal `xcodegen generate` ausführen.
+
+**Im Simulator starten**
+
+In Xcode das Schema **Vestire** und einen Simulator wählen (die Tests laufen auf dem **iPhone 17**), dann **⌘R**. Auf einem echten iPhone braucht es ein Team in *Signing & Capabilities*; Kamera und Freistellen (Vision) funktionieren nur dort.
+
+**Tests**
+
+```bash
+swift test --package-path Packages/VestireCore       # Outfit-Logik, Modelle
+swift test --package-path Packages/VestireServices   # Wetter, Kalender, Bilder, Datenschutz
+swift test --package-path Packages/DesignSystem
+```
+
+In Xcode führt **⌘U** im Schema **Vestire** dieselben Unit-Tests aus. Die UI-Tests (XCUITest) laufen mit **⌘U** im Schema **VestireUITests** (alle, auf GitHub rund 80 Minuten) oder **VestireSmokeTests** (die wichtigsten Abläufe). Auf der Kommandozeile:
+
+```bash
+xcodebuild test -project Vestire.xcodeproj -scheme VestireUITests -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+Welche Anforderung welcher Test abdeckt: [docs/beleg/testmatrix.md](docs/beleg/testmatrix.md).
 
 ## Projektstruktur
 
@@ -106,8 +134,9 @@ Sketch → Pattern → Stitch → Fitting → Runway. Details: [docs/zeitplan.md
 
 ## Datenschutz & Recht
 
-- Verarbeitung auf dem Gerät; Selfies werden nicht hochgeladen und vom iCloud-Backup ausgeschlossen.
-- Einwilligung vor dem ersten Selfie (DSGVO), Datenschutz-Folgenabschätzung, Löschfunktion, festgelegte Aufbewahrungsfrist.
+- Verarbeitung auf dem Gerät; ein Selfie liegt nur im Arbeitsspeicher und wird weder gespeichert noch hochgeladen. Gespeichert wird nur der Farbtyp.
+- Einwilligung vor dem ersten Selfie (DSGVO), Löschfunktionen für das Farbprofil und für alle App-Daten, Aufbewahrung bis zum Löschen (auf dem Datenschutz-Screen genannt).
+- Welche Gerätefunktion welche Daten erhebt: [docs/beleg/datenerhebung.md](docs/beleg/datenerhebung.md).
 - EU AI Act: Farbanalyse ist als KI-generiert und illustrativ gekennzeichnet (Art. 50); keine Ableitung von Ethnie (Art. 5).
 
 ## Team

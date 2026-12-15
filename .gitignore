@@ -29,3 +29,8 @@ Secrets.swift
 # Python (scripts/)
 __pycache__/
 *.pyc
+
+# Test results and signing files
+*.xcresult
+*.p12
+*.mobileprovision
