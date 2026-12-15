@@ -170,14 +170,42 @@ public enum OutfitEngine {
         from wardrobe: [EngineItem],
         request: OutfitRequest
     ) -> [OutfitSuggestion] {
-        guard wardrobe.count >= minimumWardrobeCount,
-              let item = wardrobe.first(where: { $0.id == itemID }) else { return [] }
+        suggestions(containingAll: [itemID], from: wardrobe, request: request)
+    }
 
-        let candidates = wardrobe.filter { $0.category != item.category || $0.id == item.id }
+    /// Same for several items at once, e.g. a colour pair (E-01). Empty if they can't be worn together.
+    public static func suggestions(
+        containingAll itemIDs: Set<UUID>,
+        from wardrobe: [EngineItem],
+        request: OutfitRequest
+    ) -> [OutfitSuggestion] {
+        let items = wardrobe.filter { itemIDs.contains($0.id) }
+        guard wardrobe.count >= minimumWardrobeCount, !items.isEmpty, items.count == itemIDs.count else { return [] }
+
+        func withAll(_ outfits: [OutfitSuggestion]) -> [OutfitSuggestion] {
+            outfits.filter { itemIDs.isSubset(of: $0.items.map(\.id)) }
+        }
+        let categories = Set(items.map(\.category))
+        let candidates = wardrobe.filter { !categories.contains($0.category) || itemIDs.contains($0.id) }
         let inSeason = candidates.filter { $0.seasons.contains(request.season) }
-        let ranked = rank(inSeason, request: request, seasonMatched: true).filter { $0.items.contains(item) }
+        let ranked = withAll(rank(inSeason, request: request, seasonMatched: true))
         if !ranked.isEmpty { return ranked }
-        return rank(candidates, request: request, seasonMatched: false).filter { $0.items.contains(item) }
+        return withAll(rank(candidates, request: request, seasonMatched: false))
+    }
+
+    /// Outfits for "Neu kombiniert" on Entdecken (E-01): the best ones that were never worn exactly like this.
+    /// Outfits with another main piece come first, so the cards don't all show the same pullover.
+    public static func newOutfits(
+        from wardrobe: [EngineItem],
+        worn: Set<Set<UUID>>,
+        request: OutfitRequest,
+        limit: Int = 3
+    ) -> [OutfitSuggestion] {
+        let new = suggestions(from: wardrobe, request: request, limit: .max).filter { !worn.contains(Set($0.items.map(\.id))) }
+        var leads: Set<UUID> = []
+        let firstOfLead = new.filter { outfit in outfit.items.first.map { leads.insert($0.id).inserted } ?? false }
+        let firstIDs = Set(firstOfLead.map(\.id))
+        return Array((firstOfLead + new.filter { !firstIDs.contains($0.id) }).prefix(limit))
     }
 
     /// Outfits for "Andere Outfits" (H-02), best first, without the one with exactly the `current` items.
@@ -352,7 +380,8 @@ public enum OutfitEngine {
         }
     }
 
-    static func isInPalette(_ outfit: [EngineItem], request: OutfitRequest) -> Bool {
+    /// At least half of the items are in the palette. `false` without a profile.
+    public static func isInPalette(_ outfit: [EngineItem], request: OutfitRequest) -> Bool {
         guard !request.palette.isEmpty else { return false }
         let matching = outfit.filter { $0.colorFamily.map(request.palette.contains) ?? false }.count
         return matching * 2 >= outfit.count
