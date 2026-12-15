@@ -32,8 +32,7 @@ struct AddItemDetailsView: View {
                     "Name des Kleidungsstücks",
                     text: Binding(get: { model.name }, set: { model.setName($0) }),
                     prompt: "z. B. Blaues T-Shirt",
-                    error: model.name.trimmingCharacters(in: .whitespaces).isEmpty && model.category != nil
-                        ? "Gib dem Teil einen Namen." : nil
+                    error: model.nameError
                 )
 
                 VListGroup(cornerRadius: VRadius.image) {
@@ -42,6 +41,13 @@ struct AddItemDetailsView: View {
                     VListRow("Marke", value: model.brand.isEmpty ? "Optional" : model.brand) { picker = .brand }
                     VListRow("Größe", value: model.size.isEmpty ? "Optional" : model.size) { picker = .size }
                     VListRow("Saison", value: seasonLabel) { picker = .seasons }
+                }
+
+                if let summary = model.saveSummary, model.nameError == nil || model.invalidFields != [.name] {
+                    Label(summary, systemImage: "exclamationmark.circle")
+                        .vFont(VFont.footnote)
+                        .foregroundStyle(VColor.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if !isEditing {
@@ -277,12 +283,12 @@ struct DetailPickerSheet: View {
                 }
             }
         case .brand:
-            VFormInput("Marke (optional)", text: $model.brand, prompt: "z. B. Levi's")
+            VFormInput("Marke (optional)", text: $model.brand, prompt: "z. B. Levi's", error: model.brandError)
                 .focused($isFocused)
                 .submitLabel(.done)
                 .onSubmit { dismiss() }
         case .size:
-            VFormInput("Größe (optional)", text: $model.size, prompt: "z. B. M")
+            VFormInput("Größe (optional)", text: $model.size, prompt: "z. B. M", error: model.sizeError)
                 .focused($isFocused)
                 .submitLabel(.done)
                 .onSubmit { dismiss() }
@@ -293,6 +299,12 @@ struct DetailPickerSheet: View {
                         model.toggle(season)
                     }
                 }
+            }
+            if let error = model.seasonsError {
+                Label(error, systemImage: "exclamationmark.circle")
+                    .vFont(VFont.footnote)
+                    .foregroundStyle(VColor.textPrimary)
+                    .accessibilityAddTraits(.updatesFrequently)
             }
         }
     }

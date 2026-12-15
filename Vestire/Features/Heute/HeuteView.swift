@@ -21,6 +21,7 @@ struct HeuteView: View {
     @State private var justArchived: ClothingItem?
     /// Shows "Gut angezogen." right after "Anziehen" (or via "Angezogen ✓").
     @State private var showsWorn = false
+    @State private var wearFailure: WearFailure?
     @State private var showsWhy = false
     @State private var addStart: AddItemStart?
 
@@ -86,6 +87,7 @@ struct HeuteView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(mode) }
             .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $justArchived) }
             .detailDestinations(onArchive: archive, onShowToday: { path = [] })
+            .wearFailureAlert($wearFailure)
             .fullScreenCover(isPresented: $showsWorn) {
                 if case .worn(let log, let worn, let suggestion) = mode {
                     WornView(
@@ -270,10 +272,11 @@ struct HeuteView: View {
         showsWorn = modelContext.wearToday(
             suggestion.items.compactMap { itemsByID[$0.id] }, reasons: suggestion.reasons
         )
+        if !showsWorn { wearFailure = .wear }
     }
 
     private func undo(_ log: WearLog) {
-        if modelContext.undoWear(log) { showsWorn = false }
+        if modelContext.undoWear(log) { showsWorn = false } else { wearFailure = .undo }
     }
 
     private func archive(_ item: ClothingItem) {

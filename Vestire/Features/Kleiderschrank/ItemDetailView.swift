@@ -20,6 +20,8 @@ struct ItemDetailView: View {
     @State private var isEditing = false
     @State private var confirmsArchive = false
 
+    @State private var wearFailure: WearFailure?
+
     var body: some View {
         let stats = WearTracker.stats(for: item.id, in: wearLogs.map(\.record))
         let outfits = matchingOutfits
@@ -49,6 +51,7 @@ struct ItemDetailView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(stats.today) }
         .navigationBarTitleDisplayMode(.inline)
         .vOpaqueNavigationBar()
+        .wearFailureAlert($wearFailure)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Kleidungsdetail")
@@ -209,7 +212,7 @@ struct ItemDetailView: View {
         do {
             try WearTracker.wearSingle(item, in: modelContext)
         } catch {
-            assertionFailure("Wear log not saved: \(error)")
+            wearFailure = .wear
             return
         }
         AccessibilityNotification.Announcement("Heute getragen.").post()
@@ -217,7 +220,7 @@ struct ItemDetailView: View {
 
     private func undo(_ logID: UUID) {
         guard let log = wearLogs.first(where: { $0.id == logID }) else { return }
-        _ = modelContext.undoWear(log)
+        if !modelContext.undoWear(log) { wearFailure = .undo }
     }
 
     // MARK: - Helpers
