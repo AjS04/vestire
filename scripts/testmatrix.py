@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Writes docs/beleg/testmatrix.md (Beleg V2) from the actual test names.
+
+Usage (from the repo root):  python3 scripts/testmatrix.py
+
+Requirement IDs come from docs/anforderungen.md. A test counts for a requirement when its
+name or suite names the ID, or when the tables below assign it. Tests that end up with no
+requirement are listed at the end, so a new test is never silently left out.
+"""
+import collections
+import os
+import re
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+OUT = os.path.join(ROOT, "docs", "beleg", "testmatrix.md")
+ID = re.compile(r"\b([AHKPQE]-0\d)\b")
+
+# Unit tests: file name, or "file · suite" when a file covers several requirements.
+UNIT = {
+    "ColorIdeaTests": ["E-01"],
+    "ColorProfileTests · ColorExplanation": ["A-06"],
+    "ColorProfileTests · ColorFeedback": ["A-07"],
+    "ColorProfileTests · ColorQuestionnaire": ["A-03"],
+    "ColorProfileTests · ColorType": ["A-06"],
+    "ColorProfileTests · OutfitEngine · palette weight": ["H-01"],
+    "CutoutRulesTests": ["K-01", "K-02"],
+    "ItemDetailTests": ["K-07"],
+    "MigrationTests": ["Q-02"],
+    "PersistenceTests": ["Q-02"],
+    "OtherOutfitsTests": ["H-02"],
+    "OutfitEngineTests": ["H-01", "Q-03"],
+    "OutfitTitleTests": ["H-05"],
+    "RainForecastTests": ["H-01", "P-03"],
+    "SelfieAnalysisTests": ["A-02"],
+    "SuggestionTests": ["K-03"],
+    "TodayTests · Greeting": ["H-01"],
+    "TodayTests · StarterChecklist": ["K-06", "Q-03"],
+    "WardrobeFilterTests": ["K-05"],
+    "WardrobeStatsTests": ["E-02", "E-03"],
+    "WearTrackerTests": ["H-03"],
+    "ColorAnalysisServiceTests": ["A-02"],
+    "ColorProfileStoreTests": ["A-06", "P-01"],
+    "CutoutServiceTests": ["K-01", "K-02"],
+    "ImageStoreTests": ["Q-02"],
+    "ItemAnalysisServiceTests": ["K-03"],
+    "TodayStoreTests": ["H-02"],
+    "WeatherTests": ["P-03"],
+    "CameraAccessTests": ["K-01"],
+    "ItemValidationTests": ["K-03", "K-08"],
+    "PlaceQueryTests": ["P-03"],
+    "ViewRulesTests": ["H-05", "K-07", "K-09"],
+}
+
+# Unit tests whose name contains this text (case-insensitive) count for these requirements too.
+UNIT_NAME = {
+    "consent": ["A-01"],
+    "the running step": ["A-05"],
+}
+
+# UI tests: "Class.testName" or "Class" for every test of a class.
+UI = {
+    "AccessibilityUITests": ["Q-01"],
+    "AppearanceUITests": ["P-05"],
+    "EntdeckenUITests": ["E-01"],
+    "HeuteUITests.testWearOutfitAndUndo": ["H-01", "H-03", "Q-03"],
+    "HeuteUITests.testColorProfilePrompt": ["H-04"],
+    "HeuteUITests.testStaleAndMissingWeather": ["P-03"],
+    "JourneyUITests.testCriticalJourney": ["A-01", "A-03", "A-06", "K-03", "H-01", "H-03", "P-01", "Q-03"],
+    "KalenderUITests": ["P-04"],
+    "OnboardingUITests.testQuestionnairePath": ["A-01", "A-03", "A-06", "A-07"],
+    "OnboardingUITests.testCloseOnEveryStep": ["A-01"],
+    "OutfitUITests.testChooseOtherOutfit": ["H-02"],
+    "OutfitUITests.testOutfitDetailFromHeute": ["H-05", "H-02"],
+    "OutfitUITests.testWearFromItemDetail": ["H-05", "K-07"],
+    "OutfitUITests.testWhySheet": ["H-02"],
+    "PrivacyUITests.testDeleteColorProfile": ["P-01"],
+    "PrivacyUITests.testDeleteAllData": ["P-01"],
+    "PrivacyUITests.testSameStatusEverywhere": ["P-02", "P-03"],
+    "SelfieUITests.testSelfiePath": ["A-02"],
+    "SelfieUITests.testInterruptedAnalysis": ["A-05"],
+    "SelfieUITests.testCameraDenied": ["A-04"],
+    "StatistikUITests.testEmptyStateThenStatistics": ["E-02", "E-03"],
+    "StatistikUITests": ["E-02"],
+    "WardrobeUITests.testAddItemManually": ["K-03", "K-04", "K-06", "Q-02"],
+    "WardrobeUITests.testWearAndEditItem": ["K-07", "K-08"],
+    "WardrobeUITests.testArchiveAndUndo": ["K-09"],
+    "WardrobeUITests.testRestoreFromArchive": ["K-09"],
+    "WardrobeUITests.testReplacePhotoAndDeleteFromArchive": ["K-02", "K-08", "K-09"],
+    "WardrobeUITests.testOnlyArchivedItems": ["K-09", "Q-03"],
+}
+
+# Manual checks: sections of "Open device tests" in docs/status.md, plus what no test can cover.
+MANUAL = {
+    "A-01": "Gerät: Onboarding Teil A",
+    "A-02": "Gerät: Onboarding Teil B (echte Kamera, Vision)",
+    "A-04": "Gerät: Onboarding Teil B (Ablehnen → Einstellungen → zurück)",
+    "A-05": "Gerät: Onboarding Teil B (App während 05 beenden)",
+    "H-02": "Gerät: Andere Outfits (über Mitternacht)",
+    "K-01": "Gerät: PR #41 (Kamera und Freistellung; im Simulator keine Kamera, Vision nur auf Hardware)",
+    "K-02": "Gerät: PR #41 (unruhiges Motiv)",
+    "K-03": "Gerät: PR #42 (Vorschläge aus echten Fotos)",
+    "K-04": "Gerät: PR #42",
+    "K-08": "Gerät: Item detail, edit, archive",
+    "P-01": "Gerät: #25 / #26 (Container ohne Fotos)",
+    "P-02": "Gerät: #25 / #26 (Standort in iOS ablehnen)",
+    "P-04": "Gerät: #28 Kalender (echte Kalender)",
+    "P-05": "Gerät: #29 / #32 (Kontrast, Bewegung reduzieren)",
+    "Q-01": "Gerät: VoiceOver-Durchgang und Dynamic Type",
+    "Q-02": "Gerät: Q-02 (#33) Update über ältere Version",
+}
+
+# Critical flows from the Beleg brief.
+FLOWS = [
+    ("Onboarding", ["A-01", "A-03", "A-06", "A-07"],
+     ["OnboardingUITests.testQuestionnairePath", "OnboardingUITests.testCloseOnEveryStep", "JourneyUITests.testCriticalJourney"]),
+    ("Teil hinzufügen", ["K-01", "K-03", "K-04"],
+     ["WardrobeUITests.testAddItemManually", "WardrobeUITests.testReplacePhotoAndDeleteFromArchive", "JourneyUITests.testCriticalJourney"]),
+    ("Outfit des Tages", ["H-01", "H-03"],
+     ["HeuteUITests.testWearOutfitAndUndo", "JourneyUITests.testCriticalJourney"]),
+    ("Alle Daten löschen", ["P-01"],
+     ["PrivacyUITests.testDeleteAllData", "JourneyUITests.testCriticalJourney"]),
+]
+E2E = "JourneyUITests.testCriticalJourney"
+
+
+def swift_files(folder):
+    for path, _, names in os.walk(folder):
+        for name in sorted(names):
+            if name.endswith(".swift"):
+                yield os.path.join(path, name)
+
+
+def requirements():
+    text = open(os.path.join(ROOT, "docs", "anforderungen.md"), encoding="utf-8").read()
+    result, priority = [], None
+    for line in text.splitlines():
+        m = re.match(r"## (Muss|Soll|Kann)", line)
+        if m:
+            priority = m.group(1)
+        m = re.match(r"### \[([A-Z]-\d\d)\] (.+)", line)
+        if m and priority:
+            result.append((m.group(1), m.group(2), priority))
+    return result
+
+
+def unit_tests():
+    """(package, file, suite, name, ids) for every @Test."""
+    for package in ["VestireCore", "VestireServices", "DesignSystem"]:
+        for path in swift_files(os.path.join(ROOT, "Packages", package, "Tests")):
+            file = os.path.basename(path)[:-6]
+            suite = None
+            for line in open(path, encoding="utf-8"):
+                m = re.search(r'@Suite\("([^"]+)"', line)
+                if m:
+                    suite = m.group(1)
+                m = re.search(r'@Test\(\s*"((?:[^"\\]|\\.)*)"', line)
+                if m:
+                    name = m.group(1)
+                    ids = set(ID.findall(name)) | set(ID.findall(suite or ""))
+                    ids |= set(UNIT.get(f"{file} · {suite}", UNIT.get(file, [])))
+                    for text, extra in UNIT_NAME.items():
+                        if text in name.lower():
+                            ids |= set(extra)
+                    yield package, file, suite, name, ids
+
+
+def ui_tests():
+    """(Class.testName, ids) for every UI test."""
+    for path in swift_files(os.path.join(ROOT, "VestireUITests")):
+        if "/Support/" in path:
+            continue
+        cls = os.path.basename(path)[:-6]
+        for line in open(path, encoding="utf-8"):
+            m = re.search(r"func (test\w+)\(", line)
+            if m:
+                full = f"{cls}.{m.group(1)}"
+                yield full, set(UI.get(full, UI.get(cls, [])))
+
+
+def main():
+    reqs = requirements()
+    units, uis = list(unit_tests()), list(ui_tests())
+    by_unit, by_ui = collections.defaultdict(list), collections.defaultdict(list)
+    unmapped = []
+    for package, file, suite, name, ids in units:
+        for i in ids:
+            by_unit[i].append(f"{file} · {name}")
+        if not ids:
+            unmapped.append(f"{package}: {file} · {name}")
+    for full, ids in uis:
+        for i in ids:
+            by_ui[i].append(full)
+        if not ids:
+            unmapped.append(f"UI: {full}")
+
+    def cell(items, limit=4):
+        if not items:
+            return "–"
+        shown = ", ".join(f"`{x}`" for x in sorted(items)[:limit])
+        return shown + (f" und {len(items) - limit} weitere" if len(items) > limit else "")
+
+    lines = [
+        "# Testmatrix (V2)",
+        "",
+        "Erzeugt mit `python3 scripts/testmatrix.py` aus den Testnamen im Repository; nicht von Hand bearbeiten.",
+        "",
+        f"**Bestand:** {len(units)} Unit-Tests (Swift Testing, Pakete VestireCore, VestireServices, DesignSystem), "
+        f"{len(uis)} UI-Tests (XCUITest). Manuelle Tests: Liste „Open device tests“ in `docs/status.md`.",
+        "",
+        f"**End-to-End-Test der kritischen Journey:** `{E2E}` – Onboarding mit Fragebogen → drei Teile hinzufügen "
+        "→ Outfit des Tages → Anziehen → Alle App-Daten löschen → die App beginnt wieder beim Onboarding.",
+        "",
+        "Status: ✅ Unit- und UI-Test · 🟡 nur eine Testart · ❌ ohne Test · ⏸ nicht umgesetzt (Kann).",
+        "",
+        "## Anforderungen",
+        "",
+        "| ID | Anforderung | Prio | Unit-Tests | UI-Tests | Manueller Test | Status |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    missing = []
+    for rid, title, prio in reqs:
+        u, i = by_unit.get(rid, []), by_ui.get(rid, [])
+        if prio == "Kann" and not u and not i:
+            status = "⏸"
+        elif u and i:
+            status = "✅"
+        elif u or i:
+            status = "🟡"
+        else:
+            status = "❌"
+            missing.append(f"{rid} ({prio})")
+        ui_cell = cell(i).replace(f"`{E2E}`", f"**`{E2E}`**")
+        lines.append(
+            f"| {rid} | {title} | {prio} | {len(u)}: {cell(u, 3)} | {len(i)}: {ui_cell} | {MANUAL.get(rid, '–')} | {status} |"
+        )
+    lines += ["", "## Kritische Abläufe", "", "| Ablauf | Anforderungen | UI-Tests | Status |", "|---|---|---|---|"]
+    names = {full for full, _ in uis}
+    for flow, ids, tests in FLOWS:
+        present = [t for t in tests if t in names]
+        shown = ", ".join(f"**`{t}`**" if t == E2E else f"`{t}`" for t in present) or "–"
+        lines.append(f"| {flow} | {', '.join(ids)} | {shown} | {'✅' if E2E in present else '🟡' if present else '❌'} |")
+    lines += ["", "## Ohne Test", ""]
+    lines += [f"- {m}" for m in missing] or ["- Keine Muss- oder Soll-Anforderung ohne Test."]
+    lines += [
+        "",
+        "## Warum nur eine Testart",
+        "",
+        "- **A-04, Q-01, K-04:** Verhalten der Oberfläche (Systemdialog, Barrierefreiheits-Audit, Toast); die Logik dahinter liegt im App-Target, das keine Unit-Tests hat.",
+        "- **K-01:** Der Simulator hat keine Kamera, und Vision stellt dort nicht frei; der UI-Test nimmt deshalb den Weg „Ohne Freistellen“ (K-02). Kamera und Freistellung prüft die Geräteliste.",
+        "- **K-05:** Suche und Filter sind reine Logik (`WardrobeFilter`) und dort vollständig getestet; einen eigenen UI-Test gibt es noch nicht.",
+    ]
+    lines += ["", "## Tests ohne Anforderung", ""]
+    lines += [f"- {m}" for m in sorted(unmapped)] or ["- Keine."]
+    lines.append("")
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    open(OUT, "w", encoding="utf-8").write("\n".join(lines))
+    print(f"{len(units)} unit tests, {len(uis)} UI tests, {len(unmapped)} unmapped, missing: {missing or 'none'}")
+    return 1 if any("Muss" in m for m in missing) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

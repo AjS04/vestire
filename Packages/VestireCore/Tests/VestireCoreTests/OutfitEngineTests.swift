@@ -109,6 +109,19 @@ struct OutfitEngineTests {
         #expect(result.reasons.contains("In deinen Farben"))
     }
 
+    @Test("H-04: without a colour profile there is still an outfit, and no reason claims your colours")
+    func withoutProfile() throws {
+        let wardrobe = [
+            item("Shirt", .oberteil, "#FFFFFF"),
+            item("Jeans", .hose, "#2E3A59"),
+            item("Sneaker", .schuhe, "#F5F2EA"),
+        ]
+        let result = try #require(OutfitEngine.suggest(from: wardrobe, request: request(weather: mild, palette: [])))
+        #expect(Set(result.items.map(\.name)) == ["Shirt", "Jeans", "Sneaker"])
+        #expect(!result.reasons.isEmpty)
+        #expect(!result.reasons.contains("In deinen Farben"))
+    }
+
     @Test("Avoids recently worn items when an alternative exists")
     func recentlyWorn() throws {
         let worn = item("Getragen", .oberteil, "#FFFFFF")
