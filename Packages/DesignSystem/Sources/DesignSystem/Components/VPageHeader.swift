@@ -101,9 +101,12 @@ extension VPageHeader where Trailing == EmptyView {
 extension View {
     /// Navigation bar in the page colour instead of glass. For screens with a small grey title, which is
     /// hard to read when pictures scroll behind it (Q-01).
+    /// The hard edge matters on iOS 26: with the soft one, scrolled content fades the bar title down to
+    /// about 1.8 : 1 (nightly run of 14 Dec 2026). iOS 27 doesn't fade it, but the hard edge looks the same there.
     public func vOpaqueNavigationBar() -> some View {
         toolbarBackground(VColor.background, for: .navigationBar)
             .toolbarBackgroundVisibility(.visible, for: .navigationBar)
+            .scrollEdgeEffectStyle(.hard, for: .top)
     }
 }
 #endif
