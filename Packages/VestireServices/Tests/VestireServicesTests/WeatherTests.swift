@@ -339,3 +339,20 @@ struct WeatherFreshnessTests {
         #expect(AppDefaults.allKeys.contains(WeatherStore.settingsKey))
     }
 }
+
+@Suite("City search input (Beleg P6)")
+struct PlaceQueryTests {
+    @Test("At least two letters, spaces don't count")
+    func minimum() {
+        #expect(PlaceQuery.validationError("") == "Gib mindestens 2 Buchstaben ein.")
+        #expect(PlaceQuery.validationError(" G ") == "Gib mindestens 2 Buchstaben ein.")
+        #expect(PlaceQuery.validationError("Gö") == nil)
+    }
+
+    @Test("Nothing found and a failed search say different things")
+    func messages() {
+        #expect(PlaceQuery.message(for: .found) == nil)
+        #expect(PlaceQuery.message(for: .nothingFound)?.contains("Schreibweise") == true)
+        #expect(PlaceQuery.message(for: .failed)?.contains("Verbindung") == true)
+    }
+}
