@@ -83,6 +83,18 @@ public enum WardrobeStore {
         if newFile != nil, let oldFile { try? await images.delete(oldFile) }
     }
 
+    /// "Wiederherstellen" from the archive (K-09). If saving fails, the item stays archived as before.
+    public static func restore(_ item: ClothingItem, in context: ModelContext) throws {
+        let archivedAt = item.archivedAt
+        item.restore()
+        do {
+            try context.save()
+        } catch {
+            item.archive(on: archivedAt ?? .now)
+            throw error
+        }
+    }
+
     /// "Endgültig löschen" (R2): removes the item and its photo. Outfits and wear logs stay, without the item.
     public static func delete(_ item: ClothingItem, in context: ModelContext, images: ImageStore) async throws {
         let file = item.imageFileName

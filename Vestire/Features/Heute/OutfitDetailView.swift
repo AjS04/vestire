@@ -88,9 +88,7 @@ struct OutfitDetailView: View {
 
     /// "Frisch" only if this combination was never worn before today.
     private func subtitle(_ count: Int) -> String {
-        let wornBefore = wearLogs.contains {
-            !Calendar.current.isDateInToday($0.date) && $0.record.itemIDs == Set(itemIDs)
-        }
+        let wornBefore = WearTracker.wasWorn(Set(itemIDs), before: .now, in: wearLogs.map(\.record), calendar: .current)
         return (count == 1 ? "1 vertrautes Teil. " : "\(count) vertraute Teile. ")
             + (wornBefore ? "Eine bewährte Kombination." : "Eine frische Kombination.")
     }

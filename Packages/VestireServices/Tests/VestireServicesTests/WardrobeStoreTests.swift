@@ -59,6 +59,16 @@ struct WardrobeStoreTests {
         #expect(try await images.count() == 1)
     }
 
+    @Test("Restoring brings an archived item back and is saved")
+    func restore() async throws {
+        let item = try await makeItem(photo: nil)
+        item.archive(on: .now)
+        try context.save()
+        try WardrobeStore.restore(item, in: context)
+        #expect(item.archivedAt == nil)
+        #expect(!context.hasChanges)
+    }
+
     @Test("Deleting removes the item and its photo; outfit and wear log stay")
     func delete() async throws {
         let shirt = try await makeItem()

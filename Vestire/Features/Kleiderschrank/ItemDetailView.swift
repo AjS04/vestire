@@ -112,16 +112,14 @@ struct ItemDetailView: View {
     private var matchingOutfits: [OutfitSuggestion] {
         let items = wardrobe.map(\.engineItem)
         let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
-        let outfits = OutfitEngine.suggestions(containing: item.id, from: items, request: request)
-        guard let chosen = today.chosenItems(in: items), chosen.contains(where: { $0.id == item.id }) else { return outfits }
-        return [OutfitEngine.explain(chosen, request: request)]
-            + outfits.filter { Set($0.items.map(\.id)) != Set(chosen.map(\.id)) }
+        return OutfitEngine.suggestions(
+            containing: item.id, from: items, request: request, chosenToday: today.chosenItems(in: items)
+        )
     }
 
     /// The heading promises a match only if the item's colour is in the palette.
     private func colors(_ profile: ColorProfile) -> some View {
-        let matches = ColorFamily(hex: item.colorHex).map(profile.palette.contains) ?? false
-        return section(matches ? "Passt zu deinen Farben" : "Deine Farben") {
+        section(profile.includes(hex: item.colorHex) ? "Passt zu deinen Farben" : "Deine Farben") {
             NamedPaletteRow(colors: profile.type.palette)
         }
     }

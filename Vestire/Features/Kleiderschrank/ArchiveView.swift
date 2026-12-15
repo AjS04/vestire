@@ -89,14 +89,14 @@ struct ArchiveView: View {
 
     private func restore(_ item: ClothingItem) {
         let name = item.name
-        let archivedAt = item.archivedAt
-        withVAnimation { item.restore() }
-        do {
-            try modelContext.save()
+        var restored = true
+        withVAnimation {
+            do { try WardrobeStore.restore(item, in: modelContext) } catch { restored = false }
+        }
+        if restored {
             AccessibilityNotification.Announcement("\(name) ist wieder im Kleiderschrank.").post()
-        } catch {
-            item.archive(on: archivedAt ?? .now)
-            self.error = "Das Teil konnte nicht wiederhergestellt werden."
+        } else {
+            error = "Das Teil konnte nicht wiederhergestellt werden."
         }
     }
 
