@@ -21,6 +21,10 @@ struct VestireApp {
         case dark = "-uitest-dark"
         /// Analysis steps stay visible for 4 s, long enough to close the app during one.
         case slowAnalysis = "-uitest-slow-analysis"
+        /// Weather from 4 hours ago; refreshing failed offline.
+        case staleWeather = "-uitest-weather-stale"
+        /// No weather known; refreshing failed offline.
+        case noWeather = "-uitest-weather-offline"
     }
 
     /// Generous, because CI machines are slow; a wait ends as soon as the element is there.

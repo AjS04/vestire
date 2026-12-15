@@ -7,9 +7,6 @@ import VestireServices
 @MainActor
 @Observable
 final class WeatherModel {
-    /// Don't hit the network more often than this when Heute reappears.
-    static let refreshInterval: TimeInterval = 15 * 60
-
     private(set) var status: WeatherStatus
     private(set) var settings: WeatherSettings
     /// Location permission; read again whenever the app becomes active.
@@ -22,12 +19,15 @@ final class WeatherModel {
 
     private let service: WeatherService?
     private let store: WeatherStore
-    private var lastRefresh: Date?
+    /// When the last request of this app session succeeded (rules in `WeatherFreshness`).
+    private var lastSuccess: Date?
     private var refreshTask: Task<Void, Never>?
+    private let now: () -> Date
 
-    init(service: WeatherService = WeatherService(), store: WeatherStore = WeatherStore()) {
+    init(service: WeatherService = WeatherService(), store: WeatherStore = WeatherStore(), now: @escaping () -> Date = { .now }) {
         self.service = service
         self.store = store
+        self.now = now
         self.settings = store.settings
         self.status = service.initialStatus()
         self.authorization = service.locationAuthorization
@@ -36,6 +36,7 @@ final class WeatherModel {
     /// Fixed status, never refreshes — for previews.
     private init(fixed status: WeatherStatus, settings: WeatherSettings, authorization: LocationAuthorization) {
         self.service = nil
+        self.now = { .now }
         self.store = WeatherStore(defaults: UserDefaults(suiteName: "WeatherModel.preview")!)
         self.settings = settings
         self.status = status
@@ -100,8 +101,18 @@ final class WeatherModel {
         await refreshTask?.value
     }
 
-    /// Refreshes unless a recent request already succeeded or the location permission changed.
-    /// Never blocks the caller's UI.
+    /// Pull-to-refresh on Heute and "Erneut versuchen": always asks, and returns when the answer is in.
+    func refresh() async {
+        updateAuthorization()
+        startRefresh(force: true)
+        await refreshTask?.value
+    }
+
+    /// Whether the shown reading must be marked "veraltet" now.
+    var isOutdated: Bool { displayStatus.isOutdated(now: now()) }
+
+    /// Launch, return to the foreground and Heute appearing: refreshes only if no request succeeded
+    /// in the last 30 minutes, or the location permission changed. Never blocks the caller's UI.
     func refreshIfNeeded() {
         let old = authorization
         updateAuthorization()
@@ -123,8 +134,7 @@ final class WeatherModel {
         if !force {
             // Already running (e.g. Heute reappears after the permission prompt): let it finish.
             if refreshTask != nil { return }
-            if let lastRefresh, Date.now.timeIntervalSince(lastRefresh) < Self.refreshInterval,
-               case .current = status { return }
+            if !WeatherFreshness.shouldRefresh(lastSuccess: lastSuccess, now: now()) { return }
         }
         refreshTask?.cancel()
         refreshTask = Task {
@@ -133,7 +143,7 @@ final class WeatherModel {
             updateAuthorization()
             guard !Task.isCancelled else { return }
             status = result
-            lastRefresh = .now
+            if case .current = result { lastSuccess = now() }
             refreshTask = nil
         }
     }
