@@ -29,6 +29,10 @@ struct UITestEnvironment {
         static let dark = "-uitest-dark"
         /// Keep each analysis step visible long enough to close the app during it.
         static let slowAnalysis = "-uitest-slow-analysis"
+        /// Weather from 4 hours ago, refreshing failed offline ("veraltet", Beleg D3).
+        static let staleWeather = "-uitest-weather-stale"
+        /// No weather known and refreshing failed offline.
+        static let noWeather = "-uitest-weather-offline"
     }
 
     private static let suiteName = "de.hszg.vestire.uitests"
@@ -75,13 +79,23 @@ struct UITestEnvironment {
         }
     }
 
+    private static var weather: WeatherStatus {
+        if arguments.contains(Argument.noWeather) { return .unavailable(.offline) }
+        let reading = { (age: TimeInterval) in
+            WeatherSnapshot(
+                context: WeatherContext(temperatureC: 18, isRaining: false),
+                observedAt: .now.addingTimeInterval(-age), stationName: "Görlitz"
+            )
+        }
+        if arguments.contains(Argument.staleWeather) { return .stale(reading(4 * 3600), .offline) }
+        return .current(reading(0))
+    }
+
     /// What is stored now; after "Alle App-Daten löschen" nothing.
     func makeData() throws -> AppData {
         AppData(
             container: try AppData.makeContainer(),
-            weather: .preview(.current(WeatherSnapshot(
-                context: WeatherContext(temperatureC: 18, isRaining: false), observedAt: .now, stationName: "Görlitz"
-            ))),
+            weather: .preview(Self.weather),
             colorProfile: ColorProfileModel(store: ColorProfileStore(defaults: defaults)),
             today: TodayModel(store: TodayStore(defaults: defaults)),
             // The iOS permission is real, so the tests go through the prompt; calendars and events are fixed.

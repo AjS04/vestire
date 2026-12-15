@@ -73,7 +73,11 @@ struct HeuteView: View {
                     }
 
                     if !mode.isStarter {
-                        WeatherCard(status: weather.displayStatus, placeName: weather.placeName, events: calendar.upcoming())
+                        WeatherCard(
+                            status: weather.displayStatus, placeName: weather.placeName, events: calendar.upcoming(),
+                            isOutdated: weather.isOutdated,
+                            onRetry: { Task { await weather.refresh() } }
+                        )
                     }
 
                     content(mode)
@@ -81,6 +85,11 @@ struct HeuteView: View {
                 .padding(.horizontal, VSpacing.page)
                 .padding(.bottom, VSpacing.xl)
                 .vAnimation(.easeOut(duration: 0.25), value: modeID(mode))
+            }
+            // Pull-to-refresh: weather and today's events (Beleg D3, docs/beleg/datenaktualisierung.md).
+            .refreshable {
+                calendar.refresh()
+                await weather.refresh()
             }
             .background(VColor.background)
             .toolbar(.hidden, for: .navigationBar)

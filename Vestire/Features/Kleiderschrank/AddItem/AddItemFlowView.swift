@@ -21,6 +21,7 @@ struct AddItemFlowView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let start: AddItemStart
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
 
     init(model: AddItemModel = AddItemModel(), start: AddItemStart = .options) {
         _model = State(initialValue: model)
@@ -98,6 +99,15 @@ struct AddItemFlowView: View {
         .fullScreenCover(isPresented: $model.isCameraPresented) {
             CameraPicker { data in model.process(data) }
                 .ignoresSafeArea()
+        }
+        .alert("Die Kamera ist aus.", isPresented: $model.isCameraDenied) {
+            Button("In Einstellungen erlauben") {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            Button("Aus Fotos wählen") { model.chooseFromLibrary() }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Erlaube die Kamera in den iOS-Einstellungen oder wähle ein Foto aus deiner Mediathek.")
         }
         .interactiveDismissDisabled(!showsOptions && model.phase != .saved)
         .onAppear {

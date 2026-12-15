@@ -28,6 +28,8 @@ final class AddItemModel {
 
     var phase: Phase = .source
     var isCameraPresented = false
+    /// "Die Kamera ist aus." after "Foto aufnehmen" with a refused camera (Beleg D4).
+    var isCameraDenied = false
     var isLibraryPresented = false
     var showsDetails = false
 
@@ -112,7 +114,17 @@ final class AddItemModel {
 
     func takePhoto() {
         lastSource = .camera
-        isCameraPresented = true
+        Task { await openCamera() }
+    }
+
+    /// Asks for the camera only now, after the user chose "Foto aufnehmen".
+    private func openCamera() async {
+        switch CameraAccess.step(for: CameraAccess.permission) {
+        case .open: isCameraPresented = true
+        case .ask:
+            if await CameraAccess.request() { isCameraPresented = true } else { isCameraDenied = true }
+        case .explainDenied: isCameraDenied = true
+        }
     }
 
     func chooseFromLibrary() {
@@ -124,7 +136,7 @@ final class AddItemModel {
     func retake() {
         reset()
         switch lastSource {
-        case .camera where isCameraAvailable: isCameraPresented = true
+        case .camera where isCameraAvailable: Task { await openCamera() }
         case .camera, .library: isLibraryPresented = true
         }
     }
