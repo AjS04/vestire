@@ -63,6 +63,35 @@ struct CutoutServiceTests {
         #expect(image.width == 1600)
     }
 
+    @Test("The stored JPEG drops the original's metadata, including its location (Beleg D4)")
+    func dropsLocation() async throws {
+        // A photo as the camera roll delivers it: with GPS and camera data.
+        let context = try #require(CGContext(
+            data: nil, width: 400, height: 300, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+        ))
+        context.setFillColor(CGColor(red: 0.6, green: 0.2, blue: 0.2, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: 400, height: 300))
+        let source = NSMutableData()
+        let destination = try #require(CGImageDestinationCreateWithData(source, UTType.jpeg.identifier as CFString, 1, nil))
+        let properties: [CFString: Any] = [
+            kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: 51.15, kCGImagePropertyGPSLongitude: 14.99],
+            kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFModel: "iPhone"],
+        ]
+        CGImageDestinationAddImage(destination, try #require(context.makeImage()), properties as CFDictionary)
+        #expect(CGImageDestinationFinalize(destination))
+        func metadata(_ data: Data) throws -> [CFString: Any] {
+            let image = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+            return CGImageSourceCopyPropertiesAtIndex(image, 0, nil) as? [CFString: Any] ?? [:]
+        }
+        #expect(try metadata(source as Data)[kCGImagePropertyGPSDictionary] != nil)
+
+        let stored = try #require(await CutoutService().normalizedJPEG(from: source as Data))
+        let kept = try metadata(stored)
+        #expect(kept[kCGImagePropertyGPSDictionary] == nil)
+        #expect((kept[kCGImagePropertyTIFFDictionary] as? [CFString: Any])?[kCGImagePropertyTIFFModel] == nil)
+    }
+
     /// Runs real Vision on the bundled sample. Vision's foreground model needs real hardware,
     /// so this is opt-in: `VESTIRE_VISION_TESTS=1 swift test --package-path Packages/VestireServices`.
     @Test(
