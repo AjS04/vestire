@@ -25,6 +25,30 @@ final class HeuteUITests: XCTestCase {
         vestire.dontSee("Outfit heute angezogen")
     }
 
+    /// Beleg D3: an old reading stays visible with its time and "veraltet", the outfit still works,
+    /// and without any reading the card explains why and offers to try again.
+    func testStaleAndMissingWeather() {
+        vestire.launch(.reset, .samples, .staleWeather)
+        vestire.skipOnboarding()
+        let card = vestire.app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH 'Dein Tag:'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: VestireApp.timeout))
+        XCTAssertTrue(card.label.contains("18° · Trocken"), card.label)
+        XCTAssertTrue(card.label.contains("Stand: "), card.label)
+        XCTAssertTrue(card.label.contains("veraltet"), card.label)
+        XCTAssertTrue(vestire.app.buttons["Erneut versuchen"].exists)
+        vestire.see("Darum passt es heute")
+
+        vestire.launch(.reset, .samples, .noWeather)
+        vestire.skipOnboarding()
+        XCTAssertTrue(card.waitForExistence(timeout: VestireApp.timeout))
+        XCTAssertTrue(card.label.contains("Wetter nicht verfügbar"), card.label)
+        XCTAssertTrue(card.label.contains("Keine Verbindung"), card.label)
+        XCTAssertFalse(card.label.contains("veraltet"), card.label)
+        XCTAssertTrue(vestire.app.buttons["Erneut versuchen"].exists)
+        vestire.see("Darum passt es heute")
+    }
+
     /// The prompt is the first card in both states and leads into the colour analysis.
     func testColorProfilePrompt() {
         vestire.launch(.reset)

@@ -266,3 +266,76 @@ struct PausableDeadlineTests {
         try await waiter.value
     }
 }
+
+@Suite("Weather freshness (Beleg D3)")
+struct WeatherFreshnessTests {
+    static let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func reading(ageHours: Double) -> WeatherSnapshot {
+        WeatherSnapshot(
+            context: WeatherContext(temperatureC: 9, isRaining: false),
+            observedAt: Self.now.addingTimeInterval(-ageHours * 3600), stationName: "Goerlitz"
+        )
+    }
+
+    @Test("Outdated after more than three hours")
+    func threeHours() {
+        let exactly = Self.now.addingTimeInterval(-3 * 3600)
+        #expect(!WeatherFreshness.isOutdated(observedAt: exactly, failure: nil, now: Self.now))
+        #expect(WeatherFreshness.isOutdated(observedAt: exactly.addingTimeInterval(-1), failure: nil, now: Self.now))
+    }
+
+    @Test("A request that failed offline marks even a recent reading outdated; other failures don't")
+    func offline() {
+        let recent = Self.now.addingTimeInterval(-600)
+        #expect(WeatherFreshness.isOutdated(observedAt: recent, failure: .offline, now: Self.now))
+        #expect(!WeatherFreshness.isOutdated(observedAt: recent, failure: .timedOut, now: Self.now))
+        #expect(!WeatherFreshness.isOutdated(observedAt: recent, failure: .invalidResponse, now: Self.now))
+    }
+
+    @Test("Each status: only shown readings can be outdated")
+    func status() {
+        #expect(!WeatherStatus.current(reading(ageHours: 1)).isOutdated(now: Self.now))
+        #expect(WeatherStatus.current(reading(ageHours: 4)).isOutdated(now: Self.now))
+        #expect(WeatherStatus.stale(reading(ageHours: 1), .offline).isOutdated(now: Self.now))
+        #expect(!WeatherStatus.stale(reading(ageHours: 1), .timedOut).isOutdated(now: Self.now))
+        #expect(!WeatherStatus.loading.isOutdated(now: Self.now))
+        #expect(!WeatherStatus.off.isOutdated(now: Self.now))
+        #expect(!WeatherStatus.unavailable(.offline).isOutdated(now: Self.now))
+        #expect(WeatherStatus.stale(reading(ageHours: 4), .timedOut).observedAt == reading(ageHours: 4).observedAt)
+        #expect(WeatherStatus.unavailable(.offline).observedAt == nil)
+    }
+
+    @Test("Refresh on launch, then again only after 30 minutes")
+    func refreshAfter() {
+        #expect(WeatherFreshness.shouldRefresh(lastSuccess: nil, now: Self.now))
+        #expect(!WeatherFreshness.shouldRefresh(lastSuccess: Self.now.addingTimeInterval(-29 * 60 - 59), now: Self.now))
+        #expect(WeatherFreshness.shouldRefresh(lastSuccess: Self.now.addingTimeInterval(-30 * 60), now: Self.now))
+    }
+
+    @Test("A cached reading from 4 hours ago is shown at launch, marked outdated")
+    func cachedAtLaunch() async {
+        let store = WeatherStore(defaults: UserDefaults(suiteName: "WeatherFreshnessTests-\(UUID().uuidString)")!)
+        let old = reading(ageHours: 0)
+        let fetchNow = WeatherService(
+            fetcher: StubFetcher(result: .success(old)), location: StubLocation(result: .success(WeatherServiceTests.goerlitz)),
+            store: store, now: { Self.now }
+        )
+        _ = await fetchNow.refresh()
+        let later = Self.now.addingTimeInterval(4 * 3600)
+        let launch = WeatherService(
+            fetcher: StubFetcher(result: .failure(.offline)), location: StubLocation(result: .success(WeatherServiceTests.goerlitz)),
+            store: store, now: { later }
+        )
+        let status = launch.initialStatus()
+        #expect(status == .current(old))
+        #expect(status.isOutdated(now: later))
+        #expect(await launch.refresh() == .stale(old, .offline))
+    }
+
+    @Test("The cache is deleted by \"Alle App-Daten löschen\"")
+    func cacheRegistered() {
+        #expect(AppDefaults.allKeys.contains(WeatherStore.cacheKey))
+        #expect(AppDefaults.allKeys.contains(WeatherStore.settingsKey))
+    }
+}

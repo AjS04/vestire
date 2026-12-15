@@ -11,8 +11,27 @@ struct WeatherCard: View {
     var placeName: String?
     /// The next events of today; empty without a calendar.
     var events: [DayEvent] = []
+    /// Shown reading is older than 3 h or the last request failed offline (`WeatherFreshness`).
+    var isOutdated = false
+    /// "Erneut versuchen" after a failed request; `nil` hides the button.
+    var onRetry: (() -> Void)?
 
     var body: some View {
+        VStack(alignment: .leading, spacing: VSpacing.s) {
+            summary
+            if let onRetry, showsRetry {
+                VTextButton("Erneut versuchen", style: VFont.footnote.weight(.semibold), action: onRetry)
+                    .padding(.leading, 28 + VSpacing.sm)
+                    .accessibilityHint("Lädt das Wetter neu.")
+            }
+        }
+        .padding(.vertical, VSpacing.sm)
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(VColor.warm, in: RoundedRectangle(cornerRadius: VRadius.image, style: .continuous))
+    }
+
+    private var summary: some View {
         HStack(alignment: .top, spacing: VSpacing.sm) {
             Image(systemName: symbolName)
                 .font(.system(size: 24))
@@ -30,6 +49,15 @@ struct WeatherCard: View {
                         .vFont(VFont.footnote)
                         .foregroundStyle(VColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    if let stand {
+                        HStack(spacing: VSpacing.s) {
+                            Text(stand)
+                                .vFont(VFont.footnote)
+                                .foregroundStyle(VColor.textSecondary)
+                            if isOutdated { VPill("veraltet") }
+                        }
+                        .padding(.top, 2)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if !events.isEmpty {
@@ -45,11 +73,31 @@ struct WeatherCard: View {
                 }
             }
         }
-        .padding(.vertical, VSpacing.sm)
-        .padding(.horizontal, 14)
-        .background(VColor.warm, in: RoundedRectangle(cornerRadius: VRadius.image, style: .continuous))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Dein Tag: \(title), \(subtitle)" + eventsLabel)
+        .accessibilityLabel("Dein Tag: \(title), \(subtitle)" + standLabel + eventsLabel)
+    }
+
+    /// "Stand: 08:10 Uhr" when the reading is old or refreshing failed; nothing for a fresh reading.
+    private var stand: String? {
+        switch status {
+        case .stale(let snapshot, _): "Stand: \(Self.timeLabel(snapshot.observedAt))"
+        case .current(let snapshot) where isOutdated: "Stand: \(Self.timeLabel(snapshot.observedAt))"
+        case .current, .off, .loading, .unavailable: nil
+        }
+    }
+
+    private var standLabel: String {
+        guard let stand else { return "" }
+        return ", \(stand)" + (isOutdated ? ", veraltet" : "")
+    }
+
+    /// Retrying helps after a network problem, not when the location is missing (that is fixed in Profil).
+    private var showsRetry: Bool {
+        switch status {
+        case .stale: true
+        case .unavailable(let error): error != .locationDenied && error != .locationUnavailable
+        case .current, .off, .loading: false
+        }
     }
 
     /// ", Termine: 09:30 Team-Meeting, 18:00 Abendessen"
@@ -90,8 +138,8 @@ struct WeatherCard: View {
             "Dein Outfit steht schon – das Wetter kommt gleich dazu."
         case .current(let snapshot):
             [Self.hint(for: snapshot.context), placeName ?? snapshot.stationName].compactMap { $0 }.joined(separator: " · ")
-        case .stale(let snapshot, let error):
-            "Letzter Stand \(Self.timeLabel(snapshot.observedAt)) – \(error.shortReason)"
+        case .stale(_, let error):
+            "Aktualisieren hat nicht geklappt: \(error.shortReason)."
         case .unavailable(let error):
             error.hint
         }
@@ -115,15 +163,20 @@ struct WeatherCard: View {
         return weather.isRaining || weather.temperatureC < OutfitEngine.jacketThresholdC ? "Jacke eingeplant" : "Leichte Schichten reichen"
     }
 
-    /// "von 08:10 Uhr" or "von gestern, 18:00 Uhr"
+    /// "08:10 Uhr" today, otherwise "gestern, 18:00 Uhr" or "12.12., 18:00 Uhr"
     static func timeLabel(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
         let time = date.formatted(.dateTime.hour().minute().locale(Locale(identifier: "de_DE")))
-        return calendar.isDate(date, inSameDayAs: now) ? "von \(time) Uhr" : "von gestern, \(time) Uhr"
+        if calendar.isDate(date, inSameDayAs: now) { return "\(time) Uhr" }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
+            return "gestern, \(time) Uhr"
+        }
+        let day = date.formatted(.dateTime.day().month(.twoDigits).locale(Locale(identifier: "de_DE")))
+        return "\(day), \(time) Uhr"
     }
 }
 
 extension WeatherError {
-    /// Short reason after "Letzter Stand …".
+    /// Short reason after "Aktualisieren hat nicht geklappt:".
     var shortReason: String {
         switch self {
         case .offline: "keine Verbindung"
@@ -167,6 +220,11 @@ private struct WeatherCardGallery: View {
                 observedAt: .now, stationName: "Goerlitz"
             )), placeName: "Görlitz")
             WeatherCard(status: .loading)
+            WeatherCard(status: .stale(WeatherSnapshot(
+                context: WeatherContext(temperatureC: 9, isRaining: true),
+                observedAt: .now.addingTimeInterval(-4 * 3600), stationName: "Goerlitz"
+            ), .offline), isOutdated: true, onRetry: {})
+            WeatherCard(status: .unavailable(.offline), onRetry: {})
             WeatherCard(status: .unavailable(.locationDenied))
         }
         .padding(VSpacing.page)
