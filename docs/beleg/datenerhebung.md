@@ -58,11 +58,11 @@ Stand: 15.12.2026. Jeder Satz ist am Code geprüft; Dateien in Klammern. Vestire
 
 | | |
 |---|---|
-| Erklärung vor dem Systemdialog | Onboarding 02: „Wetter und Kalender sind optional. Du entscheidest, welche Daten Vestire nutzen darf.“; der Dialog kommt erst nach „Meinen Alltag verbinden“. „Vorerst überspringen“ schaltet das Wetter aus, damit Heute nicht fragt (`EverydayView.skip`). Profil → Wetter: „An den Wetterdienst geht nur ein auf etwa 10 km gerundeter Ort – sonst nichts.“ |
+| Erklärung vor dem Systemdialog | Onboarding 02: „Wetter und Kalender sind optional. Du entscheidest, welche Daten Vestire nutzen darf.“; der Dialog kommt erst nach „Meinen Alltag verbinden“. „Vorerst überspringen“ schaltet das Wetter aus, damit Heute nicht fragt (`EverydayView.skip`). Dasselbe gilt, wenn man das Onboarding vor einer Antwort auf Schritt 02 mit ✕ schließt: Würde die nächste Wetterabfrage nach dem Standort fragen, wird das Wetter ausgeschaltet (`WeatherSettings.wouldAskForLocation`, `WeatherModel.leaveOnboardingEarly`). Profil → Wetter: „An den Wetterdienst geht nur ein auf etwa 10 km gerundeter Ort – sonst nichts.“ |
 | Systemtext | „Vestire nutzt deinen ungefähren Standort für das Wetter. Übertragen wird nur ein auf etwa 10 km gerundeter Ort.“ |
 | Ablehnung | Wetterkarte: „Standort nicht erlaubt. Im Profil kannst du einen Ort wählen.“; Profil und Datenschutz zeigen „Nicht erlaubt“ (`PermissionStatus`) |
 | Ersatzverhalten | Ort selbst wählen (Stadtsuche) oder Wetter aus; das Outfit funktioniert immer, nur ohne Wetter |
-| Fehlertest | `WeatherServiceTests` „Location denied without cache is unavailable, engine gets no weather“, `PermissionStatusTests` „A refused location is shown as refused, even while an old reading is known“. In UI-Tests ist das Wetter fest (keine echte Standortabfrage) |
+| Fehlertest | `OnboardingUITests.testCloseEarlyKeepsTheLocationUnasked` (✕ vor Schritt 02 fragt nicht), `WeatherSettingsTests` „Only weather that would ask for the location unexplained is switched off“, `WeatherServiceTests` „Location denied without cache is unavailable, engine gets no weather“, `PermissionStatusTests` „A refused location is shown as refused, even while an old reading is known“. In UI-Tests ist das Wetter fest (keine echte Standortabfrage) |
 | Welche Daten | Ungefährer Standort (nur „Beim Verwenden der App“) |
 | Warum | Wetter für das Outfit |
 | Wohin | An `api.brightsky.dev` geht nur die auf eine Nachkommastelle gerundete Koordinate (etwa 10 km) (`Coordinate.coarsened`, `BrightSkyClient`; getestet: „Request only contains a coordinate rounded to one decimal“). Bei der Stadtsuche geht der Suchbegriff an Apple (MapKit), das sagt der Hinweis unter dem Suchfeld |
@@ -82,7 +82,3 @@ Stand: 15.12.2026. Jeder Satz ist am Code geprüft; Dateien in Klammern. Vestire
 | Warum | Die nächsten Termine auf Heute; der wichtigste erklärt das Outfit („für deinen Termin …“), wählt es aber nicht aus |
 | Wo gespeichert | Termine gar nicht, sie werden bei jedem Öffnen neu gelesen. Gespeichert werden nur die IDs der gewählten Kalender (`CalendarStore`, Schlüssel `calendar.settings`) |
 | Wann gelöscht | „Kalender trennen“ und „Alle App-Daten löschen“; die iOS-Freigabe selbst nimmt nur iOS in den Einstellungen zurück |
-
-## Offen
-
-- **„Einführung schließen“ auf Schritt 01**: Wer das Onboarding schon auf dem ersten Screen mit ✕ schließt, kommt nie zu Schritt 02. Das Wetter bleibt dann eingeschaltet, und Heute fragt beim ersten Öffnen nach dem Standort, ohne vorherige Erklärung in der App (nur mit dem Systemtext). „Vorerst überspringen“ auf Schritt 02 schaltet das Wetter dagegen aus. Eine Lösung (z. B. beim Schließen ohne Schritt 02 das Wetter ausschalten) ändert den Startzustand, auf dem die UI-Tests aufbauen, und ist noch nicht umgesetzt.

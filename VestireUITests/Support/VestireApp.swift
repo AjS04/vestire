@@ -25,6 +25,8 @@ struct VestireApp {
         case staleWeather = "-uitest-weather-stale"
         /// No weather known; refreshing failed offline.
         case noWeather = "-uitest-weather-offline"
+        /// iOS has never asked for the location; the weather itself stays fixed.
+        case locationUnasked = "-uitest-location-unasked"
     }
 
     /// Generous, because CI machines are slow; a wait ends as soon as the element is there.
