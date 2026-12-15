@@ -244,11 +244,13 @@ extension OnboardingModel {
     OnboardingFlowView(model: .preview())
         .environment(ColorProfileModel.preview())
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview())
 }
 
 #Preview("Dark · Ergebnis") {
     OnboardingFlowView(model: .preview(path: [.everyday, .colors, .question(0), .question(1), .question(2), .result]))
         .environment(ColorProfileModel.preview())
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview())
         .preferredColorScheme(.dark)
 }

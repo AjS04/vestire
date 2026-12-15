@@ -43,7 +43,8 @@ enum OutfitReasons {
                 id: "termin",
                 title: "Termin: \(occasion)",
                 systemImage: "calendar",
-                explanation: "Heute steht „\(occasion)“ an – das Outfit passt dazu."
+                // The appointment explains the day; it doesn't choose the items (no formality in v1).
+                explanation: "Heute steht „\(occasion)“ in deinem Kalender."
             ))
         }
         return reasons
@@ -63,7 +64,7 @@ enum OutfitReasons {
                 text: weatherExplanation(weather, request: request, hasJacket: hasJacket)
             ))
         }
-        // Set from the calendar with P-04.
+        // From the calendar (P-04).
         if let occasion = request.occasion, !occasion.isEmpty {
             rows.append(WhyReason(
                 kind: .occasion, systemImage: "calendar", headline: occasion,

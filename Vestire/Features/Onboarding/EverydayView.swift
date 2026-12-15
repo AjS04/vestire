@@ -3,11 +3,13 @@ import DesignSystem
 import VestireCore
 import VestireServices
 
-/// Flow-02 · Dein Alltag. Connects the weather; the calendar follows with P-04 (decision O3).
+/// Flow-02 · Dein Alltag. "Meinen Alltag verbinden" connects the weather and the calendar (O3, P-04);
+/// "Vorerst überspringen" asks for nothing.
 struct EverydayView: View {
     let onContinue: () -> Void
 
     @Environment(WeatherModel.self) private var weather
+    @Environment(CalendarModel.self) private var calendar
     @State private var connecting: Task<Void, Never>?
 
     var body: some View {
@@ -18,13 +20,13 @@ struct EverydayView: View {
             )
             CoatIllustration().frame(height: 136)
             weatherCard
-            calendar
+            appointments
             VPrivacyLine("Wetter und Kalender sind optional. Du entscheidest, welche Daten Vestire nutzen darf.")
         }
         .vActionBar {
             VButton(connecting == nil ? "Meinen Alltag verbinden" : "Wird verbunden …", action: connect)
                 .disabled(connecting != nil)
-                .accessibilityHint("Fragt nach deinem ungefähren Standort für das Wetter.")
+                .accessibilityHint("Fragt nach deinem ungefähren Standort für das Wetter und nach deinem Kalender.")
             VButton("Vorerst überspringen", kind: .tertiary, action: skip)
         }
         .onDisappear(perform: stopWaiting)
@@ -35,6 +37,9 @@ struct EverydayView: View {
     private func connect() {
         connecting = Task {
             await weather.connect()
+            guard !Task.isCancelled else { return }
+            // Refused access just means no events; Heute works without them.
+            await calendar.connect()
             guard !Task.isCancelled else { return }
             connecting = nil
             onContinue()
@@ -88,49 +93,33 @@ struct EverydayView: View {
 
     // MARK: - Calendar
 
-    private var calendar: some View {
-        VStack(alignment: .leading, spacing: VSpacing.s) {
+    /// Today's events once the calendar is connected, otherwise the two examples.
+    private var appointments: some View {
+        let events = calendar.upcoming()
+        let isExample = !calendar.permission.readsEvents || events.isEmpty
+        return VStack(alignment: .leading, spacing: VSpacing.s) {
             VAdaptiveStack {
                 Text(HeuteView.dateLabel(.now).uppercased())
                     .vFont(VFont.footnote.weight(.semibold))
                     .foregroundStyle(VColor.textSecondary)
                     .accessibilityLabel(HeuteView.dateLabel(.now))
                     .frame(maxWidth: .infinity, alignment: .leading)
-                VPill("Beispiel · Kalender folgt")
+                if isExample { VPill("Beispiel") }
             }
-            appointment("09:30", "Team-Meeting", "Arbeit · Entspannt elegant")
-            appointment("18:00", "Abendessen", "Privat · Entspannt ausgehen")
-        }
-    }
-
-    private func appointment(_ time: String, _ title: String, _ context: String) -> some View {
-        HStack(spacing: VSpacing.sm) {
-            VAdaptiveStack(spacing: VSpacing.m) {
-                Text(time)
-                    .vFont(VFont.bodyEmphasized.weight(.semibold))
-                    .monospacedDigit()
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).vFont(VFont.bodyEmphasized)
-                    Text(context)
-                        .vFont(VFont.footnote)
-                        .foregroundStyle(VColor.textSecondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if isExample {
+                AppointmentRow("09:30", "Team-Meeting", "Arbeit · Entspannt elegant")
+                AppointmentRow("18:00", "Abendessen", "Privat · Entspannt ausgehen")
+            } else {
+                ForEach(events, id: \.self) { AppointmentRow($0) }
             }
-            Image(systemName: "calendar")
-                .font(.system(size: 18))
-                .frame(width: 20)
-                .accessibilityHidden(true)
         }
-        .foregroundStyle(VColor.textPrimary)
-        .padding(VSpacing.sm)
-        .background(VColor.card, in: RoundedRectangle(cornerRadius: VRadius.image, style: .continuous))
-        .accessibilityElement(children: .combine)
     }
 }
 
 #Preview("Light · Beispiel") {
-    EverydayView {}.environment(WeatherModel.preview(.loading))
+    EverydayView {}
+        .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview(PreviewCalendarSource(authorization: .notDetermined)))
 }
 
 #Preview("Dark · verbunden") {
@@ -139,5 +128,6 @@ struct EverydayView: View {
             context: WeatherContext(temperatureC: 9, isRaining: false, rainStartsAt: .now),
             observedAt: .now, stationName: "Goerlitz"
         ))))
+        .environment(CalendarModel.previewConnected())
         .preferredColorScheme(.dark)
 }

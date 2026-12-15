@@ -15,6 +15,7 @@ struct FarbkombinationView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(WeatherModel.self) private var weather
     @Environment(ColorProfileModel.self) private var colorProfile
+    @Environment(CalendarModel.self) private var calendar
     @State private var showsWorn = false
 
     var body: some View {
@@ -127,7 +128,7 @@ struct FarbkombinationView: View {
                     .accessibilityHint("Entfernt den heutigen Eintrag. Die Tragezähler werden zurückgesetzt.")
             } else {
                 VButton("Diese Kombination anziehen") {
-                    let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, wearLogs: wearLogs)
+                    let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
                     let reasons = OutfitEngine.explain(idea.outfit, request: request).reasons
                     showsWorn = modelContext.wearToday(items, reasons: reasons)
                 }
@@ -156,6 +157,7 @@ private struct FarbkombinationPreview: View {
         }
         .modelContainer(container)
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview())
         .environment(ColorProfileModel.preview(.winter))
     }
 }

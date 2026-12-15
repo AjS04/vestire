@@ -2,9 +2,17 @@ import SwiftUI
 import DesignSystem
 
 /// Card on Heute while there is no colour profile (Flow-07a). The whole card is the button.
-/// Mentions only the weather until the calendar (P-04, #28) is connected.
+/// With a connected calendar it also names the appointments (O12 reverted with P-04). They only explain
+/// the outfit, so the text doesn't claim that they choose it.
 struct ColorProfilePrompt: View {
+    var namesAppointments = false
     let action: () -> Void
+
+    private var text: String {
+        namesAppointments
+            ? "Noch kein Farbprofil. Die Vorschläge achten gerade nur auf das Wetter und nennen deinen Termin."
+            : "Noch kein Farbprofil. Die Vorschläge achten gerade nur auf das Wetter."
+    }
 
     var body: some View {
         Button(action: action) {
@@ -14,7 +22,7 @@ struct ColorProfilePrompt: View {
                     .foregroundStyle(VColor.actionPrimary)
                     .frame(width: 20, height: 20)
                 VStack(alignment: .leading, spacing: VSpacing.xs) {
-                    Text("Noch kein Farbprofil. Die Vorschläge achten gerade nur auf das Wetter.")
+                    Text(text)
                         .vFont(VFont.footnote)
                         .foregroundStyle(VColor.textPrimary)
                     Text("Farbprofil erstellen →")
@@ -30,9 +38,11 @@ struct ColorProfilePrompt: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Farbprofil erstellen")
-        .accessibilityHint("Noch kein Farbprofil. Die Vorschläge achten gerade nur auf das Wetter.")
+        .accessibilityHint(text)
     }
 }
 
 #Preview("Light") { ColorProfilePrompt {}.padding(VSpacing.page).background(VColor.background) }
-#Preview("Dark") { ColorProfilePrompt {}.padding(VSpacing.page).background(VColor.background).preferredColorScheme(.dark) }
+#Preview("Dark · mit Kalender") {
+    ColorProfilePrompt(namesAppointments: true) {}.padding(VSpacing.page).background(VColor.background).preferredColorScheme(.dark)
+}

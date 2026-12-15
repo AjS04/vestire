@@ -8,15 +8,17 @@ struct DatenschutzView: View {
     private enum Outcome { case deleted, failed }
 
     @Environment(WeatherModel.self) private var weather
+    @Environment(CalendarModel.self) private var calendar
     @Environment(\.erase) private var erase
     @State private var showsWeather = false
+    @State private var showsCalendar = false
     @State private var confirmsColorProfile = false
     @State private var confirmsAll = false
     @State private var outcome: Outcome?
     @State private var position = ScrollPosition()
 
     var body: some View {
-        let permissions = weather.permissions
+        let permissions = PermissionStatus(weather.permissions, calendar: calendar.permission)
 
         ScrollView {
             VStack(alignment: .leading, spacing: VSpacing.l) {
@@ -30,8 +32,9 @@ struct DatenschutzView: View {
                 }
                 block("Du entscheidest, was du teilst.") {
                     VListGroup {
-                        // Opens with #28.
-                        VListRow("Kalenderzugriff", value: permissions.calendar.label, systemImage: "calendar")
+                        VListRow("Kalenderzugriff", value: permissions.calendar.label, systemImage: "calendar") {
+                            showsCalendar = true
+                        }
                         VListRow("Wetterstandort", value: permissions.location.detailLabel, systemImage: "mappin.and.ellipse") {
                             showsWeather = true
                         }
@@ -57,6 +60,7 @@ struct DatenschutzView: View {
         // Room for the text; the way back is in the navigation bar.
         .toolbar(.hidden, for: .tabBar)
         .navigationDestination(isPresented: $showsWeather) { WeatherSettingsView() }
+        .navigationDestination(isPresented: $showsCalendar) { KalenderView { showsCalendar = false } }
         .scrollPosition($position)
         .vDialog(isPresented: $confirmsColorProfile) {
             VDialog(
@@ -151,8 +155,10 @@ private struct DatenschutzPreview: View {
         context: .init(temperatureC: 18, isRaining: false), observedAt: .now, stationName: "Görlitz"
     )))
 
+    var calendar = CalendarModel.previewConnected()
+
     var body: some View {
-        NavigationStack { DatenschutzView() }.environment(weather)
+        NavigationStack { DatenschutzView() }.environment(weather).environment(calendar)
     }
 }
 

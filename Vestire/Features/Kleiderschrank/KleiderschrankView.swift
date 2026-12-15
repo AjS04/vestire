@@ -369,6 +369,7 @@ struct KleiderschrankView: View {
     KleiderschrankView()
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview())
         .environment(ColorProfileModel.preview(.fruehling))
         .environment(TodayModel.preview())
 }
@@ -377,6 +378,7 @@ struct KleiderschrankView: View {
     KleiderschrankView()
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview())
         .environment(ColorProfileModel.preview(.fruehling))
         .environment(TodayModel.preview())
         .preferredColorScheme(.dark)
@@ -386,6 +388,7 @@ struct KleiderschrankView: View {
     KleiderschrankView()
         .modelContainer(PreviewData.container(withSamples: false))
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview())
         .environment(ColorProfileModel.preview(.fruehling))
         .environment(TodayModel.preview())
 }
@@ -394,6 +397,7 @@ struct KleiderschrankView: View {
     KleiderschrankView()
         .modelContainer(PreviewData.container(withSamples: false))
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview())
         .environment(ColorProfileModel.preview(.fruehling))
         .environment(TodayModel.preview())
         .preferredColorScheme(.dark)

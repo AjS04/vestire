@@ -5,17 +5,18 @@ import VestireServices
 /// Flow-21 · Profil (P-02): what Vestire knows and may use, and the way to change it.
 /// No name, photo (R5) or language row (R6).
 struct ProfilView: View {
-    private enum Route: Hashable { case colorProfile, statistics, weather, privacy, appearance }
+    private enum Route: Hashable { case colorProfile, statistics, weather, calendar, privacy, appearance }
 
     var onOpenToday: () -> Void = {}
 
     @Environment(WeatherModel.self) private var weather
     @Environment(ColorProfileModel.self) private var colorProfile
+    @Environment(CalendarModel.self) private var calendar
     @AppStorage(AppearanceSetting.key) private var appearance = AppearanceSetting.system
     @State private var path: [Route] = []
 
     var body: some View {
-        let permissions = weather.permissions
+        let permissions = PermissionStatus(weather.permissions, calendar: calendar.permission)
 
         NavigationStack(path: $path) {
             ScrollView {
@@ -42,8 +43,7 @@ struct ProfilView: View {
                     }
                     section("Dein Alltag") {
                         VListRow("Wetter", value: permissions.location.label, systemImage: "cloud.sun") { path = [.weather] }
-                        // Opens with #28.
-                        VListRow("Kalender", value: permissions.calendar.label, systemImage: "calendar")
+                        VListRow("Kalender", value: permissions.calendar.label, systemImage: "calendar") { path = [.calendar] }
                     }
                     section("App & Datenschutz") {
                         VListRow("Datenschutz", systemImage: "checkmark.shield") { path = [.privacy] }
@@ -70,6 +70,7 @@ struct ProfilView: View {
                 case .colorProfile: ColorProfileScreen()
                 case .statistics: StatistikView(onShowToday: onOpenToday)
                 case .weather: WeatherSettingsView()
+                case .calendar: KalenderView { path = [] }
                 case .privacy: DatenschutzView()
                 case .appearance: ErscheinungsbildView()
                 }
@@ -115,12 +116,14 @@ private let previewWeather = WeatherStatus.current(WeatherSnapshot(
 #Preview("Light") {
     ProfilView()
         .environment(WeatherModel.preview(previewWeather))
+        .environment(CalendarModel.preview())
         .environment(ColorProfileModel.preview(.fruehling))
 }
 
 #Preview("Dark · nichts verbunden") {
     ProfilView()
         .environment(WeatherModel.preview(.off, settings: WeatherSettings(isEnabled: false)))
+        .environment(CalendarModel.preview())
         .environment(ColorProfileModel.preview())
         .preferredColorScheme(.dark)
 }

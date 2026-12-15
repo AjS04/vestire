@@ -13,10 +13,12 @@ struct AppData {
     let weather: WeatherModel
     let colorProfile: ColorProfileModel
     let today: TodayModel
+    let calendar: CalendarModel
 
     static func load() throws -> AppData {
         AppData(
-            container: try makeContainer(), weather: WeatherModel(), colorProfile: ColorProfileModel(), today: TodayModel()
+            container: try makeContainer(), weather: WeatherModel(), colorProfile: ColorProfileModel(), today: TodayModel(),
+            calendar: CalendarModel()
         )
     }
 

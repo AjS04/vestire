@@ -39,6 +39,7 @@ struct RootTabView: View {
     RootTabView()
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.previewConnected())
         .environment(ColorProfileModel.preview(.fruehling))
         .environment(TodayModel.preview())
 }
@@ -47,6 +48,7 @@ struct RootTabView: View {
     RootTabView()
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.previewConnected())
         .environment(ColorProfileModel.preview(.fruehling))
         .environment(TodayModel.preview())
         .preferredColorScheme(.dark)

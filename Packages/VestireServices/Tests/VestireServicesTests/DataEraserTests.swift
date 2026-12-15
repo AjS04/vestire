@@ -57,6 +57,7 @@ final class DataEraserTests {
         let weather = WeatherStore(defaults: defaults)
         weather.settings = WeatherSettings(isEnabled: false)
         weather.cache(PermissionStatusTests.reading, for: WeatherSettings())
+        CalendarStore(defaults: defaults).settings = CalendarSettings(isConnected: true, selectedIDs: ["arbeit"])
         defaults.set(true, forKey: AppDefaults.onboardingKey)
         defaults.set(AppearanceSetting.dark.rawValue, forKey: AppearanceSetting.key)
     }

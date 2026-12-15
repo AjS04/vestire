@@ -13,6 +13,7 @@ struct StatistikView: View {
     @Query private var wearLogs: [WearLog]
     @Environment(WeatherModel.self) private var weather
     @Environment(ColorProfileModel.self) private var colorProfile
+    @Environment(CalendarModel.self) private var calendar
     @Environment(TodayModel.self) private var today
     /// The item for "Neu kombinieren".
     @State private var combined: UUID?
@@ -82,7 +83,7 @@ struct StatistikView: View {
         WeeklyChart(weeks: stats.weeks)
         if let most = stats.mostWorn, let item = item(most.id) { mostWorn(item, count: most.count) }
         average(stats)
-        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, wearLogs: wearLogs)
+        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
         if let rare = stats.rediscovery(in: items, request: request), let item = item(rare.id) {
             rarelyWorn(item, count: rare.count, wasWornBefore: stats.wasWornBefore(rare.id))
         }
@@ -226,6 +227,7 @@ private struct StatistikPreview: View {
         NavigationStack { StatistikView {} }
             .modelContainer(container)
             .environment(WeatherModel.preview(.loading))
+            .environment(CalendarModel.preview())
             .environment(ColorProfileModel.preview(.winter))
             .environment(TodayModel.preview())
     }
