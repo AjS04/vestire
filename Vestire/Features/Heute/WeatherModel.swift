@@ -73,6 +73,13 @@ final class WeatherModel {
         update { $0.isEnabled = isEnabled }
     }
 
+    /// ✕ in the onboarding before step 02: weather that would ask for the location without the
+    /// explanation of step 02 is switched off, as "Vorerst überspringen" does (Beleg D4).
+    func leaveOnboardingEarly() {
+        updateAuthorization()
+        if settings.wouldAskForLocation(authorization: authorization) { setEnabled(false) }
+    }
+
     func setLocation(_ location: WeatherSettings.LocationSource) {
         update { $0.location = location }
     }

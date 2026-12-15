@@ -37,6 +37,23 @@ final class OnboardingUITests: XCTestCase {
         vestire.see("Illustrativ · aus deinen Antworten")
     }
 
+    /// ✕ before step 02 was answered switches weather off, as "Vorerst überspringen" does, so Heute
+    /// never asks for the location without the explanation of step 02 (Beleg D4). With the
+    /// location already allowed, the weather stays on.
+    func testCloseEarlyKeepsTheLocationUnasked() {
+        vestire.launch(.reset, .samples, .locationUnasked)
+        vestire.skipOnboarding()
+        let card = vestire.app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH 'Dein Tag:'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: VestireApp.timeout))
+        XCTAssertTrue(card.label.contains("Wetter aus"), card.label)
+
+        vestire.launch(.reset, .samples)
+        vestire.skipOnboarding()
+        XCTAssertTrue(card.waitForExistence(timeout: VestireApp.timeout))
+        XCTAssertTrue(card.label.contains("18°"), card.label)
+    }
+
     /// Closing at any step leads to Heute and stores no profile.
     func testCloseOnEveryStep() {
         let steps: [(name: String, go: () -> Void)] = [

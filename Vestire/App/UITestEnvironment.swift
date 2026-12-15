@@ -33,6 +33,8 @@ struct UITestEnvironment {
         static let staleWeather = "-uitest-weather-stale"
         /// No weather known and refreshing failed offline.
         static let noWeather = "-uitest-weather-offline"
+        /// iOS has never asked for the location (the weather stays fixed).
+        static let locationUnasked = "-uitest-location-unasked"
     }
 
     private static let suiteName = "de.hszg.vestire.uitests"
@@ -95,7 +97,10 @@ struct UITestEnvironment {
     func makeData() throws -> AppData {
         AppData(
             container: try AppData.makeContainer(),
-            weather: .preview(Self.weather),
+            weather: .preview(
+                Self.weather,
+                authorization: Self.arguments.contains(Argument.locationUnasked) ? .notDetermined : .allowed
+            ),
             colorProfile: ColorProfileModel(store: ColorProfileStore(defaults: defaults)),
             today: TodayModel(store: TodayStore(defaults: defaults)),
             // The iOS permission is real, so the tests go through the prompt; calendars and events are fixed.

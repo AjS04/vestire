@@ -79,3 +79,12 @@ public struct WeatherStore: @unchecked Sendable {
         defaults.set(data, forKey: key)
     }
 }
+
+public extension WeatherSettings {
+    /// True when the next weather request would show the iOS location prompt: weather is on, it uses
+    /// the approximate location, and iOS has never asked. Leaving the onboarding before step 02 then
+    /// switches weather off, so Heute never asks without the explanation of step 02 (Beleg D4).
+    func wouldAskForLocation(authorization: LocationAuthorization) -> Bool {
+        isEnabled && location == .approximate && authorization == .notDetermined
+    }
+}

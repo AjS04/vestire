@@ -10,6 +10,7 @@ struct OnboardingFlowView: View {
     private let onFinish: () -> Void
 
     @Environment(ColorProfileModel.self) private var colorProfile
+    @Environment(WeatherModel.self) private var weather
     @Environment(\.scenePhase) private var scenePhase
     @State private var didStart = false
 
@@ -158,6 +159,8 @@ struct OnboardingFlowView: View {
 
     private func close() {
         colorProfile.clearInterruption()
+        // Left before step 02 was answered: Heute must not ask for the location unexplained.
+        if model.isFirstRun { weather.leaveOnboardingEarly() }
         onFinish()
     }
 
