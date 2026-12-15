@@ -30,6 +30,7 @@ struct HeuteView: View {
     @Environment(WeatherModel.self) private var weather
     @Environment(\.scenePhase) private var scenePhase
     @Environment(ColorProfileModel.self) private var colorProfile
+    @Environment(CalendarModel.self) private var calendar
     /// The outfit chosen under "Andere Outfits" (H-02).
     @Environment(TodayModel.self) private var today
     /// "Farbprofil erstellen" (Flow-07a).
@@ -65,11 +66,13 @@ struct HeuteView: View {
 
                     // First card in every state (H-04), also with fewer than three items.
                     if colorProfile.profile == nil {
-                        ColorProfilePrompt { colorFlow = .colors(opensAnalysis: false) }
+                        ColorProfilePrompt(namesAppointments: calendar.permission.readsEvents) {
+                            colorFlow = .colors(opensAnalysis: false)
+                        }
                     }
 
                     if !mode.isStarter {
-                        WeatherCard(status: weather.displayStatus, placeName: weather.placeName)
+                        WeatherCard(status: weather.displayStatus, placeName: weather.placeName, events: calendar.upcoming())
                     }
 
                     content(mode)
@@ -103,10 +106,14 @@ struct HeuteView: View {
                 OnboardingFlowView(start: start) { colorFlow = nil }
             }
             // The outfit is computed right away; weather updates it when it arrives.
-            .onAppear { weather.refreshIfNeeded() }
+            .onAppear {
+                weather.refreshIfNeeded()
+                calendar.refresh()
+            }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
                 today.refreshDay()
+                calendar.refresh()
             }
             // Yesterday's outfit, worn or chosen, ends at midnight, also while the app is open.
             .onReceive(
@@ -278,7 +285,7 @@ struct HeuteView: View {
     // MARK: - Inputs
 
     private var request: OutfitRequest {
-        .today(weather: weather, colorProfile: colorProfile, wearLogs: wearLogs)
+        .today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
     }
 
     private var itemsByID: [UUID: ClothingItem] {
@@ -334,6 +341,7 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
     HeuteView()
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(previewRain))
+        .environment(CalendarModel.previewConnected())
         .environment(ColorProfileModel.preview())
         .environment(TodayModel.preview())
 }
@@ -342,6 +350,7 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
     HeuteView()
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(previewRain))
+        .environment(CalendarModel.previewConnected())
         .environment(ColorProfileModel.preview(.fruehling))
         .environment(TodayModel.preview())
         .preferredColorScheme(.dark)
@@ -351,6 +360,7 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
     HeuteView()
         .modelContainer(PreviewData.container(wornToday: true))
         .environment(WeatherModel.preview(previewRain))
+        .environment(CalendarModel.previewConnected())
         .environment(ColorProfileModel.preview(.fruehling))
         .environment(TodayModel.preview())
 }
@@ -359,6 +369,7 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
     HeuteView()
         .modelContainer(PreviewData.container(wornToday: true))
         .environment(WeatherModel.preview(previewRain))
+        .environment(CalendarModel.previewConnected())
         .environment(ColorProfileModel.preview(.fruehling))
         .environment(TodayModel.preview())
         .preferredColorScheme(.dark)
@@ -368,6 +379,7 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
     HeuteView()
         .modelContainer(PreviewData.container(withSamples: false))
         .environment(WeatherModel.preview(previewRain))
+        .environment(CalendarModel.previewConnected())
         .environment(ColorProfileModel.preview())
         .environment(TodayModel.preview())
 }
@@ -376,6 +388,7 @@ private let previewRain = WeatherStatus.current(WeatherSnapshot(
     HeuteView()
         .modelContainer(PreviewData.container(withSamples: false))
         .environment(WeatherModel.preview(.unavailable(.locationDenied)))
+        .environment(CalendarModel.previewConnected())
         .environment(ColorProfileModel.preview())
         .environment(TodayModel.preview())
         .preferredColorScheme(.dark)

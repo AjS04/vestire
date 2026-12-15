@@ -38,6 +38,7 @@ struct RootView: View {
     RootView()
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview())
         .environment(ColorProfileModel.preview())
         .environment(TodayModel.preview())
 }
@@ -46,6 +47,7 @@ struct RootView: View {
     RootView()
         .modelContainer(PreviewData.container())
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview())
         .environment(ColorProfileModel.preview())
         .environment(TodayModel.preview())
         .preferredColorScheme(.dark)

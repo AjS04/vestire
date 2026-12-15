@@ -48,10 +48,14 @@ struct PermissionStatusTests {
         #expect(location(authorization: .denied).place == nil)
     }
 
-    @Test("The calendar is not connected until P-04")
+    @Test("The calendar state is passed on unchanged; without one the calendar is not connected")
     func calendar() {
         let status = PermissionStatus(settings: WeatherSettings(), weather: .loading, authorization: .allowed)
-        #expect(status.calendar.label == "Nicht verbunden")
+        #expect(status.calendar == .notConnected)
+        let connected = PermissionStatus(
+            settings: WeatherSettings(), weather: .loading, authorization: .allowed, calendar: .connected(calendars: 2)
+        )
+        #expect(connected.calendar.label == "2 Kalender")
     }
 
     @Test("Heute never contradicts the rows, also before the weather is loaded again")

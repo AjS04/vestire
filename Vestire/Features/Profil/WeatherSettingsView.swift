@@ -124,10 +124,12 @@ private let previewPlace = ManualPlace(name: "Görlitz", coordinate: Coordinate(
 #Preview("Light") {
     NavigationStack { WeatherSettingsView() }
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview())
 }
 
 #Preview("Dark · manueller Ort") {
     NavigationStack { WeatherSettingsView() }
         .environment(WeatherModel.preview(.loading, settings: WeatherSettings(location: .manual(previewPlace))))
+        .environment(CalendarModel.preview())
         .preferredColorScheme(.dark)
 }

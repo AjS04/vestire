@@ -3,16 +3,17 @@ import DesignSystem
 import VestireCore
 import VestireServices
 
-/// "Dein Tag" card on Heute (Flow-07): weather in one line plus place.
-/// `surface/warm`, radius 16, padding 12/14, 28 pt icon. Never blocks the outfit.
-/// The calendar column follows with P-04 (#28).
+/// "Dein Tag" card on Heute (Flow-07): weather in one line plus place, and with a connected calendar
+/// the next two events (P-04). `surface/warm`, radius 16, padding 12/14, 28 pt icon. Never blocks the outfit.
 struct WeatherCard: View {
     let status: WeatherStatus
     /// Manually chosen place or the DWD station name.
     var placeName: String?
+    /// The next events of today; empty without a calendar.
+    var events: [DayEvent] = []
 
     var body: some View {
-        HStack(spacing: VSpacing.sm) {
+        HStack(alignment: .top, spacing: VSpacing.sm) {
             Image(systemName: symbolName)
                 .font(.system(size: 24))
                 .symbolRenderingMode(.monochrome)
@@ -20,22 +21,41 @@ struct WeatherCard: View {
                 .frame(width: 28, height: 28)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .vFont(VFont.rowTitle)
-                    .foregroundStyle(VColor.textPrimary)
-                Text(subtitle)
-                    .vFont(VFont.footnote)
-                    .foregroundStyle(VColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            VAdaptiveStack(alignment: .top, spacing: VSpacing.sm) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .vFont(VFont.rowTitle)
+                        .foregroundStyle(VColor.textPrimary)
+                    Text(subtitle)
+                        .vFont(VFont.footnote)
+                        .foregroundStyle(VColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if !events.isEmpty {
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(Array(events.enumerated()), id: \.element) { index, event in
+                            Text("\(event.timeLabel()) \(event.title)")
+                                .vFont(index == 0 ? VFont.footnote.weight(.semibold) : VFont.footnote)
+                                .foregroundStyle(index == 0 ? VColor.textPrimary : VColor.textSecondary)
+                                .lineLimit(2)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
-            Spacer(minLength: 0)
         }
         .padding(.vertical, VSpacing.sm)
         .padding(.horizontal, 14)
         .background(VColor.warm, in: RoundedRectangle(cornerRadius: VRadius.image, style: .continuous))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Dein Tag: \(title), \(subtitle)")
+        .accessibilityLabel("Dein Tag: \(title), \(subtitle)" + eventsLabel)
+    }
+
+    /// ", Termine: 09:30 Team-Meeting, 18:00 Abendessen"
+    private var eventsLabel: String {
+        guard !events.isEmpty else { return "" }
+        return ", Termine: " + events.map { "\($0.timeLabel()) \($0.title)" }.joined(separator: ", ")
     }
 
     private var isMuted: Bool {
@@ -126,12 +146,19 @@ extension WeatherError {
     }
 }
 
+private let previewEvents = [
+    DayEvent(title: "Team-Meeting", start: .now, end: .now.addingTimeInterval(1800),
+             calendarID: "arbeit", calendarTitle: "Arbeit", isAllDay: false),
+    DayEvent(title: "Abendessen", start: .now.addingTimeInterval(3600), end: .now.addingTimeInterval(5400),
+             calendarID: "privat", calendarTitle: "Privat", isAllDay: false),
+]
+
 private struct WeatherCardGallery: View {
     var body: some View {
         VStack(spacing: VSpacing.sm) {
             WeatherCard(status: .current(WeatherSnapshot(
                 context: WeatherContext(temperatureC: 9, isRaining: true), observedAt: .now, stationName: "Goerlitz"
-            )), placeName: "Görlitz")
+            )), placeName: "Görlitz", events: previewEvents)
             WeatherCard(status: .current(WeatherSnapshot(
                 context: WeatherContext(temperatureC: 19, isRaining: false), observedAt: .now, stationName: "Goerlitz"
             )))
@@ -149,3 +176,4 @@ private struct WeatherCardGallery: View {
 
 #Preview("Light") { WeatherCardGallery() }
 #Preview("Dark") { WeatherCardGallery().preferredColorScheme(.dark) }
+#Preview("Light · große Schrift") { WeatherCardGallery().dynamicTypeSize(.accessibility3) }

@@ -202,7 +202,7 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
 |---|---|---|---|
 | O1 | Explicit consent before the first selfie (A-01 requires it) | **No frame in Figma** | Add a consent sheet after "Farbanalyse starten" (spec in 5.3). Camera permission is only requested after "Einwilligen" |
 | O2 | "Schon dabei? Anmelden" on Flow-01 | Tertiary button | **Remove.** Vestire has no accounts or backend; a login button would lead nowhere |
-| O3 | "Meinen Alltag verbinden" (Flow-02) | Connects weather + calendar | **Connects weather (location) now.** Calendar comes with P-04 (#28); until then the calendar part of the card shows "Kalender folgt" and nothing is requested |
+| O3 | "Meinen Alltag verbinden" (Flow-02) | Connects weather + calendar | **Connects weather (location) and, since P-04 (#28), the calendar** (iOS prompt, then every calendar except birthdays). Refused access just continues. "Vorerst überspringen" asks for nothing. The example block says "Beispiel" until events are connected |
 | O4 | "Farbkarte teilen" (Flow-06, 06b) | Secondary button + share screen | **Out of scope here** (not in A-01…A-07). Hide the button until a share issue is built |
 | O5 | Palettes for Sommer, Herbst, Winter | Figma only defines Warmer Frühling (`warm-spring/*`) | Use the proposal in 5.5; flag as "proposal" in the PR so the designer can adjust |
 | O6 | Questions 2 and 3 of the questionnaire | Figma shows only question 1 | Use the proposal in 5.4 |
@@ -216,7 +216,7 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
 | O9 | Label on questionnaire results | **"Illustrativ · aus deinen Antworten"** – the questionnaire is a fixed table, not AI. Selfie results keep "KI-generiert · illustrativ". The stored profile source decides, also in Profil |
 | O10 | Warm + neutral in the questionnaire | **Counts as warm** (a neutral answer does not vote; cool + neutral is cool) |
 | O11 | "Eher kräftigere Farben" on a type that is already clear (Frühling, Winter) | Type stays, note **"Dein Profil ist schon kräftig."** |
-| O12 | Prompt card on Heute without a profile (07a) | Mentions **only the weather** until the calendar exists (P-04, #28) |
+| O12 | Prompt card on Heute without a profile (07a) | Mentioned **only the weather** until P-04. **Reverted with #28:** with a connected calendar it says "Die Vorschläge achten gerade nur auf das Wetter und nennen deinen Termin." – events explain the outfit but don't choose it (no formality attribute in v1) |
 | O13 | Colour families of the palettes | **Every palette and comparison colour has an explicit `ColorFamily`** in the data (table in 5.5); `OutfitRequest.palette` uses these, the hex is not classified |
 | O14 | Name in the greeting (D7) | **No name field.** The greeting stays by time of day |
 | O15 | Contrast in the selfie analysis | **Relative to the skin, skin depth is not a criterion** – deliberate, for fairness across skin tones |
@@ -484,6 +484,7 @@ Nav: back · "Kalender". "Dein Tag im Blick." 34 SB.
 - "Deine Kalender auswählen" 20 SB + one row per EventKit calendar ("Ausgewählt" + check / "Nicht ausgewählt").
 - Example events block (before connecting) · note "Die iOS-Freigabe folgt erst beim Verbinden. Zugriff jederzeit in den Einstellungen widerrufbar."
 - Action bar: "Ausgewählte Kalender verbinden" (Primary → EventKit read access) · "Ohne Kalender fortfahren" (Tertiary).
+- **Built (#28):** iOS lists calendars only after access is granted, so the list appears after "verbinden"; before that the block says so. Connected: the example block becomes today's events, the actions become "Fertig" and "Kalender trennen". Event context = calendar name (no style label like "Entspannt elegant", there is no basis for it in v1).
 - **24a (denied):** 64 circle + "Kein Kalenderzugriff." 34 SB + "Vestire funktioniert auch ohne Termine. Vorschläge richten sich dann nach Wetter und Farbprofil." + hint card "Vestire liest nur Uhrzeit und Anlass, ändert nichts und lädt nichts hoch. Den Zugriff kannst du jederzeit in den iOS-Einstellungen erlauben." · "In Einstellungen erlauben" (Primary) · "Ohne Kalender weiter" (Secondary).
 
 ### 6.15 Flow-09a · Outfit teilen (sheet `62:377`) — P-06 #30 (Kann)

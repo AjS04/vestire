@@ -56,11 +56,12 @@ struct StorageRegistryTests {
         let pattern = #"UserDefaults|@AppStorage|\.write\(|createFile\(|createDirectory\(|FileHandle|ModelConfiguration\(|SecItemAdd|NSUbiquitous|CGImageDestinationCreateWithURL|AVCaptureMovieFileOutput"#
         #expect(try SourceCode.files(using: pattern) == [
             // Stores, deleted by DataEraser.
-            "ColorProfileStore.swift", "TodayStore.swift", "WeatherSettings.swift", "ImageStore.swift",
+            "ColorProfileStore.swift", "TodayStore.swift", "WeatherSettings.swift", "CalendarSettings.swift", "ImageStore.swift",
             "StorageLocations.swift", "DataEraser.swift", "RootView.swift", "AppSession.swift", "ProfilView.swift",
             "AppAppearance.swift", "ErscheinungsbildView.swift",
             // DEBUG only: previews and UI tests with their own data.
-            "ColorProfileModel.swift", "TodayModel.swift", "WeatherModel.swift", "PreviewData.swift", "UITestEnvironment.swift",
+            "ColorProfileModel.swift", "TodayModel.swift", "WeatherModel.swift", "CalendarModel.swift", "PreviewData.swift",
+            "UITestEnvironment.swift",
         ])
     }
 }
@@ -73,6 +74,28 @@ struct PrivacyAuditTests {
         #expect(try SourceCode.files(using: #"import MapKit|MKGeocoding|MKLocalSearch|MKReverseGeocoding|CLGeocoder|import WeatherKit|import CloudKit"#) == ["LocationProvider.swift"])
         let copy = try #require(SourceCode.files["PrivacyCopy.swift"])
         #expect(copy.contains("geht dein Suchbegriff an Apple"))
+    }
+
+    /// Datenschutz and Flow-24: "Vestire liest nur Uhrzeit und Anlass, ändert nichts und lädt nichts hoch."
+    @Test("Only CalendarService uses EventKit, and it never writes")
+    func calendarReadOnly() throws {
+        #expect(try SourceCode.files(using: #"import EventKit|EKEventStore|EKEvent\b"#) == ["CalendarService.swift"])
+        let service = try #require(SourceCode.files["CalendarService.swift"])
+        for write in [#"\.save\("#, #"\.remove\("#, #"\.commit\("#, "requestWriteOnlyAccess", "saveCalendar", "removeCalendar"] {
+            #expect(service.contains(try Regex(write)) == false, "CalendarService must not write: \(write)")
+        }
+        // Only start, end, title, all-day and the calendar of an event; no notes, place, attendees or URL.
+        for field in ["notes", "location", "structuredLocation", "attendees", "organizer", "url", "hasNotes"] {
+            #expect(service.contains(try Regex(#"event\.\#(field)\b"#)) == false, "CalendarService must not read event.\(field)")
+        }
+    }
+
+    @Test("Event titles are never logged")
+    func eventTitlesNotLogged() throws {
+        let logging = try Regex(#"\bprint\(|\bdebugPrint\(|\bdump\(|NSLog\(|os_log\(|Logger\(|import os\b|import OSLog"#)
+        let calendarFiles = SourceCode.files.filter { $0.value.contains("DayEvent") || $0.key.contains("Calendar") || $0.key.contains("Kalender") }
+        #expect(calendarFiles.count >= 3)
+        #expect(calendarFiles.filter { $0.value.contains(logging) }.keys.sorted() == [])
     }
 
     @Test("Only Bright Sky is called over the network")

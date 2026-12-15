@@ -207,4 +207,35 @@ extension VestireApp {
     func resetCameraPermission() {
         app.resetAuthorizationStatus(for: .camera)
     }
+
+    /// Profil → Kalender. Call `resetCalendarPermission()` before launching, so iOS asks again.
+    func openCalendar(file: StaticString = #filePath, line: UInt = #line) {
+        tap("Profil", file: file, line: line)
+        // At large text sizes the row is below the screen.
+        tap(app.buttons["Kalender"].firstMatch, name: "Kalender", inContent: true, file: file, line: line)
+        see("Dein Tag im Blick.", file: file, line: line)
+    }
+
+    /// "Ausgewählte Kalender verbinden" → the iOS prompt for full calendar access (P-04).
+    /// XCUITest can't run `simctl privacy`, so the test answers the real prompt instead.
+    func connectCalendar(allow: Bool, file: StaticString = #filePath, line: UInt = #line) {
+        tap("Ausgewählte Kalender verbinden", file: file, line: line)
+        let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: Self.timeout), "No calendar prompt", file: file, line: line)
+        // English or German, depending on the simulator.
+        let refuse = NSPredicate(format: "label BEGINSWITH 'Don' OR label BEGINSWITH 'Nicht'")
+        let accept = NSPredicate(format: "label CONTAINS 'Full Access' OR label CONTAINS 'Vollzugriff' OR label CONTAINS 'vollen Zugriff' OR label CONTAINS 'Vollen Zugriff'")
+        // iOS builds this prompt in stages (with a preview of the calendar); a tap while it appears gets lost.
+        for _ in 0..<3 where alert.exists {
+            waitUntilStill(alert)
+            alert.buttons.matching(allow ? accept : refuse).firstMatch.tap()
+            _ = alert.waitForNonExistence(timeout: 5)
+        }
+        XCTAssertFalse(alert.exists, "Calendar prompt still open", file: file, line: line)
+    }
+
+    /// Ends the app; iOS asks again at the next "verbinden".
+    func resetCalendarPermission() {
+        app.resetAuthorizationStatus(for: .calendar)
+    }
 }

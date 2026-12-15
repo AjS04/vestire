@@ -20,6 +20,7 @@ struct EntdeckenView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(WeatherModel.self) private var weather
     @Environment(ColorProfileModel.self) private var colorProfile
+    @Environment(CalendarModel.self) private var calendar
     @Environment(TodayModel.self) private var today
 
     /// Holds `Route`s and `DetailRoute`s.
@@ -31,7 +32,7 @@ struct EntdeckenView: View {
     var body: some View {
         // Read here, so the ideas move on at midnight.
         let _ = today.now
-        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, wearLogs: wearLogs)
+        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
         let items = wardrobe.map(\.engineItem)
         let hasEnoughItems = wardrobe.count >= OutfitEngine.minimumWardrobeCount
 
@@ -183,6 +184,7 @@ private struct EntdeckenPreview: View {
         EntdeckenView()
             .modelContainer(container)
             .environment(WeatherModel.preview(.loading))
+            .environment(CalendarModel.preview())
             .environment(ColorProfileModel.preview(type))
             .environment(TodayModel.preview())
     }

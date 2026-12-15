@@ -42,6 +42,7 @@ The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 | #61 | Erscheinungsbild (23): System / Hell / Dunkel for the whole app, readability settings of iOS shown read-only. Accessibility: stronger colours for "Kontrast erhöhen", visible outlines on all controls, no animations with "Bewegung reduzieren", 44 pt tap areas, VoiceOver labels; `ContrastTests`, `MotionAuditTests`, `TypographyTests` and audits of every screen in Light and Dark | #29, #32 |
 | #62 | Statistik (20) for the last 30 days: share of the wardrobe worn, entries, rediscovered items, 4 weekly bars (Swift Charts), most worn item, average, a rarely worn item with "Neu kombinieren" (only outfits with that item); empty state (20a) below 3 entries. Opens from Profil and Entdecken. Core: `WardrobeStats` (pure); no schema or scoring change | #23, #24 |
 | #63 | Entdecken (18): palette card, "Zusammen noch schöner" (pairs of palette colours from the user's own items), Statistik card, "Neu kombiniert, nicht neu gekauft" (outfits never worn before); Farbkombination (19) with explanation and "Diese Kombination anziehen". Next steps for no profile, fewer than 3 items and no colour pair. Core: `ColorIdea` (pairs and text templates), `OutfitEngine.newOutfits`, `suggestions(containingAll:)`. `NoShoppingTests` reads the texts of Entdecken. No schema or scoring change | #22 |
+| #65 | Kalender (24, 24a): EventKit **read-only**, full access requested only on "Ausgewählte Kalender verbinden" (Profil → Kalender, Datenschutz → Kalenderzugriff, onboarding step 02 "Meinen Alltag verbinden"). Choice of calendars (birthdays off by default) in `CalendarStore` (UserDefaults, cleared by "Alle App-Daten löschen"); denied, restricted and write-only access lead to "Kein Kalenderzugriff." with "In Einstellungen erlauben". Heute shows the next 2 events; the most relevant one becomes `OutfitRequest.occasion` (TERMINE row, ✓ line and event card on Outfitdetail, prompt-card text, O12 reverted). Events explain the outfit but don't choose it: no scoring or schema change. Core: `DayEvent`/`DayEvents` (today in the user's time zone). `PrivacyAuditTests` check that only `CalendarService.swift` uses EventKit, writes nothing and logs no titles | #28 |
 
 ## Team — who is working on what
 
@@ -51,7 +52,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 | Person | AI | Modules | Now | Next |
 |---|---|---|---|---|
-| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | #28 Kalender | Device tests (due 18 Dec) |
+| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | Device tests (due 18 Dec) | Kann: #30, #31 |
 | @Phxn-tom (pausiert) | Codex | Kleiderschrank, Entdecken & Statistik | pausiert | #22–#24 Entdecken & Statistik (#19–#21 are done, #56) |
 | @Jitvan25 (pausiert) | Gemini | Profil & Datenschutz, accessibility | pausiert | #28 (#25, #26, #29 and #32 are done) |
 
@@ -59,28 +60,29 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 The modules "Einstieg & Farbanalyse" (#1–#7) and "Heute" (#8–#12) are complete, apart from the device tests below and the appointments (P-04). Open questions from it were decided on 12 Dec 2026 (O8–O17 in `docs/design-specs.md` 5.0).
 
-**All Muss requirements are built**; what is left of them are the device tests below (due 18 Dec).
+**All Muss and Soll requirements are built** (the last one was #28 P-04, the calendar). What is left of them are the device tests below (due 18 Dec), including the calendar on a real iPhone.
 
-1. **#28 P-04 calendar** (its state goes into `PermissionStatus.Calendar`; the rows in Profil and Datenschutz then show and open it).
+1. **Device tests**, due 18 Dec (list below).
+2. **Kann:** #30, #31.
 
 New screens need an entry in `AccessibilityUITests`.
 
-**Still open:** the appointments in #11 (H-04) come with P-04 (#28): add them to the suggestion and to the text of the prompt card. Setting `OutfitRequest.occasion` is enough for the row TERMINE in "Warum dieses Outfit?", the ✓ line on Outfitdetail and the line on Andere Outfits.
+**Still open:** nothing from the Muss and Soll issues apart from the device tests. Events only explain the outfit (there is no formality attribute on items in v1); making them change the choice would need a scoring change and is not planned.
 
 ## Testing
 
 | What | Where | Run |
 |---|---|---|
 | Unit tests | `Packages/DesignSystem` (contrast, text sizes, motion), `Packages/VestireCore`, `Packages/VestireServices` | ⌘U in the `Vestire` scheme, or `swift test --package-path Packages/VestireCore` |
-| UI tests, smoke (8, about 7 minutes) | `VestireUITests/` | ⌘U in the `VestireSmokeTests` scheme, or the command below |
-| UI tests, all (36, about 50 minutes; the accessibility audits take 22 of them) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
+| UI tests, smoke (9, about 9 minutes) | `VestireUITests/` | ⌘U in the `VestireSmokeTests` scheme, or the command below |
+| UI tests, all (40, about 60 minutes; the accessibility audits take 30 of them) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
 
 ```bash
 xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO
 ```
 
 - UI tests cover the questionnaire path, closing on every step, the selfie path, an interrupted analysis, a refused camera, wearing and undoing an outfit, the prompt card, choosing another outfit, Outfitdetail, "Warum dieses Outfit?", and adding, wearing, editing, archiving, restoring and deleting an item, deleting the colour profile or all data, the same weather location on Heute, Profil and Datenschutz, the choice on Erscheinungsbild, Statistik from the empty state to "Neu kombinieren", and wearing a colour idea from Entdecken. `AccessibilityUITests` audits every screen in Light and Dark (tap areas, contrast, Dynamic Type, VoiceOver labels). Times are from an iPhone 17 Pro simulator.
-- **Smoke tests** are the critical paths: questionnaire, adding an item by hand, archive and restore, Anziehen with undo, choosing another outfit, "Alle App-Daten löschen", Erscheinungsbild. They are listed under `VestireSmokeTests` in `project.yml`; a renamed test must be renamed there too, otherwise it is skipped without an error. Keep them few: the run on GitHub took about 15 minutes with five tests, 9 of them for building the app and booting the simulator (all tests: about 36).
+- **Smoke tests** are the critical paths: questionnaire, adding an item by hand, archive and restore, Anziehen with undo, choosing another outfit, "Alle App-Daten löschen", Erscheinungsbild, connecting the calendar. They are listed under `VestireSmokeTests` in `project.yml`; a renamed test must be renamed there too, otherwise it is skipped without an error. Keep them few: the run on GitHub took about 15 minutes with five tests, 9 of them for building the app and booting the simulator (all tests: about 36).
 - **They never touch the app's own data.** `UITestEnvironment` (DEBUG only) uses a separate folder (`StorageLocations.current`) and separate defaults, fixed weather and no network. Launch arguments: `-uitest` (always), `-uitest-reset`, `-uitest-samples`, `-uitest-archived`, `-uitest-history` (worn 12 days ago), `-uitest-month` (14 entries in the last 30 days, for Statistik), `-uitest-profile` (colour profile "Klarer Winter"), `-uitest-slow-analysis`. A launch without reset is a relaunch with the data kept. Outside of it, the tests change only the camera permission of Vestire on that simulator.
 - On GitHub the smoke tests run on every push to `main`, all tests every night (03:00 in winter, 04:00 in summer) and by hand (Actions → "UI tests" → Run workflow, "full" or "smoke"). None run on pull requests: run the smoke tests locally before opening a PR, and all of them when it changes a flow.
 - The VestireServices tests need an unlocked Mac: photos are written with complete file protection, which macOS refuses while the screen is locked ("Operation not permitted").
@@ -159,6 +161,15 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - [ ] "Alle App-Daten löschen" with real photos → onboarding appears; in Xcode (Devices → Download Container) no photos, an empty database, no `SplashBoard/Snapshots` with the wardrobe.
 - [ ] Refuse the location in the iOS settings and come back → Heute, Profil and Datenschutz all say it is not allowed; allow it again → all show the place.
 - [ ] VoiceOver: both dialogs, "Farbprofil gelöscht" is announced.
+
+**#28 — Kalender**
+- [ ] Profil → Kalender → "Ausgewählte Kalender verbinden": the iOS prompt shows the same text as the screen; after "Vollzugriff erlauben" your real calendars appear, "Geburtstage" (and other birthday calendars) not ticked.
+- [ ] Heute shows the next 2 events of today from the ticked calendars only; an event of an unticked calendar (e.g. a shared one) never appears.
+- [ ] An event that starts after midnight is not on today's card; a running event stays until it ends.
+- [ ] Refuse in the prompt → "Kein Kalenderzugriff."; "In Einstellungen erlauben" opens Vestire's settings; allow there, come back → the screen shows the calendars without a restart.
+- [ ] "Kalender trennen" → Heute shows no events and the prompt card mentions only the weather; the iOS permission itself stays (iOS can only take it back in Settings).
+- [ ] "Alle App-Daten löschen" → the calendar choice is gone.
+- [ ] VoiceOver on Heute: the "Dein Tag" card reads the time and title of each event.
 
 ## Known gaps and decisions
 

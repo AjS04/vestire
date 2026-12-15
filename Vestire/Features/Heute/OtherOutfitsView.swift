@@ -21,6 +21,7 @@ struct OtherOutfitsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(WeatherModel.self) private var weather
     @Environment(ColorProfileModel.self) private var colorProfile
+    @Environment(CalendarModel.self) private var calendar
     @Environment(TodayModel.self) private var today
     @State private var selectedID: OutfitSuggestion.ID?
 
@@ -37,7 +38,7 @@ struct OtherOutfitsView: View {
     }
 
     var body: some View {
-        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, wearLogs: wearLogs)
+        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
         let options = options(request)
         let selected = options.first { $0.id == selectedID } ?? options.first
 
@@ -214,6 +215,7 @@ private struct OtherOutfitsPreview: View {
         NavigationStack { OtherOutfitsView(start: .outfit([])) {} }
             .modelContainer(container)
             .environment(WeatherModel.preview(.loading))
+            .environment(CalendarModel.previewConnected())
             .environment(ColorProfileModel.preview(.winter))
             .environment(TodayModel.preview())
     }

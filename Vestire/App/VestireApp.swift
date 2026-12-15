@@ -14,6 +14,7 @@ struct VestireApp: App {
                         .environment(data.weather)
                         .environment(data.colorProfile)
                         .environment(data.today)
+                        .environment(data.calendar)
                         .modelContainer(data.container)
                         .environment(\.erase, EraseActions(
                             colorProfile: session.eraseColorProfile,

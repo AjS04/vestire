@@ -52,6 +52,21 @@ struct OutfitEngineTests {
         #expect(first == second)
     }
 
+    /// P-04: items have no formality in v1, so an appointment explains the outfit but never chooses it.
+    @Test("An appointment changes the explanation, not the choice")
+    func occasionExplainsOnly() throws {
+        let wardrobe = ClothingItem.makeSamples().map(\.engineItem)
+        let plain = try #require(OutfitEngine.suggest(from: wardrobe, request: request(weather: mild)))
+        let withEvent = try #require(OutfitEngine.suggest(from: wardrobe, request: request(weather: mild, occasion: "Team-Meeting")))
+        #expect(withEvent.items.map(\.id) == plain.items.map(\.id))
+        #expect(
+            OutfitEngine.suggestions(from: wardrobe, request: request(weather: mild, occasion: "Team-Meeting"), limit: 5).map(\.id)
+                == OutfitEngine.suggestions(from: wardrobe, request: request(weather: mild), limit: 5).map(\.id)
+        )
+        #expect(withEvent.sentence.contains("deinen Termin „Team-Meeting“"))
+        #expect(!plain.sentence.contains("Termin"))
+    }
+
     @Test("Alternatives are distinct and respect the limit")
     func alternatives() {
         let wardrobe = ClothingItem.makeSamples().map(\.engineItem)

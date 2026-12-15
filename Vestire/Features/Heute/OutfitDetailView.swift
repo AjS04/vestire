@@ -16,6 +16,7 @@ struct OutfitDetailView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(WeatherModel.self) private var weather
     @Environment(ColorProfileModel.self) private var colorProfile
+    @Environment(CalendarModel.self) private var calendar
     @State private var showsWorn = false
 
     private var items: [ClothingItem] {
@@ -24,7 +25,7 @@ struct OutfitDetailView: View {
 
     var body: some View {
         let items = items
-        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, wearLogs: wearLogs)
+        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
         let outfit = OutfitEngine.explain(items.map(\.engineItem), request: request)
         let entry = wearLogs.todaysEntry(for: Set(itemIDs))
 
@@ -46,6 +47,9 @@ struct OutfitDetailView: View {
                 harmony(ColorHarmony(items: outfit.items, type: colorProfile.profile?.type))
                 suitability(outfit.items, request)
                 WeatherCard(status: weather.displayStatus, placeName: weather.placeName)
+                if let event = calendar.occasionEvent() {
+                    AppointmentRow(event)
+                }
                 if let profile = colorProfile.profile {
                     section("Deine Farben") { NamedPaletteRow(colors: profile.type.palette) }
                 }
@@ -136,7 +140,7 @@ struct OutfitDetailView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Only what is known and true: no tick for rain without a jacket. Appointments follow with P-04.
+    /// Only what is known and true: no tick for rain without a jacket; the appointment from the calendar (P-04).
     @ViewBuilder
     private func suitability(_ items: [EngineItem], _ request: OutfitRequest) -> some View {
         let facts = [
@@ -208,6 +212,7 @@ private struct OutfitDetailPreview: View {
         }
         .modelContainer(container)
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.previewConnected())
         .environment(ColorProfileModel.preview(type))
         .environment(TodayModel.preview())
     }

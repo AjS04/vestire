@@ -15,6 +15,7 @@ struct ItemDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(WeatherModel.self) private var weather
     @Environment(ColorProfileModel.self) private var colorProfile
+    @Environment(CalendarModel.self) private var calendar
     @Environment(TodayModel.self) private var today
     @State private var isEditing = false
     @State private var confirmsArchive = false
@@ -110,7 +111,7 @@ struct ItemDetailView: View {
     /// Best first. An outfit with this item that was chosen for today (H-02) comes before all others.
     private var matchingOutfits: [OutfitSuggestion] {
         let items = wardrobe.map(\.engineItem)
-        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, wearLogs: wearLogs)
+        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
         let outfits = OutfitEngine.suggestions(containing: item.id, from: items, request: request)
         guard let chosen = today.chosenItems(in: items), chosen.contains(where: { $0.id == item.id }) else { return outfits }
         return [OutfitEngine.explain(chosen, request: request)]
@@ -264,6 +265,7 @@ private struct ItemDetailPreview: View {
         }
         .modelContainer(container)
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview())
         .environment(ColorProfileModel.preview(type))
         .environment(TodayModel.preview())
     }

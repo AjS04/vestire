@@ -155,6 +155,33 @@ final class AccessibilityUITests: XCTestCase {
         }
     }
 
+    func testKalender() throws {
+        try inLightAndDark { mode in
+            vestire.resetCalendarPermission()
+            launch(.reset, .samples, mode)
+            vestire.skipOnboarding()
+            vestire.openCalendar()
+            try audit("Kalender")
+            vestire.connectCalendar(allow: true)
+            vestire.see("Fertig")
+            try audit("Kalender verbunden")
+            vestire.tap("Fertig")
+            vestire.tap("Heute")
+            vestire.see("Termine: ")
+            try audit("Heute mit Terminen")
+
+            vestire.resetCalendarPermission()
+            launch(.reset, .samples, mode)
+            vestire.skipOnboarding()
+            vestire.openCalendar()
+            vestire.connectCalendar(allow: false)
+            vestire.see("Kein Kalenderzugriff.")
+            try audit("Kein Kalenderzugriff")
+        }
+        // Other tests expect a calendar that iOS hasn't been asked about.
+        vestire.resetCalendarPermission()
+    }
+
     // MARK: - Audit
 
     private func launch(_ options: VestireApp.Start?...) {

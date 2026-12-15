@@ -83,7 +83,9 @@ struct UITestEnvironment {
                 context: WeatherContext(temperatureC: 18, isRaining: false), observedAt: .now, stationName: "Görlitz"
             ))),
             colorProfile: ColorProfileModel(store: ColorProfileStore(defaults: defaults)),
-            today: TodayModel(store: TodayStore(defaults: defaults))
+            today: TodayModel(store: TodayStore(defaults: defaults)),
+            // The iOS permission is real, so the tests go through the prompt; calendars and events are fixed.
+            calendar: CalendarModel(source: PreviewCalendarSource(authorization: nil), store: CalendarStore(defaults: defaults))
         )
     }
 }

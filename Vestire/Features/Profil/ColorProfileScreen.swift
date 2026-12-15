@@ -63,11 +63,13 @@ struct ColorProfileScreen: View {
     NavigationStack { ColorProfileScreen() }
         .environment(ColorProfileModel.preview(.fruehling))
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview())
 }
 
 #Preview("Dark · leer") {
     NavigationStack { ColorProfileScreen() }
         .environment(ColorProfileModel.preview())
         .environment(WeatherModel.preview(.loading))
+        .environment(CalendarModel.preview())
         .preferredColorScheme(.dark)
 }

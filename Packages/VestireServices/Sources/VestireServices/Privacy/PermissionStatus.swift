@@ -48,10 +48,35 @@ public struct PermissionStatus: Hashable, Sendable {
     }
 
     public enum Calendar: Hashable, Sendable {
-        /// The only state until the calendar is built (P-04, #28).
+        /// Never connected, or "Ohne Kalender fortfahren".
         case notConnected
+        /// Calendar access is refused or restricted in iOS.
+        case denied
+        /// Connected; Vestire reads the events of this many selected calendars.
+        case connected(calendars: Int)
 
-        public var label: String { "Nicht verbunden" }
+        public init(authorization: CalendarAuthorization, isConnected: Bool, selectedCount: Int) {
+            self = switch (authorization, isConnected) {
+            case (.denied, _): .denied
+            case (.allowed, true): .connected(calendars: selectedCount)
+            default: .notConnected
+            }
+        }
+
+        /// Short state for a row, e.g. "2 Kalender".
+        public var label: String {
+            switch self {
+            case .notConnected: "Nicht verbunden"
+            case .denied: "Nicht erlaubt"
+            case .connected(0): "Kein Kalender ausgewählt"
+            case .connected(let count): "\(count) Kalender"
+            }
+        }
+
+        /// Whether events are read at all.
+        public var readsEvents: Bool {
+            if case .connected(let count) = self { count > 0 } else { false }
+        }
     }
 
     public let location: Location
@@ -71,6 +96,14 @@ public struct PermissionStatus: Hashable, Sendable {
         } else {
             .automatic(place: weather.snapshot?.stationName)
         }
+    }
+}
+
+extension PermissionStatus {
+    /// The same location state with the calendar's state, which the calendar model knows.
+    public init(_ status: PermissionStatus, calendar: Calendar) {
+        location = status.location
+        self.calendar = calendar
     }
 }
 
