@@ -50,6 +50,9 @@ UNIT = {
     "ItemValidationTests": ["K-03", "K-08"],
     "PlaceQueryTests": ["P-03"],
     "ViewRulesTests": ["H-05", "K-07", "K-09"],
+    "ContrastTests": ["Q-01", "P-05"],
+    "TypographyTests": ["Q-01", "P-05"],
+    "MotionAuditTests": ["Q-01", "P-05"],
 }
 
 # Unit tests whose name contains this text (case-insensitive) count for these requirements too.
@@ -145,18 +148,28 @@ def requirements():
 
 
 def unit_tests():
-    """(package, file, suite, name, ids) for every @Test."""
+    """(package, file, suite, name, ids) for every @Test. The name is the display name, or the
+    function name for a test without one (`@Test func …`, `@Test(arguments: …)`)."""
     for package in ["VestireCore", "VestireServices", "DesignSystem"]:
         for path in swift_files(os.path.join(ROOT, "Packages", package, "Tests")):
             file = os.path.basename(path)[:-6]
-            suite = None
+            suite, pending, name = None, False, None
             for line in open(path, encoding="utf-8"):
+                if line.strip().startswith("//"):
+                    continue
                 m = re.search(r'@Suite\("([^"]+)"', line)
                 if m:
                     suite = m.group(1)
-                m = re.search(r'@Test\(\s*"((?:[^"\\]|\\.)*)"', line)
-                if m:
-                    name = m.group(1)
+                if "@Test" in line:
+                    pending, name = True, None
+                if pending and name is None:
+                    m = re.search(r'(?:@Test\(|^)\s*"((?:[^"\\]|\\.)*)"', line)
+                    if m:
+                        name = m.group(1)
+                m = re.search(r"\bfunc (\w+)\(", line)
+                if pending and m:
+                    pending = False
+                    name = name or m.group(1)
                     ids = set(ID.findall(name)) | set(ID.findall(suite or ""))
                     ids |= set(UNIT.get(f"{file} · {suite}", UNIT.get(file, [])))
                     for text, extra in UNIT_NAME.items():
@@ -246,7 +259,7 @@ def main():
         "",
         "## Warum nur eine Testart",
         "",
-        "- **A-04, Q-01, K-04:** Verhalten der Oberfläche (Systemdialog, Barrierefreiheits-Audit, Toast); die Logik dahinter liegt im App-Target, das keine Unit-Tests hat.",
+        "- **A-04, K-04:** Verhalten der Oberfläche (Systemdialog, Toast); die Logik dahinter liegt im App-Target, das keine Unit-Tests hat.",
         "- **K-01:** Der Simulator hat keine Kamera, und Vision stellt dort nicht frei; der UI-Test nimmt deshalb den Weg „Ohne Freistellen“ (K-02). Kamera und Freistellung prüft die Geräteliste.",
         "- **K-05:** Suche und Filter sind reine Logik (`WardrobeFilter`) und dort vollständig getestet; einen eigenen UI-Test gibt es noch nicht.",
     ]
