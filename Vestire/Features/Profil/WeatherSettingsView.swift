@@ -12,7 +12,8 @@ struct WeatherSettingsView: View {
     @State private var query = ""
     @State private var results: [ManualPlace] = []
     @State private var isSearching = false
-    @State private var searchFailed = false
+    /// Message under the search field: input too short, nothing found, or the search failed.
+    @State private var searchMessage: String?
 
     var body: some View {
         Form {
@@ -70,10 +71,10 @@ struct WeatherSettingsView: View {
 
             if isSearching {
                 ProgressView()
-            } else if searchFailed {
-                Text("Keinen Ort gefunden. Prüfe die Schreibweise oder die Verbindung.")
+            } else if let searchMessage {
+                Label(searchMessage, systemImage: "exclamationmark.circle")
                     .vFont(VFont.footnote)
-                    .foregroundStyle(VColor.textSecondary)
+                    .foregroundStyle(VColor.textPrimary)
             }
 
             ForEach(results, id: \.self) { place in
@@ -94,12 +95,21 @@ struct WeatherSettingsView: View {
     }
 
     private func search() async {
+        results = []
+        if let error = PlaceQuery.validationError(query) {
+            searchMessage = error
+            return
+        }
         isSearching = true
-        searchFailed = false
+        searchMessage = nil
         defer { isSearching = false }
-        let found = (try? await PlaceSearch.places(matching: query)) ?? []
-        results = Array(found.prefix(5))
-        searchFailed = found.isEmpty
+        do {
+            let found = try await PlaceSearch.places(matching: query)
+            results = Array(found.prefix(5))
+            searchMessage = PlaceQuery.message(for: found.isEmpty ? .nothingFound : .found)
+        } catch {
+            searchMessage = PlaceQuery.message(for: .failed)
+        }
     }
 
     private static func mode(for settings: WeatherSettings) -> Mode {
