@@ -23,6 +23,13 @@ Die drei Swift-Pakete hängen nur voneinander ab (`Package.swift`). Genutzt werd
 - **Farbtypen:** vier Typen (Warmer Frühling, Kühler Sommer, Warmer Herbst, Klarer Winter), in der App als illustrative KI-Einschätzung gekennzeichnet, nicht als wissenschaftliche Aussage (`ColorType.swift`, Einwilligungstext).
 - **Offen:** Die Literatur zur Farbtypberatung und die Herkunft der Schwellenwerte (`SelfieThresholds`) sind im Repository nicht belegt. Vom Team zu ergänzen.
 
+## Icons, Schrift und Fremdcode
+
+- **Icons:** ausschließlich SF Symbols von Apple (`Image(systemName:)`, `systemImage:`, rund 120 Stellen); keine eigenen oder fremden Icon-Dateien. Apples Lizenz erlaubt SF Symbols in Apps für Apple-Plattformen.
+- **Schrift:** Systemschrift von iOS (`Font.system`), keine Schriftdateien im Projekt.
+- **App-Icon:** noch keins hinterlegt (`AppIcon.appiconset` enthält keine Bilddatei).
+- **Fremdcode:** keiner; keine kopierten Code-Teile und keine Pakete von Drittanbietern.
+
 ## Bilder
 
 - **Testporträts** (`sample-portrait-*.jpg`, `portrait-deep.jpg`): mit `scripts/generate_test_portraits.swift` aus einfachen Formen gezeichnet, keine echten Personen.
