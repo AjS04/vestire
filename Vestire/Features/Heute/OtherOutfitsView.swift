@@ -6,14 +6,6 @@ import VestireCore
 /// Andere Outfits (Flow-08, H-02): the current outfit and alternatives with a short reason.
 /// "Dieses Outfit wählen" makes the selected one today's outfit on Heute.
 struct OtherOutfitsView: View {
-    enum Start: Hashable {
-        /// The outfit the user came from, selected at first, and alternatives to it.
-        case outfit([UUID])
-        /// Only outfits with this item ("Neu kombinieren" on Statistik, E-02).
-        case item(UUID)
-    }
-
-    let start: Start
     let onChosen: () -> Void
 
     @Query(filter: ClothingItem.activeFilter) private var wardrobe: [ClothingItem]
@@ -23,26 +15,17 @@ struct OtherOutfitsView: View {
     @Environment(ColorProfileModel.self) private var colorProfile
     @Environment(CalendarModel.self) private var calendar
     @Environment(TodayModel.self) private var today
-    @State private var selectedID: OutfitSuggestion.ID?
+    @State private var model: OtherOutfitsModel
 
-    /// Below this number the hint "Füge mehr Teile hinzu …" is shown.
-    private static let expectedAlternatives = 2
-    /// Most outfits shown for one item.
-    private static let itemLimit = 4
-
-    private struct Option: Identifiable {
-        let outfit: OutfitSuggestion
-        let title: String
-        let reason: String
-        var id: String { outfit.id }
+    init(start: OtherOutfitsModel.Start, onChosen: @escaping () -> Void) {
+        self.onChosen = onChosen
+        _model = State(initialValue: OtherOutfitsModel(start: start))
     }
-
-    @State private var wearFailure: WearFailure?
 
     var body: some View {
         let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
-        let options = options(request)
-        let selected = options.first { $0.id == selectedID } ?? options.first
+        let options = model.options(in: wardrobe, wearLogs: wearLogs, request: request)
+        let selected = model.selected(in: options)
 
         ScrollView {
             VStack(alignment: .leading, spacing: VSpacing.m) {
@@ -51,7 +34,7 @@ struct OtherOutfitsView: View {
                         .vFont(VFont.screenTitle)
                         .foregroundStyle(VColor.textPrimary)
                         .accessibilityAddTraits(.isHeader)
-                    Text(focusItem.map { "Neu kombiniert mit: \($0.name)" } ?? "Neue Kombinationen. Alles schon deins.")
+                    Text(model.focusItem(in: wardrobe).map { "Neu kombiniert mit: \($0.name)" } ?? "Neue Kombinationen. Alles schon deins.")
                         .vFont(VFont.body)
                         .foregroundStyle(VColor.textSecondary)
                 }
@@ -65,7 +48,7 @@ struct OtherOutfitsView: View {
                 ForEach(options) { option in
                     card(option, isSelected: option.id == selected?.id, request: request)
                 }
-                if options.count <= Self.expectedAlternatives {
+                if model.showsFewOptionsHint(for: options) {
                     VHintCard("Füge mehr Teile hinzu, um mehr Kombinationen zu sehen.", systemImage: "tshirt")
                 }
             }
@@ -78,7 +61,7 @@ struct OtherOutfitsView: View {
             // Heute keeps showing an outfit that was already worn, so choosing another one would do nothing.
             if wearLogs.todaysOutfit != nil {
                 VButton("Anziehen") {
-                    if let selected, wear(selected.outfit) { onChosen() }
+                    if let selected, model.wear(selected, from: wardrobe, in: modelContext) { onChosen() }
                 }
                 .disabled(selected == nil)
                 .accessibilityHint("Speichert dieses Outfit als heute getragen.")
@@ -94,7 +77,7 @@ struct OtherOutfitsView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .vOpaqueNavigationBar()
-        .wearFailureAlert($wearFailure)
+        .wearFailureAlert($model.wearFailure)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Andere Outfits")
@@ -104,79 +87,15 @@ struct OtherOutfitsView: View {
         }
     }
 
-    // MARK: - Outfits
-
-    private var focusItem: ClothingItem? {
-        guard case .item(let id) = start else { return nil }
-        return wardrobe.first { $0.id == id }
-    }
-
-    private func wear(_ outfit: OutfitSuggestion) -> Bool {
-        let saved = modelContext.wearToday(
-            outfit.items.compactMap { item in wardrobe.first { $0.id == item.id } }, reasons: outfit.reasons
-        )
-        if !saved { wearFailure = .wear }
-        return saved
-    }
-
-    private func options(_ request: OutfitRequest) -> [Option] {
-        switch start {
-        case .outfit(let itemIDs): alternatives(to: itemIDs, request)
-        case .item(let itemID): combinations(with: itemID, request)
-        }
-    }
-
-    private func combinations(with itemID: UUID, _ request: OutfitRequest) -> [Option] {
-        let outfits = OutfitEngine.suggestions(containing: itemID, from: wardrobe.map(\.engineItem), request: request)
-            .prefix(Self.itemLimit)
-        let records = wearLogs.map(\.record)
-        return zip(outfits, OutfitEngine.alternativeTitles(for: outfits.map(\.items), comparedTo: [itemID])).map { outfit, title in
-            let unworn = WearTracker.longestUnworn(
-                of: outfit.items.filter { $0.id != itemID }, in: records, before: request.date, calendar: request.calendar
-            )
-            return Option(
-                outfit: outfit, title: title,
-                reason: OutfitEngine.shortReason(for: outfit.items, request: request, unworn: unworn)
-            )
-        }
-    }
-
-    private func alternatives(to currentIDs: [UUID], _ request: OutfitRequest) -> [Option] {
-        let items = wardrobe.map(\.engineItem)
-        let records = wearLogs.map(\.record)
-        // If one of the items was archived meanwhile, start from the suggestion.
-        let currentItems = currentIDs.compactMap { id in items.first { $0.id == id } }
-        let isComplete = !currentItems.isEmpty && currentItems.count == currentIDs.count
-        guard let current = isComplete
-            ? OutfitEngine.explain(currentItems, request: request)
-            : OutfitEngine.suggest(from: items, request: request) else { return [] }
-
-        let currentSet = Set(current.items.map(\.id))
-        let others = OutfitEngine.alternatives(to: currentSet, from: items, request: request)
-        let titles = [current.title]
-            + OutfitEngine.alternativeTitles(for: others.map(\.items), comparedTo: currentSet)
-        return zip([current] + others, titles).map { outfit, title in
-            // A piece that is also in the current outfit says nothing about the alternative.
-            let isCurrent = outfit.id == current.id
-            let unworn = WearTracker.longestUnworn(
-                of: outfit.items.filter { isCurrent || !currentSet.contains($0.id) }, in: records, before: request.date, calendar: request.calendar
-            )
-            return Option(
-                outfit: outfit, title: title,
-                reason: OutfitEngine.shortReason(for: outfit.items, request: request, unworn: unworn)
-            )
-        }
-    }
-
     // MARK: - Card
 
-    private func card(_ option: Option, isSelected: Bool, request: OutfitRequest) -> some View {
+    private func card(_ option: OutfitOption, isSelected: Bool, request: OutfitRequest) -> some View {
         let items = option.outfit.items.compactMap { item in wardrobe.first { $0.id == item.id } }
         let shape = RoundedRectangle(cornerRadius: VRadius.card, style: .continuous)
         let meta = isSelected ? selectedMeta(items.count, request) : "\(OutfitReasons.countLabel(items.count)) · \(option.reason)"
 
         return Button {
-            withVAnimation(.easeOut(duration: 0.2)) { selectedID = option.id }
+            withVAnimation(.easeOut(duration: 0.2)) { model.select(option) }
         } label: {
             VStack(alignment: .leading, spacing: VSpacing.s) {
                 FlatLay(

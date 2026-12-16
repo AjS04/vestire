@@ -137,6 +137,77 @@ struct AlternativesTests {
     }
 }
 
+// MARK: - Options on the screen
+
+@Suite("Andere Outfits: options (H-02)")
+struct OutfitOptionsTests {
+    let pullover = item("Pullover", .oberteil), shirt = item("Hemd", .oberteil)
+    let jeans = item("Jeans", .hose), sneaker = item("Sneaker", .schuhe)
+    private let request = OutfitRequest(date: day(20), weather: mild, calendar: berlin)
+
+    private var wardrobe: [EngineItem] { [pullover, shirt, jeans, sneaker] }
+
+    private func worn(_ item: EngineItem, _ date: Int) -> WearRecord {
+        WearRecord(date: day(date), itemIDs: [item.id])
+    }
+
+    @Test("The current outfit comes first with today's title, then the alternatives")
+    func currentFirst() {
+        let options = OutfitEngine.options(
+            alternativesTo: [shirt.id, jeans.id, sneaker.id], from: wardrobe, records: [], request: request
+        )
+        #expect(options.map { ids($0.outfit.items) } == [ids([shirt, jeans, sneaker]), ids([pullover, jeans, sneaker])])
+        #expect(options.map(\.title) == [OutfitEngine.title(for: request), "Pullover und Jeans"])
+        #expect(options.map(\.reason) == ["Ruhige Farben", "Ruhige Farben"])
+    }
+
+    @Test("Starts from the suggestion when an item is gone or no outfit is given")
+    func missingItem() {
+        let suggested = OutfitEngine.suggest(from: wardrobe, request: request)
+        for current in [[shirt.id, UUID()], []] {
+            let options = OutfitEngine.options(alternativesTo: current, from: wardrobe, records: [], request: request)
+            #expect(options.first?.outfit == suggested)
+            #expect(options.count == 2)
+        }
+    }
+
+    @Test("A long unworn item counts for an alternative only if the current outfit doesn't have it")
+    func unwornInAlternatives() {
+        func reasons(_ records: [WearRecord]) -> [String] {
+            OutfitEngine.options(
+                alternativesTo: [shirt.id, jeans.id, sneaker.id], from: wardrobe, records: records, request: request
+            ).map(\.reason)
+        }
+        #expect(reasons([worn(jeans, 8)]) == ["Jeans seit 12 Tagen nicht getragen", "Ruhige Farben"])
+        #expect(reasons([worn(jeans, 8), worn(pullover, 10)])
+            == ["Jeans seit 12 Tagen nicht getragen", "Pullover seit 10 Tagen nicht getragen"])
+    }
+
+    @Test("Neu kombinieren: at most four outfits, all with the item, named by the other piece")
+    func forItem() {
+        let tops = ["A", "B", "C", "D", "E"].map { item($0, .oberteil) }
+        let options = OutfitEngine.options(with: jeans.id, from: tops + [jeans], records: [], request: request)
+        let ranked = OutfitEngine.suggestions(containing: jeans.id, from: tops + [jeans], request: request)
+        #expect(options.map(\.outfit) == Array(ranked.prefix(4)))
+        #expect(options.map(\.title) == ranked.prefix(4).map { "\($0.items[0].name) und Jeans" })
+    }
+
+    @Test("Neu kombinieren: the item itself is never the long unworn one")
+    func unwornForItem() {
+        func reasons(_ records: [WearRecord]) -> Set<String> {
+            Set(OutfitEngine.options(with: jeans.id, from: [pullover, jeans, sneaker], records: records, request: request).map(\.reason))
+        }
+        #expect(reasons([worn(jeans, 8)]) == ["Ruhige Farben"])
+        #expect(reasons([worn(jeans, 8), worn(sneaker, 10)]) == ["Sneaker seit 10 Tagen nicht getragen"])
+    }
+
+    @Test("No options without enough items or for an item that is gone")
+    func none() {
+        #expect(OutfitEngine.options(alternativesTo: [], from: [pullover, jeans], records: [], request: request).isEmpty)
+        #expect(OutfitEngine.options(with: UUID(), from: wardrobe, records: [], request: request).isEmpty)
+    }
+}
+
 // MARK: - Today's choice
 
 @Suite("Today's choice (H-02)")
