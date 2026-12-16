@@ -82,6 +82,7 @@ UI = {
     "PrivacyUITests.testDeleteColorProfile": ["P-01"],
     "PrivacyUITests.testDeleteAllData": ["P-01"],
     "PrivacyUITests.testSameStatusEverywhere": ["P-02", "P-03"],
+    "PrivacyUITests.testDamagedStoreCanBeRecovered": ["P-01", "Q-02"],
     "SelfieUITests.testSelfiePath": ["A-02"],
     "SelfieUITests.testInterruptedAnalysis": ["A-05"],
     "SelfieUITests.testCameraDenied": ["A-04"],

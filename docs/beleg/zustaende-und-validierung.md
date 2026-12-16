@@ -30,10 +30,7 @@ Stand: 15.12.2026. Alle Angaben am Code geprüft; Pfade relativ zu `Vestire/Feat
 | Wetter (Profil) | Ortssuche: `ProgressView` | Suche gescheitert: eigene Meldung (**neu**, vorher gleich wie „nichts gefunden“) | Nichts gefunden: eigene Meldung | — | `Profil/WeatherSettingsView.swift` |
 | Kalender (24, 24a) | — | Kein Zugriff: „Kein Kalenderzugriff.“ mit „In Einstellungen erlauben“ | Vor der Freigabe: Hinweis, dass die Liste danach erscheint, und Beispieltermine | — (Termine werden bei jedem Öffnen neu gelesen) | `Profil/KalenderView.swift` |
 | Datenschutz / Alle Daten löschen | — | „Nicht alles konnte gelöscht werden. Versuche es noch einmal.“ | — | — | `Profil/DatenschutzView.swift` |
-
-### Offen
-
-- **Gespeicherte Daten lassen sich nicht öffnen** (`App/AppSession.swift`, `fatalError`): Kann die SwiftData-Datenbank beim Start nicht geöffnet werden, beendet sich die App. Ein Fehler-Screen müsste anbieten, die Daten zurückzusetzen, also Daten löschen. Das ist eine Entscheidung und nicht Teil dieses PRs.
+| App-Start: Daten öffnen | — (der Start dauert nur kurz) | **Neu:** „Deine Daten lassen sich nicht öffnen“ mit „Erneut versuchen“ (scheitert es wieder: „Hat wieder nicht geklappt. Es wurde nichts gelöscht.“) und „Alle App-Daten löschen“ nach derselben Bestätigung wie im Datenschutz. Vorher beendete sich die App (`fatalError`). Getestet: `PrivacyUITests.testDamagedStoreCanBeRecovered` mit einer beschädigten Datenbank | — | — | `App/StoreFailedView.swift`, `App/AppSession.swift` |
 
 ## Eingabefelder
 

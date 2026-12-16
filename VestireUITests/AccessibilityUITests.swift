@@ -118,6 +118,15 @@ final class AccessibilityUITests: XCTestCase {
         }
     }
 
+    func testStoreFailed() throws {
+        try inLightAndDark { mode in
+            launch(.reset, .brokenStore, mode)
+            vestire.tap("Erneut versuchen")
+            vestire.see("Hat wieder nicht geklappt. Es wurde nichts gelöscht.")
+            try audit("Daten lassen sich nicht öffnen")
+        }
+    }
+
     func testStatistik() throws {
         try inLightAndDark { mode in
             launch(.reset, .samples, .month, mode)
