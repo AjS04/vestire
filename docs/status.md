@@ -1,6 +1,6 @@
 # Project status — read this before starting work
 
-_Last updated: 15 Dec 2026. Update this file at the end of every PR that changes what is done or what comes next._
+_Last updated: 16 Dec 2026. Update this file at the end of every PR that changes what is done or what comes next._
 
 Read `CLAUDE.md` first (stack, structure, rules), then this file. Requirements live in `docs/anforderungen.md` and as GitHub issues #1–#34; design rules and colour tokens in `docs/design.md`; phases in `docs/zeitplan.md`.
 
@@ -60,11 +60,11 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flutter + Riverpod; Swift/SwiftUI was approved on 15 Dec 2026. The documents for the examiner are in `docs/beleg/` (German). Issues #66–#71, one PR each, all merged.
 
-**Tests after the Beleg PRs:** 350 unit tests (VestireCore 226, VestireServices 115, DesignSystem 9) and 45 UI tests (smoke 9). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
+**Tests after the Beleg PRs:** 356 unit tests (VestireCore 232, VestireServices 115, DesignSystem 9) and 45 UI tests (smoke 9). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
 
 | Deliverable | What | Where | State |
 |---|---|---|---|
-| Abschnitt 1, P3 | Stack deviation, Riverpod → `@Observable` mapping, audit of logic in views | `docs/beleg/stack-abweichung.md`, PR #72 | done; two bigger audit findings wait for a decision (below) |
+| Abschnitt 1, P3 | Stack deviation, Riverpod → `@Observable` mapping, audit of logic in views | `docs/beleg/stack-abweichung.md`, PR #72 | done; the options of Andere Outfits moved to Core and `OtherOutfitsModel` (#82), the other screens stay as they are |
 | P4 | Repository → stores and services | `docs/beleg/stack-abweichung.md` | done |
 | P5 | Loading / error / empty / stale per screen | `docs/beleg/zustaende-und-validierung.md`, PR #74 | done |
 | P6 | Validation per input field, inline messages, unit tests | `docs/beleg/zustaende-und-validierung.md`, PR #74 | done |
@@ -76,7 +76,6 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 | A1, A2, D1, D2, P1, P2, P8, P9, V1, … | Not covered by these PRs | the brief (not in the repo) | **open: add the rest of the brief's list here** |
 
 **Open from the Beleg work**
-- [ ] Decide: move the options assembly of Andere Outfits and the other screens without a view model into view models (Part 1 audit)?
 - [ ] Sources: the literature behind the four colour types and `SelfieThresholds`, and where `sample-garment.jpg` comes from (`docs/beleg/quellen-und-ki.md`).
 - [ ] Device test: camera refused for Vestire → "Foto aufnehmen" shows "Die Kamera ist aus." with "In Einstellungen erlauben" and "Aus Fotos wählen" (new in PR #75; the simulator has no camera).
 
