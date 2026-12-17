@@ -137,6 +137,7 @@ Sketch → Pattern → Stitch → Fitting → Runway. Details: [docs/zeitplan.md
 - Verarbeitung auf dem Gerät; ein Selfie liegt nur im Arbeitsspeicher und wird weder gespeichert noch hochgeladen. Gespeichert wird nur der Farbtyp.
 - Einwilligung vor dem ersten Selfie (DSGVO), Löschfunktionen für das Farbprofil und für alle App-Daten, Aufbewahrung bis zum Löschen (auf dem Datenschutz-Screen genannt).
 - Welche Gerätefunktion welche Daten erhebt: [docs/beleg/datenerhebung.md](docs/beleg/datenerhebung.md).
+- Bekannte Fehler und Einschränkungen des Release Candidate: [docs/beleg/bekannte-fehler.md](docs/beleg/bekannte-fehler.md).
 - EU AI Act: Farbanalyse ist als KI-generiert und illustrativ gekennzeichnet (Art. 50); keine Ableitung von Ethnie (Art. 5).
 
 ## Team
