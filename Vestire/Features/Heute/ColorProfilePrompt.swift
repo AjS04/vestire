@@ -6,10 +6,13 @@ import DesignSystem
 /// the outfit, so the text doesn't claim that they choose it.
 struct ColorProfilePrompt: View {
     var namesAppointments = false
+    /// Without weather the text can't say that the suggestions follow it.
+    var knowsWeather = true
     let action: () -> Void
 
     private var text: String {
-        namesAppointments
+        guard knowsWeather else { return "Noch kein Farbprofil. Damit passen die Vorschläge auch zu deinen Farben." }
+        return namesAppointments
             ? "Noch kein Farbprofil. Die Vorschläge achten gerade nur auf das Wetter und nennen deinen Termin."
             : "Noch kein Farbprofil. Die Vorschläge achten gerade nur auf das Wetter."
     }

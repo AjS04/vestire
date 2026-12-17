@@ -67,7 +67,10 @@ struct HeuteView: View {
 
                     // First card in every state (H-04), also with fewer than three items.
                     if colorProfile.profile == nil {
-                        ColorProfilePrompt(namesAppointments: calendar.permission.readsEvents) {
+                        ColorProfilePrompt(
+                            namesAppointments: calendar.permission.readsEvents,
+                            knowsWeather: weather.displayStatus.context != nil
+                        ) {
                             colorFlow = .colors(opensAnalysis: false)
                         }
                     }

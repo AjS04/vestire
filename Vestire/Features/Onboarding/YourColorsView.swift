@@ -17,7 +17,7 @@ struct YourColorsView: View {
                 .clipShape(RoundedRectangle(cornerRadius: VRadius.card, style: .continuous))
                 .accessibilityHidden(true)
             PaletteSwatchRow(colors: ColorType.fruehling.palette, label: "Beispielpalette")
-            Text("Ein Selfie bei Tageslicht gibt dir eine persönliche Farbrichtung. Für neue Ideen mit den Kleidern, die du schon hast.")
+            Text("Ein Selfie bei Tageslicht gibt dir eine persönliche Farbrichtung. Für neue Ideen mit den Kleidungsstücken, die du bereits hast.")
                 .vFont(VFont.body)
                 .foregroundStyle(VColor.textSecondary)
             VStack(alignment: .leading, spacing: VSpacing.s) {
