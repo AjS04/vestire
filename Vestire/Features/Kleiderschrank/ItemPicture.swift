@@ -7,10 +7,12 @@ struct ItemPicture: View {
     let item: ClothingItem
     var symbolSize: CGFloat = 34
     var cornerRadius: CGFloat = VRadius.card
+    /// Called when the item has a photo but its file can't be read.
+    var onMissingPhoto: () -> Void = {}
 
     var body: some View {
         if let fileName = item.imageFileName {
-            ItemImage(fileName: fileName) { swatch }
+            ItemImage(fileName: fileName) { swatch.onAppear(perform: onMissingPhoto) }
         } else {
             swatch
         }

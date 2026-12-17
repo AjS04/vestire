@@ -2,19 +2,31 @@ import SwiftUI
 
 /// List row (Flow-13a tips, Flow-14 details): leading icon or label, value, chevron.
 /// 48 high, padding 12/16, on `surface/card`. Put rows in a `VListGroup` for separators.
+/// States: Standard, Laden (spinner after the value), Fehler (ⓘ icon before the value, which says what is
+/// wrong), Deaktiviert (`.disabled`: secondary text, no chevron).
 public struct VListRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.isEnabled) private var isEnabled
     private let label: String
     private let value: String?
     private let systemImage: String?
+    private let isLoading: Bool
+    private let hasError: Bool
     private let action: (() -> Void)?
 
     /// - Parameters:
+    ///   - isLoading: the value is still being determined; the row stays tappable.
+    ///   - hasError: marks `value` as a problem, e.g. "Nicht verfügbar".
     ///   - action: when set, the row is a button with a trailing chevron.
-    public init(_ label: String, value: String? = nil, systemImage: String? = nil, action: (() -> Void)? = nil) {
+    public init(
+        _ label: String, value: String? = nil, systemImage: String? = nil, isLoading: Bool = false, hasError: Bool = false,
+        action: (() -> Void)? = nil
+    ) {
         self.label = label
         self.value = value
         self.systemImage = systemImage
+        self.isLoading = isLoading
+        self.hasError = hasError
         self.action = action
     }
 
@@ -23,11 +35,16 @@ public struct VListRow: View {
             Button(action: action) { content }
                 .buttonStyle(VListRowButtonStyle())
                 .accessibilityLabel(label)
-                .accessibilityValue(value ?? "")
+                .accessibilityValue(spokenValue)
         } else {
             content
                 .accessibilityElement(children: .combine)
         }
+    }
+
+    private var spokenValue: String {
+        [value, isLoading ? VState.loadingLabel : nil]
+            .compactMap { $0 }.joined(separator: ", ")
     }
 
     private var content: some View {
@@ -35,7 +52,7 @@ public struct VListRow: View {
             if let systemImage {
                 Image(systemName: systemImage)
                     .font(.system(size: 18))
-                    .foregroundStyle(VColor.textPrimary)
+                    .foregroundStyle(isEnabled ? VColor.textPrimary : VColor.textSecondary)
                     .frame(width: 20, height: 20)
                     .accessibilityHidden(true)
             }
@@ -43,16 +60,29 @@ public struct VListRow: View {
                 Text(label)
                     // "Erscheinungsbild" fills the line at this size. Any larger and iOS breaks it without a hyphen.
                     .vFont(VFont.body.limited(to: 36))
-                    .foregroundStyle(VColor.textPrimary)
+                    .foregroundStyle(isEnabled ? VColor.textPrimary : VColor.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let value {
-                    Text(value)
-                        .vFont(VFont.footnote)
-                        .foregroundStyle(VColor.textSecondary)
-                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    HStack(spacing: VSpacing.xs) {
+                        if hasError {
+                            Image(systemName: "exclamationmark.circle")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(VColor.textPrimary)
+                                .accessibilityHidden(true)
+                        }
+                        Text(value)
+                            .vFont(VFont.footnote)
+                            .foregroundStyle(hasError ? VColor.textPrimary : VColor.textSecondary)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    }
                 }
             }
-            if action != nil {
+            if isLoading {
+                ProgressView()
+                    .controlSize(.small)
+                    .accessibilityLabel(VState.loadingLabel)
+            }
+            if action != nil, isEnabled {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(VColor.textPrimary)
@@ -114,6 +144,11 @@ private struct VListGroupGallery: View {
                 VListRow("Kategorie", value: "Hose") {}
                 VListRow("Hauptfarbe", value: "Blau") {}
                 VListRow("Marke", value: "Optional") {}
+            }
+            VListGroup {
+                VListRow("Kategorie", value: "Auswählen", isLoading: true) {}
+                VListRow("Wetter", value: "Nicht verfügbar", systemImage: "cloud.sun", hasError: true) {}
+                VListRow("Kalender", value: "Aus", systemImage: "calendar") {}.disabled(true)
             }
             VListGroup(bordered: true) {
                 VListRow("Bei Tageslicht fotografieren", systemImage: "sun.max")

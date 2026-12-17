@@ -75,8 +75,7 @@ struct KalenderView: View {
                 VButton("Kalender trennen", kind: .tertiary, action: continueWithout)
                     .accessibilityHint("Vestire liest dann keine Termine mehr.")
             } else {
-                VButton(isConnecting ? "Wird verbunden …" : "Ausgewählte Kalender verbinden", action: connect)
-                    .disabled(isConnecting)
+                VButton(isConnecting ? "Wird verbunden …" : "Ausgewählte Kalender verbinden", isLoading: isConnecting, action: connect)
                     .accessibilityHint(calendar.authorization == .allowed ? "" : "Fragt nach dem Zugriff auf deinen Kalender.")
                 VButton("Ohne Kalender fortfahren", kind: .tertiary, action: continueWithout)
             }

@@ -42,8 +42,14 @@ struct ProfilView: View {
                         VListRow("Deine Statistik", value: "Letzte 30 Tage", systemImage: "chart.bar") { path = [.statistics] }
                     }
                     section("Dein Alltag") {
-                        VListRow("Wetter", value: permissions.location.label, systemImage: "cloud.sun") { path = [.weather] }
-                        VListRow("Kalender", value: permissions.calendar.label, systemImage: "calendar") { path = [.calendar] }
+                        VListRow(
+                            "Wetter", value: permissions.location.label, systemImage: "cloud.sun",
+                            isLoading: weather.displayStatus == .loading, hasError: permissions.location == .denied
+                        ) { path = [.weather] }
+                        VListRow(
+                            "Kalender", value: permissions.calendar.label, systemImage: "calendar",
+                            hasError: permissions.calendar == .denied
+                        ) { path = [.calendar] }
                     }
                     section("App & Datenschutz") {
                         VListRow("Datenschutz", systemImage: "checkmark.shield") { path = [.privacy] }
@@ -101,10 +107,10 @@ private struct ProfilDebugSection: View {
 
     var body: some View {
         VListGroup {
-            VListRow("Komponenten (Debug)", systemImage: "square.grid.2x2") { showsComponents = true }
+            VListRow("Komponenten", systemImage: "square.grid.2x2") { showsComponents = true }
             VListRow("Onboarding zeigen (Debug)", systemImage: "arrow.counterclockwise") { hasCompletedOnboarding = false }
         }
-        .sheet(isPresented: $showsComponents) { ComponentGallery() }
+        .sheet(isPresented: $showsComponents) { KomponentenView() }
     }
 }
 #endif

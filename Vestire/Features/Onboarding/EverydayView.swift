@@ -24,8 +24,7 @@ struct EverydayView: View {
             VPrivacyLine("Wetter und Kalender sind optional. Du entscheidest, welche Daten Vestire nutzen darf.")
         }
         .vActionBar {
-            VButton(connecting == nil ? "Meinen Alltag verbinden" : "Wird verbunden …", action: connect)
-                .disabled(connecting != nil)
+            VButton(connecting == nil ? "Meinen Alltag verbinden" : "Wird verbunden …", isLoading: connecting != nil, action: connect)
                 .accessibilityHint("Fragt nach deinem ungefähren Standort für das Wetter und nach deinem Kalender.")
             VButton("Vorerst überspringen", kind: .tertiary, action: skip)
         }

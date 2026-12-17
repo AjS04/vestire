@@ -246,6 +246,11 @@ final class AddItemModel {
         }
     }
 
+    /// The photo is being analysed and this field may still get a suggestion.
+    func isRecognizing(_ field: Field) -> Bool {
+        isAnalyzing && !editedFields.contains(field)
+    }
+
     var colorFamily: ColorFamily { ColorFamily(hex: colorHex) ?? .grau }
 
     func setName(_ newValue: String) {

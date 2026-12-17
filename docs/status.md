@@ -1,6 +1,6 @@
 # Project status — read this before starting work
 
-_Last updated: 16 Dec 2026. Update this file at the end of every PR that changes what is done or what comes next._
+_Last updated: 17 Dec 2026. Update this file at the end of every PR that changes what is done or what comes next._
 
 Read `CLAUDE.md` first (stack, structure, rules), then this file. Requirements live in `docs/anforderungen.md` and as GitHub issues #1–#34; design rules and colour tokens in `docs/design.md`; phases in `docs/zeitplan.md`.
 
@@ -60,7 +60,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flutter + Riverpod; Swift/SwiftUI was approved on 15 Dec 2026. The documents for the examiner are in `docs/beleg/` (German). Issues #66–#71, one PR each, all merged.
 
-**Tests after the Beleg PRs:** 356 unit tests (VestireCore 232, VestireServices 115, DesignSystem 9) and 45 UI tests (smoke 9). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
+**Tests after the Beleg PRs:** 356 unit tests (VestireCore 232, VestireServices 115, DesignSystem 9) and 46 UI tests (smoke 9). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
 
 | Deliverable | What | Where | State |
 |---|---|---|---|
@@ -69,6 +69,7 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 | P5 | Loading / error / empty / stale per screen | `docs/beleg/zustaende-und-validierung.md`, PR #74 | done |
 | P6 | Validation per input field, inline messages, unit tests | `docs/beleg/zustaende-und-validierung.md`, PR #74 | done |
 | P7 | Unit tests (Swift Testing) and UI tests (XCUITest) instead of flutter_test | `docs/beleg/testmatrix.md` | done |
+| G3, P9 | Component states Standard, Laden, Fehler, Deaktiviert; DEBUG page Profil → Komponenten | `docs/beleg/komponenten.md`, screenshots in `docs/screenshots/beleg/komponenten/` | done in code; Figma mirror is @AjS04's |
 | D3 | "veraltet" weather with "Stand", retry, refresh rules (launch, foreground after 30 min, pull-to-refresh) | `docs/beleg/datenaktualisierung.md`, PR #73, screenshots in `docs/screenshots/beleg/` | done |
 | D4 | Data collection per device feature | `docs/beleg/datenerhebung.md`, PR #75 | done; the ✕ gap on step 01 is fixed too |
 | V2 | Test matrix generated from test names, end-to-end test `JourneyUITests.testCriticalJourney` | `docs/beleg/testmatrix.md`, `scripts/testmatrix.py`, PR #76 | done |
