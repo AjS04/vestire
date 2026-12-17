@@ -49,6 +49,12 @@ final class ThumbnailCache {
     }
 }
 
+extension EnvironmentValues {
+    /// Photos by file name that are already in memory. With these `ItemImage` loads nothing itself;
+    /// needed for pictures made with `ImageRenderer`, which doesn't wait.
+    @Entry var loadedPhotos: [String: UIImage]?
+}
+
 /// A stored clothing photo. Cut-outs (PNG with alpha) are fitted onto `VColor.card`;
 /// photos saved without cut-out (JPEG) fill the frame. Shows `placeholder` if the file is missing and a
 /// spinner only if loading takes noticeably long.
@@ -59,9 +65,12 @@ struct ItemImage<Placeholder: View>: View {
     var cutoutBackground: Color? = VColor.card
     @ViewBuilder let placeholder: () -> Placeholder
 
-    @State private var image: UIImage?
-    @State private var isMissing = false
+    @Environment(\.loadedPhotos) private var loadedPhotos
+    @State private var loaded: UIImage?
+    @State private var couldNotLoad = false
 
+    private var image: UIImage? { loadedPhotos?[fileName] ?? loaded }
+    private var isMissing: Bool { loadedPhotos != nil || couldNotLoad }
     private var isCutout: Bool { fileName.hasSuffix(".png") }
 
     var body: some View {
@@ -88,11 +97,12 @@ struct ItemImage<Placeholder: View>: View {
         }
         .clipped()
         .task(id: fileName) {
-            image = ThumbnailCache.shared.cached(fileName, maxPixelSize: maxPixelSize)
-            if image == nil {
-                image = await ThumbnailCache.shared.image(for: fileName, maxPixelSize: maxPixelSize)
+            guard loadedPhotos == nil else { return }
+            loaded = ThumbnailCache.shared.cached(fileName, maxPixelSize: maxPixelSize)
+            if loaded == nil {
+                loaded = await ThumbnailCache.shared.image(for: fileName, maxPixelSize: maxPixelSize)
             }
-            isMissing = image == nil
+            couldNotLoad = loaded == nil
         }
     }
 }

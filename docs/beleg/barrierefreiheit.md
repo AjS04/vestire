@@ -4,7 +4,7 @@ Stand: 17.12.2026. Anforderung Q-01 in `docs/anforderungen.md`.
 
 ## Was geprüft wurde
 
-`AccessibilityUITests` ruft auf jedem Hauptscreen `XCUIApplication.performAccessibilityAudit` auf, scrollt bis zum Seitenende und prüft jeden Abschnitt. Geprüft werden Beschriftungen und Rollen, Tippflächen, Kontrast und Dynamic Type.
+`AccessibilityUITests` ruft auf jedem Hauptscreen `XCUIApplication.performAccessibilityAudit` auf, scrollt bis zum Seitenende und prüft jeden Abschnitt. Geprüft werden Beschriftungen und Rollen, Tippflächen, Kontrast und Dynamic Type; bei größter Schrift nur Beschriftungen, Rollen und Tippflächen (Gründe unter „Bewusste Ausnahmen“).
 
 | Darstellung | Wie | Umfang |
 |---|---|---|
@@ -37,6 +37,7 @@ Schweregrad: **hoch** = Inhalt geht verloren oder ist nicht bedienbar, **mittel*
 | Kontrast: „Marine Strickpullover“ | Gemessen wird das dunkelblaue Bild des Teils statt seines Namens. Die Farbe gehört zum Kleidungsstück |
 | Kontrast hinter Leisten und außerhalb des Bildschirms | Verdeckter Text hat keine messbaren Pixel. Er zählt, sobald er beim Weiterscrollen sichtbar wird |
 | `.textClipped` läuft nicht dauerhaft mit | Einmal auf allen Seiten in Hell und Dunkel ausgeführt und jeden Befund angesehen: Die abgeschnittenen Titel und Listenwerte waren echt und sind behoben. Übrig bleiben Texte in halbhohen Sheets (iOS zeichnet sie mit 96 %), Textfelder und einzeilige Texte, die ganz zu sehen sind. Bei größter Schrift bricht die Prüfung mit einer Zeitüberschreitung ab |
+| Kontrast bei größter Schrift | Farben hängen nicht von der Schriftgröße ab und sind bei normaler Schrift in Hell, Dunkel und mit erhöhtem Kontrast gemessen. Auf Heute lief die Prüfung bei größter Schrift in 3 von 6 Versuchen in die Zeitgrenze von iOS (15 s) |
 | `.dynamicType` bei größter Schrift | Die Prüfung ändert kurz die Schriftgröße; lange Listen verlieren dadurch ihre Position. Bei normaler Schrift läuft sie |
 
 ## VoiceOver: kritische Journey

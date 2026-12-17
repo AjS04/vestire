@@ -60,7 +60,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flutter + Riverpod; Swift/SwiftUI was approved on 15 Dec 2026. The documents for the examiner are in `docs/beleg/` (German). Issues #66–#71, one PR each, all merged.
 
-**Tests after the Beleg PRs:** 361 unit tests (VestireCore 232, VestireServices 119, DesignSystem 10) and 59 UI tests (smoke 9; 10 of them run the accessibility tests again at the largest text size). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
+**Tests after the Beleg PRs:** 365 unit tests (VestireCore 233, VestireServices 119, DesignSystem 13) and 60 UI tests (smoke 9; 10 of them run the accessibility tests again at the largest text size). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
 
 | Deliverable | What | Where | State |
 |---|---|---|---|
@@ -91,7 +91,7 @@ The modules "Einstieg & Farbanalyse" (#1–#7) and "Heute" (#8–#12) are comple
 **All Muss and Soll requirements are built** (the last one was #28 P-04, the calendar). What is left of them are the device tests below (due 18 Dec), including the calendar on a real iPhone.
 
 1. **Device tests**, due 18 Dec (list below).
-2. **Kann:** #30, #31.
+2. **Kann:** #30 done (Outfit teilen); #31 (widget) won't be built, see "Nicht-Ziele in v1" in `docs/anforderungen.md`.
 
 New screens need an entry in `AccessibilityUITests`.
 
@@ -103,7 +103,7 @@ New screens need an entry in `AccessibilityUITests`.
 |---|---|---|
 | Unit tests | `Packages/DesignSystem` (contrast, text sizes, motion), `Packages/VestireCore`, `Packages/VestireServices` | ⌘U in the `Vestire` scheme, or `swift test --package-path Packages/VestireCore` |
 | UI tests, smoke (9, about 9 minutes) | `VestireUITests/` | ⌘U in the `VestireSmokeTests` scheme, or the command below |
-| UI tests, all (59; on GitHub in three parallel parts: features with the largest text, accessibility, accessibility with increased contrast) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
+| UI tests, all (60; on GitHub in three parallel parts: features with the largest text, accessibility, accessibility with increased contrast) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
 
 ```bash
 xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO

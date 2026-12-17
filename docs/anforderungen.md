@@ -588,8 +588,26 @@ Als Nutzerin möchte ich mein Tagesoutfit auf dem Homescreen sehen.
 
 ---
 
+## Nicht-Ziele in v1
+
+Diese Punkte sind bewusst nicht Teil der Abgabe.
+
+| Punkt | Grund |
+|---|---|
+| Widget mit Tagesoutfit (P-07, #31) | Kann-Anforderung. Ein Widget läuft als eigenes Programm und bräuchte einen gemeinsamen Speicher mit der App, also einen Umzug von Datenbank und Fotos. Das Risiko kurz vor der Abgabe steht in keinem Verhältnis zum Nutzen |
+| Konto, Anmeldung, eigener Server, Abgleich zwischen Geräten | Alle Daten bleiben auf dem iPhone (O2) |
+| Analyse-Werkzeuge | Keine Daten an Dritte außer Wetter und Ortssuche (R10) |
+| Kaufpreis und Kosten pro Tragen | Absichtlich aus dem Design entfernt |
+| Mehrere Fotos auf einmal hinzufügen | Keine Muss- oder Soll-Anforderung (D5) |
+| Favoriten | Kein Teil der Anforderungen (R13) |
+| Farbkarte teilen | Nicht in A-01 bis A-07 (O4) |
+| Andere Sprachen als Deutsch | (R6) |
+
+---
+
 ## Änderungen
 
 | Datum | Anforderung | Änderung | Grund |
 |---|---|---|---|
+| 17.12.2026 | P-07 (#31) | Gestrichen („Won't“), siehe Nicht-Ziele | Aufwand und Risiko kurz vor der Abgabe |
 | 14.12.2026 | P-02 (#26) | Drittes Kriterium: statt „nur Stadt“ stehen dort der auf ca. 10 km gerundete Standort an Bright Sky und der Suchtext der Ortssuche an Apple. Neuer Hinweis zum iCloud-Backup | Die Prüfung in #59 zeigte, dass die Ortssuche Apple nutzt und dass Kleiderschrank, Fotos und Farbprofil im iOS-Backup liegen. Beides bleibt so und wird in der App genannt (R9, R9a in `docs/design-specs.md`) |

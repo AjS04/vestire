@@ -1,6 +1,6 @@
 # Datenerhebung je Gerätefunktion (D4)
 
-Stand: 15.12.2026. Jeder Satz ist am Code geprüft; Dateien in Klammern. Vestire hat kein Backend, kein Konto und keine Analyse-Werkzeuge (Entscheidung R10). Ins Netz gehen nur die Wetteranfrage (Bright Sky / DWD) und, wenn man einen Ort selbst sucht, der Suchbegriff an Apple.
+Stand: 17.12.2026. Jeder Satz ist am Code geprüft; Dateien in Klammern. Vestire hat kein Backend, kein Konto und keine Analyse-Werkzeuge (Entscheidung R10). Ins Netz gehen nur die Wetteranfrage (Bright Sky / DWD) und, wenn man einen Ort selbst sucht, der Suchbegriff an Apple. Ein Outfitbild verlässt die App nur, wenn man es selbst über das Teilen-Menü von iOS weitergibt.
 
 „Alle App-Daten löschen“ (Profil → Datenschutz) leert die Datenbank, den Fotoordner, Caches, temporäre Dateien und alle Einstellungen der App (`Privacy/DataEraser.swift`, `AppDefaults.allKeys`). Getestet: `DataEraserTests`, `PrivacyUITests.testDeleteAllData`.
 
@@ -53,6 +53,18 @@ Stand: 15.12.2026. Jeder Satz ist am Code geprüft; Dateien in Klammern. Vestire
 | Ersatzverhalten | Abbrechen der Auswahl führt zurück; „Foto aufnehmen“ oder „Manuell hinzufügen“ |
 | Fehlertest | Kein Ablehnungsfall möglich. Ein unlesbares Bild: `CutoutServiceTests.unreadable`; Freistellen gescheitert: Screen „Das hat nicht geklappt.“ (K-02) |
 | Welche Daten, warum, wo, wann gelöscht | Wie bei „Kamera – Teil hinzufügen“; für das Selfie wie bei „Kamera – Selfie“ |
+
+## Outfit teilen
+
+| | |
+|---|---|
+| Erklärung vor dem Teilen | Das Blatt „Outfit teilen“ zeigt genau das Bild, das geteilt wird, mit dem Hinweis „Geteilt wird nur dieses Bild – kein Selfie, kein Farbprofil, kein Standort.“ (`Heute/OutfitShareSheet.swift`). Danach öffnet sich das Teilen-Menü von iOS; erst dort wählt man ein Ziel |
+| Ablehnung | „Abbrechen“ oder das Menü schließen: Nichts verlässt die App |
+| Systemtext | Nur bei „Bild sichern“: „Vestire sichert das Bild eines Outfits in deinen Fotos, wenn du das beim Teilen auswählst.“ (`project.yml`). Die App bekommt dabei keinen Lesezugriff auf die Mediathek |
+| Welche Daten | Ein neu gezeichnetes Bild: die Fotos der Teile (oder ihre Farbe), „Mein Outfit“ und „vestire“. Namen der Teile nur, wenn man sie einschaltet. Der Titel des Outfits steht nicht im Bild, weil er einen Termin nennen kann (`OutfitShareContent`) |
+| Warum | Outfit jemandem zeigen (P-06) |
+| Wo gespeichert | Vestire speichert das Bild nicht; es liegt nur im Arbeitsspeicher, solange das Blatt offen ist |
+| Test | `ShareCardTests` liest den Text aus dem fertigen Bild, `OutfitShareContentTests`, `OutfitUITests.testShareOutfit` |
 
 ## Standort
 

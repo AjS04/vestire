@@ -77,6 +77,10 @@ class AccessibilityUITests: XCTestCase {
             vestire.goBack()
             vestire.openOutfit()
             try audit("Outfitdetail")
+            vestire.tap("Outfit teilen")
+            vestire.see("Namen der Teile zeigen")
+            try audit("Outfit teilen", isSheet: true)
+            vestire.tap("Abbrechen")
             vestire.goBack()
             vestire.tap("Anziehen")
             vestire.see("Gut angezogen.")
@@ -263,9 +267,14 @@ class AccessibilityUITests: XCTestCase {
             // Not `.textClipped`: it reports every text in a half-height sheet (iOS draws those at 96 %), text
             // fields and one-line labels that fit, and at the largest size it runs into its own time limit.
             // Its real findings are fixed; `TypographyTests.lineFitsTheFont` keeps the titles from being cut again.
-            var passes: [XCUIAccessibilityAuditType] = [[.sufficientElementDescription, .trait], .hitRegion, .contrast]
-            // Changes the text size for a moment. At the largest size that moves long lists and finds nothing new.
-            if !isLargestText { passes[0].insert(.dynamicType) }
+            var passes: [XCUIAccessibilityAuditType] = [[.sufficientElementDescription, .trait], .hitRegion]
+            // Not at the largest size: `.dynamicType` changes the text size for a moment, which moves long lists.
+            // Colours don't depend on the size, and there `.contrast` ran into its limit of 15 s in 3 of 6 runs
+            // on Heute (17 Dec 2026; otherwise it takes less than 2 s).
+            if !isLargestText {
+                passes[0].insert(.dynamicType)
+                passes.append(.contrast)
+            }
             for types in passes {
                 try vestire.app.performAccessibilityAudit(for: types) { issue in
                     // Text that grows, but only up to a limit: titles, buttons, chips and bar titles (`VFont`), so
