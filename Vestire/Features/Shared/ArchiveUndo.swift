@@ -27,7 +27,7 @@ extension ModelContext {
             try save()
             return true
         } catch {
-            assertionFailure("Wardrobe not saved: \(error)")
+            assertionFailure("Wardrobe not saved")
             return false
         }
     }

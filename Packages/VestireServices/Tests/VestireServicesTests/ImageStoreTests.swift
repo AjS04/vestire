@@ -18,6 +18,13 @@ struct ImageStoreTests {
         #expect(try await store.load(name) == data)
     }
 
+    @Test("Photos can only be read while the iPhone is unlocked (V2)", .enabled(if: FileProtectionSupport.isAvailable))
+    func photosAreProtected() async throws {
+        let store = try makeStore()
+        let path = store.url(for: try await store.save(Data([0x01]))).path(percentEncoded: false)
+        #expect(try FileManager.default.attributesOfItem(atPath: path)[.protectionKey] as? FileProtectionType == .complete)
+    }
+
     @Test("Loading a missing file throws notFound")
     func missing() async throws {
         let store = try makeStore()

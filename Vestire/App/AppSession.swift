@@ -25,9 +25,12 @@ struct AppData {
     static func makeContainer() throws -> ModelContainer {
         let locations = StorageLocations.current
         try locations.prepare()
-        return try ModelContainer(
+        let container = try ModelContainer(
             for: Schema(VestireSchema.models), configurations: ModelConfiguration(url: locations.store)
         )
+        // Without it the iOS default applies, which is the same level, so a failure is no reason to stop.
+        try? locations.protectStore()
+        return container
     }
 }
 

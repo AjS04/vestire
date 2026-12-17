@@ -1,7 +1,6 @@
 import CoreGraphics
 import Foundation
 import Observation
-import OSLog
 import VestireCore
 import VestireServices
 
@@ -196,9 +195,6 @@ final class OnboardingModel {
             self.portrait = portrait
             selfieResult = result.type
             source = .selfie
-            #if DEBUG
-            Logger(subsystem: "de.hszg.vestire", category: "Farbanalyse").debug("Farbtyp: \(result.type.rawValue, privacy: .public)")
-            #endif
             if current == .analysis { path[path.count - 1] = .result }
         } catch let failure as ColorAnalysisFailure {
             discardSelfie()

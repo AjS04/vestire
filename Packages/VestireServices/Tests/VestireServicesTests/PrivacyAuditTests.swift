@@ -90,12 +90,20 @@ struct PrivacyAuditTests {
         }
     }
 
-    @Test("Event titles are never logged")
-    func eventTitlesNotLogged() throws {
-        let logging = try Regex(#"\bprint\(|\bdebugPrint\(|\bdump\(|NSLog\(|os_log\(|Logger\(|import os\b|import OSLog"#)
-        let calendarFiles = SourceCode.files.filter { $0.value.contains("DayEvent") || $0.key.contains("Calendar") || $0.key.contains("Kalender") }
-        #expect(calendarFiles.count >= 3)
-        #expect(calendarFiles.filter { $0.value.contains(logging) }.keys.sorted() == [])
+    /// The levels themselves are read back in `ImageStoreTests` and `DataEraserTests`.
+    @Test("Every photo is written with file protection, and the database gets it when it is opened (V2)")
+    func fileProtection() throws {
+        let images = try #require(SourceCode.files["ImageStore.swift"])
+        let writes = images.matches(of: try Regex(#"\.write\(.*"#)).map { String(images[$0.range]) }
+        #expect(!writes.isEmpty)
+        #expect(writes.allSatisfy { $0.contains(".completeFileProtection]") })
+        let session = try #require(SourceCode.files["AppSession.swift"])
+        #expect(session.contains("locations.protectStore()"))
+    }
+
+    @Test("Nothing is logged at all, so no item names, event titles, places or colour profile (V2)")
+    func nothingIsLogged() throws {
+        #expect(try SourceCode.files(using: #"\bprint\(|\bdebugPrint\(|\bdump\(|NSLog\(|os_log\(|\bLogger\(|OSSignpost|import os\b|import OSLog"#) == [])
     }
 
     @Test("Only Bright Sky is called over the network")
@@ -103,6 +111,10 @@ struct PrivacyAuditTests {
         #expect(try SourceCode.files(using: #"URLSession|URLRequest|NWConnection|import Network|WebKit|AsyncImage|contentsOf: URL\(string"#) == ["BrightSkyClient.swift"])
         #expect(try SourceCode.files(using: #"https?://"#) == ["BrightSkyClient.swift"])
         #expect(BrightSkyClient.baseURL.host() == "api.brightsky.dev")
+        #expect(BrightSkyClient.baseURL.scheme == "https")
+        // App Transport Security stays on: iOS refuses plain HTTP.
+        let project = try String(contentsOf: SourceCode.repository.appending(path: "project.yml"), encoding: .utf8)
+        #expect(!project.contains("NSAppTransportSecurity") && !project.contains("NSAllows"))
     }
 
     @Test("The weather request contains the rounded position and the time, nothing else")
@@ -116,6 +128,24 @@ struct PrivacyAuditTests {
             #expect(values["lat"] == "51.2")
             #expect(values["lon"] == "15.0")
         }
+    }
+
+    /// Apple's list of APIs that need a reason: UserDefaults, file timestamps, boot time, disk space, keyboards.
+    @Test("The privacy manifest names exactly the APIs the code uses, and no tracking (V2)")
+    func privacyManifest() throws {
+        let data = try Data(contentsOf: SourceCode.repository.appending(path: "Vestire/Resources/PrivacyInfo.xcprivacy"))
+        let manifest = try #require(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+        #expect(manifest["NSPrivacyTracking"] as? Bool == false)
+        #expect((manifest["NSPrivacyTrackingDomains"] as? [String])?.isEmpty == true)
+        let apis = try #require(manifest["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        #expect(apis.map { $0["NSPrivacyAccessedAPIType"] as? String } == ["NSPrivacyAccessedAPICategoryUserDefaults"])
+        #expect(apis.first?["NSPrivacyAccessedAPITypeReasons"] as? [String] == ["CA92.1"])
+        let others = #"creationDate|modificationDate|contentModificationDateKey|creationDateKey|getattrlist|\bf?stat\(|systemUptime|mach_absolute_time|volumeAvailableCapacity|systemFreeSize|systemSize|activeInputModes"#
+        #expect(try SourceCode.files(using: others) == [])
+        // Only the rounded place for the weather leaves the app.
+        let collected = try #require(manifest["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        #expect(collected.map { $0["NSPrivacyCollectedDataType"] as? String } == ["NSPrivacyCollectedDataTypeCoarseLocation"])
+        #expect(collected.first?["NSPrivacyCollectedDataTypeTracking"] as? Bool == false)
     }
 
     @Test("No third-party packages (R10)")

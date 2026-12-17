@@ -54,4 +54,18 @@ public struct StorageLocations: Sendable {
     public func prepare() throws {
         try FileManager.default.createDirectory(at: applicationSupport, withIntermediateDirectories: true)
     }
+
+    /// Encrypts the database until the iPhone was unlocked once after a restart. That is also what iOS
+    /// does by default; set here so it doesn't depend on that. Photos use the stricter `.complete`,
+    /// which a database can't: SQLite may still be writing when the iPhone locks.
+    /// Call it after the store was opened, when the `-wal` and `-shm` files exist.
+    public func protectStore() throws {
+        for suffix in ["", "-wal", "-shm"] {
+            let path = store.path(percentEncoded: false) + suffix
+            guard FileManager.default.fileExists(atPath: path) else { continue }
+            try FileManager.default.setAttributes(
+                [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: path
+            )
+        }
+    }
 }

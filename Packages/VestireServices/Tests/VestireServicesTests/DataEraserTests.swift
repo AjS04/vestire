@@ -122,6 +122,22 @@ final class DataEraserTests {
         #expect(try contents(locations.images).count == 1)
     }
 
+    @Test("The database and its side files are protected until the first unlock (V2)", .enabled(if: FileProtectionSupport.isAvailable))
+    func databaseIsProtected() throws {
+        try locations.prepare()
+        for suffix in ["", "-wal"] {
+            let path = locations.store.path(percentEncoded: false) + suffix
+            try Data([0x01]).write(to: URL(filePath: path))
+            // New files already have this level on macOS, so start with another one.
+            try FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: path)
+        }
+        try locations.protectStore()
+        for suffix in ["", "-wal"] {
+            let attributes = try FileManager.default.attributesOfItem(atPath: locations.store.path(percentEncoded: false) + suffix)
+            #expect(attributes[.protectionKey] as? FileProtectionType == .completeUntilFirstUserAuthentication)
+        }
+    }
+
     @Test("Deleting without any data is fine")
     func nothingStored() throws {
         try eraser.eraseAll()
