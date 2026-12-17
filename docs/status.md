@@ -72,6 +72,7 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 | P2 | Create, show, edit, delete audited; crash fixed when an item is deleted while its details are open | `docs/beleg/crud.md`, `WardrobeUITests.testFullItemCycle` | done |
 | V2 | Security and privacy: file protection, no logs, `PrivacyInfo.xcprivacy`, HTTPS only, no secrets in the history | `docs/beleg/sicherheit-datenschutz.md` | done; reading the files of a locked iPhone is a device test |
 | V2 | Accessibility: audits in Light, Dark, largest text and increased contrast; findings with severity and status | `docs/beleg/barrierefreiheit.md`, `docs/screenshots/beleg/a11y/` | done; the walk-through with VoiceOver switched on is a device test |
+| Design | Every screen compared with Figma in Light and Dark; deviations with reason and decision ID | `docs/beleg/abweichungen.md`, `docs/screenshots/beleg/screens/` | done |
 | G3, P9 | Component states Standard, Laden, Fehler, Deaktiviert; DEBUG page Profil → Komponenten | `docs/beleg/komponenten.md`, screenshots in `docs/screenshots/beleg/komponenten/` | done in code; Figma mirror is @AjS04's |
 | D3 | "veraltet" weather with "Stand", retry, refresh rules (launch, foreground after 30 min, pull-to-refresh) | `docs/beleg/datenaktualisierung.md`, PR #73, screenshots in `docs/screenshots/beleg/` | done |
 | D4 | Data collection per device feature | `docs/beleg/datenerhebung.md`, PR #75 | done; the ✕ gap on step 01 is fixed too |

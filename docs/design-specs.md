@@ -253,7 +253,7 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
 - "Farben, die dich zum Strahlen bringen." 34 SB.
 - Image 354 × 260, r24.
 - Swatch row: 5 swatches 64 × 48, r12, gap 8 (example palette Warmer Frühling: `#E8DECA #BE9972 #A4AF96 #BC8068 #3D4944`).
-- "Ein Selfie bei Tageslicht gibt dir eine persönliche Farbrichtung. Für neue Ideen mit den Kleidern, die du schon hast." 16 R secondary.
+- "Ein Selfie bei Tageslicht gibt dir eine persönliche Farbrichtung. Für neue Ideen mit den Kleidungsstücken, die du bereits hast." 16 R secondary.
 - Privacy line.
 - Action bar: "Farbanalyse starten" (Primary → consent sheet, O1) · "Vielleicht später" (Tertiary → finish onboarding without profile). Add a text link "Lieber ohne Selfie? Drei Fragen beantworten" below the privacy line → Flow-03a (A-03 requires the questionnaire to be reachable from here).
 
