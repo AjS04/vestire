@@ -133,6 +133,111 @@ final class WardrobeUITests: XCTestCase {
         XCTAssertFalse(vestire.tile("Weißes Leinenhemd, Oberteil").exists)
     }
 
+    /// P2, the whole life of one item: create → show → edit every field → worn and shown on Heute and in
+    /// Statistik → archive → restore → delete.
+    func testFullItemCycle() {
+        vestire.launch(.reset, .samples, .month)
+        vestire.skipOnboarding()
+        seeInStatistics("7 von 12 Teilen")
+
+        // Create
+        vestire.tap("Kleiderschrank")
+        vestire.tap("Teil hinzufügen")
+        vestire.tap(row("Manuell hinzufügen"), name: "Manuell hinzufügen")
+        enter("Testteil\n")
+        choose("Kategorie", "Röcke")
+        vestire.tap("Teil speichern")
+        vestire.see("Ein Liebling mehr.")
+        vestire.tap("Zum Kleiderschrank")
+
+        // Show
+        vestire.see("13 Teile")
+        vestire.openItem("Testteil, Rock")
+        vestire.see("0×")
+
+        // Edit every field
+        vestire.tap("Mehr")
+        vestire.tap("Bearbeiten")
+        vestire.see("Teil bearbeiten")
+        enter(" Pulli\n")
+        choose("Kategorie", "Oberteile")
+        choose("Hauptfarbe", "Rot", closesWith: "Fertig")
+        vestire.tap(row("Marke"), name: "Marke", inContent: true)
+        enter("Nordwolle\n", into: "Marke (optional)")
+        vestire.tap(row("Größe"), name: "Größe", inContent: true)
+        enter("38\n", into: "Größe (optional)")
+        choose("Saison", "Sommer", closesWith: "Fertig")
+        vestire.tap("Foto hinzufügen")
+        vestire.tap(row("Beispielfoto verwenden"), name: "Beispielfoto verwenden")
+        vestire.tap("Ohne Freistellen verwenden")
+        vestire.see("Neues Foto")
+        vestire.tap("Änderungen speichern")
+        vestire.see("Foto von Testteil Pulli")
+        vestire.see("Nordwolle · 38 · Oberteile")
+        vestire.see("Rot · Frühling / Herbst / Winter")
+
+        // The new values in Outfitdetail, on Heute and in Statistik
+        let outfit = vestire.app.buttons.matching(NSPredicate(format: "label CONTAINS ': ' AND label CONTAINS 'Testteil Pulli'")).firstMatch
+        vestire.tap(outfit, name: "matching outfit", inContent: true)
+        vestire.see("Testteil Pulli, Oberteil")
+        vestire.tap("Angezogen")
+        vestire.see("Gut angezogen.")
+        vestire.app.buttons.matching(identifier: "Zurück zu Heute").element(boundBy: 1).tap()
+        vestire.see("Outfit heute angezogen")
+        XCTAssertTrue(vestire.outfitCard.label.contains("Testteil Pulli"), vestire.outfitCard.label)
+        seeInStatistics("von 13 Teilen")
+
+        // Archive, restore, delete
+        vestire.tap("Kleiderschrank")
+        openFromWardrobe("Testteil Pulli, Oberteil")
+        vestire.archiveOpenItem()
+        vestire.see("12 Teile")
+        seeInStatistics("von 12 Teilen")
+        vestire.tap("Kleiderschrank")
+        vestire.tap("Mehr")
+        vestire.tap("Archiv (1)")
+        vestire.tap("Testteil Pulli wiederherstellen")
+        vestire.goBack()
+        vestire.see("13 Teile")
+        openFromWardrobe("Testteil Pulli, Oberteil")
+        vestire.archiveOpenItem()
+        deleteFromArchive("Testteil Pulli")
+        vestire.tap("Heute")
+        vestire.see("Outfit heute angezogen")
+        vestire.dontSee("Testteil Pulli")
+    }
+
+    /// The details of an item are open on Heute while it is deleted in the Archiv.
+    func testDeleteItemThatIsOpenOnHeute() {
+        vestire.launch(.reset, .samples)
+        vestire.skipOnboarding()
+        vestire.openOutfit()
+        let item = vestire.app.buttons.matching(NSPredicate(format: "label ENDSWITH ', Schuhe'")).firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: VestireApp.timeout))
+        let label = item.label
+        let name = label.replacingOccurrences(of: ", Schuhe", with: "")
+        vestire.tap(item, name: label, inContent: true)
+        vestire.see("Kleidungsdetail")
+
+        vestire.tap("Kleiderschrank")
+        // The grid only builds the tiles on the screen, so search for it.
+        let search = vestire.app.textFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: VestireApp.timeout))
+        search.tap()
+        search.typeText("\(name)\n")
+        vestire.openItem(label)
+        vestire.archiveOpenItem()
+        deleteFromArchive(name)
+
+        vestire.tap("Heute")
+        vestire.see("Dieses Teil gibt es nicht mehr.")
+        vestire.goBack()
+        vestire.see("Outfitdetail")
+        vestire.goBack()
+        vestire.see("Darum passt es heute")
+        XCTAssertFalse(vestire.outfitCard.label.contains(name), vestire.outfitCard.label)
+    }
+
     /// Q-03: with only archived items Heute starts at zero, and the Archiv stays reachable.
     func testOnlyArchivedItems() {
         vestire.launch(.reset, .samples, .archived)
@@ -145,6 +250,49 @@ final class WardrobeUITests: XCTestCase {
         vestire.tap("Mehr")
         vestire.tap("Archiv (12)")
         vestire.see("12 Teile · erscheinen nicht in Vorschlägen")
+    }
+
+    /// Types into the first field, or into the one with this label.
+    private func enter(_ text: String, into label: String? = nil) {
+        let field = label.map { vestire.app.textFields[$0].firstMatch } ?? vestire.app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: VestireApp.timeout))
+        field.tap()
+        field.typeText(text)
+    }
+
+    /// Opens the picker of a form row and taps a value in it.
+    private func choose(_ title: String, _ value: String, closesWith done: String? = nil) {
+        vestire.tap(row(title), name: title, inContent: true)
+        vestire.tap(value)
+        if let done { vestire.tap(done) }
+    }
+
+    /// Entdecken → Statistik → back.
+    private func seeInStatistics(_ text: String) {
+        vestire.tap("Entdecken")
+        vestire.tap("Deine Statistik", inContent: true)
+        vestire.see(text)
+        vestire.goBack()
+    }
+
+    /// The tab may still show the details of an item.
+    private func openFromWardrobe(_ label: String) {
+        if !vestire.tile(label).waitForExistence(timeout: 5) { vestire.goBack() }
+        vestire.openItem(label)
+    }
+
+    private func deleteFromArchive(_ name: String) {
+        // The menu is at the top. Another tab can have a "Mehr" button, too; only one is on the screen.
+        let more = vestire.app.buttons.matching(identifier: "Mehr")
+        var visible: XCUIElement? { more.allElementsBoundByIndex.first { $0.isHittable } }
+        for _ in 0..<3 where visible == nil { vestire.app.swipeDown(velocity: .fast) }
+        vestire.tap(visible ?? more.firstMatch, name: "Mehr")
+        vestire.tap("Archiv (1)")
+        vestire.tap("Mehr zu \(name)")
+        vestire.tap("Endgültig löschen")
+        vestire.see("\(name) endgültig löschen?")
+        vestire.tap("Endgültig löschen")
+        vestire.see("Das Archiv ist leer.")
     }
 
     private func openWardrobe() {

@@ -40,7 +40,8 @@ struct ArchivedToast: View {
     @Environment(\.modelContext) private var modelContext
 
     var body: some View {
-        if let item {
+        // Deleted in the Archiv in the meantime: nothing to undo.
+        if let item, !item.isGone {
             VToast("Archiviert", kind: .undo {
                 withVAnimation {
                     modelContext.undoArchive(item)

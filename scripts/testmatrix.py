@@ -94,6 +94,8 @@ UI = {
     "WardrobeUITests.testArchiveAndUndo": ["K-09"],
     "WardrobeUITests.testRestoreFromArchive": ["K-09"],
     "WardrobeUITests.testReplacePhotoAndDeleteFromArchive": ["K-02", "K-08", "K-09"],
+    "WardrobeUITests.testFullItemCycle": ["K-03", "K-07", "K-08", "K-09", "H-03", "E-02"],
+    "WardrobeUITests.testDeleteItemThatIsOpenOnHeute": ["K-07", "K-09"],
     "WardrobeUITests.testOnlyArchivedItems": ["K-09", "Q-03"],
 }
 
@@ -123,12 +125,15 @@ FLOWS = [
      ["OnboardingUITests.testQuestionnairePath", "OnboardingUITests.testCloseOnEveryStep", "JourneyUITests.testCriticalJourney"]),
     ("Teil hinzufügen", ["K-01", "K-03", "K-04"],
      ["WardrobeUITests.testAddItemManually", "WardrobeUITests.testReplacePhotoAndDeleteFromArchive", "JourneyUITests.testCriticalJourney"]),
+    ("Teil anlegen, anzeigen, bearbeiten, löschen (P2)", ["K-03", "K-07", "K-08", "K-09"],
+     ["WardrobeUITests.testFullItemCycle", "WardrobeUITests.testWearAndEditItem", "WardrobeUITests.testDeleteItemThatIsOpenOnHeute"]),
     ("Outfit des Tages", ["H-01", "H-03"],
      ["HeuteUITests.testWearOutfitAndUndo", "JourneyUITests.testCriticalJourney"]),
     ("Alle Daten löschen", ["P-01"],
      ["PrivacyUITests.testDeleteAllData", "JourneyUITests.testCriticalJourney"]),
 ]
 E2E = "JourneyUITests.testCriticalJourney"
+CRUD = "WardrobeUITests.testFullItemCycle"
 
 
 def swift_files(folder):
@@ -228,6 +233,8 @@ def main():
         f"**End-to-End-Test der kritischen Journey:** `{E2E}` – Onboarding mit Fragebogen → drei Teile hinzufügen "
         "→ Outfit des Tages → Anziehen → Alle App-Daten löschen → die App beginnt wieder beim Onboarding.",
         "",
+        f"**Anlegen, anzeigen, bearbeiten, löschen (P2):** `{CRUD}` – der ganze Weg eines Teils, siehe `crud.md`.",
+        "",
         "Status: ✅ Unit- und UI-Test · 🟡 nur eine Testart · ❌ ohne Test · ⏸ nicht umgesetzt (Kann).",
         "",
         "## Anforderungen",
@@ -255,8 +262,8 @@ def main():
     names = {full for full, _ in uis}
     for flow, ids, tests in FLOWS:
         present = [t for t in tests if t in names]
-        shown = ", ".join(f"**`{t}`**" if t == E2E else f"`{t}`" for t in present) or "–"
-        lines.append(f"| {flow} | {', '.join(ids)} | {shown} | {'✅' if E2E in present else '🟡' if present else '❌'} |")
+        shown = ", ".join(f"**`{t}`**" if t in (E2E, CRUD) else f"`{t}`" for t in present) or "–"
+        lines.append(f"| {flow} | {', '.join(ids)} | {shown} | {'✅' if E2E in present or CRUD in present else '🟡' if present else '❌'} |")
     lines += ["", "## Ohne Test", ""]
     lines += [f"- {m}" for m in missing] or ["- Keine Muss- oder Soll-Anforderung ohne Test."]
     lines += [

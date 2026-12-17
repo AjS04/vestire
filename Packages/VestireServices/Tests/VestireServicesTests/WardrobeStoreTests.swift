@@ -77,7 +77,11 @@ struct WardrobeStoreTests {
         let jeansFile = try #require(jeans.imageFileName)
         try WearTracker.wear([shirt, jeans], in: context)
 
+        #expect(!shirt.isGone)
         try await WardrobeStore.delete(shirt, in: context, images: images)
+        // A view that still shows the item can tell before it reads a value.
+        #expect(shirt.isGone)
+        #expect(!jeans.isGone)
         #expect(try context.fetch(FetchDescriptor<ClothingItem>()).map(\.id) == [jeansID])
         #expect(try await images.count() == 1)
         #expect(try await images.load(jeansFile) == Data([7]))
