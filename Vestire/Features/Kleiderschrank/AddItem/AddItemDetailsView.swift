@@ -32,16 +32,19 @@ struct AddItemDetailsView: View {
                     "Name des Kleidungsstücks",
                     text: Binding(get: { model.name }, set: { model.setName($0) }),
                     prompt: "z. B. Blaues T-Shirt",
-                    error: model.nameError
+                    error: model.nameError,
+                    isLoading: model.isRecognizing(.name)
                 )
+                .disabled(model.isSaving)
 
                 VListGroup(cornerRadius: VRadius.image) {
-                    VListRow("Kategorie", value: model.category?.pluralLabel ?? "Auswählen") { picker = .category }
-                    VListRow("Hauptfarbe", value: ColorFamily(hex: model.colorHex)?.label ?? "Auswählen") { picker = .color }
+                    VListRow("Kategorie", value: model.category?.pluralLabel ?? "Auswählen", isLoading: model.isRecognizing(.category)) { picker = .category }
+                    VListRow("Hauptfarbe", value: ColorFamily(hex: model.colorHex)?.label ?? "Auswählen", isLoading: model.isRecognizing(.color)) { picker = .color }
                     VListRow("Marke", value: model.brand.isEmpty ? "Optional" : model.brand) { picker = .brand }
                     VListRow("Größe", value: model.size.isEmpty ? "Optional" : model.size) { picker = .size }
-                    VListRow("Saison", value: seasonLabel) { picker = .seasons }
+                    VListRow("Saison", value: seasonLabel, isLoading: model.isRecognizing(.seasons)) { picker = .seasons }
                 }
+                .disabled(model.isSaving)
 
                 if let summary = model.saveSummary, model.nameError == nil || model.invalidFields != [.name] {
                     Label(summary, systemImage: "exclamationmark.circle")
@@ -63,7 +66,7 @@ struct AddItemDetailsView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(VColor.background)
         .vActionBar {
-            VButton(isEditing ? "Änderungen speichern" : "Teil speichern") {
+            VButton(isEditing ? "Änderungen speichern" : "Teil speichern", isLoading: model.isSaving) {
                 Task {
                     if isEditing {
                         if await model.saveChanges(in: modelContext) { onClose() }

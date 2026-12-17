@@ -72,6 +72,7 @@ UI = {
     "HeuteUITests.testStaleAndMissingWeather": ["P-03"],
     "JourneyUITests.testCriticalJourney": ["A-01", "A-03", "A-06", "K-03", "H-01", "H-03", "P-01", "Q-03"],
     "KalenderUITests": ["P-04"],
+    "KomponentenUITests": ["Q-01"],
     "OnboardingUITests.testQuestionnairePath": ["A-01", "A-03", "A-06", "A-07"],
     "OnboardingUITests.testCloseOnEveryStep": ["A-01"],
     "OnboardingUITests.testCloseEarlyKeepsTheLocationUnasked": ["A-01", "P-03"],

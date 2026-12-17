@@ -50,7 +50,8 @@ final class ThumbnailCache {
 }
 
 /// A stored clothing photo. Cut-outs (PNG with alpha) are fitted onto `VColor.card`;
-/// photos saved without cut-out (JPEG) fill the frame. Shows `placeholder` if the file is missing.
+/// photos saved without cut-out (JPEG) fill the frame. Shows `placeholder` if the file is missing and a
+/// spinner only if loading takes noticeably long.
 struct ItemImage<Placeholder: View>: View {
     let fileName: String
     var maxPixelSize = 512
@@ -82,7 +83,7 @@ struct ItemImage<Placeholder: View>: View {
             } else if isMissing {
                 placeholder()
             } else {
-                VColor.card
+                PhotoLoadingView()
             }
         }
         .clipped()
@@ -93,6 +94,20 @@ struct ItemImage<Placeholder: View>: View {
             }
             isMissing = image == nil
         }
+    }
+}
+
+/// Empty photo area. The spinner comes after 0.3 s, so quick loads don't flicker.
+struct PhotoLoadingView: View {
+    @State private var showsSpinner = false
+
+    var body: some View {
+        VColor.card
+            .overlay { if showsSpinner { ProgressView().accessibilityHidden(true) } }
+            .task {
+                try? await Task.sleep(for: .milliseconds(300))
+                showsSpinner = true
+            }
     }
 }
 

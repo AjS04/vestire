@@ -32,10 +32,10 @@ struct DatenschutzView: View {
                 }
                 block("Du entscheidest, was du teilst.") {
                     VListGroup {
-                        VListRow("Kalenderzugriff", value: permissions.calendar.label, systemImage: "calendar") {
+                        VListRow("Kalenderzugriff", value: permissions.calendar.label, systemImage: "calendar", hasError: permissions.calendar == .denied) {
                             showsCalendar = true
                         }
-                        VListRow("Wetterstandort", value: permissions.location.detailLabel, systemImage: "mappin.and.ellipse") {
+                        VListRow("Wetterstandort", value: permissions.location.detailLabel, systemImage: "mappin.and.ellipse", hasError: permissions.location == .denied) {
                             showsWeather = true
                         }
                     }

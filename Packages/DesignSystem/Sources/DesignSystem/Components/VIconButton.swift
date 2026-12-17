@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Figma "Components v2" → IconButton (`68:660`): 48 pt circle, card fill, 1 pt border, 24 pt icon.
 /// `isProminent` uses `surface/brand-subtle`, like "Teil hinzufügen" in the Kleiderschrank (Flow-10).
+/// States: Standard, Deaktiviert (`.disabled`).
 public struct VIconButton: View {
     public enum Icon: Sendable, Equatable {
         case add, more, favorite(isOn: Bool), close
@@ -81,10 +82,11 @@ public struct VIconMenu<Content: View>: View {
 
 struct VIconButtonStyle: ButtonStyle {
     var isProminent = false
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundStyle(VColor.textPrimary)
+            .foregroundStyle(isEnabled ? VColor.textPrimary : VColor.textSecondary)
             .frame(width: VSize.buttonHeight, height: VSize.buttonHeight)
             .background(background(isPressed: configuration.isPressed), in: Circle())
             .overlay { Circle().strokeBorder(VColor.controlBorder, lineWidth: 1) }
@@ -92,6 +94,7 @@ struct VIconButtonStyle: ButtonStyle {
     }
 
     private func background(isPressed: Bool) -> Color {
+        if !isEnabled { return VColor.track }
         if isProminent { return isPressed ? VColor.brandPressed : VColor.brandSubtle }
         return isPressed ? VColor.brandSubtle : VColor.card
     }
@@ -105,6 +108,7 @@ private struct VIconButtonGallery: View {
             VIconButton(.more) {}
             VIconButton(.favorite(isOn: false)) {}
             VIconButton(.favorite(isOn: true)) {}
+            VIconButton(.add) {}.disabled(true)
             VIconMenu { Button("Eintrag") {} }
         }
         .padding(VSpacing.page)

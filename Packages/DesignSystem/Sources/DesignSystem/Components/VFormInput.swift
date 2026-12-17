@@ -2,21 +2,29 @@ import SwiftUI
 
 /// Figma "Components v2" → FormInput (`68:1239`): label, 48 pt field, helper or error text.
 /// States: default, focused (primary border), error (trailing ⓘ icon, message in 12 SB text/primary
-/// replaces the helper — Figma uses no red for errors).
+/// replaces the helper — Figma uses no red for errors), loading (trailing spinner, stays editable),
+/// disabled (`.disabled`: `surface/track` fill, secondary text).
 public struct VFormInput: View {
     private let label: String
     private let prompt: String
     @Binding private var text: String
     private let helper: String?
     private let error: String?
+    private let isLoading: Bool
     @FocusState private var isFocused: Bool
+    @Environment(\.isEnabled) private var isEnabled
 
-    public init(_ label: String, text: Binding<String>, prompt: String = "", helper: String? = nil, error: String? = nil) {
+    /// - Parameter isLoading: a value is being suggested; typing is still possible.
+    public init(
+        _ label: String, text: Binding<String>, prompt: String = "", helper: String? = nil, error: String? = nil,
+        isLoading: Bool = false
+    ) {
         self.label = label
         self._text = text
         self.prompt = prompt
         self.helper = helper
         self.error = error
+        self.isLoading = isLoading
     }
 
     public var body: some View {
@@ -30,12 +38,15 @@ public struct VFormInput: View {
                 // The system placeholder colour is too light in both modes.
                 TextField(label, text: $text, prompt: Text(prompt).foregroundStyle(VColor.textSecondary))
                     .vFieldFont(VFont.body)
-                    .foregroundStyle(VColor.textPrimary)
+                    .foregroundStyle(isEnabled ? VColor.textPrimary : VColor.textSecondary)
                     .focused($isFocused)
                     .submitLabel(.done)
                     .accessibilityLabel(label)
                     .accessibilityHint(error ?? helper ?? "")
-                if error != nil {
+                if isLoading {
+                    ProgressView()
+                        .accessibilityLabel(VState.loadingLabel)
+                } else if error != nil {
                     Image(systemName: "exclamationmark.circle")
                         .foregroundStyle(VColor.textPrimary)
                         .accessibilityHidden(true)
@@ -43,7 +54,7 @@ public struct VFormInput: View {
             }
             .padding(.horizontal, VSpacing.m)
             .frame(minHeight: VSize.buttonHeight)
-            .background(VColor.card, in: RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
+            .background(isEnabled ? VColor.card : VColor.track, in: RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: VRadius.input, style: .continuous)
                     .strokeBorder(isFocused ? VColor.actionPrimary : VColor.controlBorder, lineWidth: isFocused ? 1.5 : 1)
@@ -72,6 +83,8 @@ private struct VFormInputGallery: View {
         VStack(spacing: VSpacing.m) {
             VFormInput("Name des Kleidungsstücks", text: $name, helper: "So erscheint das Teil im Kleiderschrank.")
             VFormInput("Name des Kleidungsstücks", text: $empty, prompt: "z. B. Blaue Jeans", error: "Bitte gib einen Namen ein.")
+            VFormInput("Name des Kleidungsstücks", text: $empty, prompt: "z. B. Blaue Jeans", isLoading: true)
+            VFormInput("Name des Kleidungsstücks", text: $name).disabled(true)
         }
         .padding(VSpacing.page)
         .background(VColor.background)
