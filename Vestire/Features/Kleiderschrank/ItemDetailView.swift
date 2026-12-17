@@ -23,6 +23,23 @@ struct ItemDetailView: View {
     @State private var wearFailure: WearFailure?
 
     var body: some View {
+        // Deleted in the Archiv while the details are open in another tab.
+        if item.isGone { deleted } else { details }
+    }
+
+    private var deleted: some View {
+        VEmptyState(
+            systemImage: "tshirt",
+            title: "Dieses Teil gibt es nicht mehr.",
+            message: "Du hast es endgültig gelöscht."
+        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(VColor.background)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder
+    private var details: some View {
         let stats = WearTracker.stats(for: item.id, in: wearLogs.map(\.record))
         let outfits = matchingOutfits
 
@@ -272,6 +289,20 @@ private struct ItemDetailPreview: View {
     }
 }
 
+/// The item was never stored, which looks the same as deleted.
+private struct DeletedItemPreview: View {
+    var body: some View {
+        NavigationStack { ItemDetailView(item: ClothingItem.makeSamples()[0]) {} }
+            .modelContainer(PreviewData.container(withSamples: false))
+            .environment(WeatherModel.preview(.loading))
+            .environment(CalendarModel.preview())
+            .environment(ColorProfileModel.preview(nil))
+            .environment(TodayModel.preview())
+    }
+}
+
 #Preview("Light") { ItemDetailPreview(type: .fruehling, index: 1) }
+#Preview("Light · gelöscht") { DeletedItemPreview() }
+#Preview("Dark · gelöscht") { DeletedItemPreview().preferredColorScheme(.dark) }
 #Preview("Dark · heute getragen") { ItemDetailPreview(type: .winter, index: 0).preferredColorScheme(.dark) }
 #Preview("Light · Accessoire, große Schrift") { ItemDetailPreview(index: 11).dynamicTypeSize(.accessibility5) }
