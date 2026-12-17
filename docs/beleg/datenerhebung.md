@@ -64,6 +64,7 @@ Stand: 17.12.2026. Jeder Satz ist am Code geprüft; Dateien in Klammern. Vestire
 | Welche Daten | Ein neu gezeichnetes Bild: die Fotos der Teile (oder ihre Farbe), „Mein Outfit“ und „vestire“. Namen der Teile nur, wenn man sie einschaltet. Der Titel des Outfits steht nicht im Bild, weil er einen Termin nennen kann (`OutfitShareContent`) |
 | Warum | Outfit jemandem zeigen (P-06) |
 | Wo gespeichert | Vestire speichert das Bild nicht; es liegt nur im Arbeitsspeicher, solange das Blatt offen ist |
+| Bildschirmfotos | `docs/screenshots/beleg/teilen/` |
 | Test | `ShareCardTests` liest den Text aus dem fertigen Bild, `OutfitShareContentTests`, `OutfitUITests.testShareOutfit` |
 
 ## Standort

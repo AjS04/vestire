@@ -52,7 +52,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 | Person | AI | Modules | Now | Next |
 |---|---|---|---|---|
-| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | Beleg-Ergebnisse (open items above), device tests (due 18 Dec) | Kann: #30, #31 |
+| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | Beleg-Ergebnisse (open items above), device tests (due 18 Dec) | Release candidate v1.0.0-rc1 (#95); no open issues besides it |
 | @Phxn-tom (pausiert) | Codex | Kleiderschrank, Entdecken & Statistik | pausiert | #22–#24 Entdecken & Statistik (#19–#21 are done, #56) |
 | @Jitvan25 (pausiert) | Gemini | Profil & Datenschutz, accessibility | pausiert | #28 (#25, #26, #29 and #32 are done) |
 
@@ -78,6 +78,8 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 | D4 | Data collection per device feature | `docs/beleg/datenerhebung.md`, PR #75 | done; the ✕ gap on step 01 is fixed too |
 | V2 | Test matrix generated from test names, end-to-end test `JourneyUITests.testCriticalJourney` | `docs/beleg/testmatrix.md`, `scripts/testmatrix.py`, PR #76 | done |
 | Abgabe | README "App starten", history clean, sources and AI tools, contributions | `README.md`, `docs/beleg/quellen-und-ki.md`, `docs/beleg/beitraege.md`, PR #77 | done; "Kurzbeschreibung" is for @AjS04 to write |
+| Outfit teilen (P-06, #30) | Share an outfit as a picture; item names only when switched on; widget #31 closed as "Won't" | `docs/anforderungen.md` ("Nicht-Ziele in v1"), `docs/beleg/datenerhebung.md`, PR #94 | done |
+| Release candidate | Known bugs and limitations with severity and workaround; tag `v1.0.0-rc1` | `docs/beleg/bekannte-fehler.md`, #95 | done when the tag exists |
 | A1, A2, D1, D2, P1, P2, P8, P9, V1, … | Not covered by these PRs | the brief (not in the repo) | **open: add the rest of the brief's list here** |
 
 **Open from the Beleg work**
