@@ -33,6 +33,7 @@ struct WornView: View {
                             .vFont(VFont.footnote.limited(to: 20))
                             .foregroundStyle(VColor.textSecondary)
                     }
+                    ToolbarItem(placement: .topBarTrailing) { ShareOutfitButton(items: items) }
                 }
         }
     }

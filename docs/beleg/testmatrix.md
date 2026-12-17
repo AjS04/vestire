@@ -2,7 +2,7 @@
 
 Erzeugt mit `python3 scripts/testmatrix.py` aus den Testnamen im Repository; nicht von Hand bearbeiten.
 
-**Bestand:** 361 Unit-Tests (Swift Testing, Pakete VestireCore, VestireServices, DesignSystem), 59 UI-Tests (XCUITest). Manuelle Tests: Liste „Open device tests“ in `docs/status.md`.
+**Bestand:** 365 Unit-Tests (Swift Testing, Pakete VestireCore, VestireServices, DesignSystem), 60 UI-Tests (XCUITest). Manuelle Tests: Liste „Open device tests“ in `docs/status.md`.
 
 **End-to-End-Test der kritischen Journey:** `JourneyUITests.testCriticalJourney` – Onboarding mit Fragebogen → drei Teile hinzufügen → Outfit des Tages → Anziehen → Alle App-Daten löschen → die App beginnt wieder beim Onboarding.
 
@@ -46,7 +46,7 @@ Status: ✅ Unit- und UI-Test · 🟡 nur eine Testart · ❌ ohne Test · ⏸ n
 | P-04 | Kalender optional verbinden | Soll | 21: `CalendarTests · A choice of calendars that no longer exist counts as none`, `CalendarTests · Connecting again keeps an earlier choice`, `CalendarTests · Connecting selects every calendar except birthdays, like Flow-24` und 18 weitere | 3: `KalenderUITests.testConnectShowsEventsOnHeute`, `KalenderUITests.testRefusedLeadsToNoAccessAndHeuteWorks`, `KalenderUITests.testSkippingTheOnboardingAsksNothing` | Gerät: #28 Kalender (echte Kalender) | ✅ |
 | P-05 | Erscheinungsbild und Lesbarkeit | Soll | 13: `AppearanceSettingTests · German labels in the order of the design`, `AppearanceSettingTests · The choice goes with all app data, not with the colour profile`, `AppearanceSettingTests · The stored values must not change, otherwise an update loses the choice` und 10 weitere | 2: `AppearanceUITests.testChoiceAppliesAndPersists`, `AppearanceUITests.testSystemFollowsIPhone` | Gerät: #29 / #32 (Kontrast, Bewegung reduzieren) | ✅ |
 | Q-03 | Automatisierte Tests für Outfitlogik | Soll | 21: `OutfitEngineTests · Adds a jacket when cold or raining`, `OutfitEngineTests · Alternatives are distinct and respect the limit`, `OutfitEngineTests · An appointment changes the explanation, not the choice` und 18 weitere | 3: `HeuteUITests.testWearOutfitAndUndo`, **`JourneyUITests.testCriticalJourney`**, `WardrobeUITests.testOnlyArchivedItems` | – | ✅ |
-| P-06 | Outfit teilen | Kann | 0: – | 0: – | – | ⏸ |
+| P-06 | Outfit teilen | Kann | 4: `OutfitShareContentTests · The shared picture names no items unless the user switches it on`, `ShareCardTests · Names are only in the picture if they are passed in`, `ShareCardTests · The picture is sharp and has no transparent corners` und 1 weitere | 1: `OutfitUITests.testShareOutfit` | – | ✅ |
 | P-07 | Widget mit Tagesoutfit | Kann | 0: – | 0: – | – | ⏸ |
 
 ## Kritische Abläufe

@@ -52,6 +52,9 @@ Stand: 17.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `do
 | 07b Erststart | Karte zum Farbprofil über „Dein erstes Outfit“ | Layout | Gleiche Stelle wie auf 07 | O12 |
 | 08 Andere Outfits | Weitere Outfits heißen nach ihren Teilen | Text | Aussagen wie „Warm in den Abend“ lassen sich aus den Daten nicht belegen | neu |
 | 09 Angezogen | Deckt die Tab-Leiste ab | Navigation | Kurze Bestätigung mit einer klaren nächsten Aktion (entschieden am 12.12.2026, `docs/design-qa.md`) | neu |
+| 09, 17 | „…“ ist eine Taste „Outfit teilen“ | Navigation | Teilen ist dort die einzige Aktion; ein Menü mit einem Eintrag wäre ein Schritt zu viel | neu |
+| 09a Outfit teilen | Im Bild steht „Mein Outfit“ statt des Outfit-Titels; Schalter „Namen der Teile zeigen“ | Text, Zustand | Der Titel kann einen Termin, das Wetter oder Teile nennen. Geteilt wird nur, was man bewusst einschaltet (P-06) | neu |
+| 09a Outfit teilen | Großes statt halbhohes Blatt | Layout | Das Bild ist vollständig zu sehen, auch mit Namen und bei großer Schrift | neu |
 | 17 Outfitdetail | Wetter und Farben des Profils als eigene Abschnitte unter der Begründung | Layout | Begründung und Datenquelle stehen zusammen (H-05) | neu |
 
 ## Kleiderschrank
