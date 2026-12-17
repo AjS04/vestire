@@ -55,8 +55,7 @@ struct DatenschutzView: View {
             .padding(.bottom, VSpacing.xl)
         }
         .background(VColor.background)
-        .navigationTitle("Datenschutz")
-        .navigationBarTitleDisplayMode(.inline)
+        .vBarTitle("Datenschutz")
         // Room for the text; the way back is in the navigation bar.
         .toolbar(.hidden, for: .tabBar)
         .navigationDestination(isPresented: $showsWeather) { WeatherSettingsView() }

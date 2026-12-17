@@ -65,6 +65,7 @@ UNIT_NAME = {
 # UI tests: "Class.testName" or "Class" for every test of a class.
 UI = {
     "AccessibilityUITests": ["Q-01"],
+    "AccessibilityLargeTextUITests": ["Q-01"],
     "AppearanceUITests": ["P-05"],
     "EntdeckenUITests": ["E-01"],
     "HeuteUITests.testWearOutfitAndUndo": ["H-01", "H-03", "Q-03"],
@@ -193,11 +194,13 @@ def ui_tests():
         if "/Support/" in path:
             continue
         cls = os.path.basename(path)[:-6]
-        for line in open(path, encoding="utf-8"):
-            m = re.search(r"func (test\w+)\(", line)
-            if m:
-                full = f"{cls}.{m.group(1)}"
-                yield full, set(UI.get(full, UI.get(cls, [])))
+        text = open(path, encoding="utf-8").read()
+        names = re.findall(r"func (test\w+)\(", text)
+        # A subclass in the same file runs all tests of its parent again (e.g. at the largest text size).
+        for name in [cls] + re.findall(r"class (\w+): " + cls + r"\b", text):
+            for test in names:
+                full = f"{name}.{test}"
+                yield full, set(UI.get(full, UI.get(name, [])))
 
 
 def main():

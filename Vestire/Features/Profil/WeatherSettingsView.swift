@@ -50,8 +50,7 @@ struct WeatherSettingsView: View {
         .scrollContentBackground(.hidden)
         .background(VColor.background)
         .tint(VColor.actionPrimary)
-        .navigationTitle("Wetter")
-        .navigationBarTitleDisplayMode(.inline)
+        .vBarTitle("Wetter")
         .onAppear { mode = Self.mode(for: weather.settings) }
         .onChange(of: mode) { _, newMode in
             if newMode == .approximate { weather.setLocation(.approximate) }

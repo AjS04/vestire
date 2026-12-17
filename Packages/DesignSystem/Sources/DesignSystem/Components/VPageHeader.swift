@@ -4,7 +4,7 @@ import SwiftUI
 /// - `.wordmark`: one row with "vestire" (25 SB), a centred context line (13 R, e.g. the date)
 ///   and an optional "…" — top of Heute and Kleiderschrank.
 /// - `.title`: page title (32 SB) with a subtitle (14 R) — Kleiderschrank, Entdecken, Profil.
-/// Hide the system title with `.toolbar(.hidden, for: .navigationBar)` or an inline empty title.
+/// Hide the system title with `.vHidesNavigationBar()` or an inline empty title.
 public struct VPageHeader<Trailing: View>: View {
     public enum Style: Sendable { case wordmark, title }
 
@@ -107,6 +107,33 @@ extension View {
         toolbarBackground(VColor.background, for: .navigationBar)
             .toolbarBackgroundVisibility(.visible, for: .navigationBar)
             .scrollEdgeEffectStyle(.hard, for: .top)
+    }
+
+    /// Small grey title in an opaque navigation bar, as on every detail screen in Figma.
+    public func vBarTitle(_ title: LocalizedStringKey) -> some View {
+        navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .vOpaqueNavigationBar()
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(title)
+                        .vFont(VFont.footnote.limited(to: 20))
+                        .foregroundStyle(VColor.textSecondary)
+                }
+            }
+    }
+
+    /// For the tab screens, whose header scrolls with the content. Without a navigation bar, iOS lets the
+    /// content run through the clock and the battery, so the status bar gets the page colour.
+    public func vHidesNavigationBar() -> some View {
+        toolbar(.hidden, for: .navigationBar)
+            .overlay(alignment: .top) {
+                Color.clear
+                    .frame(height: 0)
+                    .background(VColor.background, ignoresSafeAreaEdges: .top)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
     }
 }
 #endif

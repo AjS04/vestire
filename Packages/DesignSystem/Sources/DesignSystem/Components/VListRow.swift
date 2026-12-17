@@ -73,7 +73,7 @@ public struct VListRow: View {
                         Text(value)
                             .vFont(VFont.footnote)
                             .foregroundStyle(hasError ? VColor.textPrimary : VColor.textSecondary)
-                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                            .lineLimit(dynamicTypeSize > .large ? nil : 1)
                     }
                 }
             }

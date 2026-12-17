@@ -55,7 +55,7 @@ struct EntdeckenView: View {
                 .padding(.bottom, VSpacing.xl)
             }
             .background(VColor.background)
-            .toolbar(.hidden, for: .navigationBar)
+            .vHidesNavigationBar()
             .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $justArchived) }
             .navigationDestination(for: Route.self) { route in
                 switch route {

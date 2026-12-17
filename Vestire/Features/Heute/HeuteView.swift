@@ -92,7 +92,7 @@ struct HeuteView: View {
                 await weather.refresh()
             }
             .background(VColor.background)
-            .toolbar(.hidden, for: .navigationBar)
+            .vHidesNavigationBar()
             .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(mode) }
             .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $justArchived) }
             .detailDestinations(onArchive: archive, onShowToday: { path = [] })

@@ -2,9 +2,12 @@ import XCTest
 
 /// Apple's accessibility audit on every main screen (Q-01), in Light and Dark. Full suite only.
 /// Exceptions are listed, with the reason, in `isException`.
+/// `AccessibilityLargeTextUITests` runs the same tests at the largest text size. For increased contrast,
+/// run this class after `xcrun simctl ui <simulator> increase_contrast enabled` (see ui-tests.yml).
 @MainActor
-final class AccessibilityUITests: XCTestCase {
-    private let vestire = VestireApp()
+class AccessibilityUITests: XCTestCase {
+    private lazy var vestire = VestireApp(isLargestText: isLargestText)
+    var isLargestText: Bool { false }
     private var issues: [String] = []
 
     override func setUp() async throws { continueAfterFailure = false }
@@ -31,6 +34,26 @@ final class AccessibilityUITests: XCTestCase {
             vestire.see("Passt das zu dir?")
             try audit("06a Passt das zu dir?")
         }
+    }
+
+    /// The Simulator has no camera picture, so 04 is audited without one.
+    func testSelfie() throws {
+        try inLightAndDark { mode in
+            vestire.resetCameraPermission()
+            launch(.reset, mode)
+            vestire.goToColors()
+            vestire.agreeAndOpenCamera(allow: true)
+            vestire.see("Testporträt verwenden")
+            try audit("04 Selfie")
+
+            vestire.resetCameraPermission()
+            launch(.reset, mode)
+            vestire.goToColors()
+            vestire.agreeAndOpenCamera(allow: false)
+            vestire.see("Die Kamera ist aus.")
+            try audit("04a Kamera nicht erlaubt")
+        }
+        vestire.resetCameraPermission()
     }
 
     func testHeuteAndOutfits() throws {
@@ -75,6 +98,16 @@ final class AccessibilityUITests: XCTestCase {
             vestire.tap(manual, name: "Manuell hinzufügen")
             vestire.see("Teil speichern")
             try audit("Teil hinzufügen · Angaben", isSheet: true)
+            let name = vestire.app.textFields.firstMatch
+            vestire.tap(name, name: "name field")
+            name.typeText("Roter Pulli\n")
+            vestire.tap(vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kategorie'")).firstMatch, name: "Kategorie")
+            vestire.see("Oberteile")
+            try audit("Kategorie wählen", isSheet: true)
+            vestire.tap("Oberteile")
+            vestire.tap("Teil speichern")
+            vestire.see("Ein Liebling mehr.")
+            try audit("Gespeichert", isSheet: true)
         }
     }
 
@@ -87,6 +120,11 @@ final class AccessibilityUITests: XCTestCase {
             try audit("Kleiderschrank")
             vestire.openItem("Weißes Leinenhemd, Oberteil")
             try audit("Kleidungsdetail")
+            vestire.tap("Mehr")
+            vestire.tap("Bearbeiten")
+            vestire.see("Teil bearbeiten")
+            try audit("Teil bearbeiten", isSheet: true)
+            vestire.tap("Bearbeiten abbrechen")
             vestire.archiveOpenItem()
             vestire.tap("Mehr")
             vestire.tap("Archiv (1)")
@@ -199,8 +237,9 @@ final class AccessibilityUITests: XCTestCase {
 
     /// Runs the steps in both appearances, then reports everything that was found at once.
     private func inLightAndDark(_ steps: (VestireApp.Start?) throws -> Void) throws {
-        for mode in [nil, VestireApp.Start.dark] {
-            appearance = mode == nil ? "Hell" : "Dunkel"
+        // Colours don't depend on the text size, so the largest text only runs in Light.
+        for mode in isLargestText ? [nil] : [nil, VestireApp.Start.dark] {
+            appearance = (mode == nil ? "Hell" : "Dunkel") + (isLargestText ? " · größte Schrift" : "")
             try XCTContext.runActivity(named: appearance) { _ in try steps(mode) }
         }
         XCTAssertEqual(issues.count, 0, "\n" + issues.joined(separator: "\n"))
@@ -213,15 +252,21 @@ final class AccessibilityUITests: XCTestCase {
     private func audit(_ screen: String, isSheet: Bool = false) throws {
         /// Texts that were completely visible on at least one page of this screen.
         var seen: Set<String> = []
-        var covered: [(label: String, issue: String)] = []
+        var covered: [(label: String, page: Int, issue: String)] = []
         var page = try stillPage()
         var count = 0
-        while count < 8 {
+        while count < (isLargestText ? 25 : 8) {
             count += 1
             seen.formUnion(page.texts.filter { !page.covers($0.frame) }.map(\.label))
             // Contrast in a pass of its own: after the Dynamic Type check, iOS 26.5 reports contrast findings
             // without their element, so the pixel check below can't measure them (nightly run of 14 Dec 2026).
-            for types: XCUIAccessibilityAuditType in [[.hitRegion, .dynamicType, .sufficientElementDescription], .contrast] {
+            // Not `.textClipped`: it reports every text in a half-height sheet (iOS draws those at 96 %), text
+            // fields and one-line labels that fit, and at the largest size it runs into its own time limit.
+            // Its real findings are fixed; `TypographyTests.lineFitsTheFont` keeps the titles from being cut again.
+            var passes: [XCUIAccessibilityAuditType] = [[.sufficientElementDescription, .trait], .hitRegion, .contrast]
+            // Changes the text size for a moment. At the largest size that moves long lists and finds nothing new.
+            if !isLargestText { passes[0].insert(.dynamicType) }
+            for types in passes {
                 try vestire.app.performAccessibilityAudit(for: types) { issue in
                     // Text that grows, but only up to a limit: titles, buttons, chips and bar titles (`VFont`), so
                     // long German words don't break. `TypographyTests` checks the limits. Fixed sizes are still
@@ -231,8 +276,10 @@ final class AccessibilityUITests: XCTestCase {
                     let frame = issue.element?.frame ?? .null
                     let text = "\(self.appearance) · \(screen) · \(count): \(issue.compactDescription) · „\(label)“ \(frame)"
                     if try self.isException(issue, label: label, frame: frame) { return true }
+                    // Reason chips beside the screen are reached by scrolling sideways; there are no pixels to measure.
+                    if issue.auditType == .contrast, frame.maxX > self.vestire.app.frame.maxX { return true }
                     if issue.auditType == .contrast, page.covers(frame) {
-                        covered.append((label, text))
+                        covered.append((label, count, text))
                     } else {
                         self.issues.append(text)
                         self.attachScreenshot(named: text)
@@ -245,8 +292,9 @@ final class AccessibilityUITests: XCTestCase {
             if next.texts == page.texts { break }
             page = next
         }
-        // Behind a bar the contrast can't be measured. That is only fine if another page showed the text.
-        issues += covered.filter { !seen.contains($0.label) }.map(\.issue)
+        // Behind a bar the contrast can't be measured. That is fine if another page showed the text: either all of
+        // it, or (parts of tall buttons aren't in the snapshot) because the page was scrolled on past the bar.
+        issues += covered.filter { $0.page == count && !seen.contains($0.label) }.map(\.issue)
         guard !isSheet else { return }
         for _ in 1..<max(count, 2) { vestire.app.swipeDown(velocity: .fast) }
         _ = try stillPage()
@@ -281,6 +329,11 @@ final class AccessibilityUITests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
     }
+}
+
+/// The same screens at the largest Dynamic Type size ("AX5").
+final class AccessibilityLargeTextUITests: AccessibilityUITests {
+    override var isLargestText: Bool { true }
 }
 
 /// The texts on the screen and the part of it that no bar covers.
