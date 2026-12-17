@@ -25,8 +25,7 @@ struct KalenderView: View {
                 selection
             }
         }
-        .navigationTitle("Kalender")
-        .navigationBarTitleDisplayMode(.inline)
+        .vBarTitle("Kalender")
         // Room for the action bar; the way back is in the navigation bar.
         .toolbar(.hidden, for: .tabBar)
         .onAppear { calendar.refresh() }

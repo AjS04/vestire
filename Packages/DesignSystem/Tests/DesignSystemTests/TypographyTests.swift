@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 import Testing
 @testable import DesignSystem
@@ -23,5 +24,14 @@ struct TypographyTests {
         for style in [VFont.body, VFont.bodyEmphasized, VFont.callout, VFont.subheadline, VFont.footnote, VFont.caption, VFont.rowTitle] {
             #expect(style.maximumSize == nil)
         }
+    }
+
+    /// SwiftUI draws every text in its own layer. If the line is shorter than the font needs, the edge
+    /// of the layer cuts off the descenders ("Mehr getragen.").
+    @Test("Every line is tall enough for the font", arguments: styles)
+    func lineFitsTheFont(_ style: VTextStyle) throws {
+        let font = try #require(CTFontCreateUIFontForLanguage(.system, style.size, nil))
+        let needed = CTFontGetAscent(font) + CTFontGetDescent(font)
+        #expect(style.lineHeight >= needed, "\(style.size) pt needs \(needed), has \(style.lineHeight)")
     }
 }

@@ -38,11 +38,11 @@ struct ClothingTile: View {
                 Text(item.name)
                     .vFont(VFont.bodyEmphasized)
                     .foregroundStyle(isEnabled ? VColor.textPrimary : VColor.textSecondary)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .lineLimit(dynamicTypeSize > .large ? nil : 1)
                 Text(meta)
                     .vFont(VFont.caption)
                     .foregroundStyle(VColor.textSecondary)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                    .lineLimit(dynamicTypeSize > .large ? nil : 1)
             }
         }
         .accessibilityElement(children: .combine)

@@ -30,8 +30,7 @@ struct ErscheinungsbildView: View {
             .padding(.bottom, VSpacing.xl)
         }
         .background(VColor.background)
-        .navigationTitle("Erscheinungsbild")
-        .navigationBarTitleDisplayMode(.inline)
+        .vBarTitle("Erscheinungsbild")
         .toolbar(.hidden, for: .tabBar)
     }
 

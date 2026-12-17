@@ -28,6 +28,11 @@ jobs:
   ui-tests:
     runs-on: macos-26
     timeout-minutes: 120
+    # The audits of all screens take as long as everything else, so the full suite runs in three parts.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON((github.event_name == 'push' || inputs.suite == 'smoke') && '["smoke"]' || '["features", "audit", "audit-contrast"]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -62,8 +67,17 @@ jobs:
       - name: Wait for the simulator
         run: xcrun simctl bootstatus "$SIMULATOR"
 
+      - name: Increase the contrast
+        if: matrix.part == 'audit-contrast'
+        run: xcrun simctl ui "$SIMULATOR" increase_contrast enabled
+
       - name: Run UI tests
         run: |
+          case "${{ matrix.part }}" in
+            features) tests=(-skip-testing:VestireUITests/AccessibilityUITests) ;; # with the largest text
+            audit*) tests=(-only-testing:VestireUITests/AccessibilityUITests) ;;
+            *) tests=() ;;
+          esac
           xcodebuild test-without-building \
             -project Vestire.xcodeproj \
             -scheme "$SCHEME" \
@@ -71,6 +85,7 @@ jobs:
             -derivedDataPath DerivedData \
             -parallel-testing-enabled NO \
             -resultBundlePath UITests.xcresult \
+            ${tests[@]+"${tests[@]}"} \
             | grep --line-buffered -E "Test Case|error:|Executed|\*\* TEST"
           exit "${PIPESTATUS[0]}"
 
@@ -78,6 +93,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: UITests.xcresult
+          name: UITests-${{ matrix.part }}.xcresult
           path: UITests.xcresult
           retention-days: 7

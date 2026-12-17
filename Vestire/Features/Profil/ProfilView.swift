@@ -70,7 +70,7 @@ struct ProfilView: View {
                 .padding(.bottom, VSpacing.xl)
             }
             .background(VColor.background)
-            .toolbar(.hidden, for: .navigationBar)
+            .vHidesNavigationBar()
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .colorProfile: ColorProfileScreen()

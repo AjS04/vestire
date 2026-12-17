@@ -145,6 +145,9 @@ struct SelfieView: View {
         .padding(.vertical, VSpacing.sm)
         .frame(maxWidth: .infinity)
         .background(VColor.background)
+        .accessibilityElement(children: .contain)
+        // As in `VActionBar`: lets the accessibility audit see which content is behind the bar.
+        .accessibilityIdentifier("VActionBar")
     }
 
     private func controlIcon(_ name: String) -> some View {

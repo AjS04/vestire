@@ -39,11 +39,15 @@ struct VestireApp {
     /// Added to every launch, e.g. the text size.
     var extraArguments: [String] = []
 
+    /// The largest Dynamic Type size. Buttons can then be below the screen, so `tap` scrolls to them.
+    var isLargestText = false
+
     /// Without `.reset` this is a relaunch: the data of the previous launch is still there.
     func launch(_ options: Start...) { launch(options) }
 
     func launch(_ options: [Start]) {
         app.launchArguments = ["-uitest", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + options.map(\.rawValue) + extraArguments
+            + (isLargestText ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] : [])
         app.launch()
     }
 
@@ -82,6 +86,12 @@ struct VestireApp {
             for _ in 0..<6 where button.frame.maxY > limit { app.swipeUp(velocity: .slow) }
         }
         waitUntilStill(button)
+        if isLargestText {
+            for _ in 0..<20 where !button.isHittable {
+                // Above the screen or below it; the status bar ends at 62 pt.
+                if button.frame.minY < 62 { app.swipeDown() } else { app.swipeUp(velocity: .slow) }
+            }
+        }
         XCTAssertTrue(button.wait(for: \.isHittable, toEqual: true, timeout: 10), "Not tappable: \(name)", file: file, line: line)
         button.tap()
     }

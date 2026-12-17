@@ -34,8 +34,7 @@ struct ColorProfileScreen: View {
                 }
             }
         }
-        .navigationTitle("Farbprofil")
-        .navigationBarTitleDisplayMode(.inline)
+        .vBarTitle("Farbprofil")
         // Room for the explanation below the colours; the way back is in the navigation bar.
         .toolbar(.hidden, for: .tabBar)
         .fullScreenCover(item: $flow) { start in

@@ -42,9 +42,9 @@ public struct VTextStyle: Hashable, Sendable {
 /// Typography (SF Pro). Sizes at the default Dynamic Type setting ("Large").
 public enum VFont {
     /// 48 SB — the main number on Statistik (Flow-20)
-    public static let bigNumber = VTextStyle(48, .semibold, lineHeight: 56, relativeTo: .largeTitle, maximumSize: 72)
-    /// 34 SB — screen titles ("Guten Morgen", "Gut angezogen.")
-    public static let screenTitle = VTextStyle(34, .semibold, lineHeight: 38, relativeTo: .largeTitle, maximumSize: 48)
+    public static let bigNumber = VTextStyle(48, .semibold, lineHeight: 57, relativeTo: .largeTitle, maximumSize: 72)
+    /// 34 SB — screen titles ("Guten Morgen", "Gut angezogen."). Figma has 38 pt (Inter); SF Pro needs 41.
+    public static let screenTitle = VTextStyle(34, .semibold, lineHeight: 41, relativeTo: .largeTitle, maximumSize: 48)
     /// 32 SB — Kleiderschrank page title
     public static let pageTitle = VTextStyle(32, .semibold, lineHeight: 38, relativeTo: .largeTitle, maximumSize: 43)
     /// 28 SB — item name and big numbers on detail pages (Flow-16, Flow-17)

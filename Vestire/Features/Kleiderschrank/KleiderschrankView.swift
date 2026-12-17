@@ -68,7 +68,7 @@ struct KleiderschrankView: View {
             }
             .scrollDismissesKeyboard(.immediately)
             .background(VColor.background)
-            .toolbar(.hidden, for: .navigationBar)
+            .vHidesNavigationBar()
             .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $justArchived) }
             .sheet(item: $addStart) { start in
                 AddItemFlowView(start: start)
