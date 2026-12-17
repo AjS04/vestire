@@ -60,7 +60,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flutter + Riverpod; Swift/SwiftUI was approved on 15 Dec 2026. The documents for the examiner are in `docs/beleg/` (German). Issues #66–#71, one PR each, all merged.
 
-**Tests after the Beleg PRs:** 356 unit tests (VestireCore 232, VestireServices 115, DesignSystem 9) and 48 UI tests (smoke 9). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
+**Tests after the Beleg PRs:** 359 unit tests (VestireCore 232, VestireServices 118, DesignSystem 9) and 48 UI tests (smoke 9). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
 
 | Deliverable | What | Where | State |
 |---|---|---|---|
@@ -70,6 +70,7 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 | P6 | Validation per input field, inline messages, unit tests | `docs/beleg/zustaende-und-validierung.md`, PR #74 | done |
 | P7 | Unit tests (Swift Testing) and UI tests (XCUITest) instead of flutter_test | `docs/beleg/testmatrix.md` | done |
 | P2 | Create, show, edit, delete audited; crash fixed when an item is deleted while its details are open | `docs/beleg/crud.md`, `WardrobeUITests.testFullItemCycle` | done |
+| V2 | Security and privacy: file protection, no logs, `PrivacyInfo.xcprivacy`, HTTPS only, no secrets in the history | `docs/beleg/sicherheit-datenschutz.md` | done; reading the files of a locked iPhone is a device test |
 | G3, P9 | Component states Standard, Laden, Fehler, Deaktiviert; DEBUG page Profil → Komponenten | `docs/beleg/komponenten.md`, screenshots in `docs/screenshots/beleg/komponenten/` | done in code; Figma mirror is @AjS04's |
 | D3 | "veraltet" weather with "Stand", retry, refresh rules (launch, foreground after 30 min, pull-to-refresh) | `docs/beleg/datenaktualisierung.md`, PR #73, screenshots in `docs/screenshots/beleg/` | done |
 | D4 | Data collection per device feature | `docs/beleg/datenerhebung.md`, PR #75 | done; the ✕ gap on step 01 is fixed too |
@@ -119,6 +120,9 @@ xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests
 ## Open device tests — due 18 Dec 2026
 
 Vision does not run in the Simulator, so these can only be checked on a real iPhone. Tick them off here (and in the PR) and file an issue for anything that fails.
+
+**V2 — File protection (#88)**
+- [ ] Lock the iPhone while Xcode is attached and read a file in `Application Support/Images` from the running app (or `devicectl`): the read fails while locked; the app works normally after unlocking.
 
 **PR #41 — K-01 / K-02 (merged)**
 - [ ] "Beispielfoto verwenden" (DEBUG) → result screen appears, "Freigestellt" shows the shirt without background; switching to "Original" shows the photo.
