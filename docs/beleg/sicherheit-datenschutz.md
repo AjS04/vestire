@@ -65,5 +65,5 @@ Der Kalender wird nur gelesen: Test „Only CalendarService uses EventKit, and i
 
 ## Nicht geprüft
 
-- Die Schutzstufen wurden auf macOS getestet. Der Simulator meldet sie nicht, und ein Test auf einem gesperrten iPhone steht noch aus (Gerätetest).
+- Die Schutzstufen liest ein Test auf einem echten Mac zurück. Auf den virtuellen Macs von GitHub und im Simulator geht das nicht; dort prüft `PrivacyAuditTests.fileProtection` nur, dass der Code sie setzt. Ein Test auf einem gesperrten iPhone steht noch aus (Gerätetest).
 - Ein externer Sicherheitstest hat nicht stattgefunden.

@@ -18,8 +18,7 @@ struct ImageStoreTests {
         #expect(try await store.load(name) == data)
     }
 
-    /// macOS keeps the attribute, so this runs without a device. The Simulator doesn't report it.
-    @Test("Photos can only be read while the iPhone is unlocked (V2)")
+    @Test("Photos can only be read while the iPhone is unlocked (V2)", .enabled(if: FileProtectionSupport.isAvailable))
     func photosAreProtected() async throws {
         let store = try makeStore()
         let path = store.url(for: try await store.save(Data([0x01]))).path(percentEncoded: false)

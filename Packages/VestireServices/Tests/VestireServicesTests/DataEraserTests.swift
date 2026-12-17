@@ -122,7 +122,7 @@ final class DataEraserTests {
         #expect(try contents(locations.images).count == 1)
     }
 
-    @Test("The database and its side files are protected until the first unlock (V2)")
+    @Test("The database and its side files are protected until the first unlock (V2)", .enabled(if: FileProtectionSupport.isAvailable))
     func databaseIsProtected() throws {
         try locations.prepare()
         for suffix in ["", "-wal"] {

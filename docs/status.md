@@ -60,7 +60,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flutter + Riverpod; Swift/SwiftUI was approved on 15 Dec 2026. The documents for the examiner are in `docs/beleg/` (German). Issues #66–#71, one PR each, all merged.
 
-**Tests after the Beleg PRs:** 359 unit tests (VestireCore 232, VestireServices 118, DesignSystem 9) and 48 UI tests (smoke 9). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
+**Tests after the Beleg PRs:** 360 unit tests (VestireCore 232, VestireServices 119, DesignSystem 9) and 48 UI tests (smoke 9). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
 
 | Deliverable | What | Where | State |
 |---|---|---|---|

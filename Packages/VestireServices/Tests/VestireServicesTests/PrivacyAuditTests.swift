@@ -90,6 +90,17 @@ struct PrivacyAuditTests {
         }
     }
 
+    /// The levels themselves are read back in `ImageStoreTests` and `DataEraserTests`.
+    @Test("Every photo is written with file protection, and the database gets it when it is opened (V2)")
+    func fileProtection() throws {
+        let images = try #require(SourceCode.files["ImageStore.swift"])
+        let writes = images.matches(of: try Regex(#"\.write\(.*"#)).map { String(images[$0.range]) }
+        #expect(!writes.isEmpty)
+        #expect(writes.allSatisfy { $0.contains(".completeFileProtection]") })
+        let session = try #require(SourceCode.files["AppSession.swift"])
+        #expect(session.contains("locations.protectStore()"))
+    }
+
     @Test("Nothing is logged at all, so no item names, event titles, places or colour profile (V2)")
     func nothingIsLogged() throws {
         #expect(try SourceCode.files(using: #"\bprint\(|\bdebugPrint\(|\bdump\(|NSLog\(|os_log\(|\bLogger\(|OSSignpost|import os\b|import OSLog"#) == [])
