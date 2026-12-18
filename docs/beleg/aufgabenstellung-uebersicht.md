@@ -1,73 +1,89 @@
 # Aufgabenstellung: Übersicht und Nachweise
 
-Stand: 18.12.2026. Checkliste der Punkte aus der Aufgabenstellung des Belegs (Mobile Anwendungen, Abgabe 03.02.2027) mit Stand und Nachweis. Die Aufgabenstellung selbst liegt nicht im Repository.
+Stand: 18.12.2026, `main` nach PR #98. Jeder Punkt der Aufgabenstellung (Mobile Anwendungen, Abgabe **03.02.2027, 23:59**) im Wortlaut, mit Stand und Nachweis.
 
-- **Wortlaut:** P1–P9 stehen im Original. Bei den übrigen Punkten ist nur das Thema aus der bisherigen Arbeit bekannt; wo auch das fehlt, steht „Wortlaut fehlt“ und kein Stand.
-- **Stand:** ☑ erledigt, ◐ teilweise, ☐ offen, – unbekannt.
+**Stand:**
+- **erfüllt** – im Repository belegt.
+- **teilweise** – das Fehlende ist genannt.
+- **offen** – noch nicht vorhanden.
+- **offen – Nicht-Code** – liegt außerhalb des Codes, beim Team (Figma, Forschung, PDF).
 
-## A – Wortlaut fehlt
+## Analyse (15 Punkte)
 
-| Punkt | Inhalt | Stand | Nachweis |
+| Punkt | Wortlaut | Stand | Nachweis / was fehlt |
 |---|---|---|---|
-| A1 | Wortlaut fehlt | – | – |
-| A2 | Wortlaut fehlt | – | – |
-| A3 | Wortlaut fehlt | – | – |
+| A1 | Projektbrief (eine Seite): Problem, Zielnutzer:innen, Evidenz, Produktziel, Randbedingungen, Annahmen und drei messbare Erfolgskriterien. | offen – Nicht-Code | Im Repository gibt es keinen Projektbrief. Fehlt: die ganze Seite, vor allem Evidenz und drei messbare Erfolgskriterien. Randbedingungen lassen sich aus `README.md` und `CLAUDE.md` übernehmen (iOS 26, nur auf dem Gerät, keine Analyse-Werkzeuge) |
+| A2 | Nutzerforschung: mindestens zwei Interviews oder Beobachtungen pro Person bzw. mindestens acht pro Team. Dokumentiert mit Belegnotizen, Pain Points, Bedürfnissen und zwei bis drei Nutzungsszenarien. Jede Aussage verweist auf einen Beleg. | offen – Nicht-Code | Im Repository gibt es keine Interviews oder Beobachtungen. Fehlt: Interviews und Beobachtungen mit Belegnotizen, Pain Points, Bedürfnisse, 2–3 Szenarien |
+| A3 | Anforderungen und MVP: Tabelle Bedürfnis → Anforderung → Funktion, Priorisierung nach MoSCoW (Must, Should, Could and Won't have) und mindestens drei explizite Nicht-Ziele. | teilweise | Erfüllt: 34 Anforderungen als User Stories mit Muss (21) / Soll (11) / Kann (2), dazu „Won't“ (P-07) und 8 Nicht-Ziele in [anforderungen.md](../anforderungen.md#nicht-ziele-in-v1). Fehlt: die Tabelle Bedürfnis → Anforderung → Funktion. Die Bedürfnisse kommen aus A2 |
 
-## G – Gestaltung
+## Gestaltung (20 Punkte)
 
-| Punkt | Inhalt | Stand | Nachweis |
+| Punkt | Wortlaut | Stand | Nachweis / was fehlt |
 |---|---|---|---|
-| G1 | Wortlaut fehlt | – | – |
-| G2 | Wortlaut fehlt | – | – |
-| G3 | Komponenten mit den Zuständen Standard, Laden, Fehler, Deaktiviert (Thema, nicht Wortlaut) | ◐ im Code erledigt; Spiegelung in Figma offen (@AjS04) | [komponenten.md](komponenten.md), `docs/screenshots/beleg/komponenten/` |
+| G1 | Nutzerreisen und Abläufe in Figma: Navigationskarte, Systemzustände sowie Happy-Path, Alternativpfad, Fehlerpfad und Wiederherstellungspfad für die Kernfunktion. Ergänzt um einen Machbarkeitscheck. | offen – Nicht-Code | Vorhanden: Figma-Seiten „Vestire v2“ und „· Dunkel“ mit Hauptpfad und „Sonderfälle & Fehlerzustände“, 8 Prototyp-Flows ([design.md](../design.md)). Die Navigationskarte aus dem Code steht in [pflichtanforderungen.md](pflichtanforderungen.md#p1-navigationskarte). Fehlt: eine Navigationskarte in Figma, die vier Pfade ausdrücklich benannt, ein Machbarkeitscheck |
+| G2 | Low-Fidelity-Prototyp in Figma: Wireframes des Kernablaufs, getestet mit mindestens einer Person anhand eines Aufgabenskripts. Dokumentation von drei Usability-Problemen und den daraus abgeleiteten Änderungen. | offen – Nicht-Code | Im Repository gibt es keine Wireframes und keinen Test. Fehlt: Wireframes, Aufgabenskript, Test mit mindestens einer Person, 3 Usability-Probleme mit Änderungen |
+| G3 | UI-Prototyp und Designsystem in Figma: High-Fidelity-Kernbildschirme, ein Designsystem mit Typografie, Abständen und Farbrollen sowie mindestens fünf wiederverwendbare Komponenten mit ihren Zuständen (Standard, Laden, Fehler, deaktiviert). | teilweise (Figma-Teil: offen – Nicht-Code) | Erfüllt: 36 High-Fidelity-Screens in Hell und Dunkel, Farbvariablen „Vestire v2 · Theme“, 20 Komponenten auf „Components v2“ ([design.md](../design.md)). Im Code alle vier Zustände ([komponenten.md](komponenten.md), `docs/screenshots/beleg/komponenten/`). Fehlt: die Zustände Laden und Fehler für mindestens fünf Komponenten in Figma |
 
-## D – Dokumentation (Thema, nicht Wortlaut)
+## Entwicklung (35 Punkte)
 
-| Punkt | Inhalt | Stand | Nachweis |
+| Punkt | Wortlaut | Stand | Nachweis / was fehlt |
 |---|---|---|---|
-| D1 | Architektur: Komponenten, Entscheidungen, Risiken, Rückverfolgung Backlog → Test | ☑ | [architektur.md](architektur.md), [stack-abweichung.md](stack-abweichung.md) |
-| D2 | Grundgerüst: Projektstruktur, Navigation, ein Durchstich | ☑ | [grundgeruest.md](grundgeruest.md) |
-| D3 | Datenaktualisierung: Zustand „veraltet“, erneuter Versuch, Regeln zum Neuladen | ☑ | [datenaktualisierung.md](datenaktualisierung.md) |
-| D4 | Datenerhebung je Gerätefunktion | ☑ | [datenerhebung.md](datenerhebung.md) |
+| D1 | Architektur und Backlog: Komponentendiagramm, begründete Entscheidungen zu Stack, Zustand und Datenquelle, Risikoliste sowie ein Backlog mit Issues, die sich auf Anforderungen zurückführen lassen. | erfüllt | [architektur.md](architektur.md) (Diagramm, Entscheidungen, Risiken, Issue → Anforderung → PR → Test), [stack-abweichung.md](stack-abweichung.md) |
+| D2 | Grundgerüst: Projektstruktur, Navigation und ein vertikaler Schnitt von der Oberfläche bis zum Repository, mindestens ein automatisierter Test. | erfüllt | [grundgeruest.md](grundgeruest.md) (Durchstich „Kleidungsstück anlegen“ mit Tests) |
+| D3 | Kernfunktionalität: Persistenz (lokal oder über eine simulierte Schnittstelle), sichtbare Lade-, Fehler-, Leer- und Veraltet-Zustände, Repository-Tests und eine dokumentierte Strategie für die Aktualisierung der Daten. | erfüllt | SwiftData lokal ([grundgeruest.md](grundgeruest.md)); Zustände in [zustaende-und-validierung.md](zustaende-und-validierung.md); Repository-Tests `WardrobeStoreTests`, `ImageStoreTests`, `WeatherTests` u. a.; Strategie in [datenaktualisierung.md](datenaktualisierung.md) |
+| D4 | Plattformintegration: mindestens eine Gerätefunktion mit Erklärung vor dem Systemdialog, Behandlung der Ablehnung, Ersatzverhalten und einem Fehlertest. Dokumentation, welche Daten erhoben werden und warum. | erfüllt | [datenerhebung.md](datenerhebung.md): Kamera, Gesichtsanalyse, Fotos, Standort, Kalender, Teilen; Fehlertests z. B. `SelfieUITests.testCameraDenied`, `KalenderUITests.testRefusedLeadsToNoAccessAndHeuteWorks` |
 
-## V – Version (Thema, nicht Wortlaut)
+## Validierung (15 Punkte)
 
-| Punkt | Inhalt | Stand | Nachweis |
+| Punkt | Wortlaut | Stand | Nachweis / was fehlt |
 |---|---|---|---|
-| V1 | Release Candidate | ☑ Tag `v1.0.0-rc1` | [release-kandidat.md](release-kandidat.md), [bekannte-fehler.md](bekannte-fehler.md) |
-| V2 | Sicherheit und Datenschutz, Barrierefreiheit, Tests | ◐ Prüfungen im Simulator und im Code erledigt; Gerätetests (VoiceOver, Dateischutz bei gesperrtem iPhone) offen | [sicherheit-datenschutz.md](sicherheit-datenschutz.md), [barrierefreiheit.md](barrierefreiheit.md), [testmatrix.md](testmatrix.md) |
+| V1 | Release-Kandidat: lauffähige App auf Emulator oder Gerät, deren Funktionsumfang dem Backlog entspricht. | erfüllt | Tag `v1.0.0-rc1`, alle Läufe grün, Muss 21/21, Soll 11/11 ausgeliefert ([release-kandidat.md](release-kandidat.md)) |
+| V2 | Qualitätsbericht: Testmatrix aus Anforderungen und Abläufen mit mindestens einem Unit-Test, einem Widget- oder Integrationstest sowie einem End-to-End- oder manuellen Test einer kritischen Nutzerreise. Dazu bekannte Fehler, eine Prüfung auf Sicherheit und Datenschutz sowie Befunde zur Barrierefreiheit und Usability. | teilweise | Erfüllt: [testmatrix.md](testmatrix.md) (369 Unit-, 62 UI-Tests, End-to-End `JourneyUITests.testCriticalJourney`), [bekannte-fehler.md](bekannte-fehler.md), [sicherheit-datenschutz.md](sicherheit-datenschutz.md), [barrierefreiheit.md](barrierefreiheit.md). Fehlt: Befunde zur **Usability** (kommen aus dem Test in G2). Die Gerätetests (VoiceOver, Dateischutz bei gesperrtem iPhone) sind noch nicht abgehakt (`docs/status.md`) |
 
-## P – Pflichtanforderungen (Wortlaut)
+## Übereinstimmung Design und App (5 Punkte)
 
-| Punkt | Wortlaut | Stand | Nachweis |
+| Anforderung | Stand | Nachweis |
+|---|---|---|
+| App entspricht Figma in Aufbau, Navigation und Zuständen, Abweichungen begründet | erfüllt | [abweichungen.md](abweichungen.md), Gegenüberstellungen in `docs/screenshots/beleg/screens/` |
+
+## Pflichtanforderungen P1–P9
+
+Wortlaut und Nachweise in [pflichtanforderungen.md](pflichtanforderungen.md).
+
+| Punkt | Stand |
+|---|---|
+| P1 Navigation, P2 Anlegen bis Löschen, P4 Repository, P5 Zustände, P6 Eingabeprüfung, P7 Tests, P8 Git, P9 Figma-Design | erfüllt |
+| P3 Riverpod mit Notifiern | erfüllt als genehmigte Abweichung ([stack-abweichung.md](stack-abweichung.md)) |
+
+## Abgaben
+
+| Nr. | Wortlaut | Stand | Nachweis / was fehlt |
 |---|---|---|---|
-| P1 | Alle Bildschirme der Kernfunktion sind mit Navigation verbunden. | ☑ | [pflichtanforderungen.md](pflichtanforderungen.md#p1-alle-bildschirme-der-kernfunktion-sind-mit-navigation-verbunden) (Navigationskarte) |
-| P2 | Die Kernfunktion ist vollständig nutzbar: Daten können angelegt, angezeigt, geändert und gelöscht werden. | ☑ | [crud.md](crud.md), [grundgeruest.md](grundgeruest.md) |
-| P3 | Der Zustand wird mit Riverpod verwaltet. Die Logik liegt in Notifiern bzw. AsyncNotifiern. Widgets lesen den Zustand über ref.watch. | ☑ als genehmigte Abweichung | [stack-abweichung.md](stack-abweichung.md) |
-| P4 | Die Oberfläche greift über ein Repository auf die Daten zu. | ☑ | [stack-abweichung.md](stack-abweichung.md), [pflichtanforderungen.md](pflichtanforderungen.md) |
-| P5 | Lade-, Fehler- und Leerzustände sind sichtbar. Fehler werden verständlich angezeigt. | ☑ | [zustaende-und-validierung.md](zustaende-und-validierung.md), [datenaktualisierung.md](datenaktualisierung.md) |
-| P6 | Eingaben werden geprüft. Ungültige Eingaben erhalten eine klare Meldung. | ☑ | [zustaende-und-validierung.md](zustaende-und-validierung.md) |
-| P7 | Tests: mindestens drei Unit-Tests für die Logik und ein Widget-Test für einen Bildschirm. | ☑ 369 Unit-Tests, 62 UI-Tests | [testmatrix.md](testmatrix.md) |
-| P8 | Git: ein Repository mit Feature-Branches, aussagekräftigen Commits und mindestens einem Merge. | ☑ 47 zusammengeführte PRs | [pflichtanforderungen.md](pflichtanforderungen.md#p8-git-workflow-in-zahlen), [beitraege.md](beitraege.md) |
-| P9 | Die App entspricht dem Figma-Design. | ☑ mit begründeten Abweichungen | [abweichungen.md](abweichungen.md), `docs/screenshots/beleg/screens/` |
+| 1 | Belegarbeit als PDF mit einem Umfang von 15 bis 20 Seiten ohne Anhang. Sie dokumentiert alle Ergebnisse der Bereiche Analyse, Gestaltung, Entwicklung und Validierung, begründet die wesentlichen Entscheidungen und benennt Abweichungen zwischen Design und App. | offen – Nicht-Code | Das PDF selbst. Die Dokumente in `docs/beleg/` sind als Quellen dafür gedacht |
+| 2 | Repository mit vollständiger Commit-Historie, Feature-Branches und Pull Requests. Keine Zugangsdaten, keine generierten Build-Ordner. | erfüllt | 47 zusammengeführte PRs aus Feature-Branches ([pflichtanforderungen.md](pflichtanforderungen.md#p8-git-workflow-in-zahlen)). Keine Build-Ordner im Repository (`.gitignore`: `DerivedData/`, `build/`, `.build/`, `Vestire.xcodeproj/`; `Config/Local.xcconfig` nicht eingecheckt). Keine Zugangsdaten: Suche über die Historie ohne Treffer ([sicherheit-datenschutz.md](sicherheit-datenschutz.md)) |
+| 3 | Figma-Dateien mit den Gestaltungsergebnissen. Die Dateien sind für die Lehrkraft lesbar freigegeben, und die Versionsgeschichte bleibt erhalten. | offen – Nicht-Code | Datei „Vestire“ (`z1eEpZCqt8s9ExWdb9g64T`). Fehlt: die Freigabe für die Lehrkraft. Ergebnisse aus G1 und G2 kommen dazu |
+| 4 | Lauffähige App als Build oder als Anleitung für den Start im Emulator, im Repository beschrieben. | erfüllt | [README → App starten](../../README.md#app-starten), Release `v1.0.0-rc1` mit derselben Anleitung |
+| 5 | Individueller Beitrag bei Teamarbeit: Übersicht, welche Person welche Artefakte, Commits, Pull Requests und Figma-Bereiche verantwortet hat. | teilweise | [beitraege.md](beitraege.md): Commits, PRs, Issues und Dateien je Person, Stand 15.12.2026. Fehlt: die Figma-Bereiche je Person und eine Aktualisierung kurz vor der Abgabe |
+| 6 | Kennzeichnung: Bilder, Icons und fremder Code sind mit Quelle angegeben. KI-Unterstützung wird kurz beschrieben. | teilweise | [quellen-und-ki.md](quellen-und-ki.md): Dienste, Frameworks, Icons (SF Symbols), Schrift, Testporträts. Fehlt: die Kurzbeschreibung der KI-Unterstützung, die Herkunft von `sample-garment.jpg`, die Literatur zu den Farbtypen und zu `SelfieThresholds` |
 
-## Abgaben 1–6 – Wortlaut fehlt
+## Bewertung (100 Punkte)
 
-| Abgabe | Inhalt | Stand | Nachweis |
-|---|---|---|---|
-| 1 | Wortlaut fehlt | – | – |
-| 2 | Wortlaut fehlt | – | – |
-| 3 | Wortlaut fehlt | – | – |
-| 4 | Wortlaut fehlt | – | – |
-| 5 | Wortlaut fehlt | – | – |
-| 6 | Wortlaut fehlt | – | – |
+| Bereich | Punkte | Stand |
+|---|---|---|
+| Analyse A1–A3 | 15 | A1, A2 offen – Nicht-Code; A3 teilweise |
+| Gestaltung G1–G3 | 20 | G1, G2 offen – Nicht-Code; G3 teilweise |
+| Entwicklung D1–D4 | 35 | erfüllt |
+| Validierung V1–V2 | 15 | V1 erfüllt; V2 teilweise (Usability) |
+| Übereinstimmung Design und App | 5 | erfüllt |
+| Belegarbeit (Form, Umfang, Begründungen) und Git-Verlauf | 10 | Git-Verlauf erfüllt; PDF offen – Nicht-Code |
 
-Für die Abgabe vorbereitete Dokumente, noch keiner Abgabe-Nummer zugeordnet:
+## Bestehensregeln
 
-- **README „App starten“:** [README.md](../../README.md#app-starten)
-- **Quellen und KI-Werkzeuge:** [quellen-und-ki.md](quellen-und-ki.md); die Kurzbeschreibung ist noch offen.
-- **Beiträge je Person:** [beitraege.md](beitraege.md); kurz vor der Abgabe neu erzeugen.
-
-## Punkteverteilung
-
-Wortlaut fehlt.
+| Regel | Stand | Nachweis / was fehlt |
+|---|---|---|
+| Alle Ergebnisse A1–V2 liegen vor (fehlende Teile begründet) | offen | A1, A2, G1, G2 fehlen; G3, A3, V2 teilweise (siehe oben) |
+| P1–P9 erfüllt | erfüllt | [pflichtanforderungen.md](pflichtanforderungen.md) |
+| App startet ohne Fehler, Tests laufen durch | erfüllt | Läufe auf `v1.0.0-rc1` ([release-kandidat.md](release-kandidat.md)); voller UI-Lauf auf dem Stand nach PR #98 (`af1c452`): [50261615277](https://github.com/AjS04/vestire/actions/runs/50261615277) |
+| Zustand in Notifiern (→ Abweichung) | erfüllt als genehmigte Abweichung | [stack-abweichung.md](stack-abweichung.md) |
+| App entspricht Figma in Aufbau, Navigation und Zuständen, Abweichungen begründet | erfüllt | [abweichungen.md](abweichungen.md) |
+| Bei Teamarbeit individueller Beitrag nachweisbar | teilweise | [beitraege.md](beitraege.md); Figma-Bereiche fehlen |
