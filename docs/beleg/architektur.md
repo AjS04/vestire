@@ -80,10 +80,10 @@ Erzeugt aus GitHub (`gh issue list`, `gh pr list` mit „Closes #…“) und `te
 
 | Issue | Anforderung | Prio | PR | Unit-Tests | UI-Tests |
 |---|---|---|---|---|---|
-| #1 | A-01 | Muss | #49 | 4 | `JourneyUITests.testCriticalJourney`, `OnboardingUITests.testCloseEarlyKeepsTheLocationUnasked` und 2 weitere |
+| #1 | A-01 | Muss | #49 | 7 | `JourneyUITests.testCriticalJourney`, `OnboardingUITests.testCloseEarlyKeepsTheLocationUnasked` und 2 weitere |
 | #2 | A-02 | Muss | #50 | 27 | `SelfieUITests.testSelfiePath` |
 | #3 | A-03 | Muss | #49 | 4 | `JourneyUITests.testCriticalJourney`, `OnboardingUITests.testQuestionnairePath` |
-| #4 | A-04 | Muss | #50 | 0 | `SelfieUITests.testCameraDenied` |
+| #4 | A-04 | Muss | #50 | 3 | `SelfieUITests.testCameraDenied` |
 | #5 | A-05 | Soll | #50 | 1 | `SelfieUITests.testInterruptedAnalysis` |
 | #6 | A-06 | Muss | #49 | 15 | `JourneyUITests.testCriticalJourney`, `OnboardingUITests.testQuestionnairePath` |
 | #7 | A-07 | Soll | #49 | 5 | `OnboardingUITests.testQuestionnairePath` |
@@ -92,15 +92,15 @@ Erzeugt aus GitHub (`gh issue list`, `gh pr list` mit „Closes #…“) und `te
 | #10 | H-03 | Muss | #40 | 13 | `HeuteUITests.testWearOutfitAndUndo`, `JourneyUITests.testCriticalJourney` und 1 weitere |
 | #11 | H-04 | Muss | #54 | 1 | `HeuteUITests.testColorProfilePrompt` |
 | #12 | H-05 | Soll | #57 | 15 | `OutfitUITests.testOutfitDetailFromHeute`, `OutfitUITests.testWearFromItemDetail` |
-| #13 | K-01 | Muss | #41 | 22 | – |
+| #13 | K-01 | Muss | #41 | 22 | `WardrobeUITests.testAddItemWithPhoto` |
 | #14 | K-02 | Muss | #41 | 21 | `WardrobeUITests.testReplacePhotoAndDeleteFromArchive` |
 | #15 | K-03 | Muss | #42 | 32 | `JourneyUITests.testCriticalJourney`, `WardrobeUITests.testAddItemManually` und 1 weitere |
-| #16 | K-04 | Soll | #42 | 0 | `WardrobeUITests.testAddItemManually` |
-| #17 | K-05 | Muss | #36 | 14 | – |
+| #16 | K-04 | Soll | #42 | 1 | `WardrobeUITests.testAddItemManually`, `WardrobeUITests.testAddItemWithPhoto` |
+| #17 | K-05 | Muss | #36 | 14 | `WardrobeUITests.testSearchAndFilter` |
 | #18 | K-06 | Muss | #36 | 4 | `WardrobeUITests.testAddItemManually` |
 | #19 | K-07 | Muss | #56 | 20 | `OutfitUITests.testWearFromItemDetail`, `WardrobeUITests.testDeleteItemThatIsOpenOnHeute` und 2 weitere |
-| #20 | K-08 | Muss | #56 | 10 | `WardrobeUITests.testFullItemCycle`, `WardrobeUITests.testReplacePhotoAndDeleteFromArchive` und 1 weitere |
-| #21 | K-09 | Muss | #56 | 12 | `WardrobeUITests.testArchiveAndUndo`, `WardrobeUITests.testDeleteItemThatIsOpenOnHeute` und 4 weitere |
+| #20 | K-08 | Muss | #56 | 11 | `WardrobeUITests.testFullItemCycle`, `WardrobeUITests.testReplacePhotoAndDeleteFromArchive` und 1 weitere |
+| #21 | K-09 | Muss | #56 | 13 | `WardrobeUITests.testArchiveAndUndo`, `WardrobeUITests.testDeleteItemThatIsOpenOnHeute` und 4 weitere |
 | #22 | E-01 | Soll | #63 | 15 | `EntdeckenUITests.testTooFewItemsAndNewOutfit`, `EntdeckenUITests.testWearColorIdea` und 1 weitere |
 | #23 | E-02 | Soll | #62 | 16 | `StatistikUITests.testCombineAgainAfterWearing`, `StatistikUITests.testEmptyStateThenStatistics` und 3 weitere |
 | #24 | E-03 | Soll | #62 | 16 | `StatistikUITests.testEmptyStateThenStatistics` |
@@ -115,26 +115,28 @@ Erzeugt aus GitHub (`gh issue list`, `gh pr list` mit „Closes #…“) und `te
 | #33 | Q-02 | Muss | #54 | 7 | `PrivacyUITests.testDamagedStoreCanBeRecovered`, `WardrobeUITests.testAddItemManually` |
 | #34 | Q-03 | Soll | #56 | 21 | `HeuteUITests.testWearOutfitAndUndo`, `JourneyUITests.testCriticalJourney` und 1 weitere |
 
-**Issues ohne Anforderungs-ID** (Beleg-Aufgaben und Fehlerbehebungen; die Tests stehen in den PRs und in den genannten Dokumenten):
+**Issues ohne eigene Anforderungs-ID** (Beleg-Aufgaben und Fehlerbehebungen). Seit dem 18.12.2026 nennt jedes dieser Issues am Ende seiner Beschreibung die Anforderung, zu der es gehört, oder trägt das Label `technische-grundlage`:
 
-| Issue | Titel | PR |
-|---|---|---|
-| #66 | [Beleg] Stack-Abweichung dokumentieren und Views auf Logik prüfen | #72 |
-| #67 | [Beleg D3] Wetter: Zustand „veraltet“ und Aktualisierungsstrategie | #73 |
-| #68 | [Beleg P5/P6] Zustände und Eingabevalidierung prüfen | #74 |
-| #69 | [Beleg D4] Datenerhebung je Gerätefunktion dokumentieren | #75 |
-| #70 | [Beleg V2] Testmatrix aus den Anforderungen | #76 |
-| #71 | [Beleg] Abgabe vorbereiten: README, Repo-Hygiene, Quellen und KI, Beiträge | #77 |
-| #78 | Onboarding: ✕ on step 01 leads to an unexplained location prompt | #79 |
-| #80 | App quits when the stored data can't be opened | #81 |
-| #82 | Andere Outfits: move the options assembly out of the view | #83 |
-| #84 | Component states Standard, Laden, Fehler, Deaktiviert (G3, P9) | #85 |
-| #86 | CRUD audit: full item cycle test, crash when an open item is deleted (P2) | #87 |
-| #88 | Security and privacy check: file protection, logs, privacy manifest (V2) | #89 |
-| #90 | Accessibility: audits in all display modes, findings fixed (V2) | #91 |
-| #92 | Compare every screen with Figma: fix small deviations, justify the rest | #93 |
-| #95 | Release candidate v1.0.0-rc1 (Beleg V1) | #96 |
+| Issue | Titel | PR | Anforderung |
+|---|---|---|---|
+| #66 | [Beleg] Stack-Abweichung dokumentieren und Views auf Logik prüfen | #72 | Q-03 |
+| #67 | [Beleg D3] Wetter: Zustand „veraltet“ und Aktualisierungsstrategie | #73 | P-03 |
+| #68 | [Beleg P5/P6] Zustände und Eingabevalidierung prüfen | #74 | K-03, K-08, P-03 |
+| #69 | [Beleg D4] Datenerhebung je Gerätefunktion dokumentieren | #75 | P-02 |
+| #70 | [Beleg V2] Testmatrix aus den Anforderungen | #76 | Q-03 |
+| #71 | [Beleg] Abgabe vorbereiten: README, Repo-Hygiene, Quellen und KI, Beiträge | #77 | `technische-grundlage`: Abgabe vorbereiten (README, Quellen, Beiträge) – Prozess, keine Produktanforderung |
+| #78 | Onboarding: ✕ on step 01 leads to an unexplained location prompt | #79 | A-01, P-03 |
+| #80 | App quits when the stored data can't be opened | #81 | Q-02 |
+| #82 | Andere Outfits: move the options assembly out of the view | #83 | H-02 |
+| #84 | Component states Standard, Laden, Fehler, Deaktiviert (G3, P9) | #85 | `technische-grundlage`: Komponenten-Zustände im DesignSystem (Beleg G3/P9) – Querschnitt für alle Screens |
+| #86 | CRUD audit: full item cycle test, crash when an open item is deleted (P2) | #87 | K-07, K-08, K-09 |
+| #88 | Security and privacy check: file protection, logs, privacy manifest (V2) | #89 | P-01, P-02, Q-02 |
+| #90 | Accessibility: audits in all display modes, findings fixed (V2) | #91 | Q-01, P-05 |
+| #92 | Compare every screen with Figma: fix small deviations, justify the rest | #93 | `technische-grundlage`: Vergleich mit Figma (Beleg P9) – betrifft alle Screens |
+| #95 | Release candidate v1.0.0-rc1 (Beleg V1) | #96 | `technische-grundlage`: Release Candidate v1.0.0-rc1 (Beleg V1) – Prozess, keine Produktanforderung |
 
-**PRs ohne Issue** (Projektgrundlage, Spezifikationen, Designdurchgang, CI): #35, #38, #43, #44, #45, #46, #47, #48, #51, #52, #53, #55, #58, #60, #64. Zusätzlich drei Commits direkt auf `main` vom 23.11.2026, vor dem ersten PR (Projektgrundlage, Issue-Skript, Design-Doku).
+**Kategorie „technische-grundlage“:** Arbeit, die keine Funktion für Nutzerinnen ist, sondern das Projekt trägt: Beleg-Nachweise und Abgabe (#71, #95), das DesignSystem mit seinen Zuständen (#84) und der Vergleich mit Figma (#92). Sie gilt für alle Screens zugleich, deshalb passt keine einzelne Anforderungs-ID.
 
-**Lücken:** K-01 und K-05 haben keinen UI-Test (der Simulator kann nicht freistellen; Suche und Filter sind mit 14 Unit-Tests geprüft), A-04 und K-04 keinen Unit-Test. P-07 ist nicht umgesetzt (siehe „Nicht-Ziele in v1“ in `docs/anforderungen.md`).
+**PRs ohne Issue:** #35, #38, #43, #44, #45, #46, #47, #48, #51, #52, #53, #55, #58, #60, #64. Die meisten entstanden, bevor der Ablauf „ein Issue je Änderung“ galt: Projekt und CI aufsetzen (#35), Status- und Teamdateien (#38, #53), Spezifikationen aus Figma (#43, #47, #55) und der Designdurchgang über viele Screens zugleich (#44, #45, #46). Die übrigen sind kleine Korrekturen oder Nachträge, die sich aus einer laufenden Arbeit ergaben: Entscheidungen zum Onboarding (#51), Farbklassifikation (#52), Regenvorhersage (#48), Aufteilung der UI-Tests (#58), Wortlaut von P-02 (#60), Befunde des nächtlichen Laufs (#64). Zusätzlich drei Commits direkt auf `main` vom 23.11.2026, vor dem ersten PR (Projektgrundlage, Issue-Skript, Design-Doku).
+
+**Lücken geschlossen (18.12.2026):** K-01 und K-05 haben jetzt UI-Tests (`WardrobeUITests.testAddItemWithPhoto`, `testSearchAndFilter`), A-04 und K-04 Unit-Tests (`SelfieEntryTests`, „Undo right after saving …“ in `WardrobeStoreTests`). Kamera und Freistellung bleiben Gerätetest. P-07 ist nicht umgesetzt (siehe „Nicht-Ziele in v1“ in `docs/anforderungen.md`).

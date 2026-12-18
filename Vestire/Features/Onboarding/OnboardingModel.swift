@@ -91,13 +91,17 @@ final class OnboardingModel {
 
     /// "Farbanalyse starten" and "Doch lieber ein Selfie": consent first, then the camera step.
     func startSelfie(hasConsent: Bool) {
-        if hasConsent { openCameraStep() } else { showsConsent = true }
+        if SelfieEntry.next(hasConsent: hasConsent, cameraDenied: false) == .consent {
+            showsConsent = true
+        } else {
+            openCameraStep()
+        }
     }
 
     func openCameraStep() {
         showsConsent = false
         selfieFailure = nil
-        if isCameraDenied() {
+        if SelfieEntry.next(hasConsent: true, cameraDenied: isCameraDenied()) == .cameraDenied {
             show(.cameraDenied)
         } else if let index = path.lastIndex(of: .selfie) {
             path.removeSubrange((index + 1)...)
@@ -114,7 +118,7 @@ final class OnboardingModel {
 
     /// Back from the Settings app: continue if the camera is allowed now.
     func recheckCamera() {
-        guard current == .cameraDenied, !isCameraDenied() else { return }
+        guard current == .cameraDenied, SelfieEntry.afterSettings(cameraDenied: isCameraDenied()) == .camera else { return }
         path[path.count - 1] = .selfie
     }
 

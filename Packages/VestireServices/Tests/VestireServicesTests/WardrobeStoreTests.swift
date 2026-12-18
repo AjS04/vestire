@@ -90,6 +90,19 @@ struct WardrobeStoreTests {
         #expect(try context.fetchCount(FetchDescriptor<Outfit>()) == 1)
     }
 
+    @Test("Undo right after saving removes the new item and its photo file (K-04)")
+    func undoAfterSaving() async throws {
+        let kept = try await makeItem(photo: Data([2]))
+        let saved = try await makeItem(photo: Data([3]))
+        #expect(try await images.count() == 2)
+
+        try await WardrobeStore.delete(saved, in: context, images: images)
+
+        #expect(try context.fetch(FetchDescriptor<ClothingItem>()).map(\.id) == [kept.id])
+        #expect(try await images.count() == 1)
+        #expect(try await images.load(try #require(kept.imageFileName)) == Data([2]))
+    }
+
     @Test("Deleting an item without a photo")
     func deleteWithoutPhoto() async throws {
         let item = try await makeItem(photo: nil)

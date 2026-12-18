@@ -60,7 +60,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flutter + Riverpod; Swift/SwiftUI was approved on 15 Dec 2026. The documents for the examiner are in `docs/beleg/` (German). Issues #66–#71, one PR each, all merged.
 
-**Tests after the Beleg PRs:** 365 unit tests (VestireCore 233, VestireServices 119, DesignSystem 13) and 60 UI tests (smoke 9; 10 of them run the accessibility tests again at the largest text size). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
+**Tests after the Beleg PRs:** 369 unit tests (VestireCore 236, VestireServices 120, DesignSystem 13) and 62 UI tests (smoke 9; 10 of them run the accessibility tests again at the largest text size). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
 
 | Deliverable | What | Where | State |
 |---|---|---|---|
@@ -84,7 +84,9 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 | D2 | Project tree, navigation, vertical slice "Kleidungsstück anlegen" with file:line | `docs/beleg/grundgeruest.md` | done |
 | P1–P9 | Each with "erfüllt durch" and "geprüft durch"; P1 navigation map (Mermaid), P8 git numbers | `docs/beleg/pflichtanforderungen.md` | done |
 | V1 | Tag, commit, CI and full-run results of rc1, Muss/Soll shipped check | `docs/beleg/release-kandidat.md` | done |
-| A1, A2, … | Not covered by these PRs | the brief (not in the repo) | **open: add the rest of the brief's list here** |
+| Brief overview | Checklist of all brief items with status and evidence; P1–P9 quoted, the rest by topic or marked "Wortlaut fehlt" | `docs/beleg/aufgabenstellung-uebersicht.md` | done for known items |
+| Test gaps | K-01, K-05 got UI tests, A-04, K-04 unit tests; all 33 implemented requirements have both kinds | `docs/beleg/testmatrix.md` | done |
+| A1–A3, G1, G2, Abgaben 1–6, points | Wording not in the repo | the brief | **open: paste the brief's text into the overview** |
 
 **Open from the Beleg work**
 - [ ] Sources: the literature behind the four colour types and `SelfieThresholds`, and where `sample-garment.jpg` comes from (`docs/beleg/quellen-und-ki.md`).
