@@ -19,7 +19,7 @@ Stand: 18.12.2026, Commit `45afe62` (Tag `v1.0.0-rc1`). „Erfüllt durch“ nen
 Aus dem Code abgeleitet (`NavigationLink`, `navigationDestination`, `.sheet`, `.fullScreenCover`, Ablaufphasen). Durchgezogene Pfeile: Push im `NavigationStack`; gestrichelte: Sheet oder Vollbild.
 
 ```mermaid
-flowchart LR
+flowchart TB
     Start([App-Start]) --> DB{Datenbank<br/>lesbar?}
     DB -- nein --> SF[Daten nicht lesbar]
     DB -- ja --> OB{Onboarding<br/>erledigt?}
