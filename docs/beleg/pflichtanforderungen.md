@@ -2,17 +2,53 @@
 
 Stand: 18.12.2026, Commit `45afe62` (Tag `v1.0.0-rc1`). „Erfüllt durch“ nennt Code und Nachweise, „geprüft durch“ Tests oder CI-Läufe. Testnamen in [testmatrix.md](testmatrix.md).
 
-| Nr. | Anforderung | Erfüllt durch | Geprüft durch |
-|---|---|---|---|
-| P1 | Navigation | Vier Tabs (`Vestire/App/RootTabView.swift`), je Tab ein `NavigationStack`, gemeinsame Ziele in `Vestire/Features/Shared/DetailRoute.swift`; Karte unten | `JourneyUITests.testCriticalJourney` (Onboarding mit Fragebogen → drei Teile hinzufügen → Heute → Anziehen → Alle App-Daten löschen → Onboarding); die zehn Tests in `AccessibilityUITests` öffnen 39 Screens und Zustände der Karte (nicht dabei: Kamera, 05 Analyse, 05a, Freistellen und sein Fehlerscreen, Komponenten); Bildschirmfotos aller Screens in `docs/screenshots/beleg/screens/` |
-| P2 | Anlegen, Anzeigen, Bearbeiten, Löschen | `AddItemModel.save`, `ItemDetailView`, `EditItemView`, `WardrobeStore` (Archivieren, Wiederherstellen, Löschen mit Foto); [crud.md](crud.md) | `WardrobeUITests.testFullItemCycle` und 7 weitere in `WardrobeUITests`; `WardrobeStoreTests` |
-| P3 | Zustandsverwaltung (Riverpod → `@Observable`) | `@Observable`-Modelle über `.environment` (`Vestire/App/VestireApp.swift:14–17`), Ablaufmodelle wie `AddItemModel`, `OnboardingModel`, `OtherOutfitsModel`; [stack-abweichung.md](stack-abweichung.md) | Regeln in VestireCore mit Unit-Tests (233), z. B. `OutfitEngineTests`, `OtherOutfitsTests`, `TodayTests`; Prüfung der Views auf Logik in PR #72 und #83 |
-| P4 | Datenzugriff über Repositories | Stores und Dienste in VestireServices: `WardrobeStore`, `ImageStore`, `WeatherService`/`BrightSkyClient`, `CalendarService`, `ColorProfileStore`, `TodayStore`; [stack-abweichung.md](stack-abweichung.md) | `WardrobeStoreTests`, `ImageStoreTests`, `WeatherTests`, `CalendarTests`, `ColorProfileStoreTests`, `TodayStoreTests` (119 Unit-Tests in VestireServices) |
-| P5 | Laden, Fehler, leer, veraltet je Screen | [zustaende-und-validierung.md](zustaende-und-validierung.md), [datenaktualisierung.md](datenaktualisierung.md); Bilder `docs/screenshots/beleg/wetter-*.jpg`, `daten-nicht-lesbar-*.jpg` | `HeuteUITests.testStaleAndMissingWeather`, `PrivacyUITests.testDamagedStoreCanBeRecovered`, `StatistikUITests.testEmptyStateThenStatistics`, `WeatherFreshnessTests` in `WeatherTests.swift` |
-| P6 | Eingabevalidierung mit Meldung am Feld | `ItemValidation` (VestireCore) für Name, Kategorie, Saisons, Marke, Größe; Ortssuche in `PlaceQuery`; [zustaende-und-validierung.md](zustaende-und-validierung.md) | `ItemValidationTests` (5), `PlaceQueryTests`, `WardrobeUITests.testAddItemManually` (Speichern bleibt ohne Pflichtangaben deaktiviert) |
-| P7 | Tests | 365 Unit-Tests (Swift Testing), 60 UI-Tests (XCUITest); [testmatrix.md](testmatrix.md) | CI-Lauf [50169861277](https://github.com/AjS04/vestire/actions/runs/50169861277) und voller UI-Lauf [50169890119](https://github.com/AjS04/vestire/actions/runs/50169890119) auf `45afe62`, beide grün; Details in [release-kandidat.md](release-kandidat.md) |
-| P8 | Git-Workflow mit Branches und Pull Requests | Ein Branch je Issue, PR nach `main`, „Closes #…“ im PR; Zahlen unten | `git log`, `gh pr list` (unten) |
-| P9 | Komponenten mit Zuständen Standard, Laden, Fehler, Deaktiviert | DesignSystem (`VButton`, `VFormInput`, `VListRow`, `VState` u. a.); DEBUG-Seite Profil → Komponenten; [komponenten.md](komponenten.md), Bilder in `docs/screenshots/beleg/komponenten/` | `KomponentenUITests.testStatesAreSpokenAndBlockTaps`; Bedienungshilfen-Prüfung der Komponentenseite |
+Die Überschriften geben den Wortlaut der Aufgabenstellung wieder. Übersicht aller Punkte des Belegs: [aufgabenstellung-uebersicht.md](aufgabenstellung-uebersicht.md).
+
+### P1 Alle Bildschirme der Kernfunktion sind mit Navigation verbunden.
+
+- **Erfüllt durch:** vier Tabs (`Vestire/App/RootTabView.swift`), je Tab ein `NavigationStack`, gemeinsame Ziele in `Vestire/Features/Shared/DetailRoute.swift`; Navigationskarte unten.
+- **Geprüft durch:** `JourneyUITests.testCriticalJourney` (Onboarding mit Fragebogen → drei Teile hinzufügen → Heute → Anziehen → Alle App-Daten löschen → Onboarding); die zehn Tests in `AccessibilityUITests` öffnen 39 Screens und Zustände der Karte (nicht dabei: Kamera, 05 Analyse, 05a, Freistellen und sein Fehlerscreen, Komponenten); Bildschirmfotos aller Screens in `docs/screenshots/beleg/screens/`.
+
+### P2 Die Kernfunktion ist vollständig nutzbar: Daten können angelegt, angezeigt, geändert und gelöscht werden.
+
+- **Erfüllt durch:** `AddItemModel.save`, `ItemDetailView`, `EditItemView`, `WardrobeStore` (Ändern, Archivieren, Wiederherstellen, Löschen mit Foto); [crud.md](crud.md), Durchstich in [grundgeruest.md](grundgeruest.md).
+- **Geprüft durch:** `WardrobeUITests.testFullItemCycle` (anlegen → anzeigen → jedes Feld ändern → archivieren → wiederherstellen → löschen) und die übrigen Tests in `WardrobeUITests`; `WardrobeStoreTests`.
+
+### P3 Der Zustand wird mit Riverpod verwaltet. Die Logik liegt in Notifiern bzw. AsyncNotifiern. Widgets lesen den Zustand über ref.watch.
+
+- **Genehmigte Abweichung:** Swift/SwiftUI statt Flutter (15.12.2026). Zuordnung Riverpod → Vestire in [stack-abweichung.md](stack-abweichung.md): Notifier → `@Observable`-Modelle, `ref.watch` → `@Environment`/`@Query` in den Views.
+- **Erfüllt durch:** geteilte Modelle über `.environment` (`Vestire/App/VestireApp.swift:14–17`), Ablaufmodelle wie `AddItemModel`, `OnboardingModel`, `OtherOutfitsModel`; Regeln in VestireCore.
+- **Geprüft durch:** Unit-Tests der Regeln in VestireCore, z. B. `OutfitEngineTests`, `OtherOutfitsTests`, `TodayTests`, `SelfieEntryTests`; Prüfung der Views auf Logik in PR #72 und #83.
+
+### P4 Die Oberfläche greift über ein Repository auf die Daten zu.
+
+- **Erfüllt durch:** Stores und Dienste in VestireServices: `WardrobeStore`, `ImageStore`, `WeatherService`/`BrightSkyClient`, `CalendarService`, `ColorProfileStore`, `TodayStore` ([stack-abweichung.md](stack-abweichung.md)). Lesen über `@Query` ist die SwiftData-Entsprechung eines beobachteten Providers.
+- **Geprüft durch:** `WardrobeStoreTests`, `ImageStoreTests`, `WeatherTests`, `CalendarTests`, `ColorProfileStoreTests`, `TodayStoreTests`.
+
+### P5 Lade-, Fehler- und Leerzustände sind sichtbar. Fehler werden verständlich angezeigt.
+
+- **Erfüllt durch:** Zustände je Screen in [zustaende-und-validierung.md](zustaende-und-validierung.md) und [datenaktualisierung.md](datenaktualisierung.md); Bilder `docs/screenshots/beleg/wetter-*.jpg`, `daten-nicht-lesbar-*.jpg`, Komponenten-Zustände in [komponenten.md](komponenten.md).
+- **Geprüft durch:** `HeuteUITests.testStaleAndMissingWeather`, `PrivacyUITests.testDamagedStoreCanBeRecovered`, `StatistikUITests.testEmptyStateThenStatistics`, `WardrobeUITests.testSearchAndFilter` (keine Treffer), `KomponentenUITests.testStatesAreSpokenAndBlockTaps`, `WeatherFreshnessTests` in `WeatherTests.swift`.
+
+### P6 Eingaben werden geprüft. Ungültige Eingaben erhalten eine klare Meldung.
+
+- **Erfüllt durch:** `ItemValidation` (VestireCore) für Name, Kategorie, Saisons, Marke, Größe; Ortssuche in `PlaceQuery`; Meldungen direkt am Feld ([zustaende-und-validierung.md](zustaende-und-validierung.md)).
+- **Geprüft durch:** `ItemValidationTests` (5), `PlaceQueryTests`, `WardrobeUITests.testAddItemManually` (Speichern bleibt ohne Pflichtangaben deaktiviert).
+
+### P7 Tests: mindestens drei Unit-Tests für die Logik und ein Widget-Test für einen Bildschirm.
+
+- **Erfüllt durch:** 369 Unit-Tests (Swift Testing) und 62 UI-Tests über Bildschirme (XCUITest, Entsprechung des Widget-Tests, siehe [stack-abweichung.md](stack-abweichung.md)); Zuordnung zu den Anforderungen in [testmatrix.md](testmatrix.md).
+- **Geprüft durch:** CI-Lauf [50169861277](https://github.com/AjS04/vestire/actions/runs/50169861277) und voller UI-Lauf [50169890119](https://github.com/AjS04/vestire/actions/runs/50169890119) auf `45afe62` (rc1), beide grün ([release-kandidat.md](release-kandidat.md)); CI läuft bei jedem PR.
+
+### P8 Git: ein Repository mit Feature-Branches, aussagekräftigen Commits und mindestens einem Merge.
+
+- **Erfüllt durch:** ein Branch je Issue, PR nach `main`, „Closes #…“ im PR; Zahlen und Beispiele unten.
+- **Geprüft durch:** `git log`, `gh pr list` (unten).
+
+### P9 Die App entspricht dem Figma-Design.
+
+- **Erfüllt durch:** Tokens und Komponenten aus „Components v2“ im DesignSystem ([komponenten.md](komponenten.md)); jeder Screen in Hell und Dunkel mit Figma verglichen, Abweichungen mit Grund in [abweichungen.md](abweichungen.md), frühere Durchgänge in `docs/design-qa.md`; Gegenüberstellungen in `docs/screenshots/beleg/screens/` und `docs/figma-reference/`.
+- **Geprüft durch:** Sichtvergleich (Issue #92, PR #93); `ContrastTests` und `TypographyTests` prüfen die Token-Werte.
 
 ## P1: Navigationskarte
 

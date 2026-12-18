@@ -437,18 +437,13 @@ final class AddItemModel {
 
     /// "Rückgängig": deletes the item and its image file, then returns to the filled-in form.
     func undoSave(in context: ModelContext, store: ImageStore? = .shared) async {
-        guard let item = savedItem else { return }
-        let fileName = item.imageFileName
-        context.delete(item)
+        guard let item = savedItem, let store else { return }
         do {
-            try context.save()
+            // Same as "Endgültig löschen": item first, then its photo file (tested in `WardrobeStoreTests`).
+            try await WardrobeStore.delete(item, in: context, images: store)
         } catch {
-            context.rollback()
             saveError = "Das Teil konnte nicht entfernt werden."
             return
-        }
-        if let fileName {
-            try? await store?.delete(fileName)
         }
         savedItem = nil
         phase = phaseBeforeSave

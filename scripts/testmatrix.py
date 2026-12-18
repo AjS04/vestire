@@ -49,6 +49,7 @@ UNIT = {
     "WeatherTests": ["P-03"],
     "WeatherSettingsTests": ["A-01", "P-03"],
     "CameraAccessTests": ["K-01"],
+    "SelfieEntryTests": ["A-01", "A-04"],
     "ItemValidationTests": ["K-03", "K-08"],
     "PlaceQueryTests": ["P-03"],
     "ViewRulesTests": ["H-05", "K-07", "K-09"],
@@ -61,6 +62,7 @@ UNIT = {
 UNIT_NAME = {
     "consent": ["A-01"],
     "the running step": ["A-05"],
+    "undo right after saving": ["K-04"],
 }
 
 # UI tests: "Class.testName" or "Class" for every test of a class.
@@ -93,6 +95,8 @@ UI = {
     "StatistikUITests.testEmptyStateThenStatistics": ["E-02", "E-03"],
     "StatistikUITests": ["E-02"],
     "WardrobeUITests.testAddItemManually": ["K-03", "K-04", "K-06", "Q-02"],
+    "WardrobeUITests.testAddItemWithPhoto": ["K-01", "K-04"],
+    "WardrobeUITests.testSearchAndFilter": ["K-05"],
     "WardrobeUITests.testWearAndEditItem": ["K-07", "K-08"],
     "WardrobeUITests.testArchiveAndUndo": ["K-09"],
     "WardrobeUITests.testRestoreFromArchive": ["K-09"],
@@ -273,11 +277,12 @@ def main():
     lines += [f"- {m}" for m in missing] or ["- Keine Muss- oder Soll-Anforderung ohne Test."]
     lines += [
         "",
-        "## Warum nur eine Testart",
+        "## Hinweise zu A-04, K-01, K-04, K-05",
         "",
-        "- **A-04, K-04:** Verhalten der Oberfläche (Systemdialog, Toast); die Logik dahinter liegt im App-Target, das keine Unit-Tests hat.",
-        "- **K-01:** Der Simulator hat keine Kamera, und Vision stellt dort nicht frei; der UI-Test nimmt deshalb den Weg „Ohne Freistellen“ (K-02). Kamera und Freistellung prüft die Geräteliste.",
-        "- **K-05:** Suche und Filter sind reine Logik (`WardrobeFilter`) und dort vollständig getestet; einen eigenen UI-Test gibt es noch nicht.",
+        "- **A-04:** Unit-Test `SelfieEntryTests` (welcher Screen vor dem Selfie kommt) und UI-Test `SelfieUITests.testCameraDenied`. Den echten Weg in die iOS-Einstellungen und zurück prüft der Gerätetest (18.12.2026): „Onboarding part B“, Schritt „Refuse the camera → 04a → Settings → allow → back“.",
+        "- **K-01:** UI-Test `WardrobeUITests.testAddItemWithPhoto` mit dem Beispielfoto. Der Simulator hat keine Kamera, und Vision stellt dort nicht frei, deshalb endet der Test dort im Weg „Ohne Freistellen“. Kamera, Freistellung und der Vergleich Original/Freigestellt sind Gerätetest (18.12.2026): „PR #41 — K-01 / K-02“, Schritte „Beispielfoto verwenden → result screen“ und „Foto aufnehmen“.",
+        "- **K-04:** Unit-Test „Undo right after saving removes the new item and its photo file“ in `WardrobeStoreTests`; „Rückgängig“ selbst in `WardrobeUITests.testAddItemWithPhoto`.",
+        "- **K-05:** Logik in `WardrobeFilterTests`, Oberfläche in `WardrobeUITests.testSearchAndFilter` (Suche, Kategorie, Farbe, Saison, Trefferzahl, keine Treffer).",
     ]
     lines += ["", "## Tests ohne Anforderung", ""]
     lines += [f"- {m}" for m in sorted(unmapped)] or ["- Keine."]

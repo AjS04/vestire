@@ -295,6 +295,71 @@ final class WardrobeUITests: XCTestCase {
         vestire.see("Das Archiv ist leer.")
     }
 
+    /// K-01 (and undo, K-04): an item with a photo. The Simulator has no camera and Vision doesn't cut out there, so the test
+    /// takes the sample photo and accepts either screen; the cut-out itself is a device test (PR #41).
+    func testAddItemWithPhoto() {
+        openWardrobe()
+        vestire.tap("Teil hinzufügen")
+        XCTAssertTrue(row("Aus Fotos wählen").waitForExistence(timeout: VestireApp.timeout), "Photo library as a source")
+        vestire.tap(row("Beispielfoto verwenden"), name: "Beispielfoto verwenden")
+
+        let cutout = vestire.app.staticTexts["Nur dein Lieblingsstück."]
+        let failed = vestire.app.staticTexts["Das hat nicht geklappt."]
+        let appeared = NSPredicate { _, _ in cutout.exists || failed.exists }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: appeared, object: nil)], timeout: 60), .completed)
+        XCTAssertTrue(vestire.app.buttons["Erneut fotografieren"].exists)
+        if cutout.exists {
+            vestire.tap("Sieht gut aus · Weiter")
+        } else {
+            vestire.tap("Ohne Freistellen speichern")
+        }
+
+        let name = vestire.app.textFields.firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: VestireApp.timeout))
+        name.tap()
+        let suggested = (name.value as? String) ?? ""
+        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: suggested.count) + "Fotohemd\n")
+        vestire.tap(row("Kategorie"), name: "Kategorie")
+        vestire.tap("Oberteile")
+        vestire.tap("Teil speichern")
+        vestire.see("Ein Liebling mehr.")
+        // K-04: undo removes the item and its photo and returns to the filled-in form.
+        vestire.tap("Rückgängig")
+        vestire.tap("Teil speichern")
+        vestire.see("Ein Liebling mehr.")
+        vestire.tap("Zum Kleiderschrank")
+        vestire.see("13 Teile")
+        vestire.openItem("Fotohemd, Oberteil")
+        vestire.see("Foto von Fotohemd")
+    }
+
+    /// K-05: search, category chips, colour and season filters, the count, and no results with reset.
+    func testSearchAndFilter() {
+        openWardrobe()
+        let search = vestire.app.textFields["Teile suchen"]
+        search.tap()
+        search.typeText("Leinen")
+        vestire.see("1 von 12 Teilen")
+        XCTAssertTrue(vestire.tile("Weißes Leinenhemd, Oberteil").exists)
+        vestire.tap("Suche löschen")
+        vestire.see("12 Teile")
+        // The field keeps the focus after clearing; Return closes the keyboard, which would cover the results.
+        search.typeText("\n")
+        XCTAssertTrue(vestire.app.keyboards.firstMatch.waitForNonExistence(timeout: VestireApp.timeout))
+
+        vestire.tap("Schuhe")
+        vestire.see("2 von 12 Teilen")
+        vestire.tap("Saison")
+        vestire.tap("Sommer")
+        vestire.see("1 von 12 Teilen")
+        XCTAssertTrue(vestire.tile("Weiße Sneaker, Schuhe").exists)
+        vestire.tap("Farbe")
+        vestire.tap("Rot")
+        vestire.see("Keine Teile gefunden.")
+        vestire.tap("Filter zurücksetzen")
+        vestire.see("12 Teile")
+    }
+
     private func openWardrobe() {
         vestire.launch(.reset, .samples)
         vestire.skipOnboarding()
