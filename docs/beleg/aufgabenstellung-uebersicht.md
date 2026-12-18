@@ -22,7 +22,7 @@ Stand: 18.12.2026, `main` nach PR #98. Jeder Punkt der Aufgabenstellung (Mobile 
 |---|---|---|---|
 | G1 | Nutzerreisen und Abläufe in Figma: Navigationskarte, Systemzustände sowie Happy-Path, Alternativpfad, Fehlerpfad und Wiederherstellungspfad für die Kernfunktion. Ergänzt um einen Machbarkeitscheck. | offen – Nicht-Code | Vorhanden: Figma-Seiten „Vestire v2“ und „· Dunkel“ mit Hauptpfad und „Sonderfälle & Fehlerzustände“, 8 Prototyp-Flows ([design.md](../design.md)). Die Navigationskarte aus dem Code steht in [pflichtanforderungen.md](pflichtanforderungen.md#p1-navigationskarte). Fehlt: eine Navigationskarte in Figma, die vier Pfade ausdrücklich benannt, ein Machbarkeitscheck |
 | G2 | Low-Fidelity-Prototyp in Figma: Wireframes des Kernablaufs, getestet mit mindestens einer Person anhand eines Aufgabenskripts. Dokumentation von drei Usability-Problemen und den daraus abgeleiteten Änderungen. | offen – Nicht-Code | Im Repository gibt es keine Wireframes und keinen Test. Fehlt: Wireframes, Aufgabenskript, Test mit mindestens einer Person, 3 Usability-Probleme mit Änderungen |
-| G3 | UI-Prototyp und Designsystem in Figma: High-Fidelity-Kernbildschirme, ein Designsystem mit Typografie, Abständen und Farbrollen sowie mindestens fünf wiederverwendbare Komponenten mit ihren Zuständen (Standard, Laden, Fehler, deaktiviert). | teilweise (Figma-Teil: offen – Nicht-Code) | Erfüllt: 36 High-Fidelity-Screens in Hell und Dunkel, Farbvariablen „Vestire v2 · Theme“, 20 Komponenten auf „Components v2“ ([design.md](../design.md)). Im Code alle vier Zustände ([komponenten.md](komponenten.md), `docs/screenshots/beleg/komponenten/`). Fehlt: die Zustände Laden und Fehler für mindestens fünf Komponenten in Figma |
+| G3 | UI-Prototyp und Designsystem in Figma: High-Fidelity-Kernbildschirme, ein Designsystem mit Typografie, Abständen und Farbrollen sowie mindestens fünf wiederverwendbare Komponenten mit ihren Zuständen (Standard, Laden, Fehler, deaktiviert). | erfüllt | 36 High-Fidelity-Screens in Hell und Dunkel, Farbvariablen „Vestire v2 · Theme“, Komponenten auf „Components v2“ ([design.md](../design.md)). Fünf Sets mit Standard, Laden, Fehler und Deaktiviert in Figma und im Code: `Vestire/Button`, `Vestire/FormInput`, `Vestire/ListRow`, `Vestire/ClothingCard`, `Vestire/WeatherCard` ([komponenten.md](komponenten.md), `docs/screenshots/beleg/komponenten/`) |
 
 ## Entwicklung (35 Punkte)
 
@@ -71,7 +71,7 @@ Wortlaut und Nachweise in [pflichtanforderungen.md](pflichtanforderungen.md).
 | Bereich | Punkte | Stand |
 |---|---|---|
 | Analyse A1–A3 | 15 | A1, A2 offen – Nicht-Code; A3 teilweise |
-| Gestaltung G1–G3 | 20 | G1, G2 offen – Nicht-Code; G3 teilweise |
+| Gestaltung G1–G3 | 20 | G1, G2 offen – Nicht-Code; G3 erfüllt |
 | Entwicklung D1–D4 | 35 | erfüllt |
 | Validierung V1–V2 | 15 | V1 erfüllt; V2 teilweise (Usability) |
 | Übereinstimmung Design und App | 5 | erfüllt |
@@ -81,7 +81,7 @@ Wortlaut und Nachweise in [pflichtanforderungen.md](pflichtanforderungen.md).
 
 | Regel | Stand | Nachweis / was fehlt |
 |---|---|---|
-| Alle Ergebnisse A1–V2 liegen vor (fehlende Teile begründet) | offen | A1, A2, G1, G2 fehlen; G3, A3, V2 teilweise (siehe oben) |
+| Alle Ergebnisse A1–V2 liegen vor (fehlende Teile begründet) | offen | A1, A2, G1, G2 fehlen; A3, V2 teilweise (siehe oben) |
 | P1–P9 erfüllt | erfüllt | [pflichtanforderungen.md](pflichtanforderungen.md) |
 | App startet ohne Fehler, Tests laufen durch | erfüllt | Läufe auf `v1.0.0-rc1` ([release-kandidat.md](release-kandidat.md)); voller UI-Lauf auf dem Stand nach PR #98 (`af1c452`): [50261615277](https://github.com/AjS04/vestire/actions/runs/50261615277) |
 | Zustand in Notifiern (→ Abweichung) | erfüllt als genehmigte Abweichung | [stack-abweichung.md](stack-abweichung.md) |
