@@ -1,0 +1,140 @@
+# Architektur (D1)
+
+Stand: 18.12.2026, Commit `45afe62` (Tag `v1.0.0-rc1`). Jeder Pfeil im Diagramm entspricht einem `import` oder einem Aufruf im Code; geprüft mit `Package.swift`, `project.yml` und `grep "^import"` je Modul.
+
+## Komponenten
+
+```mermaid
+flowchart TB
+    subgraph App["App-Target Vestire/ (Features)"]
+        F["App/ · Onboarding · Heute · Kleiderschrank · Entdecken · Profil<br/>Views + @Observable-Modelle"]
+    end
+    DS["DesignSystem<br/>Farb- und Schrift-Tokens, Komponenten, Share-Karte"]
+    Core["VestireCore<br/>SwiftData-Modelle, OutfitEngine, Regeln, Validierung"]
+    Svc["VestireServices<br/>Stores, Wetter, Kalender, Bilder, Vision, Löschen"]
+
+    F --> DS
+    F --> Core
+    F --> Svc
+    Svc --> Core
+
+    F --> SD[(SwiftData)]
+    Core --> SD
+    Svc --> SD
+    F --> PH[PhotosUI · AVFoundation-Vorschau · Charts]
+    Svc --> VI[Vision · CoreImage]
+    Svc --> EK[EventKit]
+    Svc --> CL[CoreLocation · MapKit-Ortssuche]
+    Svc --> AV[AVFoundation-Kamera]
+    Svc --> FS[(Dateisystem<br/>Application Support)]
+    Svc --> BS{{Bright Sky API<br/>api.brightsky.dev}}
+```
+
+| Pfeil | Beleg im Code |
+|---|---|
+| App → DesignSystem, VestireCore, VestireServices | `project.yml` (`dependencies` des Targets Vestire); `import` in 62, 57 und 25 Dateien |
+| VestireServices → VestireCore | `Packages/VestireServices/Package.swift` (`.package(path: "../VestireCore")`) |
+| DesignSystem, VestireCore → keine anderen Pakete | Beide `Package.swift` ohne `dependencies`; DesignSystem importiert nur SwiftUI, UIKit, Foundation |
+| App → SwiftData | `ModelContainer` in `App/AppSession.swift:28`, `@Query` in den Views (20 Dateien) |
+| VestireCore → SwiftData | `@Model` in `Models/ClothingItem.swift`, `Models/Outfit.swift`; Zählungen in `Wear/WearTracker.swift`, `Wear/ItemStats.swift` |
+| VestireServices → SwiftData | `WardrobeStore.swift` (Ändern, Archivieren, Löschen mit Foto) |
+| App → PhotosUI, AVFoundation, Charts | `AddItemFlowView.swift`, `SelfieView.swift` (Kameravorschau), `WeeklyChart.swift` |
+| VestireServices → Vision | `Cutout/CutoutService.swift`, `Selfie/ColorAnalysisService.swift`, `Analysis/ItemAnalysisService.swift` |
+| VestireServices → EventKit | nur `Calendar/CalendarService.swift` (geprüft in `PrivacyAuditTests`) |
+| VestireServices → CoreLocation, MapKit | nur `Weather/LocationProvider.swift` |
+| VestireServices → AVFoundation | `Selfie/SelfieCamera.swift`, `Camera/CameraAccess.swift` |
+| VestireServices → Dateisystem | `ImageStore.swift`, `Privacy/StorageLocations.swift`, `Privacy/DataEraser.swift` |
+| VestireServices → Bright Sky | `Weather/BrightSkyClient.swift` (`URLSession`, ephemere Konfiguration); einziger Netzaufruf (`PrivacyAuditTests` „Only Bright Sky is called over the network“) |
+
+Die Abhängigkeitsregel (Features → DesignSystem / Core / Services, Services → Core, Core ohne andere Pakete) steht in `CLAUDE.md` und folgt aus den `Package.swift`-Dateien: Ein Verstoß würde nicht bauen.
+
+## Entscheidungen
+
+| Thema | Entscheidung | Grund | Nachweis |
+|---|---|---|---|
+| Stack | Swift 6, SwiftUI, iOS 26 statt Flutter + Riverpod | Genehmigte Abweichung vom 15.12.2026; Vision, EventKit und SwiftData sind ohne Brücke nutzbar | [stack-abweichung.md](stack-abweichung.md) |
+| Zustand | `@Observable`-Modelle, über `.environment` geteilt (`WeatherModel`, `ColorProfileModel`, `TodayModel`, `CalendarModel`), je Ablauf ein eigenes Modell (`AddItemModel`, `OnboardingModel`, `OtherOutfitsModel`) | Ersatz für Riverpod-Provider; Regeln liegen testbar in VestireCore | `Vestire/App/VestireApp.swift:14–17`, [stack-abweichung.md](stack-abweichung.md) |
+| Datenquellen | SwiftData lokal (Kleidung, Outfits, Tragen), Fotos als Dateien, Einstellungen in `UserDefaults`; Wetter von Bright Sky; Termine nur lesend über EventKit | Alles bleibt auf dem Gerät; SwiftData speichert nur den Dateinamen des Fotos | `ImageStore.swift`, `AppDefaults.swift`, [datenerhebung.md](datenerhebung.md) |
+| Kein Backend | Kein Server, kein Konto, kein Abgleich | Datenschutz (O2); keine Kosten und keine Ausfälle eines Servers | `PrivacyAuditTests` (nur Bright Sky im Netz) |
+| Keine Analyse | Keine Analyse- oder Tracking-SDKs (R10) | Keine Daten an Dritte | `PrivacyAuditTests` „No third-party packages (R10)“, `PrivacyInfo.xcprivacy` ohne Tracking |
+| Outfit-Logik | `OutfitEngine` als reine Funktion ohne Ein- und Ausgabe | Ohne Simulator testbar; gleiche Eingabe gibt gleiches Ergebnis | `Packages/VestireCore/Sources/VestireCore/Engine/OutfitEngine.swift`, `OutfitEngineTests` |
+
+## Risiken
+
+Wahrscheinlichkeit und Auswirkung: niedrig / mittel / hoch.
+
+| Risiko | Wahrscheinlichkeit | Auswirkung | Maßnahme | Stand |
+|---|---|---|---|---|
+| Kategorie-Erkennung schwach: Visions Klassifikator kennt keine Röcke, Hemden/T-Shirts, schlichten Kleider, Shorts, Tanktops | hoch | mittel | Ohne sichere Erkennung keine Vorauswahl; „Speichern“ wartet auf die eigene Wahl; Tabelle per Test mit den Labels abgeglichen, die Vision liefern kann (`ItemAnalysisServiceTests`) | bekannt, [bekannte-fehler.md](bekannte-fehler.md) |
+| Vision (Freistellen, Gesicht) läuft nur auf dem Gerät, im Simulator nicht | sicher (Simulator) | mittel | Fehlerscreen K-02 mit „Ohne Freistellen speichern“; Test auf dem Mac mit `VESTIRE_VISION_TESTS=1`; Gerätetests | Gerätetests offen (`docs/status.md`) |
+| Selfie-Schwellenwerte nicht mit echten Selfies abgestimmt | mittel | mittel | Fragebogen als Alternative, „Passt das zu dir?“, Kennzeichnung „KI-generiert · illustrativ“ | offen, Gerätetest |
+| UI-Test `testEmptyWardrobeAndAddItem` einmal fehlgeschlagen, Ursache unbekannt | niedrig | niedrig | Wiederholungen und Lasttests ohne Fehler, siehe [bekannte-fehler.md](bekannte-fehler.md) | beobachten |
+| GitHub hat zeitweise keinen macOS-Runner; Läufe enden ohne Schritt | mittel | niedrig | Lauf neu starten (`gh run rerun`); Smoke-Tests lokal | wiederkehrend |
+| Bedienungshilfen-Prüfung von iOS überschreitet ihre Zeitgrenze | niedrig | niedrig | Kontrast bei größter Schrift ausgelassen (normal in allen Modi geprüft), Prüfungen nicht parallel zu Builds | umgangen; im rc1-Lauf alle Prüfungen grün |
+| Kleiderschrank, Fotos und Farbprofil liegen im iCloud-Backup von iOS | sicher, wenn Backup an | mittel | In der App genannt (R9a, `PrivacyCopy.swift`); Dateischutz `completeFileProtection` | bewusst so, [sicherheit-datenschutz.md](sicherheit-datenschutz.md) |
+| Bright Sky nicht erreichbar | mittel | niedrig | Zustände „veraltet“ und „Wetter nicht verfügbar“ mit erneutem Versuch; Outfit kommt auch ohne Wetter | [datenaktualisierung.md](datenaktualisierung.md) |
+
+## Rückverfolgung Backlog → Code → Test
+
+Erzeugt aus GitHub (`gh issue list`, `gh pr list` mit „Closes #…“) und `testmatrix.md`. Unit-Tests: Anzahl; die Namen stehen in [testmatrix.md](testmatrix.md).
+
+| Issue | Anforderung | Prio | PR | Unit-Tests | UI-Tests |
+|---|---|---|---|---|---|
+| #1 | A-01 | Muss | #49 | 4 | `JourneyUITests.testCriticalJourney`, `OnboardingUITests.testCloseEarlyKeepsTheLocationUnasked` und 2 weitere |
+| #2 | A-02 | Muss | #50 | 27 | `SelfieUITests.testSelfiePath` |
+| #3 | A-03 | Muss | #49 | 4 | `JourneyUITests.testCriticalJourney`, `OnboardingUITests.testQuestionnairePath` |
+| #4 | A-04 | Muss | #50 | 0 | `SelfieUITests.testCameraDenied` |
+| #5 | A-05 | Soll | #50 | 1 | `SelfieUITests.testInterruptedAnalysis` |
+| #6 | A-06 | Muss | #49 | 15 | `JourneyUITests.testCriticalJourney`, `OnboardingUITests.testQuestionnairePath` |
+| #7 | A-07 | Soll | #49 | 5 | `OnboardingUITests.testQuestionnairePath` |
+| #8 | H-01 | Muss | #37 | 34 | `HeuteUITests.testWearOutfitAndUndo`, `JourneyUITests.testCriticalJourney` |
+| #9 | H-02 | Muss | #57 | 31 | `OutfitUITests.testChooseOtherOutfit`, `OutfitUITests.testOutfitDetailFromHeute` und 1 weitere |
+| #10 | H-03 | Muss | #40 | 13 | `HeuteUITests.testWearOutfitAndUndo`, `JourneyUITests.testCriticalJourney` und 1 weitere |
+| #11 | H-04 | Muss | #54 | 1 | `HeuteUITests.testColorProfilePrompt` |
+| #12 | H-05 | Soll | #57 | 15 | `OutfitUITests.testOutfitDetailFromHeute`, `OutfitUITests.testWearFromItemDetail` |
+| #13 | K-01 | Muss | #41 | 22 | – |
+| #14 | K-02 | Muss | #41 | 21 | `WardrobeUITests.testReplacePhotoAndDeleteFromArchive` |
+| #15 | K-03 | Muss | #42 | 32 | `JourneyUITests.testCriticalJourney`, `WardrobeUITests.testAddItemManually` und 1 weitere |
+| #16 | K-04 | Soll | #42 | 0 | `WardrobeUITests.testAddItemManually` |
+| #17 | K-05 | Muss | #36 | 14 | – |
+| #18 | K-06 | Muss | #36 | 4 | `WardrobeUITests.testAddItemManually` |
+| #19 | K-07 | Muss | #56 | 20 | `OutfitUITests.testWearFromItemDetail`, `WardrobeUITests.testDeleteItemThatIsOpenOnHeute` und 2 weitere |
+| #20 | K-08 | Muss | #56 | 10 | `WardrobeUITests.testFullItemCycle`, `WardrobeUITests.testReplacePhotoAndDeleteFromArchive` und 1 weitere |
+| #21 | K-09 | Muss | #56 | 12 | `WardrobeUITests.testArchiveAndUndo`, `WardrobeUITests.testDeleteItemThatIsOpenOnHeute` und 4 weitere |
+| #22 | E-01 | Soll | #63 | 15 | `EntdeckenUITests.testTooFewItemsAndNewOutfit`, `EntdeckenUITests.testWearColorIdea` und 1 weitere |
+| #23 | E-02 | Soll | #62 | 16 | `StatistikUITests.testCombineAgainAfterWearing`, `StatistikUITests.testEmptyStateThenStatistics` und 3 weitere |
+| #24 | E-03 | Soll | #62 | 16 | `StatistikUITests.testEmptyStateThenStatistics` |
+| #25 | P-01 | Muss | #59 | 17 | `JourneyUITests.testCriticalJourney`, `PrivacyUITests.testDamagedStoreCanBeRecovered` und 2 weitere |
+| #26 | P-02 | Muss | #59 | 15 | `PrivacyUITests.testSameStatusEverywhere` |
+| #27 | P-03 | Soll | #39 | 48 | `HeuteUITests.testStaleAndMissingWeather`, `OnboardingUITests.testCloseEarlyKeepsTheLocationUnasked` und 1 weitere |
+| #28 | P-04 | Soll | #65 | 21 | `KalenderUITests.testConnectShowsEventsOnHeute`, `KalenderUITests.testRefusedLeadsToNoAccessAndHeuteWorks` und 1 weitere |
+| #29 | P-05 | Soll | #61 | 13 | `AppearanceUITests.testChoiceAppliesAndPersists`, `AppearanceUITests.testSystemFollowsIPhone` |
+| #30 | P-06 | Kann | #94 | 4 | `OutfitUITests.testShareOutfit` |
+| #31 | P-07 | Kann | – (nicht umgesetzt, „Won’t“) | 0 | – |
+| #32 | Q-01 | Muss | #61 | 10 | `AccessibilityLargeTextUITests.testEmptyWardrobeAndAddItem`, `AccessibilityLargeTextUITests.testEntdecken` und 19 weitere |
+| #33 | Q-02 | Muss | #54 | 7 | `PrivacyUITests.testDamagedStoreCanBeRecovered`, `WardrobeUITests.testAddItemManually` |
+| #34 | Q-03 | Soll | #56 | 21 | `HeuteUITests.testWearOutfitAndUndo`, `JourneyUITests.testCriticalJourney` und 1 weitere |
+
+**Issues ohne Anforderungs-ID** (Beleg-Aufgaben und Fehlerbehebungen; die Tests stehen in den PRs und in den genannten Dokumenten):
+
+| Issue | Titel | PR |
+|---|---|---|
+| #66 | [Beleg] Stack-Abweichung dokumentieren und Views auf Logik prüfen | #72 |
+| #67 | [Beleg D3] Wetter: Zustand „veraltet“ und Aktualisierungsstrategie | #73 |
+| #68 | [Beleg P5/P6] Zustände und Eingabevalidierung prüfen | #74 |
+| #69 | [Beleg D4] Datenerhebung je Gerätefunktion dokumentieren | #75 |
+| #70 | [Beleg V2] Testmatrix aus den Anforderungen | #76 |
+| #71 | [Beleg] Abgabe vorbereiten: README, Repo-Hygiene, Quellen und KI, Beiträge | #77 |
+| #78 | Onboarding: ✕ on step 01 leads to an unexplained location prompt | #79 |
+| #80 | App quits when the stored data can't be opened | #81 |
+| #82 | Andere Outfits: move the options assembly out of the view | #83 |
+| #84 | Component states Standard, Laden, Fehler, Deaktiviert (G3, P9) | #85 |
+| #86 | CRUD audit: full item cycle test, crash when an open item is deleted (P2) | #87 |
+| #88 | Security and privacy check: file protection, logs, privacy manifest (V2) | #89 |
+| #90 | Accessibility: audits in all display modes, findings fixed (V2) | #91 |
+| #92 | Compare every screen with Figma: fix small deviations, justify the rest | #93 |
+| #95 | Release candidate v1.0.0-rc1 (Beleg V1) | #96 |
+
+**PRs ohne Issue** (Projektgrundlage, Spezifikationen, Designdurchgang, CI): #35, #38, #43, #44, #45, #46, #47, #48, #51, #52, #53, #55, #58, #60, #64. Zusätzlich drei Commits direkt auf `main` vom 23.11.2026, vor dem ersten PR (Projektgrundlage, Issue-Skript, Design-Doku).
+
+**Lücken:** K-01 und K-05 haben keinen UI-Test (der Simulator kann nicht freistellen; Suche und Filter sind mit 14 Unit-Tests geprüft), A-04 und K-04 keinen Unit-Test. P-07 ist nicht umgesetzt (siehe „Nicht-Ziele in v1“ in `docs/anforderungen.md`).

@@ -80,7 +80,11 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 | Abgabe | README "App starten", history clean, sources and AI tools, contributions | `README.md`, `docs/beleg/quellen-und-ki.md`, `docs/beleg/beitraege.md`, PR #77 | done; "Kurzbeschreibung" is for @AjS04 to write |
 | Outfit teilen (P-06, #30) | Share an outfit as a picture; item names only when switched on; widget #31 closed as "Won't" | `docs/anforderungen.md` ("Nicht-Ziele in v1"), `docs/beleg/datenerhebung.md`, PR #94 | done |
 | Release candidate | Known bugs and limitations with severity and workaround; tag `v1.0.0-rc1` | `docs/beleg/bekannte-fehler.md`, #95 | done when the tag exists |
-| A1, A2, D1, D2, P1, P2, P8, P9, V1, … | Not covered by these PRs | the brief (not in the repo) | **open: add the rest of the brief's list here** |
+| D1 | Component diagram (Mermaid, checked against imports), decisions, risks, issue → requirement → PR → test table | `docs/beleg/architektur.md` | done |
+| D2 | Project tree, navigation, vertical slice "Kleidungsstück anlegen" with file:line | `docs/beleg/grundgeruest.md` | done |
+| P1–P9 | Each with "erfüllt durch" and "geprüft durch"; P1 navigation map (Mermaid), P8 git numbers | `docs/beleg/pflichtanforderungen.md` | done |
+| V1 | Tag, commit, CI and full-run results of rc1, Muss/Soll shipped check | `docs/beleg/release-kandidat.md` | done |
+| A1, A2, … | Not covered by these PRs | the brief (not in the repo) | **open: add the rest of the brief's list here** |
 
 **Open from the Beleg work**
 - [ ] Sources: the literature behind the four colour types and `SelfieThresholds`, and where `sample-garment.jpg` comes from (`docs/beleg/quellen-und-ki.md`).
