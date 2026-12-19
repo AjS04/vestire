@@ -49,6 +49,9 @@ public enum ColorFamily: String, CaseIterable, Codable, Sendable, Identifiable {
     /// colour would not match that palette.
     public init(_ color: RGBColor) {
         let (hue, saturation, lightness) = color.hsl
+        // HSL saturation overstates pale colours (eggshell has 47 %), so pale tones use chroma:
+        // how far the strongest and weakest channel are apart.
+        let chroma = max(color.red, color.green, color.blue) - min(color.red, color.green, color.blue)
 
         if lightness < 0.15 {
             self = .schwarz
@@ -59,6 +62,9 @@ public enum ColorFamily: String, CaseIterable, Codable, Sendable, Identifiable {
             self = .gruen
         } else if saturation < 0.12 {
             self = .grau
+        } else if lightness >= Self.paleLightness, chroma <= Self.paleChroma, (20..<70).contains(hue) {
+            // Pale warm neutrals (eggshell, cream, champagne, beige) are beige, not yellow or orange.
+            self = .beige
         } else {
             switch hue {
             case ..<15, 345...:
@@ -85,11 +91,21 @@ public enum ColorFamily: String, CaseIterable, Codable, Sendable, Identifiable {
                 self = .blau
             case 248..<290:
                 self = .lila
+            case 290..<330 where saturation < Self.mutedPurpleSaturation:
+                // Muted purple-pinks (lilac, plum, thistle) are lilac; vivid ones (fuchsia, orchid) stay pink.
+                self = .lila
             default:
                 self = .rosa
             }
         }
     }
+
+    /// From this lightness on, a warm colour with little chroma counts as beige.
+    static let paleLightness = 0.78
+    /// Largest channel spread (0–1) of a pale warm neutral; cream has 0.18, pale yellow 0.4.
+    static let paleChroma = 0.2
+    /// Below this HSL saturation a hue of 290–330° is lilac rather than pink.
+    static let mutedPurpleSaturation = 0.5
 
     /// Classifies a "#RRGGBB" string. Returns nil if the string is not a valid colour.
     public init?(hex: String) {
