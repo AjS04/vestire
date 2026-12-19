@@ -21,7 +21,7 @@ Stand: 18.12.2026, `main` nach PR #98. Jeder Punkt der Aufgabenstellung (Mobile 
 | Punkt | Wortlaut | Stand | Nachweis / was fehlt |
 |---|---|---|---|
 | G1 | Nutzerreisen und Abläufe in Figma: Navigationskarte, Systemzustände sowie Happy-Path, Alternativpfad, Fehlerpfad und Wiederherstellungspfad für die Kernfunktion. Ergänzt um einen Machbarkeitscheck. | offen – Nicht-Code | Vorhanden: Figma-Seiten „Vestire v2“ und „· Dunkel“ mit Hauptpfad und „Sonderfälle & Fehlerzustände“, 8 Prototyp-Flows ([design.md](../design.md)). Die Navigationskarte aus dem Code steht in [pflichtanforderungen.md](pflichtanforderungen.md#p1-navigationskarte). Fehlt: eine Navigationskarte in Figma, die vier Pfade ausdrücklich benannt, ein Machbarkeitscheck |
-| G2 | Low-Fidelity-Prototyp in Figma: Wireframes des Kernablaufs, getestet mit mindestens einer Person anhand eines Aufgabenskripts. Dokumentation von drei Usability-Problemen und den daraus abgeleiteten Änderungen. | offen – Nicht-Code | Im Repository gibt es keine Wireframes und keinen Test. Fehlt: Wireframes, Aufgabenskript, Test mit mindestens einer Person, 3 Usability-Probleme mit Änderungen |
+| G2 | Low-Fidelity-Prototyp in Figma: Wireframes des Kernablaufs, getestet mit mindestens einer Person anhand eines Aufgabenskripts. Dokumentation von drei Usability-Problemen und den daraus abgeleiteten Änderungen. | teilweise – Wireframes und Skript fertig, Test mit ≥1 Person offen (Phxn-tom, bis 04.01.) | Figma-Seite „G2 · Lo-Fi“: 8 Wireframes W1–W8 des Kernablaufs „Kleidungsstück anlegen“, klickbarer Prototyp, Aufgabenskript mit 5 Aufgaben, Vorlage für U1–U3 ([lofi-test.md](lofi-test.md)). Erstellt nach dem Hi-Fi-Design als reduzierte Fassung für den Test. Fehlt: der Test und die 3 Usability-Probleme mit Änderungen |
 | G3 | UI-Prototyp und Designsystem in Figma: High-Fidelity-Kernbildschirme, ein Designsystem mit Typografie, Abständen und Farbrollen sowie mindestens fünf wiederverwendbare Komponenten mit ihren Zuständen (Standard, Laden, Fehler, deaktiviert). | erfüllt | 36 High-Fidelity-Screens in Hell und Dunkel, Farbvariablen „Vestire v2 · Theme“, Komponenten auf „Components v2“ ([design.md](../design.md)). Fünf Sets mit Standard, Laden, Fehler und Deaktiviert in Figma und im Code: `Vestire/Button`, `Vestire/FormInput`, `Vestire/ListRow`, `Vestire/ClothingCard`, `Vestire/WeatherCard` ([komponenten.md](komponenten.md), `docs/screenshots/beleg/komponenten/`) |
 
 ## Entwicklung (35 Punkte)
@@ -38,7 +38,7 @@ Stand: 18.12.2026, `main` nach PR #98. Jeder Punkt der Aufgabenstellung (Mobile 
 | Punkt | Wortlaut | Stand | Nachweis / was fehlt |
 |---|---|---|---|
 | V1 | Release-Kandidat: lauffähige App auf Emulator oder Gerät, deren Funktionsumfang dem Backlog entspricht. | erfüllt | Tag `v1.0.0-rc1`, alle Läufe grün, Muss 21/21, Soll 11/11 ausgeliefert ([release-kandidat.md](release-kandidat.md)) |
-| V2 | Qualitätsbericht: Testmatrix aus Anforderungen und Abläufen mit mindestens einem Unit-Test, einem Widget- oder Integrationstest sowie einem End-to-End- oder manuellen Test einer kritischen Nutzerreise. Dazu bekannte Fehler, eine Prüfung auf Sicherheit und Datenschutz sowie Befunde zur Barrierefreiheit und Usability. | teilweise | Erfüllt: [testmatrix.md](testmatrix.md) (369 Unit-, 62 UI-Tests, End-to-End `JourneyUITests.testCriticalJourney`), [bekannte-fehler.md](bekannte-fehler.md), [sicherheit-datenschutz.md](sicherheit-datenschutz.md), [barrierefreiheit.md](barrierefreiheit.md). Fehlt: Befunde zur **Usability** (kommen aus dem Test in G2). Die Gerätetests (VoiceOver, Dateischutz bei gesperrtem iPhone) sind noch nicht abgehakt (`docs/status.md`) |
+| V2 | Qualitätsbericht: Testmatrix aus Anforderungen und Abläufen mit mindestens einem Unit-Test, einem Widget- oder Integrationstest sowie einem End-to-End- oder manuellen Test einer kritischen Nutzerreise. Dazu bekannte Fehler, eine Prüfung auf Sicherheit und Datenschutz sowie Befunde zur Barrierefreiheit und Usability. | teilweise | Erfüllt: [testmatrix.md](testmatrix.md) (369 Unit-, 62 UI-Tests, End-to-End `JourneyUITests.testCriticalJourney`), [bekannte-fehler.md](bekannte-fehler.md), [sicherheit-datenschutz.md](sicherheit-datenschutz.md), [barrierefreiheit.md](barrierefreiheit.md). Fehlt: Befunde zur **Usability** (kommen aus dem Test in G2, [lofi-test.md](lofi-test.md)). Die Gerätetests (VoiceOver, Dateischutz bei gesperrtem iPhone) sind noch nicht abgehakt (`docs/status.md`) |
 
 ## Übereinstimmung Design und App (5 Punkte)
 
@@ -71,7 +71,7 @@ Wortlaut und Nachweise in [pflichtanforderungen.md](pflichtanforderungen.md).
 | Bereich | Punkte | Stand |
 |---|---|---|
 | Analyse A1–A3 | 15 | A1, A2 offen – Nicht-Code; A3 teilweise |
-| Gestaltung G1–G3 | 20 | G1, G2 offen – Nicht-Code; G3 erfüllt |
+| Gestaltung G1–G3 | 20 | G1 offen – Nicht-Code; G2 teilweise; G3 erfüllt |
 | Entwicklung D1–D4 | 35 | erfüllt |
 | Validierung V1–V2 | 15 | V1 erfüllt; V2 teilweise (Usability) |
 | Übereinstimmung Design und App | 5 | erfüllt |
@@ -81,7 +81,7 @@ Wortlaut und Nachweise in [pflichtanforderungen.md](pflichtanforderungen.md).
 
 | Regel | Stand | Nachweis / was fehlt |
 |---|---|---|
-| Alle Ergebnisse A1–V2 liegen vor (fehlende Teile begründet) | offen | A1, A2, G1, G2 fehlen; A3, V2 teilweise (siehe oben) |
+| Alle Ergebnisse A1–V2 liegen vor (fehlende Teile begründet) | offen | A1, A2, G1 fehlen; A3, G2, V2 teilweise (siehe oben) |
 | P1–P9 erfüllt | erfüllt | [pflichtanforderungen.md](pflichtanforderungen.md) |
 | App startet ohne Fehler, Tests laufen durch | erfüllt | Läufe auf `v1.0.0-rc1` ([release-kandidat.md](release-kandidat.md)); voller UI-Lauf auf dem Stand nach PR #98 (`af1c452`): [50261615277](https://github.com/AjS04/vestire/actions/runs/50261615277) |
 | Zustand in Notifiern (→ Abweichung) | erfüllt als genehmigte Abweichung | [stack-abweichung.md](stack-abweichung.md) |
