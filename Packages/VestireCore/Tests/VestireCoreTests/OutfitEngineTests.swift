@@ -181,6 +181,24 @@ struct OutfitEngineTests {
         #expect(result.reasons.prefix(2) == ["9 °C", "Regen erwartet"])
     }
 
+    @Test("Snow picks exactly the outfit rain picks; only the words say Schnee (P-03)")
+    func snowLikeRain() throws {
+        let wardrobe = [
+            item("Kleid", .kleid, "#C4663B"), item("Regenjacke", .jacke, "#3E5C76"), item("Stiefel", .schuhe, "#4A3326"),
+            item("Shirt", .oberteil, "#FFFFFF"), item("Jeans", .hose, "#2E3A59"),
+        ]
+        for temperature in [-3.0, 0.7, 4.0] {
+            let rain = try #require(OutfitEngine.suggest(from: wardrobe, request: request(weather: WeatherContext(temperatureC: temperature, isRaining: true))))
+            let snow = try #require(OutfitEngine.suggest(from: wardrobe, request: request(weather: WeatherContext(temperatureC: temperature, isRaining: false, isSnowing: true))))
+            #expect(snow.items.map(\.name) == rain.items.map(\.name))
+            #expect(snow.reasons.contains("Schnee erwartet"))
+            #expect(!snow.reasons.contains("Regen erwartet"))
+        }
+        let snowing = request(weather: WeatherContext(temperatureC: 0, isRaining: false, isSnowing: true))
+        #expect(snowing.weather?.isRaining == true, "snow always counts as rain for the jacket rule")
+        #expect(OutfitEngine.title(for: snowing) == "Bereit für den Schnee")
+    }
+
     @Test("Sentence without context starts with 'Für heute'")
     func sentenceWithoutContext() throws {
         let wardrobe = [item("Shirt", .oberteil, "#FFFFFF"), item("Jeans", .hose, "#2E3A59"), item("Mantel", .jacke, "#000000")]

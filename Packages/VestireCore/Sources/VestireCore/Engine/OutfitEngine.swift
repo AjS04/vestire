@@ -36,12 +36,32 @@ public struct WeatherContext: Hashable, Sendable, Codable {
     /// `nil` = no rain expected, or no forecast available. Optional so that readings cached
     /// before the forecast existed can still be decoded.
     public let rainStartsAt: Date?
+    /// The precipitation right now is snow or sleet. Only the wording changes ("Schnee"):
+    /// snow always comes with `isRaining`, so the engine treats it like rain (jacket rule).
+    public let isSnowing: Bool
 
-    public init(temperatureC: Double, isRaining: Bool, rainStartsAt: Date? = nil) {
+    public init(temperatureC: Double, isRaining: Bool, rainStartsAt: Date? = nil, isSnowing: Bool = false) {
         self.temperatureC = temperatureC
-        self.isRaining = isRaining
+        self.isRaining = isRaining || isSnowing
         self.rainStartsAt = rainStartsAt
+        self.isSnowing = isSnowing
     }
+
+    private enum CodingKeys: String, CodingKey { case temperatureC, isRaining, rainStartsAt, isSnowing }
+
+    /// Readings cached before snow existed have no `isSnowing`.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            temperatureC: try container.decode(Double.self, forKey: .temperatureC),
+            isRaining: try container.decode(Bool.self, forKey: .isRaining),
+            rainStartsAt: try container.decodeIfPresent(Date.self, forKey: .rainStartsAt),
+            isSnowing: try container.decodeIfPresent(Bool.self, forKey: .isSnowing) ?? false
+        )
+    }
+
+    /// "Schnee" or "Regen": the word for what falls right now.
+    public var precipitationLabel: String { isSnowing ? "Schnee" : "Regen" }
 
     /// The forecast rain hour, but only on the day it was made for: a cached forecast from
     /// yesterday says nothing about today. `nil` while it already rains.
@@ -344,7 +364,7 @@ public enum OutfitEngine {
         if let weather = request.weather {
             chips.append(weather.temperatureLabel)
             if weather.isRaining {
-                chips.append("Regen erwartet")
+                chips.append("\(weather.precipitationLabel) erwartet")
             } else if let laterRain = request.laterRainLabel {
                 chips.append(laterRain)
             }
@@ -357,7 +377,7 @@ public enum OutfitEngine {
     private static func sentence(for outfit: [EngineItem], request: OutfitRequest) -> String {
         var context: [String] = []
         if let weather = request.weather {
-            let rain = weather.isRaining ? "Regen" : request.laterRainLabel
+            let rain = weather.isRaining ? weather.precipitationLabel : request.laterRainLabel
             context.append(weather.temperatureLabel + (rain.map { " und \($0)" } ?? ""))
         }
         if let occasion = request.occasion, !occasion.isEmpty {
@@ -377,7 +397,7 @@ public enum OutfitEngine {
             return "Bereit für deinen Termin"
         }
         if let weather = request.weather {
-            if weather.isRaining { return "Bereit für den Regen" }
+            if weather.isRaining { return "Bereit für den \(weather.precipitationLabel)" }
             switch weather.temperatureC {
             case ..<5: return "Warm eingepackt"
             case ..<jacketThresholdC: return "Gut geschichtet"

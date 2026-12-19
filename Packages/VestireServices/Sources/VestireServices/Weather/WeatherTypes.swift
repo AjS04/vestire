@@ -23,7 +23,8 @@ extension WeatherSnapshot {
             context: WeatherContext(
                 temperatureC: context.temperatureC,
                 isRaining: context.isRaining,
-                rainStartsAt: date
+                rainStartsAt: date,
+                isSnowing: context.isSnowing
             ),
             observedAt: observedAt,
             stationName: stationName

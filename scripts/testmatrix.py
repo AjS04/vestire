@@ -65,6 +65,7 @@ UNIT_NAME = {
     "consent": ["A-01"],
     "the running step": ["A-05"],
     "undo right after saving": ["K-04"],
+    "snow picks exactly": ["P-03"],
 }
 
 # UI tests: "Class.testName" or "Class" for every test of a class.
