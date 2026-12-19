@@ -52,7 +52,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 | Person | AI | Modules | Now | Next |
 |---|---|---|---|---|
-| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | Beleg-Ergebnisse (open items above), device tests (due 18 Dec) | Release candidate v1.0.0-rc1 (#95); no open issues besides it |
+| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | Beleg-Ergebnisse (open items above), device tests (due 18 Dec) | Release candidate v1.0.0-rc2 (fixes #102, #104, #106, #108, #110); no open issues |
 | @Phxn-tom (pausiert) | Codex | Kleiderschrank, Entdecken & Statistik | pausiert | #22–#24 Entdecken & Statistik (#19–#21 are done, #56) |
 | @Jitvan25 (pausiert) | Gemini | Profil & Datenschutz, accessibility | pausiert | #28 (#25, #26, #29 and #32 are done) |
 
@@ -60,7 +60,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flutter + Riverpod; Swift/SwiftUI was approved on 15 Dec 2026. The documents for the examiner are in `docs/beleg/` (German). Issues #66–#71, one PR each, all merged.
 
-**Tests after the Beleg PRs:** 369 unit tests (VestireCore 236, VestireServices 120, DesignSystem 13) and 62 UI tests (smoke 9; 10 of them run the accessibility tests again at the largest text size). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
+**Tests after the Beleg PRs and the rc2 fixes:** 388 unit tests (VestireCore 247, VestireServices 128, DesignSystem 13) and 65 UI tests (smoke 9; 10 of them run the accessibility tests again at the largest text size). The new ones include the weather staleness rules, item and city search validation, the camera decision in the add flow, stored photos without location metadata, an outfit without a colour profile, the stale weather card (`HeuteUITests.testStaleAndMissingWeather`) and the end-to-end journey (`JourneyUITests.testCriticalJourney`). Regenerate the matrix with `python3 scripts/testmatrix.py` whenever tests change.
 
 | Deliverable | What | Where | State |
 |---|---|---|---|
@@ -79,13 +79,14 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 | V2 | Test matrix generated from test names, end-to-end test `JourneyUITests.testCriticalJourney` | `docs/beleg/testmatrix.md`, `scripts/testmatrix.py`, PR #76 | done |
 | Abgabe | README "App starten", history clean, sources and AI tools, contributions | `README.md`, `docs/beleg/quellen-und-ki.md`, `docs/beleg/beitraege.md`, PR #77 | done; "Kurzbeschreibung" is for @AjS04 to write |
 | Outfit teilen (P-06, #30) | Share an outfit as a picture; item names only when switched on; widget #31 closed as "Won't" | `docs/anforderungen.md` ("Nicht-Ziele in v1"), `docs/beleg/datenerhebung.md`, PR #94 | done |
-| Release candidate | Known bugs and limitations with severity and workaround; tag `v1.0.0-rc1` | `docs/beleg/bekannte-fehler.md`, #95 | done when the tag exists |
+| Release candidate | Known bugs and limitations with severity and workaround; tag `v1.0.0-rc1`, now `v1.0.0-rc2` (19 Dec, five fixes) | `docs/beleg/bekannte-fehler.md`, #95 | done when the tag exists |
 | D1 | Component diagram (Mermaid, checked against imports), decisions, risks, issue → requirement → PR → test table | `docs/beleg/architektur.md` | done |
 | D2 | Project tree, navigation, vertical slice "Kleidungsstück anlegen" with file:line | `docs/beleg/grundgeruest.md` | done |
 | P1–P9 | Each with "erfüllt durch" and "geprüft durch"; P1 navigation map (Mermaid), P8 git numbers | `docs/beleg/pflichtanforderungen.md` | done |
-| V1 | Tag, commit, CI and full-run results of rc1, Muss/Soll shipped check | `docs/beleg/release-kandidat.md` | done |
+| V1 | Tag, commit, CI and full-run results of rc2 (before: rc1), Muss/Soll shipped check | `docs/beleg/release-kandidat.md` | done |
 | Brief overview | Every brief item (A1–V2, Abgaben 1–6, points, pass rules) quoted, with status and evidence | `docs/beleg/aufgabenstellung-uebersicht.md` | done |
 | Test gaps | K-01, K-05 got UI tests, A-04, K-04 unit tests; all 33 implemented requirements have both kinds | `docs/beleg/testmatrix.md` | done |
+| Known-bug fixes (rc2) | Category learns from corrections (K-03), remove a photo (K-08), snow on the weather card (P-03), pale neutrals and lilac colour families, multi-line name field at the largest text (Q-01) | PRs #103, #105, #107, #109, #111; `docs/beleg/bekannte-fehler.md` | done |
 | Non-code (@AjS04) | A1 project brief, A2 user research, G1 journeys + feasibility check in Figma, G2 usability test with ≥1 person by 4 Jan (@Phxn-tom; wireframes, prototype and script done, see `docs/beleg/lofi-test.md`; also gives V2 usability findings), A3 need → requirement → function table, Figma share for the examiner, Beleg PDF, Figma areas in `beitraege.md`, AI summary and sources in `quellen-und-ki.md` | `docs/beleg/aufgabenstellung-uebersicht.md` | **open** |
 
 **Open from the Beleg work**

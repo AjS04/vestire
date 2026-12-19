@@ -2,24 +2,36 @@
 
 | | |
 |---|---|
-| Tag | [`v1.0.0-rc1`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc1) (Vorabversion, veröffentlicht am 18.12.2026) |
-| Commit | `45afe6279c615aab8abda99fd94a0c46140e0dbb` auf `main` (Merge von PR #96) |
+| Tag | [`v1.0.0-rc2`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc2) (Vorabversion, veröffentlicht am 19.12.2026); ersetzt [`v1.0.0-rc1`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc1) vom 18.12.2026 |
+| Commit | `9a5199e3` auf `main` (Merge von PR #112) |
 | Version | 1.0.0 |
-| Starten | [README → App starten](../../README.md#app-starten): `./scripts/bootstrap.sh`, dann in Xcode das Schema **Vestire**, ein iPhone-17-Simulator und ⌘R. Für genau diesen Stand vorher `git checkout v1.0.0-rc1` |
+| Starten | [README → App starten](../../README.md#app-starten): `./scripts/bootstrap.sh`, dann in Xcode das Schema **Vestire**, ein iPhone-17-Simulator und ⌘R. Für genau diesen Stand vorher `git checkout v1.0.0-rc2` |
+
+## Neu seit rc1
+
+Fünf Fehler aus [bekannte-fehler.md](bekannte-fehler.md) behoben, je ein Issue und ein PR:
+
+| Fehler | Anforderung | Issue / PR |
+|---|---|---|
+| Kategorie lernt aus Korrekturen (nach 2 gleichen), 8 weitere Vision-Labels | K-03 | #102 / #103 |
+| „Foto entfernen“ in „Teil bearbeiten“ | K-08 | #104 / #105 |
+| Wetterkarte zeigt „Schnee“; Outfit wie bei Regen | P-03 | #106 / #107 |
+| Helle Neutraltöne → Beige, gedämpfte Violetttöne → Lila | K-03 (Farbe) | #108 / #109 |
+| Namensfeld wächst bei größter Schrift auf bis zu 3 Zeilen | Q-01 | #110 / #111, #112 |
 
 ## Läufe auf diesem Commit
 
-Alle grün; keine Wiederholung nötig.
+Alle grün. Der erste vollständige Lauf auf `ddbde3d` ([50491859184](https://github.com/AjS04/vestire/actions/runs/50491859184)) scheiterte an `AccessibilityLargeTextUITests.testEmptyWardrobeAndAddItem`: Das mehrzeilige Namensfeld meldet außerhalb des Bildschirms keinen Rahmen, die Test-Hilfe scrollte deshalb in die falsche Richtung. Behoben in PR #112 (nur Test-Code); im selben Lauf scheiterte `testFullItemCycle` einmal an „Größe“, lokal dreimal grün und im zweiten Lauf ebenfalls grün.
 
 | Lauf | Ergebnis | Tests | Dauer |
 |---|---|---|---|
-| [CI 50169861277](https://github.com/AjS04/vestire/actions/runs/50169861277) (Push auf `main`): Debug- und Release-Build, Unit-Tests | erfolgreich | 365 Unit-Tests | 7 min |
-| [UI-Tests Smoke 50169861225](https://github.com/AjS04/vestire/actions/runs/50169861225) | erfolgreich | 9, davon 1 übersprungen | 13 min Tests (765 s) |
-| [UI-Tests vollständig 50169890119](https://github.com/AjS04/vestire/actions/runs/50169890119), Job `features` | erfolgreich | 50, davon 1 übersprungen | 81 min (4871 s) |
-| derselbe Lauf, Job `audit` (Bedienungshilfen Hell und Dunkel) | erfolgreich | 10 | 48 min (2883 s) |
-| derselbe Lauf, Job `audit-contrast` (erhöhter Kontrast) | erfolgreich | 10 | 40 min (2374 s) |
+| [CI 50540814870](https://github.com/AjS04/vestire/actions/runs/50540814870) (Push auf `main`): Debug- und Release-Build, Unit-Tests | erfolgreich | 388 Unit-Tests | 4 min |
+| [UI-Tests Smoke 50540814868](https://github.com/AjS04/vestire/actions/runs/50540814868) | erfolgreich | 9, davon 1 übersprungen | 17 min (Tests 608 s) |
+| [UI-Tests vollständig 50540829403](https://github.com/AjS04/vestire/actions/runs/50540829403), Job `features` | erfolgreich | 55, davon 1 übersprungen | 89 min (4822 s) |
+| derselbe Lauf, Job `audit` (Bedienungshilfen Hell und Dunkel) | erfolgreich | 10 | 53 min (2619 s) |
+| derselbe Lauf, Job `audit-contrast` (erhöhter Kontrast) | erfolgreich | 10 | 56 min (2810 s) |
 
-Übersprungen wird jeweils `AppearanceUITests.testSystemFollowsIPhone`: Der Simulator auf GitHub wechselt nicht zwischen Hell und Dunkel; der Test prüft das in der Einstellungen-App und überspringt sich dann. Die Unit-Tests einzeln (lokal, 18.12.2026): VestireCore 233, VestireServices 119, DesignSystem 13, je unter 3 s Laufzeit.
+Übersprungen wird jeweils `AppearanceUITests.testSystemFollowsIPhone`: Der Simulator auf GitHub wechselt nicht zwischen Hell und Dunkel; der Test prüft das in der Einstellungen-App und überspringt sich dann. Die Unit-Tests einzeln (CI-Lauf oben): VestireCore 247, VestireServices 128, DesignSystem 13, je unter 3 s Laufzeit. In der Testmatrix: 388 Unit-Tests und 65 UI-Tests (davon laufen die 10 Bedienungshilfen-Tests im Job `audit-contrast` ein zweites Mal).
 
 Bekannte Fehler und Einschränkungen dieses Stands: [bekannte-fehler.md](bekannte-fehler.md).
 

@@ -1,6 +1,6 @@
 # Abweichungen zwischen Design und App
 
-Stand: 17.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel.
+Stand: 19.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel.
 
 - **Entscheidungs-ID:** D1–D7, O1–O17 und R1–R13 stehen in `docs/design-specs.md`. „neu“ heißt: hier zum ersten Mal festgehalten.
 - **Dunkel:** Exporte gibt es nur in Hell. Für Dunkel gelten die Farb-Tokens aus Figma (jeder Token hat einen hellen und einen dunklen Wert). Layout, Texte und Navigation sind in beiden Darstellungen gleich.
@@ -69,6 +69,7 @@ Stand: 17.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `do
 | 13–15 | Großes Blatt statt ganzer Bildschirm | Navigation | Übliches iOS-Muster für eine Eingabe, die man abbrechen kann | neu |
 | 14 Angaben | Überschrift ist der Name, kein Satz wie „Dein cremefarbener Strick“ | Text | Sätze lassen sich aus Kategorie und Farbe nicht zuverlässig bilden | neu |
 | 14 Angaben | Zeilen in einer Gruppe statt einzelner Balken; „Automatisch erkannt“ nur, wenn es stimmt | Layout, Zustand | Figma v2, Komponentenregel; ehrliche Anzeige | D4 |
+| 14 Angaben, Teil bearbeiten | Das Namensfeld wächst bei langen Namen auf bis zu 3 Zeilen; in Figma ist es einzeilig | Layout | Bei größter Schrift lief ein langer Name sonst aus dem Feld (Q-01, #110); bei Standardschrift und kurzen Namen sieht es aus wie in Figma | neu |
 | 15 Gespeichert | „‚Name‘ ist jetzt dabei.“; keine Tab-Leiste | Text, Navigation | „Dein …“ passt grammatisch nicht zu jedem Namen | neu |
 | 16 Detail | Abschnitt „Teil verwalten“ mit „Bearbeiten“ und „Teil archivieren“ | Navigation | In Figma nur hinter „…“; beides ist Kernfunktion (K-08, K-09) | neu |
 | 16 Detail | Namen unter den Farbfeldern | Layout | Farbe darf nicht die einzige Information sein (Q-01) | neu |
