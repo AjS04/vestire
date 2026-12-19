@@ -53,6 +53,47 @@ struct ColorFamilyTests {
         #expect(ColorFamily(hex: hex) == expected)
     }
 
+    /// Pale neutrals and muted purples (bekannte-fehler: "Eierschale zählt als Gelb, Flieder als Rosa").
+    /// Hex values from the CSS named colours and Wikipedia's lists of colours. Before the fix the first
+    /// eleven were yellow, orange or pink; every other colour here kept its family.
+    @Test("Named colours: pale neutrals are beige, muted purples lilac, vivid colours unchanged", arguments: [
+        // Pale warm neutrals → beige (before: yellow or orange)
+        ("eggshell", "#F0EAD6", ColorFamily.beige),
+        ("cream", "#FFFDD0", .beige),
+        ("beige", "#F5F5DC", .beige),
+        ("champagne", "#F7E7CE", .beige),
+        ("antique white", "#FAEBD7", .beige),
+        ("lemon chiffon", "#FFFACD", .beige),
+        // Muted purple-pinks → lilac (before: pink)
+        ("lilac", "#C8A2C8", .lila),
+        ("plum", "#DDA0DD", .lila),
+        ("thistle", "#D8BFD8", .lila),
+        ("pastel purple", "#B39EB5", .lila),
+        ("mauve skirt (sample)", "#8E6C8A", .lila),
+        // Unchanged neighbours
+        ("ivory", "#FFFFF0", .weiss),
+        ("lavender (CSS, nearly white)", "#E6E6FA", .weiss),
+        ("lavender (floral)", "#B57EDC", .lila),
+        ("mauve", "#E0B0FF", .lila),
+        ("wisteria", "#C9A0DC", .lila),
+        ("tan", "#D2B48C", .beige),
+        ("bone", "#E3DAC9", .beige),
+        ("khaki", "#F0E68C", .gelb),
+        ("pale yellow", "#FFFF99", .gelb),
+        ("gold", "#FFD700", .gelb),
+        ("mustard", "#E1AD01", .gelb),
+        ("navajo white", "#FFDEAD", .orange),
+        ("fuchsia", "#FF00FF", .rosa),
+        ("orchid", "#DA70D6", .rosa),
+        ("hot pink", "#FF69B4", .rosa),
+        ("medium violet red", "#C71585", .rosa),
+        ("pink", "#FFC0CB", .rosa),
+        ("dusty rose", "#C9A49B", .rosa),
+    ])
+    func namedColours(name: String, hex: String, expected: ColorFamily) {
+        #expect(ColorFamily(hex: hex) == expected, "\(name) \(hex)")
+    }
+
     @Test("Rejects invalid hex strings", arguments: ["", "#12345", "#GGGGGG", "blue"])
     func invalid(hex: String) {
         #expect(ColorFamily(hex: hex) == nil)
@@ -119,7 +160,8 @@ struct WardrobeFilterTests {
     func sampleFamilies() {
         let families = ClothingItem.makeSamples().map { ColorFamily(hex: $0.colorHex) }
         #expect(families == [
-            .weiss, .blau, .gruen, .blau, .braun, .rosa, .braun, .braun, .blau, .weiss, .braun, .rot,
+            // Plisseerock (#8E6C8A, muted mauve) is lilac since the muted-purple rule; before it was pink.
+            .weiss, .blau, .gruen, .blau, .braun, .lila, .braun, .braun, .blau, .weiss, .braun, .rot,
         ])
     }
 
