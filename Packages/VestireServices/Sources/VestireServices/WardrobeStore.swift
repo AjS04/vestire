@@ -55,11 +55,14 @@ public enum WardrobeStore {
         }
     }
 
-    /// Saves changed details and, if given, a new photo. The old photo is deleted after saving.
+    /// Saves changed details and, if given, a new photo. With `removesPhoto` and no new photo the
+    /// item keeps its details and shows its colour like an item without a photo.
+    /// The old photo file is deleted after saving.
     public static func update(
         _ item: ClothingItem,
         with details: Details,
         photo: Photo? = nil,
+        removesPhoto: Bool = false,
         in context: ModelContext,
         images: ImageStore
     ) async throws {
@@ -71,7 +74,12 @@ public enum WardrobeStore {
         }
 
         details.apply(to: item)
-        if let newFile { item.imageFileName = newFile }
+        let dropsOldFile = newFile != nil || (removesPhoto && oldFile != nil)
+        if let newFile {
+            item.imageFileName = newFile
+        } else if removesPhoto {
+            item.imageFileName = nil
+        }
         do {
             try context.save()
         } catch {
@@ -80,7 +88,7 @@ public enum WardrobeStore {
             if let newFile { try? await images.delete(newFile) }
             throw error
         }
-        if newFile != nil, let oldFile { try? await images.delete(oldFile) }
+        if dropsOldFile, let oldFile { try? await images.delete(oldFile) }
     }
 
     /// "Wiederherstellen" from the archive (K-09). If saving fails, the item stays archived as before.

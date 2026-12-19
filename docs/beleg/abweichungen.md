@@ -72,6 +72,7 @@ Stand: 17.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `do
 | 15 Gespeichert | „‚Name‘ ist jetzt dabei.“; keine Tab-Leiste | Text, Navigation | „Dein …“ passt grammatisch nicht zu jedem Namen | neu |
 | 16 Detail | Abschnitt „Teil verwalten“ mit „Bearbeiten“ und „Teil archivieren“ | Navigation | In Figma nur hinter „…“; beides ist Kernfunktion (K-08, K-09) | neu |
 | 16 Detail | Namen unter den Farbfeldern | Layout | Farbe darf nicht die einzige Information sein (Q-01) | neu |
+| Teil bearbeiten | „Foto entfernen“ unter „Foto ändern“, mit Bestätigung „Foto entfernen?“ (`VDialog`); danach zeigt das Teil seine Farbfläche | Navigation, Zustand | Ein Foto ließ sich nur ersetzen, nicht entfernen (`bekannte-fehler.md`, K-08). **Neu, Figma folgt** | neu |
 | 16b Archiv | Menü je Zeile mit „Wiederherstellen“ und „Endgültig löschen“ | Navigation | Der Text in Figma nennt das Löschen, zeigt aber keine Taste | R2 |
 | 16b Archiv | „… bleiben gespeichert“ statt „… bleiben auf deinem iPhone“ | Text | Backup, wie bei 10a | R9a |
 
