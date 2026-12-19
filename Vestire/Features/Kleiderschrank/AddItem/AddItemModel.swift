@@ -44,6 +44,8 @@ final class AddItemModel {
     let editedItem: ClothingItem?
     /// Replaces the photo of `editedItem` once the changes are saved.
     private(set) var newPhoto: ChosenPhoto?
+    /// "Foto entfernen": the photo of `editedItem` is deleted once the changes are saved.
+    private(set) var removesPhoto = false
     private let onPhoto: ((ChosenPhoto) -> Void)?
 
     private(set) var original: UIImage?
@@ -405,7 +407,17 @@ final class AddItemModel {
 
     func replacePhoto(_ photo: ChosenPhoto) {
         newPhoto = photo
+        removesPhoto = false
     }
+
+    /// "Foto entfernen": the form shows the colour tile; the file goes when the changes are saved.
+    func removePhoto() {
+        newPhoto = nil
+        removesPhoto = true
+    }
+
+    /// The item has a photo after saving: a new one, or the stored one that is not removed.
+    var hasPhoto: Bool { newPhoto != nil || (!removesPhoto && editedItem?.imageFileName != nil) }
 
     /// "Änderungen speichern": updates the item; a replaced photo file is deleted afterwards.
     /// - Returns: `true` when the changes were saved.
@@ -437,7 +449,7 @@ final class AddItemModel {
             size: Self.optional(size)
         )
         do {
-            try await WardrobeStore.update(item, with: details, photo: photo, in: context, images: store)
+            try await WardrobeStore.update(item, with: details, photo: photo, removesPhoto: removesPhoto, in: context, images: store)
         } catch {
             saveError = "Die Änderungen konnten nicht gespeichert werden."
             return false

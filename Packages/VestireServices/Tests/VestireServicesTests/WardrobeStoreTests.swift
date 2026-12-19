@@ -59,6 +59,34 @@ struct WardrobeStoreTests {
         #expect(try await images.count() == 1)
     }
 
+    @Test("Removing the photo deletes the file; the item keeps its details and shows its colour")
+    func removePhoto() async throws {
+        let item = try await makeItem()
+        let details = WardrobeStore.Details(item)
+        try await WardrobeStore.update(item, with: details, removesPhoto: true, in: context, images: images)
+
+        let stored = try #require(try ModelContext(container).fetch(FetchDescriptor<ClothingItem>()).first)
+        #expect(stored.imageFileName == nil)
+        #expect(WardrobeStore.Details(stored) == details)
+        #expect(stored.colorHex == "#F5F2EA")
+        #expect(try await images.count() == 0)
+    }
+
+    @Test("A new photo wins over removing, and removing without a photo changes nothing")
+    func removeEdgeCases() async throws {
+        let item = try await makeItem()
+        let photo = WardrobeStore.Photo(data: Data([3]), fileExtension: "png")
+        try await WardrobeStore.update(item, with: WardrobeStore.Details(item), photo: photo, removesPhoto: true, in: context, images: images)
+        #expect(try await images.load(try #require(item.imageFileName)) == Data([3]))
+        #expect(try await images.count() == 1)
+
+        let plain = try await makeItem(photo: nil)
+        try await WardrobeStore.update(plain, with: changed, removesPhoto: true, in: context, images: images)
+        #expect(plain.imageFileName == nil)
+        #expect(plain.name == "Roter Rock")
+        #expect(try await images.count() == 1)
+    }
+
     @Test("Restoring brings an archived item back and is saved")
     func restore() async throws {
         let item = try await makeItem(photo: nil)

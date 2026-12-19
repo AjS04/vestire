@@ -48,6 +48,8 @@ struct ClothingTile: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(item.name), \(item.category.label)")
         .accessibilityValue(isPhotoMissing ? "\(meta), Foto fehlt" : meta)
+        // For UI tests: photo or colour surface (not read by VoiceOver).
+        .accessibilityIdentifier(item.imageFileName == nil ? "tile.colour" : "tile.photo")
         // A new photo starts again without the mark.
         .onChange(of: item.imageFileName) { isPhotoMissing = false }
     }

@@ -133,6 +133,42 @@ final class WardrobeUITests: XCTestCase {
         XCTAssertFalse(vestire.tile("Weißes Leinenhemd, Oberteil").exists)
     }
 
+    /// K-08: remove the photo of an item. It keeps its details and shows its colour like items without a photo.
+    func testRemovePhoto() {
+        openWardrobe()
+        XCTAssertEqual(vestire.tile("Weißes Leinenhemd, Oberteil").identifier, "tile.colour")
+        vestire.openItem("Weißes Leinenhemd, Oberteil")
+        vestire.tap("Mehr")
+        vestire.tap("Bearbeiten")
+        vestire.dontSee("Foto entfernen")
+        vestire.tap("Foto hinzufügen")
+        vestire.tap(row("Beispielfoto verwenden"), name: "Beispielfoto verwenden")
+        vestire.tap("Ohne Freistellen verwenden")
+        vestire.tap("Änderungen speichern")
+        vestire.see("Foto von Weißes Leinenhemd")
+        vestire.tap("Zurück")
+        XCTAssertEqual(vestire.tile("Weißes Leinenhemd, Oberteil").identifier, "tile.photo")
+
+        vestire.openItem("Weißes Leinenhemd, Oberteil")
+        vestire.tap("Mehr")
+        vestire.tap("Bearbeiten")
+        vestire.tap("Foto entfernen")
+        vestire.see("Foto entfernen?")
+        vestire.tap("Abbrechen")
+        vestire.see("Aktuelles Foto")
+        vestire.tap("Foto entfernen")
+        vestire.see("Foto entfernen?")
+        vestire.tap("Foto entfernen")
+        vestire.see("Foto hinzufügen")
+        vestire.dontSee("Aktuelles Foto")
+        vestire.tap("Änderungen speichern")
+        vestire.see("Noch kein Foto")
+        vestire.see("Weißes Leinenhemd")
+        vestire.tap("Zurück")
+        vestire.see("12 Teile")
+        XCTAssertEqual(vestire.tile("Weißes Leinenhemd, Oberteil").identifier, "tile.colour")
+    }
+
     /// P2, the whole life of one item: create → show → edit every field → worn and shown on Heute and in
     /// Statistik → archive → restore → delete.
     func testFullItemCycle() {

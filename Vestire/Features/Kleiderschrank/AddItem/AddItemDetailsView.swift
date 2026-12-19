@@ -15,6 +15,7 @@ struct AddItemDetailsView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var picker: DetailPicker?
     @State private var isChangingPhoto = false
+    @State private var confirmsRemovePhoto = false
 
     private var isEditing: Bool { model.editedItem != nil }
 
@@ -104,6 +105,19 @@ struct AddItemDetailsView: View {
                 isChangingPhoto = false
             }))
         }
+        .vDialog(isPresented: $confirmsRemovePhoto) {
+            VDialog(
+                title: "Foto entfernen?",
+                message: "Das Teil behält alle Angaben und zeigt danach seine Farbe, wie Teile ohne Foto.",
+                note: "Das Foto wird beim Speichern von diesem iPhone gelöscht.",
+                confirmLabel: "Foto entfernen",
+                onConfirm: {
+                    confirmsRemovePhoto = false
+                    model.removePhoto()
+                },
+                onCancel: { confirmsRemovePhoto = false }
+            )
+        }
         .alert(
             "Speichern fehlgeschlagen",
             isPresented: Binding(get: { model.saveError != nil }, set: { if !$0 { model.saveError = nil } })
@@ -131,7 +145,10 @@ struct AddItemDetailsView: View {
                     .vFont(VFont.cardTitle)
                     .foregroundStyle(VColor.textPrimary)
                 if isEditing {
-                    VTextButton(hasPhoto ? "Foto ändern" : "Foto hinzufügen") { isChangingPhoto = true }
+                    VTextButton(model.hasPhoto ? "Foto ändern" : "Foto hinzufügen") { isChangingPhoto = true }
+                    if model.hasPhoto {
+                        VTextButton("Foto entfernen") { confirmsRemovePhoto = true }
+                    }
                 } else if model.isAnalyzing {
                     HStack(spacing: VSpacing.xs) {
                         ProgressView().controlSize(.small)
@@ -155,8 +172,6 @@ struct AddItemDetailsView: View {
         .vAnimation(.easeOut(duration: 0.2), value: model.isAnalyzing)
     }
 
-    private var hasPhoto: Bool { model.newPhoto != nil || model.editedItem?.imageFileName != nil }
-
     @ViewBuilder
     private var thumbnail: some View {
         if let photo = model.newPhoto {
@@ -169,7 +184,7 @@ struct AddItemDetailsView: View {
             }
             .accessibilityElement()
             .accessibilityLabel("Neues Foto")
-        } else if let fileName = model.editedItem?.imageFileName {
+        } else if !model.removesPhoto, let fileName = model.editedItem?.imageFileName {
             ItemImage(fileName: fileName) { swatch }
                 .accessibilityElement()
                 .accessibilityLabel("Aktuelles Foto")
