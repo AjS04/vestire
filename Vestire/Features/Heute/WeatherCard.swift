@@ -146,14 +146,15 @@ struct WeatherCard: View {
     }
 
     nonisolated static func symbol(for weather: WeatherContext) -> String {
+        if weather.isSnowing { return "cloud.snow" }
         if weather.isRaining || weather.laterRain(on: .now) != nil { return "cloud.rain" }
         return weather.temperatureC < OutfitEngine.jacketThresholdC ? "thermometer.low" : "sun.max"
     }
 
-    /// "9° · Regen", "5° · Kühl", "18° · Trocken"
+    /// "9° · Regen", "0° · Schnee", "5° · Kühl", "18° · Trocken"
     static func headline(for weather: WeatherContext) -> String {
         let degrees = "\(Int(weather.temperatureC.rounded()))°"
-        if weather.isRaining { return "\(degrees) · Regen" }
+        if weather.isRaining { return "\(degrees) · \(weather.precipitationLabel)" }
         return "\(degrees) · " + (weather.temperatureC < OutfitEngine.jacketThresholdC ? "Kühl" : "Trocken")
     }
 
@@ -215,6 +216,9 @@ private struct WeatherCardGallery: View {
             WeatherCard(status: .current(WeatherSnapshot(
                 context: WeatherContext(temperatureC: 19, isRaining: false), observedAt: .now, stationName: "Goerlitz"
             )))
+            WeatherCard(status: .current(WeatherSnapshot(
+                context: WeatherContext(temperatureC: 0, isRaining: true, isSnowing: true), observedAt: .now, stationName: "Goerlitz"
+            )), placeName: "Görlitz")
             WeatherCard(status: .current(WeatherSnapshot(
                 context: WeatherContext(temperatureC: 17, isRaining: false, rainStartsAt: .now),
                 observedAt: .now, stationName: "Goerlitz"

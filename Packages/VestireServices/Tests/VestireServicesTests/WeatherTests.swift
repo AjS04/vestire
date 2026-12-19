@@ -15,6 +15,7 @@ struct BrightSkyDecodingTests {
         let snapshot = try BrightSkyCurrentWeatherResponse.decode(from: fixture("current_weather_snow")).snapshot()
         #expect(snapshot.context.temperatureC == 0.7)
         #expect(snapshot.context.isRaining)
+        #expect(snapshot.context.isSnowing)
         #expect(snapshot.stationName == "Goerlitz")
         #expect(snapshot.observedAt == ISO8601DateFormatter().date(from: "2026-12-09T13:00:00Z"))
     }
@@ -29,6 +30,45 @@ struct BrightSkyDecodingTests {
     func rainCondition() throws {
         let snapshot = try BrightSkyCurrentWeatherResponse.decode(from: fixture("current_weather_rain_condition_only")).snapshot()
         #expect(snapshot.context == WeatherContext(temperatureC: 8.6, isRaining: true))
+    }
+
+    /// Snow, sleet, rain and dry: what the card shows and what the engine gets (P-03).
+    /// `current_weather_snow`, `_dry` and `_rain_condition_only` are recorded Bright Sky responses;
+    /// `_sleet_condition_only` is the snow response with condition "sleet" and no precipitation values.
+    @Test("Snow and sleet are snow, and both still count as rain for the jacket", arguments: [
+        ("current_weather_snow", true, true),
+        ("current_weather_sleet_condition_only", true, true),
+        ("current_weather_rain_condition_only", true, false),
+        ("current_weather_dry", false, false),
+    ])
+    func precipitationKind(file: String, isRaining: Bool, isSnowing: Bool) throws {
+        let context = try BrightSkyCurrentWeatherResponse.decode(from: fixture(file)).snapshot().context
+        #expect(context.isRaining == isRaining)
+        #expect(context.isSnowing == isSnowing)
+        #expect(context.precipitationLabel == (isSnowing ? "Schnee" : "Regen"))
+    }
+
+    @Test("Condition 'snow' alone is snow and wet, even without precipitation values")
+    func snowConditionOnly() throws {
+        for condition in BrightSkyCurrentWeatherResponse.snowConditions {
+            #expect(BrightSkyCurrentWeatherResponse.wetConditions.contains(condition))
+        }
+    }
+
+    @Test("A reading cached before snow existed still decodes, as not snowing")
+    func oldCache() throws {
+        let json = Data(#"{"temperatureC": 3, "isRaining": true}"#.utf8)
+        let context = try JSONDecoder().decode(WeatherContext.self, from: json)
+        #expect(context == WeatherContext(temperatureC: 3, isRaining: true))
+        #expect(!context.isSnowing)
+        let roundTrip = try JSONDecoder().decode(WeatherContext.self, from: JSONEncoder().encode(WeatherContext(temperatureC: 0, isRaining: true, isSnowing: true)))
+        #expect(roundTrip.isSnowing)
+    }
+
+    @Test("A forecast keeps the snow flag")
+    func forecastKeepsSnow() {
+        let snapshot = WeatherSnapshot(context: WeatherContext(temperatureC: 0, isRaining: true, isSnowing: true), observedAt: .now, stationName: nil)
+        #expect(snapshot.withRain(startingAt: nil).context.isSnowing)
     }
 
     @Test("Missing temperature is an invalid response")

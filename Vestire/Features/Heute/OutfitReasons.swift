@@ -13,7 +13,7 @@ enum OutfitReasons {
             let temperature = degrees(weather)
             reasons.append(OutfitReason(
                 id: "wetter",
-                title: [temperature, weather.isRaining ? "Regen" : request.laterRainLabel].compactMap { $0 }.joined(separator: " · "),
+                title: [temperature, weather.isRaining ? weather.precipitationLabel : request.laterRainLabel].compactMap { $0 }.joined(separator: " · "),
                 systemImage: WeatherCard.symbol(for: weather),
                 explanation: weatherExplanation(weather, request: request, hasJacket: hasJacket)
             ))
@@ -60,7 +60,7 @@ enum OutfitReasons {
             rows.append(WhyReason(
                 kind: .weather,
                 systemImage: WeatherCard.symbol(for: weather),
-                headline: "\(degrees(weather)), \(weather.isRaining ? "Regen" : request.laterRainLabel ?? "trocken")",
+                headline: "\(degrees(weather)), \(weather.isRaining ? weather.precipitationLabel : request.laterRainLabel ?? "trocken")",
                 text: weatherExplanation(weather, request: request, hasJacket: hasJacket)
             ))
         }
@@ -93,7 +93,7 @@ enum OutfitReasons {
     /// "17° ohne Regen", "9° mit Regen", "17°, Regen ab 15 Uhr"; `nil` without weather.
     static func weatherNote(_ request: OutfitRequest) -> String? {
         request.weather.map { weather in
-            if weather.isRaining { return "\(degrees(weather)) mit Regen" }
+            if weather.isRaining { return "\(degrees(weather)) mit \(weather.precipitationLabel)" }
             return request.laterRainLabel.map { "\(degrees(weather)), \($0)" } ?? "\(degrees(weather)) ohne Regen"
         }
     }
@@ -102,6 +102,11 @@ enum OutfitReasons {
 
     private static func weatherExplanation(_ weather: WeatherContext, request: OutfitRequest, hasJacket: Bool) -> String {
         let temperature = degrees(weather)
+        if weather.isSnowing {
+            return hasJacket
+                ? "Bei \(temperature) soll es schneien – die Jacke hält dich warm und trocken."
+                : "Bei \(temperature) soll es schneien – nimm am besten eine Jacke mit."
+        }
         if weather.isRaining {
             return hasJacket
                 ? "Bei \(temperature) soll es regnen – die Jacke hält dich trocken."
