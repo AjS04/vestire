@@ -18,7 +18,7 @@ final class WardrobeUITests: XCTestCase {
         let save = vestire.app.buttons["Teil speichern"]
         XCTAssertTrue(save.waitForExistence(timeout: VestireApp.timeout))
         XCTAssertFalse(save.isEnabled, "Name and category are missing")
-        let name = vestire.app.textFields.firstMatch
+        let name = vestire.nameField
         name.tap()
         name.typeText("Roter Pulli\n")
         vestire.tap(vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kategorie'")).firstMatch, name: "Kategorie")
@@ -56,7 +56,7 @@ final class WardrobeUITests: XCTestCase {
         vestire.tap("Bearbeiten")
         vestire.see("Teil bearbeiten")
         vestire.dontSee("Automatisch erkannt")
-        let name = vestire.app.textFields.firstMatch
+        let name = vestire.nameField
         XCTAssertEqual(name.value as? String, "Dunkle Jeans")
         name.tap()
         name.typeText(" kurz\n")
@@ -290,7 +290,7 @@ final class WardrobeUITests: XCTestCase {
 
     /// Types into the first field, or into the one with this label.
     private func enter(_ text: String, into label: String? = nil) {
-        let field = label.map { vestire.app.textFields[$0].firstMatch } ?? vestire.app.textFields.firstMatch
+        let field = label.map { vestire.app.textFields[$0].firstMatch } ?? vestire.nameField
         XCTAssertTrue(field.waitForExistence(timeout: VestireApp.timeout))
         field.tap()
         field.typeText(text)
@@ -350,7 +350,7 @@ final class WardrobeUITests: XCTestCase {
             vestire.tap("Ohne Freistellen speichern")
         }
 
-        let name = vestire.app.textFields.firstMatch
+        let name = vestire.nameField
         XCTAssertTrue(name.waitForExistence(timeout: VestireApp.timeout))
         name.tap()
         let suggested = (name.value as? String) ?? ""

@@ -102,7 +102,7 @@ class AccessibilityUITests: XCTestCase {
             vestire.tap(manual, name: "Manuell hinzufügen")
             vestire.see("Teil speichern")
             try audit("Teil hinzufügen · Angaben", isSheet: true)
-            let name = vestire.app.textFields.firstMatch
+            let name = vestire.nameField
             vestire.tap(name, name: "name field")
             name.typeText("Roter Pulli\n")
             vestire.tap(vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kategorie'")).firstMatch, name: "Kategorie")

@@ -159,6 +159,15 @@ extension VestireApp {
         see("Heute")
     }
 
+    /// The name field of Angaben and Teil bearbeiten. It wraps onto several lines, so iOS reports it
+    /// as a text view rather than a text field.
+    var nameField: XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(
+            format: "(elementType == %d OR elementType == %d) AND label == %@",
+            XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue, "Name des Kleidungsstücks"
+        )).firstMatch
+    }
+
     /// Tile in the Kleiderschrank, e.g. "Dunkle Jeans, Hose".
     func tile(_ label: String) -> XCUIElement { app.buttons[label].firstMatch }
 

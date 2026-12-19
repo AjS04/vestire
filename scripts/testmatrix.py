@@ -101,6 +101,7 @@ UI = {
     "WardrobeUITests.testAddItemWithPhoto": ["K-01", "K-04"],
     "WardrobeUITests.testSearchAndFilter": ["K-05"],
     "WardrobeUITests.testRemovePhoto": ["K-08"],
+    "NameFieldLargeTextUITests": ["Q-01", "K-03", "K-08"],
     "WardrobeUITests.testWearAndEditItem": ["K-07", "K-08"],
     "WardrobeUITests.testArchiveAndUndo": ["K-09"],
     "WardrobeUITests.testRestoreFromArchive": ["K-09"],
