@@ -57,7 +57,7 @@ final class JourneyUITests: XCTestCase {
             vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Manuell hinzufügen'")).firstMatch,
             name: "Manuell hinzufügen", line: line
         )
-        let field = vestire.app.textFields.firstMatch
+        let field = vestire.nameField
         XCTAssertTrue(field.waitForExistence(timeout: VestireApp.timeout), line: line)
         field.tap()
         field.typeText("\(name)\n")

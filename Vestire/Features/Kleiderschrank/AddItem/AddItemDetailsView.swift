@@ -34,7 +34,9 @@ struct AddItemDetailsView: View {
                     text: Binding(get: { model.name }, set: { model.setName($0) }),
                     prompt: "z. B. Blaues T-Shirt",
                     error: model.nameError,
-                    isLoading: model.isRecognizing(.name)
+                    isLoading: model.isRecognizing(.name),
+                    // Long names wrap downwards at large text sizes instead of running off-screen.
+                    maxLines: 3
                 )
                 .disabled(model.isSaving)
 
