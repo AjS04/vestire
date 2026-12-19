@@ -9,20 +9,29 @@ private func label(_ id: String, _ confidence: Float = 0.8) -> ClassificationLab
 struct CategorySuggesterTests {
     @Test("Known labels map to every category Vision can recognise", arguments: [
         ("hoodie", ClothingCategory.oberteil), ("polo", .oberteil),
+        ("kilt", .rock),
         ("jeans", .hose),
         ("gown", .kleid), ("wedding_dress", .kleid), ("sari", .kleid),
-        ("jacket", .jacke), ("poncho", .jacke), ("suit", .jacke),
+        ("jacket", .jacke), ("poncho", .jacke), ("suit", .jacke), ("cloak", .jacke), ("lab_coat", .jacke),
         ("shoes", .schuhe), ("sneaker", .schuhe), ("boot", .schuhe), ("sandal", .schuhe), ("high_heel", .schuhe),
+        ("moccasin", .schuhe),
         ("hat", .accessoire), ("scarf", .accessoire), ("bag", .accessoire), ("sunglasses", .accessoire),
+        ("eyeglasses", .accessoire), ("tiara", .accessoire), ("briefcase", .accessoire), ("glove_other", .accessoire),
     ])
     func mapsLabel(identifier: String, expected: ClothingCategory) {
         #expect(CategorySuggester.suggest(from: [label("clothing", 0.95), label(identifier)]) == expected)
     }
 
-    @Test("Every category except Rock has at least one label")
+    @Test("Every category has at least one label; Rock only \"kilt\"")
     func coverage() {
         let covered = Set(CategorySuggester.table.values)
-        #expect(covered == Set(ClothingCategory.allCases).subtracting([.rock]))
+        #expect(covered == Set(ClothingCategory.allCases))
+        #expect(CategorySuggester.table.filter { $0.value == .rock }.keys.sorted() == ["kilt"])
+    }
+
+    @Test("Garments without a matching category stay unmapped", arguments: ["swimsuit", "bathrobe", "sock", "apron", "military_uniform", "costume"])
+    func unmapped(identifier: String) {
+        #expect(CategorySuggester.suggest(from: [label(identifier)]) == nil)
     }
 
     @Test("Junk and generic labels give no suggestion")

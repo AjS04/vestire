@@ -56,7 +56,7 @@ struct StorageRegistryTests {
         let pattern = #"UserDefaults|@AppStorage|\.write\(|createFile\(|createDirectory\(|FileHandle|ModelConfiguration\(|SecItemAdd|NSUbiquitous|CGImageDestinationCreateWithURL|AVCaptureMovieFileOutput"#
         #expect(try SourceCode.files(using: pattern) == [
             // Stores, deleted by DataEraser.
-            "ColorProfileStore.swift", "TodayStore.swift", "WeatherSettings.swift", "CalendarSettings.swift", "ImageStore.swift",
+            "ColorProfileStore.swift", "TodayStore.swift", "WeatherSettings.swift", "CalendarSettings.swift", "ImageStore.swift", "CategoryLearningStore.swift",
             "StorageLocations.swift", "DataEraser.swift", "RootView.swift", "AppSession.swift", "ProfilView.swift",
             "AppAppearance.swift", "ErscheinungsbildView.swift",
             // DEBUG only: previews and UI tests with their own data.

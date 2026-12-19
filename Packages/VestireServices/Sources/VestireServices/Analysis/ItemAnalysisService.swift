@@ -18,8 +18,8 @@ public struct ItemAnalysis: Sendable, Equatable {
     }
 
     /// Runs the Core suggesters on this analysis.
-    public func suggestion(isCutout: Bool) -> ItemSuggestion {
-        ItemSuggestion.make(labels: labels, rgba: rgba, width: side, height: side, isCutout: isCutout)
+    public func suggestion(isCutout: Bool, learning: CategoryLearning = CategoryLearning()) -> ItemSuggestion {
+        ItemSuggestion.make(labels: labels, rgba: rgba, width: side, height: side, isCutout: isCutout, learning: learning)
     }
 }
 

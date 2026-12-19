@@ -10,7 +10,7 @@ Stand: 17.12.2026. Jeder Punkt ist am Code geprüft; die Belege sind Dateien ode
 | Die Datenbank ist geschützt | Erfüllt. `default.store` und die Nebendateien `-wal` und `-shm` bekommen ausdrücklich `completeUntilFirstUserAuthentication`: lesbar erst, nachdem das iPhone nach dem Einschalten einmal entsperrt wurde. Vorher verließ sich die App auf den Standard von iOS | `StorageLocations.protectStore`, aufgerufen in `AppData.makeContainer`; Test „The database and its side files are protected until the first unlock“ |
 | Selfies werden nicht gespeichert | Erfüllt. Der Selfie-Code schreibt keine Datei | Test „The selfie code never writes a file“ |
 | Fotos enthalten keinen Aufnahmeort | Erfüllt. Das Bild wird aus den Pixeln neu erzeugt | `CutoutService.encode`; Test `CutoutServiceTests.dropsLocation` |
-| Einstellungen | Farbprofil, Wetter-, Kalender- und Anzeigeeinstellungen liegen in den `UserDefaults` der App. Für diese Datei setzt die App keine eigene Schutzstufe | `AppDefaults.allKeys` |
+| Einstellungen | Farbprofil, gelernte Kategorien, Wetter-, Kalender- und Anzeigeeinstellungen liegen in den `UserDefaults` der App. Für diese Datei setzt die App keine eigene Schutzstufe | `AppDefaults.allKeys` |
 | iOS-Backup | Die App schließt Kleiderschrank, Fotos und Farbprofil nicht vom Backup aus; das steht so in der App unter Datenschutz (Entscheidung R9a) | `PrivacyCopy.retention` |
 
 ## Löschen

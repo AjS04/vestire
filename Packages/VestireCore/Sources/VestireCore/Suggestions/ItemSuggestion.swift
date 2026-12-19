@@ -22,12 +22,14 @@ public struct ItemSuggestion: Equatable, Sendable {
     }
 
     /// Combines classifier labels (`nil` when Vision failed) and pixels into one suggestion.
+    /// A category the user taught (`learning`) wins over the lookup table.
     public static func make(
         labels: [ClassificationLabel]?,
         rgba: [UInt8]?, width: Int, height: Int,
-        isCutout: Bool
+        isCutout: Bool,
+        learning: CategoryLearning = CategoryLearning()
     ) -> ItemSuggestion {
-        let category = labels.flatMap(CategorySuggester.suggest(from:))
+        let category = labels.flatMap(learning.suggest(from:))
         let color = rgba.flatMap { DominantColor.find(rgba: $0, width: width, height: height, ignoresBorder: !isCutout) }
         let seasons = labels.map { SeasonSuggester.suggest(category: category, labels: $0) }
         return ItemSuggestion(category: category, colorHex: color?.hex, seasons: seasons)
