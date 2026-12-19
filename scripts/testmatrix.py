@@ -50,6 +50,8 @@ UNIT = {
     "WeatherSettingsTests": ["A-01", "P-03"],
     "CameraAccessTests": ["K-01"],
     "SelfieEntryTests": ["A-01", "A-04"],
+    "CategoryLearningTests": ["K-03"],
+    "CategoryLearningStoreTests": ["K-03", "P-01"],
     "ItemValidationTests": ["K-03", "K-08"],
     "PlaceQueryTests": ["P-03"],
     "ViewRulesTests": ["H-05", "K-07", "K-09"],

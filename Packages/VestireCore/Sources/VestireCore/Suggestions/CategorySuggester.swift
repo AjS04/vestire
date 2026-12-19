@@ -2,10 +2,13 @@ import Foundation
 
 /// Maps classifier labels to a `ClothingCategory` via a lookup table.
 ///
-/// The identifiers come from Vision's built-in taxonomy (`VNClassifyImageRequest`).
-/// It has no label for skirts, shirts or plain dresses, so `.rock` is never suggested
-/// and tops are only recognised as hoodie / polo. Generic labels such as "clothing"
-/// or "textile" are deliberately not mapped: no suggestion beats a wrong one.
+/// The identifiers come from Vision's built-in taxonomy (`VNClassifyImageRequest`, 1303 labels
+/// on iOS 26 / macOS 26; `ItemAnalysisServiceTests` checks every key against it). It has no label
+/// for skirts, shirts, T-shirts, plain dresses, shorts or tank tops: `.rock` is only suggested for
+/// "kilt", and tops only for hoodie / polo. Generic labels such as "clothing" or "textile" and
+/// garments without a matching category (swimsuit, bathrobe, sock, apron, uniform) are deliberately
+/// not mapped: no suggestion beats a wrong one. `CategoryLearning` fills the gaps from the user's
+/// own corrections.
 public enum CategorySuggester {
     /// Labels below this confidence are ignored.
     public static let minimumConfidence: Float = 0.3
@@ -14,6 +17,8 @@ public enum CategorySuggester {
         // Oberteil
         "hoodie": .oberteil,
         "polo": .oberteil,
+        // Rock (a kilt is a pleated skirt; Vision has no other skirt label)
+        "kilt": .rock,
         // Hose
         "jeans": .hose,
         // Kleid
@@ -26,6 +31,8 @@ public enum CategorySuggester {
         "poncho": .jacke,
         "suit": .jacke,
         "tuxedo": .jacke,
+        "cloak": .jacke,
+        "lab_coat": .jacke,
         // Schuhe
         "shoes": .schuhe,
         "footwear": .schuhe,
@@ -35,6 +42,7 @@ public enum CategorySuggester {
         "high_heel": .schuhe,
         "loafer": .schuhe,
         "ski_boot": .schuhe,
+        "moccasin": .schuhe,
         // Accessoire
         "hat": .accessoire,
         "beanie": .accessoire,
@@ -43,14 +51,18 @@ public enum CategorySuggester {
         "sunhat": .accessoire,
         "scarf": .accessoire,
         "glove": .accessoire,
+        "glove_other": .accessoire,
         "mitten": .accessoire,
         "necktie": .accessoire,
         "bowtie": .accessoire,
         "bag": .accessoire,
         "purse": .accessoire,
         "backpack": .accessoire,
+        "briefcase": .accessoire,
         "wallet": .accessoire,
         "sunglasses": .accessoire,
+        "eyeglasses": .accessoire,
+        "tiara": .accessoire,
         "jewelry": .accessoire,
         "watch": .accessoire,
     ]

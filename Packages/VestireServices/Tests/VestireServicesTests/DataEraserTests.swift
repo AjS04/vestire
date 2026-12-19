@@ -58,6 +58,9 @@ final class DataEraserTests {
         weather.settings = WeatherSettings(isEnabled: false)
         weather.cache(PermissionStatusTests.reading, for: WeatherSettings())
         CalendarStore(defaults: defaults).settings = CalendarSettings(isConnected: true, selectedIDs: ["arbeit"])
+        var learning = CategoryLearning()
+        learning.record(chosen: .rock, suggested: nil, labels: [ClassificationLabel("clothing", confidence: 0.9)])
+        CategoryLearningStore(defaults: defaults).learning = learning
         defaults.set(true, forKey: AppDefaults.onboardingKey)
         defaults.set(AppearanceSetting.dark.rawValue, forKey: AppearanceSetting.key)
     }
@@ -89,6 +92,7 @@ final class DataEraserTests {
         #expect(storedKeys == [])
         #expect(ColorProfileStore(defaults: defaults).profile == nil)
         #expect(TodayStore(defaults: defaults).feedback.isEmpty)
+        #expect(CategoryLearningStore(defaults: defaults).learning.isEmpty)
         #expect(WeatherStore(defaults: defaults).settings == WeatherSettings())
     }
 

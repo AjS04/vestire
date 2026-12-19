@@ -78,16 +78,24 @@ final class AddItemModel {
     private var analysis: Task<Void, Never>?
     private let service: CutoutService
     private let analyzer: ItemAnalysisService
+    /// Categories the user chose instead of the suggestion (K-03).
+    private let learningStore: CategoryLearningStore
+    /// Vision labels of the analysed photo; `nil` before or without an analysis.
+    private var analyzedLabels: [ClassificationLabel]?
+    /// The correction counted for the saved item, taken back by "Rückgängig".
+    private var countedCorrection: (category: ClothingCategory, labels: [ClassificationLabel])?
 
     let isCameraAvailable = UIImagePickerController.isSourceTypeAvailable(.camera)
 
     init(
         service: CutoutService = CutoutService(),
         analyzer: ItemAnalysisService = ItemAnalysisService(),
+        learningStore: CategoryLearningStore = CategoryLearningStore(),
         onPhoto: ((ChosenPhoto) -> Void)? = nil
     ) {
         self.service = service
         self.analyzer = analyzer
+        self.learningStore = learningStore
         self.onPhoto = onPhoto
         editedItem = nil
     }
@@ -96,6 +104,7 @@ final class AddItemModel {
     init(editing item: ClothingItem) {
         service = CutoutService()
         analyzer = ItemAnalysisService()
+        learningStore = CategoryLearningStore()
         onPhoto = nil
         editedItem = item
         name = item.name
@@ -213,10 +222,11 @@ final class AddItemModel {
     private func startAnalysis(of data: Data, isCutout: Bool) {
         analysis?.cancel()
         isAnalyzing = true
-        analysis = Task { [analyzer] in
+        analysis = Task { [analyzer, learningStore] in
             let result = await analyzer.analyze(data)
             guard !Task.isCancelled else { return }
-            apply(result.suggestion(isCutout: isCutout))
+            analyzedLabels = result.labels
+            apply(result.suggestion(isCutout: isCutout, learning: learningStore.learning))
             isAnalyzing = false
         }
     }
@@ -299,6 +309,7 @@ final class AddItemModel {
         brand = ""
         size = ""
         suggestion = ItemSuggestion()
+        analyzedLabels = nil
         editedFields = []
     }
 
@@ -383,6 +394,7 @@ final class AddItemModel {
             return false
         }
         savedItem = item
+        learnCategory(category)
         phaseBeforeSave = phase
         phase = .saved
         showsDetails = false
@@ -446,6 +458,10 @@ final class AddItemModel {
             return
         }
         savedItem = nil
+        if let counted = countedCorrection {
+            learningStore.learning.forget(chosen: counted.category, labels: counted.labels)
+            countedCorrection = nil
+        }
         phase = phaseBeforeSave
         // A manual form is the flow's root (no push), so it is visible again by itself.
         showsDetails = !isManual
@@ -455,7 +471,20 @@ final class AddItemModel {
     /// "Noch ein Teil hinzufügen": back to the source choice with a clean form.
     func addAnother() {
         savedItem = nil
+        countedCorrection = nil
         reset()
+    }
+
+    /// Counts the saved category when it differs from the suggestion for this photo, so the same
+    /// Vision label gets it next time (after `CategoryLearning.requiredCorrections`).
+    private func learnCategory(_ chosen: ClothingCategory) {
+        countedCorrection = nil
+        guard let labels = analyzedLabels else { return }
+        var learning = learningStore.learning
+        if learning.record(chosen: chosen, suggested: suggestion.category, labels: labels) {
+            learningStore.learning = learning
+            countedCorrection = (chosen, labels)
+        }
     }
 
     private static func optional(_ text: String) -> String? {
