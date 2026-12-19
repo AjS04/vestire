@@ -35,7 +35,7 @@ Läuft bereits eine Anfrage, startet `refreshIfNeeded` keine zweite. Eine Anfrag
 
 | Frage | Antwort | Code |
 |---|---|---|
-| Was | Nur der letzte erfolgreiche Wert: Temperatur, Regen ja/nein, Beginn des Regens heute, Messzeit, Stationsname, dazu ein Schlüssel für den Ort | `WeatherStore.cache` / `CachedSnapshot` in `Weather/WeatherSettings.swift` |
+| Was | Nur der letzte erfolgreiche Wert: Temperatur, Regen ja/nein, Schnee ja/nein, Beginn des Regens heute, Messzeit, Stationsname, dazu ein Schlüssel für den Ort | `WeatherStore.cache` / `CachedSnapshot` in `Weather/WeatherSettings.swift` |
 | Wo | `UserDefaults` der App, Schlüssel `weather.lastSnapshot` | `WeatherStore.cacheKey` |
 | Wann verwendet | Nur für denselben Ort und höchstens 24 Stunden nach der Messung; ältere Werte werden nicht gezeigt | `WeatherService.usableCache`, `WeatherService.maxStaleAge` |
 | Wann gelöscht | Bei „Alle App-Daten löschen“ (Schlüssel ist in `AppDefaults.allKeys`); eine laufende Anfrage wird vorher beendet, damit danach nichts mehr gespeichert wird | `Privacy/AppDefaults.swift`, `DataEraser`, `WeatherModel.stop()` |

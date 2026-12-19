@@ -1,24 +1,31 @@
-# Bekannte Fehler und Einschränkungen (Release Candidate v1.0.0-rc1)
+# Bekannte Fehler und Einschränkungen (Release Candidate v1.0.0-rc2)
 
-Stand: 17.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
+Stand: 19.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
+
+## Behoben in rc2
+
+| Fehler | Behoben durch |
+|---|---|
+| Kategorie-Erkennung lernte nicht aus Korrekturen, „Rock“ wurde nie vorgeschlagen | #102 / PR #103: lernt nach 2 gleichen Korrekturen; „kilt“ → Rock und 7 weitere Vision-Labels |
+| Ein Foto ließ sich ersetzen, aber nicht entfernen | #104 / PR #105: „Foto entfernen“ in „Teil bearbeiten“ |
+| Schnee wurde als Regen angezeigt | #106 / PR #107: „Schnee“ mit `cloud.snow`; die Outfitwahl bleibt wie bei Regen. Schneeregen (`sleet`) ist nur mit einer aus der Schnee-Antwort abgeleiteten Testdatei geprüft, nicht mit einer echten Bright-Sky-Antwort |
+| Eierschale und Creme zählten als Gelb, Flieder als Rosa | #108 / PR #109: helle Neutraltöne → Beige, gedämpfte Violetttöne → Lila |
+| Das Namensfeld war bei größter Schrift einzeilig, lange Namen liefen aus dem Bild | #110 / PR #111: wächst auf bis zu 3 Zeilen (`docs/screenshots/beleg/fixes/`) |
 
 ## Funktion
 
 | Fehler oder Einschränkung | Schwere | Umgehung | Beleg |
 |---|---|---|---|
-| Die Kategorie wird oft nicht erkannt. Visions Klassifikator kennt keine Röcke, Hemden/T-Shirts, schlichten Kleider, Shorts und Tanktops; „Rock“ wird nie vorgeschlagen | mittel | Kategorie selbst wählen; ohne sichere Erkennung ist keine vorausgewählt, „Speichern“ wartet auf die Auswahl | `CategorySuggester.table`, `docs/status.md` (K-03) |
+| Die Kategorie wird oft nicht vorgeschlagen. Visions Klassifikator kennt keine Hemden, T-Shirts, schlichten Kleider, Shorts und Tanktops; „Rock“ schlägt die Tabelle nur bei „kilt“ vor. Seit rc2 lernt die App aus Korrekturen: Nach 2 gleichen Korrekturen für dasselbe Vision-Label wird die gewählte Kategorie vorausgewählt. Ob das auf echten Fotos oft genug greift, ist noch nicht auf einem Gerät geprüft | mittel | Kategorie selbst wählen; ohne sichere Erkennung ist keine vorausgewählt, „Speichern“ wartet auf die Auswahl | `CategorySuggester.table`, `CategoryLearning` (K-03, #102) |
 | Freistellen und Kategorie-Erkennung laufen nur auf einem echten iPhone; im Simulator endet „Freistellen“ immer auf „Das hat nicht geklappt.“ | mittel (nur Simulator) | „Ohne Freistellen speichern“ oder „Manuell hinzufügen“; zum Prüfen ein iPhone nutzen | `docs/status.md` (Cut-out needs a real iPhone) |
 | Die Farbanalyse per Selfie nutzt Schwellenwerte, die noch nicht mit echten Selfies abgestimmt sind | mittel | „Passt das zu dir?“ beantworten oder den Fragebogen nutzen; das Ergebnis ist als „KI-generiert · illustrativ“ gekennzeichnet | `SelfieThresholds`, Gerätetests |
-| Ein Foto lässt sich ersetzen, aber nicht entfernen | niedrig | Teil löschen und ohne Foto neu anlegen | `docs/beleg/crud.md` |
-| Schnee wird als Regen angezeigt | niedrig | – (Outfit mit Jacke passt trotzdem) | `WeatherContext` hat kein Schnee-Merkmal |
-| Farbklassifikation: Eierschale zählt als Gelb, Flieder als Rosa | niedrig | Farbe im Formular selbst wählen | `ColorFamily` |
+| Farbklassifikation: Sehr helle Pfirsich- und Weizentöne (wheat, peach puff, moccasin) zählen als Orange, Vanille, Ecru und Blassgold als Gelb. Eierschale, Creme und Flieder sind seit rc2 behoben (#108) | niedrig | Farbe im Formular selbst wählen | `ColorFamily`, PR #109 |
 | Anlässe aus dem Kalender gehen noch nicht in die Bewertung ein (P-04 vorbereitet, nicht angeschlossen) | niedrig | – | `docs/status.md` (Engine inputs) |
 
 ## Darstellung und Barrierefreiheit
 
 | Fehler oder Einschränkung | Schwere | Umgehung | Beleg |
 |---|---|---|---|
-| Das Namensfeld ist bei größter Schrift einzeilig, lange Namen laufen aus dem Bild | niedrig | Text wird beim Tippen verschoben; gespeichert wird der ganze Name | `docs/design-qa.md` |
 | Titel, Tasten und Chips wachsen nur bis zu einer Obergrenze | niedrig | Absicht: lange deutsche Wörter würden sonst mitten im Wort umbrechen. Lesetexte wachsen ohne Grenze | `docs/beleg/barrierefreiheit.md` |
 | Symbole in Hinweisen und Listen bleiben bei großer Schrift klein | niedrig | Sie wiederholen nur den Text daneben | `docs/beleg/barrierefreiheit.md` |
 | Bewusste Abweichungen vom Figma-Entwurf | – | – | `docs/beleg/abweichungen.md` |

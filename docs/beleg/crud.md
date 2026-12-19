@@ -22,9 +22,9 @@ Gelöscht wird nur aus dem Archiv. So braucht es immer zwei Schritte, bis ein Te
 | Hauptfarbe | ja | Auswahl aus Farbfamilien |
 | Marke, Größe | ja | optional, Länge |
 | Saison | ja | mindestens eine |
-| Foto | hinzufügen und ersetzen | – |
+| Foto | hinzufügen, ersetzen und entfernen („Foto entfernen“ mit Rückfrage; danach zeigt das Teil seine Farbfläche) | – |
 
-Nicht bearbeitbar sind die Werte, die die App selbst setzt: `id`, `createdAt`, `archivedAt`. Ein vorhandenes Foto lässt sich ersetzen, aber nicht ohne Ersatz entfernen (bekannte Einschränkung). Die Prüfregeln stehen in `zustaende-und-validierung.md`.
+Nicht bearbeitbar sind die Werte, die die App selbst setzt: `id`, `createdAt`, `archivedAt`. Ein entferntes oder ersetztes Foto wird erst beim Speichern von der Festplatte gelöscht; „Abbrechen“ behält es. Die Prüfregeln stehen in `zustaende-und-validierung.md`.
 
 ## Wo eine Änderung sichtbar wird
 
@@ -46,5 +46,6 @@ Alle Seiten lesen dieselbe lokale Datenbank über `@Query`. Es gibt keine Kopien
 
 - `WardrobeUITests.testFullItemCycle`: anlegen → anzeigen → alle Felder samt Foto bearbeiten → im Outfitdetail, auf Heute und in der Statistik prüfen → archivieren → wiederherstellen → endgültig löschen.
 - `WardrobeUITests.testDeleteItemThatIsOpenOnHeute`: der behobene Absturz.
-- `WardrobeStoreTests`: Speichern, Foto ersetzen, Wiederherstellen und Löschen samt Datei.
+- `WardrobeStoreTests`: Speichern, Foto ersetzen und entfernen, Wiederherstellen und Löschen samt Datei.
+- `WardrobeUITests.testRemovePhoto`: Foto entfernen, Rückfrage einmal abbrechen, dann bestätigen → Kachel zeigt die Farbfläche.
 - `JourneyUITests.testCriticalJourney` bleibt der End-to-End-Test der kritischen Journey; er legt Teile an und löscht am Ende alle Daten.
