@@ -86,7 +86,7 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 | V1 | Tag, commit, CI and full-run results of rc1, Muss/Soll shipped check | `docs/beleg/release-kandidat.md` | done |
 | Brief overview | Every brief item (A1–V2, Abgaben 1–6, points, pass rules) quoted, with status and evidence | `docs/beleg/aufgabenstellung-uebersicht.md` | done |
 | Test gaps | K-01, K-05 got UI tests, A-04, K-04 unit tests; all 33 implemented requirements have both kinds | `docs/beleg/testmatrix.md` | done |
-| Non-code (@AjS04) | A1 project brief, A2 user research, G1 journeys + feasibility check in Figma, G2 low-fi prototype + usability test (also gives V2 usability findings), A3 need → requirement → function table, Figma share for the examiner, Beleg PDF, Figma areas in `beitraege.md`, AI summary and sources in `quellen-und-ki.md` | `docs/beleg/aufgabenstellung-uebersicht.md` | **open** |
+| Non-code (@AjS04) | A1 project brief, A2 user research, G1 journeys + feasibility check in Figma, G2 usability test with ≥1 person by 4 Jan (@Phxn-tom; wireframes, prototype and script done, see `docs/beleg/lofi-test.md`; also gives V2 usability findings), A3 need → requirement → function table, Figma share for the examiner, Beleg PDF, Figma areas in `beitraege.md`, AI summary and sources in `quellen-und-ki.md` | `docs/beleg/aufgabenstellung-uebersicht.md` | **open** |
 
 **Open from the Beleg work**
 - [ ] Sources: the literature behind the four colour types and `SelfieThresholds`, and where `sample-garment.jpg` comes from (`docs/beleg/quellen-und-ki.md`).
