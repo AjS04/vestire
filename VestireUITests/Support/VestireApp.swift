@@ -87,9 +87,11 @@ struct VestireApp {
         }
         waitUntilStill(button)
         if isLargestText {
-            for _ in 0..<20 where !button.isHittable {
-                // Above the screen or below it; the status bar ends at 62 pt.
-                if button.frame.minY < 62 { app.swipeDown() } else { app.swipeUp(velocity: .slow) }
+            for attempt in 0..<20 where !button.isHittable {
+                // Above the screen or below it; the status bar ends at 62 pt. A multi-line text field
+                // off-screen has no frame at all (inf, inf, 0, 0): look above first, then below.
+                let isAbove = button.frame.isEmpty ? attempt < 10 : button.frame.minY < 62
+                if isAbove { app.swipeDown() } else { app.swipeUp(velocity: .slow) }
             }
         }
         XCTAssertTrue(button.wait(for: \.isHittable, toEqual: true, timeout: 10), "Not tappable: \(name)", file: file, line: line)
