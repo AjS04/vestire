@@ -30,6 +30,7 @@ UNIT = {
     "PersistenceTests": ["Q-02"],
     "OtherOutfitsTests": ["H-02"],
     "OutfitEngineTests": ["H-01", "Q-03"],
+    "EngineAnalysisTests": ["H-01", "H-03", "Q-03"],
     "OutfitTitleTests": ["H-05"],
     "ShareCardTests": ["P-06"],
     "RainForecastTests": ["H-01", "P-03"],
