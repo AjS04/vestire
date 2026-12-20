@@ -39,7 +39,7 @@ struct ColorProfilePrompt: View {
             .background(VColor.brandSubtle, in: RoundedRectangle(cornerRadius: VRadius.image, style: .continuous))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.vPressable)
         .accessibilityLabel("Farbprofil erstellen")
         .accessibilityHint(text)
     }

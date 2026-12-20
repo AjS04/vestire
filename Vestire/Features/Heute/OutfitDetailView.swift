@@ -18,6 +18,8 @@ struct OutfitDetailView: View {
     @Environment(ColorProfileModel.self) private var colorProfile
     @Environment(CalendarModel.self) private var calendar
     @State private var showsWorn = false
+    /// Haptic feedback for wearing, archiving and "Rückgängig" (#116).
+    @State private var haptic: VHapticEvent?
     @State private var wearFailure: WearFailure?
 
     private var items: [ClothingItem] {
@@ -64,6 +66,7 @@ struct OutfitDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .vOpaqueNavigationBar()
         .wearFailureAlert($wearFailure)
+        .vHaptic(haptic)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Outfitdetail")
@@ -108,9 +111,11 @@ struct OutfitDetailView: View {
             ForEach(items) { item in
                 NavigationLink(value: DetailRoute.item(item)) {
                     layout {
-                        ItemPicture(item: item, symbolSize: 26, cornerRadius: VRadius.input)
+                        // Square like the tiles in the Kleiderschrank, so a photo is cropped the same way (#116).
+                        Color.clear
+                            .aspectRatio(1, contentMode: .fit)
+                            .overlay { ItemPicture(item: item, symbolSize: 26, cornerRadius: VRadius.input) }
                             .frame(maxWidth: isLarge ? 83 : .infinity)
-                            .frame(height: 88)
                             .clipShape(RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
                         Text(item.name)
                             .vFont(VFont.caption)
@@ -120,7 +125,7 @@ struct OutfitDetailView: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.vPressable)
                 .accessibilityLabel("\(item.name), \(item.category.label)")
                 .accessibilityHint("Öffnet die Details")
             }
@@ -188,7 +193,7 @@ struct OutfitDetailView: View {
                 }
                 VButton("Angezogen") {
                     showsWorn = modelContext.wearToday(items, reasons: outfit.reasons)
-                    if !showsWorn { wearFailure = .wear }
+                    if showsWorn { haptic = VHapticEvent(.worn) } else { wearFailure = .wear }
                 }
                 .disabled(items.isEmpty || items.contains(where: \.isArchived))
                 .accessibilityHint("Speichert dieses Outfit als heute getragen.")
@@ -197,7 +202,10 @@ struct OutfitDetailView: View {
     }
 
     private func undo(_ entry: WearLog) {
-        if modelContext.undoWear(entry) { showsWorn = false } else { wearFailure = .undo }
+        if modelContext.undoWear(entry) {
+            showsWorn = false
+            haptic = VHapticEvent(.undone)
+        } else { wearFailure = .undo }
     }
 }
 

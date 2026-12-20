@@ -20,6 +20,7 @@ struct OutfitCard: View {
                         VAdaptiveStack(alignment: .firstTextBaseline) {
                             Text(suggestion.title)
                                 .vFont(VFont.cardTitle)
+                                .contentTransition(.opacity)
                                 .foregroundStyle(VColor.textPrimary)
                                 .multilineTextAlignment(.leading)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -27,11 +28,16 @@ struct OutfitCard: View {
                                 .vFont(VFont.footnote)
                                 .foregroundStyle(VColor.textSecondary)
                         }
-                        FlatLay(items: items)
+                        // Another outfit fades over the old one in the same place, so nothing below moves (#116).
+                        ZStack {
+                            FlatLay(items: items)
+                                .id(suggestion.id)
+                                .transition(.opacity)
+                        }
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.vPressable)
                 .accessibilityLabel(
                     "\(suggestion.title), \(OutfitReasons.countLabel(items.count)): \(items.map(\.name).joined(separator: ", "))"
                 )
@@ -62,6 +68,7 @@ struct OutfitCard: View {
                 }
             }
         }
+        .vAnimation(.easeInOut(duration: 0.3), value: suggestion.id)
     }
 }
 

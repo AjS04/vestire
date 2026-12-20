@@ -26,6 +26,8 @@ struct EntdeckenView: View {
     /// Holds `Route`s and `DetailRoute`s.
     @State private var path = NavigationPath()
     @State private var justArchived: ClothingItem?
+    /// Haptic feedback for archiving (#116).
+    @State private var haptic: VHapticEvent?
     @State private var colorFlow: OnboardingStart?
     @State private var addStart: AddItemStart?
 
@@ -48,7 +50,7 @@ struct EntdeckenView: View {
                     }
                     if !hasEnoughItems { tooFewItems }
                     NavigationLink(value: Route.statistics) { StatistikCard() }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.vPressable)
                     if hasEnoughItems { newOutfits(items, request: request) }
                 }
                 .padding(.horizontal, VSpacing.page)
@@ -57,6 +59,7 @@ struct EntdeckenView: View {
             .background(VColor.background)
             .vHidesNavigationBar()
             .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $justArchived) }
+            .vHaptic(haptic)
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .colorProfile: ColorProfileScreen()
@@ -122,7 +125,7 @@ struct EntdeckenView: View {
                     NavigationLink(value: Route.idea(idea)) {
                         ColorIdeaRow(idea: idea, items: clothing(idea.outfit))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.vPressable)
                 }
             }
         }
@@ -141,7 +144,7 @@ struct EntdeckenView: View {
                             isInPalette: OutfitEngine.isInPalette(outfit.items, request: request)
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.vPressable)
                 }
             }
         }
@@ -171,6 +174,7 @@ struct EntdeckenView: View {
 
     private func archive(_ item: ClothingItem) {
         guard modelContext.archive(item) else { return }
+        haptic = VHapticEvent(.archived)
         path = NavigationPath()
         withVAnimation { justArchived = item }
     }

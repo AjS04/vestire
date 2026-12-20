@@ -16,6 +16,8 @@ struct OtherOutfitsView: View {
     @Environment(CalendarModel.self) private var calendar
     @Environment(TodayModel.self) private var today
     @State private var model: OtherOutfitsModel
+    /// Haptic feedback for "Anziehen" (#116).
+    @State private var haptic: VHapticEvent?
 
     init(start: OtherOutfitsModel.Start, onChosen: @escaping () -> Void) {
         self.onChosen = onChosen
@@ -61,7 +63,10 @@ struct OtherOutfitsView: View {
             // Heute keeps showing an outfit that was already worn, so choosing another one would do nothing.
             if wearLogs.todaysOutfit != nil {
                 VButton("Anziehen") {
-                    if let selected, model.wear(selected, from: wardrobe, in: modelContext) { onChosen() }
+                    if let selected, model.wear(selected, from: wardrobe, in: modelContext) {
+                        haptic = VHapticEvent(.worn)
+                        onChosen()
+                    }
                 }
                 .disabled(selected == nil)
                 .accessibilityHint("Speichert dieses Outfit als heute getragen.")
@@ -78,6 +83,7 @@ struct OtherOutfitsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .vOpaqueNavigationBar()
         .wearFailureAlert($model.wearFailure)
+        .vHaptic(haptic)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Andere Outfits")
@@ -126,7 +132,7 @@ struct OtherOutfitsView: View {
             .overlay { if isSelected { shape.strokeBorder(VColor.actionPrimary, lineWidth: 1) } }
             .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.vPressable)
         .accessibilityLabel("\(option.title), \(meta). \(items.map(\.name).joined(separator: ", "))")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityHint(isSelected ? "" : "Wählt dieses Outfit aus")

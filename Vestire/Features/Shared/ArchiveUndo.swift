@@ -38,8 +38,17 @@ struct ArchivedToast: View {
     /// The item that was just archived; `nil` hides the toast.
     @Binding var item: ClothingItem?
     @Environment(\.modelContext) private var modelContext
+    /// Haptic feedback for "Rückgängig" (#116).
+    @State private var haptic: VHapticEvent?
 
     var body: some View {
+        // The stack stays when the toast goes, so the haptic for "Rückgängig" still plays.
+        VStack(spacing: 0) { toast }
+            .vHaptic(haptic)
+    }
+
+    @ViewBuilder
+    private var toast: some View {
         // Deleted in the Archiv in the meantime: nothing to undo.
         if let item, !item.isGone {
             VToast("Archiviert", kind: .undo {
@@ -47,6 +56,7 @@ struct ArchivedToast: View {
                     modelContext.undoArchive(item)
                     self.item = nil
                 }
+                haptic = VHapticEvent(.undone)
             })
             .padding(.horizontal, VSpacing.page)
             .padding(.bottom, VSpacing.s)

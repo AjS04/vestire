@@ -15,6 +15,8 @@ struct WeatherCard: View {
     var isOutdated = false
     /// "Erneut versuchen" after a failed request; `nil` hides the button.
     var onRetry: (() -> Void)?
+    /// Counts appearances and fresh readings; each change bounces the icon once (#116).
+    @State private var bounce = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: VSpacing.s) {
@@ -38,7 +40,12 @@ struct WeatherCard: View {
                 .symbolRenderingMode(.monochrome)
                 .foregroundStyle(isMuted ? VColor.textSecondary : VColor.textPrimary)
                 .frame(width: 28, height: 28)
+                .vSymbolBounce(value: bounce)
                 .accessibilityHidden(true)
+                .onAppear { bounce += 1 }
+                .onChange(of: status) {
+                    if case .current = status { bounce += 1 }
+                }
 
             VAdaptiveStack(alignment: .top, spacing: VSpacing.sm) {
                 VStack(alignment: .leading, spacing: 2) {

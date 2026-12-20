@@ -21,6 +21,8 @@ struct HeuteView: View {
     @State private var justArchived: ClothingItem?
     /// Shows "Gut angezogen." right after "Anziehen" (or via "Angezogen ✓").
     @State private var showsWorn = false
+    /// Haptic feedback for wearing, archiving and "Rückgängig" (#116).
+    @State private var haptic: VHapticEvent?
     @State private var wearFailure: WearFailure?
     @State private var showsWhy = false
     @State private var addStart: AddItemStart?
@@ -98,6 +100,7 @@ struct HeuteView: View {
             .vHidesNavigationBar()
             .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(mode) }
             .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $justArchived) }
+            .vHaptic(haptic)
             .detailDestinations(onArchive: archive, onShowToday: { path = [] })
             .wearFailureAlert($wearFailure)
             .fullScreenCover(isPresented: $showsWorn) {
@@ -202,7 +205,7 @@ struct HeuteView: View {
                 onShowAllReasons: { showsWhy = true },
                 onOpen: { path = [.outfit(suggestion.items.map(\.id))] }
             )
-            .id(suggestion.id)
+            // One card for every suggestion: it crossfades its content instead of being replaced (#116).
             .transition(.opacity)
         }
     }
@@ -284,15 +287,19 @@ struct HeuteView: View {
         showsWorn = modelContext.wearToday(
             suggestion.items.compactMap { itemsByID[$0.id] }, reasons: suggestion.reasons
         )
-        if !showsWorn { wearFailure = .wear }
+        if showsWorn { haptic = VHapticEvent(.worn) } else { wearFailure = .wear }
     }
 
     private func undo(_ log: WearLog) {
-        if modelContext.undoWear(log) { showsWorn = false } else { wearFailure = .undo }
+        if modelContext.undoWear(log) {
+            showsWorn = false
+            haptic = VHapticEvent(.undone)
+        } else { wearFailure = .undo }
     }
 
     private func archive(_ item: ClothingItem) {
         guard modelContext.archive(item) else { return }
+        haptic = VHapticEvent(.archived)
         path = []
         withVAnimation { justArchived = item }
     }
