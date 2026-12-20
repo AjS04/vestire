@@ -54,7 +54,7 @@ struct AnalysisView: View {
                 .accessibilityLabel("Dein Selfie")
                 .accessibilityAddTraits(.isImage)
             progressCard
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: VSpacing.l) {
                 ForEach(ColorAnalysisStep.allCases, id: \.self, content: row)
             }
         }

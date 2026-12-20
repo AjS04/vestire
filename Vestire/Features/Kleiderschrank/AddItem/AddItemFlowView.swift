@@ -166,7 +166,7 @@ struct AddItemOptionsView: View {
     }
 
     private var content: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: VSpacing.m) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: VSpacing.xs) {
                     Text(model.isPhotoOnly ? "Foto ändern" : "Teile hinzufügen")
@@ -209,7 +209,7 @@ struct AddItemOptionsView: View {
                 .frame(maxWidth: .infinity)
         }
         .padding(.top, VSpacing.l)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, VSpacing.page)
         .padding(.bottom, VSpacing.s)
     }
 

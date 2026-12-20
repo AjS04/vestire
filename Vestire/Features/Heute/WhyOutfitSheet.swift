@@ -28,9 +28,9 @@ struct WhyOutfitSheet: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    /// Sheets use a 20 pt side padding (specs 6.7).
-    private static let padding: CGFloat = 20
-    private static let rowSpacing: CGFloat = 14
+    /// The page margin, like every other screen (specs 6.7 had 20 pt; #115).
+    private static let padding: CGFloat = VSpacing.page
+    private static let rowSpacing: CGFloat = VSpacing.sm
 
     var body: some View {
         ScrollView {

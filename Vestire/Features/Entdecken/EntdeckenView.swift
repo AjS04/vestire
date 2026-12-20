@@ -76,7 +76,7 @@ struct EntdeckenView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: VSpacing.s) {
-            VPageHeader("vestire", subtitle: "Entdecken", style: .wordmark)
+            VPageHeader("vestire", style: .wordmark)
             Text("Mehr aus deinem Stil.")
                 .vFont(VFont.screenTitle)
                 .foregroundStyle(VColor.textPrimary)

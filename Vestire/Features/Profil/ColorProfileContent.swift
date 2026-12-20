@@ -155,7 +155,7 @@ struct DrapingView: View {
                 .foregroundStyle(VColor.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
+        .padding(VSpacing.m)
         .background(VColor.card, in: RoundedRectangle(cornerRadius: VRadius.image, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: VRadius.image, style: .continuous).strokeBorder(VColor.border, lineWidth: 1)
