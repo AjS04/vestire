@@ -52,7 +52,7 @@ Ownership and workflow: see `CONTRIBUTING.md`. **Each person updates only their 
 
 | Person | AI | Modules | Now | Next |
 |---|---|---|---|---|
-| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | Beleg-Ergebnisse (open items above), device tests (due 18 Dec) | Release candidate v1.0.0-rc2 (fixes #102, #104, #106, #108, #110); no open issues |
+| @AjS04 (lead) | Claude Code | **All modules for now**; before: Heute, Engine, design system, integration, reviews | Beleg-Ergebnisse (open items above); polish after the device test (#115–#118) | Device test T1–T11 passed (#114); layout audit #115, look and feel #116, engine analysis #117, Figma list #118 |
 | @Phxn-tom (pausiert) | Codex | Kleiderschrank, Entdecken & Statistik | pausiert | #22–#24 Entdecken & Statistik (#19–#21 are done, #56) |
 | @Jitvan25 (pausiert) | Gemini | Profil & Datenschutz, accessibility | pausiert | #28 (#25, #26, #29 and #32 are done) |
 
@@ -87,6 +87,7 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 | Brief overview | Every brief item (A1–V2, Abgaben 1–6, points, pass rules) quoted, with status and evidence | `docs/beleg/aufgabenstellung-uebersicht.md` | done |
 | Test gaps | K-01, K-05 got UI tests, A-04, K-04 unit tests; all 33 implemented requirements have both kinds | `docs/beleg/testmatrix.md` | done |
 | Known-bug fixes (rc2) | Category learns from corrections (K-03), remove a photo (K-08), snow on the weather card (P-03), pale neutrals and lilac colour families, multi-line name field at the largest text (Q-01) | PRs #103, #105, #107, #109, #111; `docs/beleg/bekannte-fehler.md` | done |
+| Device test (V2) | T1–T11 on an iPhone 13 with iOS 27, 20 Dec 2026: all passed. File protection stays "im Code geprüft". Feedback (look and feel, suggestions, centred titles, alignment) goes to #115–#117 | `docs/beleg/geraetetest.md` | done |
 | Non-code (@AjS04) | A1 project brief, A2 user research, G1 journeys + feasibility check in Figma, G2 usability test with ≥1 person by 4 Jan (@Phxn-tom; wireframes, prototype and script done, see `docs/beleg/lofi-test.md`; also gives V2 usability findings), A3 need → requirement → function table, Figma share for the examiner, Beleg PDF, Figma areas in `beitraege.md`, AI summary and sources in `quellen-und-ki.md` | `docs/beleg/aufgabenstellung-uebersicht.md` | **open** |
 
 **Open from the Beleg work**
@@ -97,14 +98,14 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 
 The modules "Einstieg & Farbanalyse" (#1–#7) and "Heute" (#8–#12) are complete, apart from the device tests below and the appointments (P-04). Open questions from it were decided on 12 Dec 2026 (O8–O17 in `docs/design-specs.md` 5.0).
 
-**All Muss and Soll requirements are built** (the last one was #28 P-04, the calendar). What is left of them are the device tests below (due 18 Dec), including the calendar on a real iPhone.
+**All Muss and Soll requirements are built** (the last one was #28 P-04, the calendar). The device test T1–T11 passed on 20 Dec 2026 (`docs/beleg/geraetetest.md`); what it did not cover stays in the list below.
 
-1. **Device tests**, due 18 Dec (list below).
+1. **Polish after the device test:** layout audit #115, look and feel #116, engine analysis #117, Figma list #118. Then rc3.
 2. **Kann:** #30 done (Outfit teilen); #31 (widget) won't be built, see "Nicht-Ziele in v1" in `docs/anforderungen.md`.
 
 New screens need an entry in `AccessibilityUITests`.
 
-**Still open:** nothing from the Muss and Soll issues apart from the device tests. Events only explain the outfit (there is no formality attribute on items in v1); making them change the choice would need a scoring change and is not planned.
+**Still open:** nothing from the Muss and Soll issues; from the device list only the points T1–T11 did not cover. Events only explain the outfit (there is no formality attribute on items in v1); making them change the choice would need a scoring change and is not planned.
 
 ## Testing
 
@@ -129,6 +130,8 @@ xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests
 - Keep the Mac awake and the simulator free meanwhile (`caffeinate -i` in front of the command helps); don't run two UI test runs at once.
 
 ## Open device tests — due 18 Dec 2026
+
+> **Device test T1–T11 done on 20 Dec 2026** (iPhone 13, iOS 27, all passed): weather, calendar incl. unticked calendars, camera + cut-out, category learning, remove photo, camera denied, selfie, sharing incl. "Bild sichern", VoiceOver add-item, largest text + Dark Mode, delete all data. Details in `docs/beleg/geraetetest.md`. The detailed list below is kept as it was; its boxes stay unticked because T1–T11 was not run step by step against it. Still open from it: file protection while locked (stays "im Code geprüft"), update over an older build (Q-02), busy motif (K-02), the app open over midnight (H-02).
 
 Vision does not run in the Simulator, so these can only be checked on a real iPhone. Tick them off here (and in the PR) and file an issue for anything that fails.
 

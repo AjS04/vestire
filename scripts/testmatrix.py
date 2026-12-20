@@ -112,23 +112,26 @@ UI = {
     "WardrobeUITests.testOnlyArchivedItems": ["K-09", "Q-03"],
 }
 
-# Manual checks: sections of "Open device tests" in docs/status.md, plus what no test can cover.
+# Manual checks: device test T1–T11 (docs/beleg/geraetetest.md, all passed on 20 Dec 2026), and the
+# sections of "Open device tests" in docs/status.md that T1–T11 did not cover.
 MANUAL = {
     "A-01": "Gerät: Onboarding Teil A",
-    "A-02": "Gerät: Onboarding Teil B (echte Kamera, Vision)",
-    "A-04": "Gerät: Onboarding Teil B (Ablehnen → Einstellungen → zurück)",
+    "A-02": "✓ Gerätetest T7 (Selfie, 20.12.2026)",
+    "A-04": "✓ Gerätetest T6 (20.12.2026)",
     "A-05": "Gerät: Onboarding Teil B (App während 05 beenden)",
     "H-02": "Gerät: Andere Outfits (über Mitternacht)",
-    "K-01": "Gerät: PR #41 (Kamera und Freistellung; im Simulator keine Kamera, Vision nur auf Hardware)",
+    "K-01": "✓ Gerätetest T3 (Kamera und Freistellen, 20.12.2026)",
     "K-02": "Gerät: PR #41 (unruhiges Motiv)",
-    "K-03": "Gerät: PR #42 (Vorschläge aus echten Fotos)",
+    "K-03": "✓ Gerätetest T4 (Kategorie lernt) und T9 (VoiceOver), 20.12.2026",
     "K-04": "Gerät: PR #42",
-    "K-08": "Gerät: Item detail, edit, archive",
-    "P-01": "Gerät: #25 / #26 (Container ohne Fotos)",
+    "K-08": "✓ Gerätetest T5 (Foto entfernen, 20.12.2026)",
+    "P-01": "✓ Gerätetest T11 (20.12.2026)",
     "P-02": "Gerät: #25 / #26 (Standort in iOS ablehnen)",
-    "P-04": "Gerät: #28 Kalender (echte Kalender)",
-    "P-05": "Gerät: #29 / #32 (Kontrast, Bewegung reduzieren)",
-    "Q-01": "Gerät: VoiceOver-Durchgang und Dynamic Type",
+    "P-04": "✓ Gerätetest T2 (abgewählte Kalender, 20.12.2026)",
+    "P-05": "✓ Gerätetest T10 (Dunkelmodus, 20.12.2026); offen: Kontrast, Bewegung reduzieren",
+    "Q-01": "✓ Gerätetest T9 (VoiceOver) und T10 (größte Schrift), 20.12.2026",
+    "P-03": "✓ Gerätetest T1 (Wetter, 20.12.2026)",
+    "P-06": "✓ Gerätetest T8 (Teilen, „Bild sichern“, 20.12.2026)",
     "Q-02": "Gerät: Q-02 (#33) Update über ältere Version",
 }
 
@@ -243,7 +246,7 @@ def main():
         "Erzeugt mit `python3 scripts/testmatrix.py` aus den Testnamen im Repository; nicht von Hand bearbeiten.",
         "",
         f"**Bestand:** {len(units)} Unit-Tests (Swift Testing, Pakete VestireCore, VestireServices, DesignSystem), "
-        f"{len(uis)} UI-Tests (XCUITest). Manuelle Tests: Liste „Open device tests“ in `docs/status.md`.",
+        f"{len(uis)} UI-Tests (XCUITest). Manuelle Tests: Gerätetest T1–T11 am 20.12.2026 ([geraetetest.md](geraetetest.md)), weitere offene Punkte in „Open device tests“ in `docs/status.md`.",
         "",
         f"**End-to-End-Test der kritischen Journey:** `{E2E}` – Onboarding mit Fragebogen → drei Teile hinzufügen "
         "→ Outfit des Tages → Anziehen → Alle App-Daten löschen → die App beginnt wieder beim Onboarding.",
@@ -285,8 +288,8 @@ def main():
         "",
         "## Hinweise zu A-04, K-01, K-04, K-05",
         "",
-        "- **A-04:** Unit-Test `SelfieEntryTests` (welcher Screen vor dem Selfie kommt) und UI-Test `SelfieUITests.testCameraDenied`. Den echten Weg in die iOS-Einstellungen und zurück prüft der Gerätetest (18.12.2026): „Onboarding part B“, Schritt „Refuse the camera → 04a → Settings → allow → back“.",
-        "- **K-01:** UI-Test `WardrobeUITests.testAddItemWithPhoto` mit dem Beispielfoto. Der Simulator hat keine Kamera, und Vision stellt dort nicht frei, deshalb endet der Test dort im Weg „Ohne Freistellen“. Kamera, Freistellung und der Vergleich Original/Freigestellt sind Gerätetest (18.12.2026): „PR #41 — K-01 / K-02“, Schritte „Beispielfoto verwenden → result screen“ und „Foto aufnehmen“.",
+        "- **A-04:** Unit-Test `SelfieEntryTests` (welcher Screen vor dem Selfie kommt) und UI-Test `SelfieUITests.testCameraDenied`. Die abgelehnte Kamera auf einem echten iPhone prüft der Gerätetest T6 (20.12.2026, bestanden, [geraetetest.md](geraetetest.md)).",
+        "- **K-01:** UI-Test `WardrobeUITests.testAddItemWithPhoto` mit dem Beispielfoto. Der Simulator hat keine Kamera, und Vision stellt dort nicht frei, deshalb endet der Test dort im Weg „Ohne Freistellen“. Kamera und Freistellung mit einem echten Kleidungsstück prüft der Gerätetest T3 (20.12.2026, bestanden).",
         "- **K-04:** Unit-Test „Undo right after saving removes the new item and its photo file“ in `WardrobeStoreTests`; „Rückgängig“ selbst in `WardrobeUITests.testAddItemWithPhoto`.",
         "- **K-05:** Logik in `WardrobeFilterTests`, Oberfläche in `WardrobeUITests.testSearchAndFilter` (Suche, Kategorie, Farbe, Saison, Trefferzahl, keine Treffer).",
     ]

@@ -1,6 +1,6 @@
 # Bekannte Fehler und Einschränkungen (Release Candidate v1.0.0-rc2)
 
-Stand: 19.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
+Stand: 20.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
 
 ## Behoben in rc2
 
@@ -16,9 +16,9 @@ Stand: 19.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis i
 
 | Fehler oder Einschränkung | Schwere | Umgehung | Beleg |
 |---|---|---|---|
-| Die Kategorie wird oft nicht vorgeschlagen. Visions Klassifikator kennt keine Hemden, T-Shirts, schlichten Kleider, Shorts und Tanktops; „Rock“ schlägt die Tabelle nur bei „kilt“ vor. Seit rc2 lernt die App aus Korrekturen: Nach 2 gleichen Korrekturen für dasselbe Vision-Label wird die gewählte Kategorie vorausgewählt. Ob das auf echten Fotos oft genug greift, ist noch nicht auf einem Gerät geprüft | mittel | Kategorie selbst wählen; ohne sichere Erkennung ist keine vorausgewählt, „Speichern“ wartet auf die Auswahl | `CategorySuggester.table`, `CategoryLearning` (K-03, #102) |
+| Die Kategorie wird oft nicht vorgeschlagen. Visions Klassifikator kennt keine Hemden, T-Shirts, schlichten Kleider, Shorts und Tanktops; „Rock“ schlägt die Tabelle nur bei „kilt“ vor. Seit rc2 lernt die App aus Korrekturen: Nach 2 gleichen Korrekturen für dasselbe Vision-Label wird die gewählte Kategorie vorausgewählt. Auf einem iPhone 13 hat das Lernen funktioniert (Gerätetest T4); wie oft Vision bei echten Fotos gar kein passendes Label liefert, ist nicht gezählt | mittel | Kategorie selbst wählen; ohne sichere Erkennung ist keine vorausgewählt, „Speichern“ wartet auf die Auswahl | `CategorySuggester.table`, `CategoryLearning` (K-03, #102) |
 | Freistellen und Kategorie-Erkennung laufen nur auf einem echten iPhone; im Simulator endet „Freistellen“ immer auf „Das hat nicht geklappt.“ | mittel (nur Simulator) | „Ohne Freistellen speichern“ oder „Manuell hinzufügen“; zum Prüfen ein iPhone nutzen | `docs/status.md` (Cut-out needs a real iPhone) |
-| Die Farbanalyse per Selfie nutzt Schwellenwerte, die noch nicht mit echten Selfies abgestimmt sind | mittel | „Passt das zu dir?“ beantworten oder den Fragebogen nutzen; das Ergebnis ist als „KI-generiert · illustrativ“ gekennzeichnet | `SelfieThresholds`, Gerätetests |
+| Die Farbanalyse per Selfie nutzt Schwellenwerte, die noch nicht mit echten Selfies abgestimmt sind. Der Ablauf funktioniert auf einem iPhone (Gerätetest T7), geprüft mit einer Person; ob der Farbtyp stimmt, ist damit nicht belegt | mittel | „Passt das zu dir?“ beantworten oder den Fragebogen nutzen; das Ergebnis ist als „KI-generiert · illustrativ“ gekennzeichnet | `SelfieThresholds`, [geraetetest.md](geraetetest.md) |
 | Farbklassifikation: Sehr helle Pfirsich- und Weizentöne (wheat, peach puff, moccasin) zählen als Orange, Vanille, Ecru und Blassgold als Gelb. Eierschale, Creme und Flieder sind seit rc2 behoben (#108) | niedrig | Farbe im Formular selbst wählen | `ColorFamily`, PR #109 |
 | Anlässe aus dem Kalender gehen noch nicht in die Bewertung ein (P-04 vorbereitet, nicht angeschlossen) | niedrig | – | `docs/status.md` (Engine inputs) |
 
@@ -34,10 +34,18 @@ Stand: 19.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis i
 
 | Punkt | Schwere | Stand |
 |---|---|---|
-| Kamera, Freistellen, Gesichtsanalyse mit echten Fotos | mittel | Gerätetests in `docs/status.md`, fällig 18.12.2026 |
-| VoiceOver-Durchgang (im Simulator gibt es kein VoiceOver; die Lesereihenfolge ist aus dem Bedienungshilfen-Baum geprüft) | mittel | Gerätetest |
-| Dateischutz: Fotos sind bei gesperrtem iPhone nicht lesbar | mittel | Im Code gesetzt und im Quelltext geprüft; der Test braucht ein Gerät |
-| Teilen-Ziele außerhalb des Simulators (Nachrichten, AirDrop, „Bild sichern“) | niedrig | Im Simulator öffnet sich das Teilen-Menü (UI-Test); die Ziele selbst gehören zu iOS |
+| Dateischutz: Fotos sind bei gesperrtem iPhone nicht lesbar | mittel | Im Code gesetzt und im Quelltext geprüft; in der Oberfläche nicht sichtbar, deshalb nicht Teil des Gerätetests |
+
+## Auf dem Gerät geprüft (20.12.2026)
+
+Gerätetest T1–T11 auf einem iPhone 13 mit iOS 27, alle bestanden ([geraetetest.md](geraetetest.md)). Damit sind diese Punkte erledigt:
+
+| Punkt | Gerätetest |
+|---|---|
+| Kamera und Freistellen mit echten Fotos | T3 |
+| Gesichtsanalyse mit einem echten Selfie | T7 |
+| VoiceOver-Durchgang „Teil hinzufügen“ | T9 |
+| Teilen-Ziele außerhalb des Simulators, auch „Bild sichern“ | T8 |
 
 ## Tests
 
