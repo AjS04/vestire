@@ -4,7 +4,7 @@ import VestireCore
 import VestireServices
 
 /// "Dein Tag" card on Heute (Flow-07): weather in one line plus place, and with a connected calendar
-/// the next two events (P-04). `surface/warm`, radius 16, padding 12/14, 28 pt icon. Never blocks the outfit.
+/// the next two events (P-04). `surface/warm`, radius 16, padding 12/16, 28 pt icon. Never blocks the outfit.
 struct WeatherCard: View {
     let status: WeatherStatus
     /// Manually chosen place or the DWD station name.
@@ -26,7 +26,7 @@ struct WeatherCard: View {
             }
         }
         .padding(.vertical, VSpacing.sm)
-        .padding(.horizontal, 14)
+        .padding(.horizontal, VSpacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(VColor.warm, in: RoundedRectangle(cornerRadius: VRadius.image, style: .continuous))
     }

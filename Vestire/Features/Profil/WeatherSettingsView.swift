@@ -48,6 +48,8 @@ struct WeatherSettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        // The page margin instead of the system's 16 pt, like every other screen (#115).
+        .contentMargins(.horizontal, VSpacing.page, for: .scrollContent)
         .background(VColor.background)
         .tint(VColor.actionPrimary)
         .vBarTitle("Wetter")

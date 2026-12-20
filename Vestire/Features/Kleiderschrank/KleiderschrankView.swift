@@ -48,7 +48,7 @@ struct KleiderschrankView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: VSpacing.m) {
                     VStack(alignment: .leading, spacing: VSpacing.m) {
-                        VPageHeader("vestire", subtitle: "Kleiderschrank", style: .wordmark) {
+                        VPageHeader("vestire", style: .wordmark) {
                             moreMenu
                         }
                         VPageHeader("Kleiderschrank", subtitle: subtitle) {
@@ -126,7 +126,7 @@ struct KleiderschrankView: View {
     // MARK: - Flow-10a · empty
 
     private var emptyWardrobe: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: VSpacing.m) {
             emptyIllustration
 
             VStack(spacing: VSpacing.sm) {
@@ -141,7 +141,7 @@ struct KleiderschrankView: View {
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
 
-            VStack(spacing: 10) {
+            VStack(spacing: VSpacing.sm) {
                 VButton("Erstes Teil hinzufügen") { addStart = .camera }
                 VButton("Aus Fotos wählen", kind: .secondary) { addStart = .library }
                 #if DEBUG
@@ -170,7 +170,7 @@ struct KleiderschrankView: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(14)
+            .padding(VSpacing.m)
             .background(VColor.card, in: RoundedRectangle(cornerRadius: VRadius.image, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: VRadius.image, style: .continuous).strokeBorder(VColor.border, lineWidth: 1)

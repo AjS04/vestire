@@ -21,7 +21,7 @@ struct ProfilView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: VSpacing.l) {
-                    VPageHeader("vestire", subtitle: "Profil", style: .wordmark) {}
+                    VPageHeader("vestire", style: .wordmark) {}
                     VStack(alignment: .leading, spacing: VSpacing.s) {
                         Text("Dein Vestire.")
                             .vFont(VFont.screenTitle)

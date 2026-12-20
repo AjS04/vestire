@@ -22,7 +22,7 @@ struct ConsentSheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: VSpacing.l) {
                 Text("Bevor du ein Selfie machst")
                     .vFont(VFont.sheetTitle)
                     .foregroundStyle(VColor.textPrimary)
@@ -47,7 +47,7 @@ struct ConsentSheet: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, VSpacing.page)
             .padding(.top, VSpacing.xl)
             .padding(.bottom, VSpacing.m)
         }
@@ -57,7 +57,7 @@ struct ConsentSheet: View {
                 VButton("Einwilligen und Kamera öffnen", action: onAgree)
                 VButton("Lieber drei Fragen beantworten", kind: .tertiary, action: onQuestionnaire)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, VSpacing.page)
             .padding(.vertical, VSpacing.s)
             .background(VColor.card)
         }

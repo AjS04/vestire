@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Page header inside the scroll content (decision D3).
-/// - `.wordmark`: one row with "vestire" (25 SB), a centred context line (13 R, e.g. the date)
-///   and an optional "…" — top of Heute and Kleiderschrank.
+/// - `.wordmark`: one row with "vestire" (25 SB), an optional centred context line (13 R, the date on
+///   Heute) and an optional "…". The other tab roots have no context line, so their name appears only
+///   once, as the large title below (#115).
 /// - `.title`: page title (32 SB) with a subtitle (14 R) — Kleiderschrank, Entdecken, Profil.
 /// Hide the system title with `.vHidesNavigationBar()` or an inline empty title.
 public struct VPageHeader<Trailing: View>: View {
@@ -37,7 +38,7 @@ public struct VPageHeader<Trailing: View>: View {
                     .foregroundStyle(VColor.textPrimary)
                     .fixedSize()
                     .accessibilityAddTraits(.isHeader)
-                if dynamicTypeSize.isAccessibilitySize {
+                if dynamicTypeSize.isAccessibilitySize || subtitle == nil {
                     Spacer(minLength: 0)
                 } else {
                     contextLine
@@ -142,6 +143,10 @@ private struct VPageHeaderGallery: View {
     var body: some View {
         VStack(alignment: .leading, spacing: VSpacing.l) {
             VPageHeader("vestire", subtitle: "MONTAG, 2. NOVEMBER", style: .wordmark) {
+                VIconMenu(.more) { Button("Eintrag") {} }
+            }
+            // Tab roots other than Heute: no context line, "…" moves to the trailing edge.
+            VPageHeader("vestire", style: .wordmark) {
                 VIconMenu(.more) { Button("Eintrag") {} }
             }
             VPageHeader("Kleiderschrank", subtitle: "48 Teile · viele Möglichkeiten") {

@@ -31,7 +31,7 @@ struct OutfitShareSheet: View {
                 .tint(VColor.actionPrimary)
                 VHintCard("Geteilt wird nur dieses Bild – kein Selfie, kein Farbprofil, kein Standort.")
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, VSpacing.page)
             .padding(.top, VSpacing.xl)
             .padding(.bottom, VSpacing.m)
         }
@@ -73,7 +73,7 @@ struct OutfitShareSheet: View {
             }
             VButton("Abbrechen", kind: .tertiary) { dismiss() }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, VSpacing.page)
         .padding(.vertical, VSpacing.s)
         .background(VColor.card)
         .accessibilityElement(children: .contain)
