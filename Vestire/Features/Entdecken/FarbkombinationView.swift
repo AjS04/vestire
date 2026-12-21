@@ -17,6 +17,8 @@ struct FarbkombinationView: View {
     @Environment(ColorProfileModel.self) private var colorProfile
     @Environment(CalendarModel.self) private var calendar
     @State private var showsWorn = false
+    /// Haptic feedback for wearing, archiving and "Rückgängig" (#116).
+    @State private var haptic: VHapticEvent?
     @State private var wearFailure: WearFailure?
 
     var body: some View {
@@ -60,6 +62,7 @@ struct FarbkombinationView: View {
         .navigationBarTitleDisplayMode(.inline)
         .vOpaqueNavigationBar()
         .wearFailureAlert($wearFailure)
+        .vHaptic(haptic)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Farbkombination")
@@ -133,7 +136,7 @@ struct FarbkombinationView: View {
                     let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
                     let reasons = OutfitEngine.explain(idea.outfit, request: request).reasons
                     showsWorn = modelContext.wearToday(items, reasons: reasons)
-                    if !showsWorn { wearFailure = .wear }
+                    if showsWorn { haptic = VHapticEvent(.worn) } else { wearFailure = .wear }
                 }
                 // An item was deleted or archived meanwhile.
                 .disabled(items.count < idea.outfit.count || items.contains(where: \.isArchived))
@@ -143,7 +146,10 @@ struct FarbkombinationView: View {
     }
 
     private func undo(_ entry: WearLog) {
-        if modelContext.undoWear(entry) { showsWorn = false } else { wearFailure = .undo }
+        if modelContext.undoWear(entry) {
+            showsWorn = false
+            haptic = VHapticEvent(.undone)
+        } else { wearFailure = .undo }
     }
 }
 

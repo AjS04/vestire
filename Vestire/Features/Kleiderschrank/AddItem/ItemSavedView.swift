@@ -10,6 +10,8 @@ struct ItemSavedView: View {
 
     @Environment(\.modelContext) private var modelContext
     @State private var isUndoing = false
+    /// Haptic feedback for "Teil speichern" and "Rückgängig" (#116).
+    @State private var haptic: VHapticEvent?
 
     var body: some View {
         ScrollView {
@@ -68,7 +70,10 @@ struct ItemSavedView: View {
             VButton("Noch ein Teil hinzufügen") { model.addAnother() }
             VButton("Zum Kleiderschrank", kind: .tertiary) { onClose() }
         }
+        .vHaptic(haptic)
         .onAppear {
+            // This screen appears exactly when "Teil speichern" succeeded.
+            haptic = VHapticEvent(.saved)
             AccessibilityNotification.Announcement("Ein Liebling mehr.").post()
         }
     }
@@ -77,6 +82,7 @@ struct ItemSavedView: View {
         isUndoing = true
         Task {
             await model.undoSave(in: modelContext)
+            haptic = VHapticEvent(.undone)
             isUndoing = false
         }
     }

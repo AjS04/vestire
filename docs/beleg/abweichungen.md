@@ -1,6 +1,6 @@
 # Abweichungen zwischen Design und App
 
-Stand: 19.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel.
+Stand: 21.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel.
 
 - **Entscheidungs-ID:** D1–D7, O1–O17 und R1–R13 stehen in `docs/design-specs.md`. „neu“ heißt: hier zum ersten Mal festgehalten.
 - **Dunkel:** Exporte gibt es nur in Hell. Für Dunkel gelten die Farb-Tokens aus Figma (jeder Token hat einen hellen und einen dunklen Wert). Layout, Texte und Navigation sind in beiden Darstellungen gleich.
@@ -99,6 +99,27 @@ Stand: 19.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `do
 | 22 Datenschutz | Beide Löschtasten am Seitenende statt einer festen Taste unten; „Alle App-Daten löschen“ kommt dazu | Layout | Löschen soll nicht die auffälligste Aktion der Seite sein | neu |
 | 23 Erscheinungsbild | Textgröße, Kontrast und Bewegung nur zum Ablesen, mit „iOS-Einstellungen öffnen“ | Zustand | Die App folgt den Einstellungen von iOS | R7 |
 | 24 Kalender | Vor der Freigabe steht statt der Kalenderliste ein Hinweis | Zustand | iOS gibt die Namen der Kalender erst nach der Freigabe heraus | neu |
+
+## Politur nach dem Gerätetest – Figma folgt
+
+Änderungen aus #115 (Layout, `layout-pruefung.md`) und #116 (Look and Feel), die in Figma noch nachgezogen werden müssen. Alle nutzen vorhandene Tokens; neue Tokens gibt es nicht.
+
+| Screen | Was sich geändert hat | Token oder Wert | Issue |
+|---|---|---|---|
+| Kleiderschrank, Entdecken, Profil | Kopfzeile zeigt nur noch „vestire“ (und „…“); die zentrierte Kontextzeile mit dem Seitennamen fällt weg, der Name steht einmal als großer Titel links. Heute behält das Datum in der Mitte. Abweichung von D3 | – | #115 · **Figma folgt** |
+| Profil → Wetter | Gruppen „Wetter berücksichtigen“ und „Ort“ am Seitenrand 24 statt 16 | `VSpacing.page` | #115 · **Figma folgt** |
+| 07 Heute | Wetterkarte: Innenabstand waagerecht 16 statt 14 (Symbol und Text auf einer Linie mit der Outfitkarte) | `VSpacing.m` | #115 · **Figma folgt** |
+| Farbprofil | Erklärungskarte unter den Farben: Innenabstand 16 statt 14 | `VSpacing.m` | #115 · **Figma folgt** |
+| Kleiderschrank leer | Karte „So wird dein Foto richtig gut“: Innenabstand 16 statt 14, Abstände im Stapel 16/12 statt 14/10 | `VSpacing.m`, `VSpacing.sm` | #115 · **Figma folgt** |
+| Warum dieses Outfit?, Outfit teilen, Teil hinzufügen, Einwilligung (Sheets) | Seitenrand 24 statt 20; Zeilenabstand im Warum-Sheet 12 statt 14, Abstände 16 bzw. 24 statt 14/20 | `VSpacing.page`, `VSpacing.sm`, `VSpacing.m`, `VSpacing.l` | #115 · **Figma folgt** |
+| Onboarding Analyse | Abstand zwischen den Schritten 24 statt 20 | `VSpacing.l` | #115 · **Figma folgt** |
+| 07 Heute | Neues Outfit (nach „Anderes Outfit“) blendet in der Karte über; Titel und Flat-Lay wechseln an derselben Stelle, nichts darunter springt. 0,3 s, ohne Bewegung bei „Bewegung reduzieren“ | `vAnimation` | #116 · **Figma folgt** (Prototyp: Smart Animate / Dissolve) |
+| 07 Heute | Wettersymbol hüpft einmal kurz, wenn die Karte erscheint und wenn neue Wetterdaten da sind; aus bei „Bewegung reduzieren“ | `vSymbolBounce` | #116 · **Figma folgt** (Prototyp) |
+| Heute, Kleiderschrank, Entdecken, Outfitdetail, Kleidungsdetail, Andere Outfits | Antippbare Karten und Kacheln haben einen gedrückten Zustand: 97 % Größe, 80 % Deckkraft; bei „Bewegung reduzieren“ nur die Deckkraft | `VPressableStyle` | #116 · **Figma folgt** (Variante „Pressed“ für Karte und Kachel in Components v2) |
+| 10 Kleiderschrank | Kacheln quadratisch (1 : 1 statt 169 : 168), Radius 24 | `VRadius.card` | #116 · **Figma folgt** |
+| 09 Outfitdetail | Teile-Vorschau quadratisch statt 88 pt hoch bei variabler Breite, Radius 12; Fotos füllen die Fläche wie in den Kacheln | `VRadius.input` | #116 · **Figma folgt** |
+| Statistik | Bilder der Teile einheitlich Radius 12 (vorher 16 bei 88 pt, 12 bei 64 pt) | `VRadius.input` | #116 · **Figma folgt** |
+| Anziehen, Teil speichern, Archivieren, Endgültig löschen, Rückgängig | Haptisches Feedback (Erfolg, weicher bzw. kräftiger Stoß, leichter Stoß). Nicht sichtbar, nur zur Vollständigkeit | `VHaptic` | #116 · Figma: Notiz im Prototyp |
 
 ## Beim Vergleich behoben
 

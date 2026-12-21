@@ -150,7 +150,7 @@ struct StatistikView: View {
         VCard {
             VStack(alignment: .leading, spacing: VSpacing.m) {
                 VAdaptiveStack(spacing: VSpacing.m) {
-                    picture(item, size: 88, cornerRadius: VRadius.image)
+                    picture(item, size: 88, cornerRadius: VRadius.input)
                     VStack(alignment: .leading, spacing: VSpacing.xs) {
                         Text(item.name)
                             .vFont(VFont.bodyEmphasized)

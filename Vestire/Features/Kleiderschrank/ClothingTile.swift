@@ -2,7 +2,7 @@ import SwiftUI
 import DesignSystem
 import VestireCore
 
-/// One grid tile in the Kleiderschrank (Flow-10): image r24, name 16 SB,
+/// One grid tile in the Kleiderschrank (Flow-10): square image r24, name 16 SB,
 /// meta "<Farbe> · <n>× getragen". No card background.
 /// Cut-outs sit on `surface/card`; items without a photo show the garment colour with a category symbol.
 /// States: Standard, Laden (empty picture, then a spinner), Fehler (the photo file can't be read:
@@ -24,7 +24,7 @@ struct ClothingTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: VSpacing.s) {
             Color.clear
-                .aspectRatio(169.0 / 168.0, contentMode: .fit)
+                .aspectRatio(1, contentMode: .fit)
                 .overlay {
                     if staysLoading { PhotoLoadingView() } else { ItemPicture(item: item) { isPhotoMissing = true } }
                 }

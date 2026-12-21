@@ -25,6 +25,8 @@ struct KleiderschrankView: View {
     @State private var path: [DetailRoute] = []
     /// Offers "Rückgängig" right after archiving.
     @State private var justArchived: ClothingItem?
+    /// Haptic feedback for archiving (#116).
+    @State private var haptic: VHapticEvent?
     @State private var filter = WardrobeFilter()
     @State private var addStart: AddItemStart?
     @FocusState private var isSearchFocused: Bool
@@ -70,6 +72,7 @@ struct KleiderschrankView: View {
             .background(VColor.background)
             .vHidesNavigationBar()
             .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $justArchived) }
+            .vHaptic(haptic)
             .sheet(item: $addStart) { start in
                 AddItemFlowView(start: start)
             }
@@ -84,6 +87,7 @@ struct KleiderschrankView: View {
 
     private func archive(_ item: ClothingItem) {
         guard modelContext.archive(item) else { return }
+        haptic = VHapticEvent(.archived)
         path = []
         withVAnimation { justArchived = item }
     }
@@ -207,7 +211,7 @@ struct KleiderschrankView: View {
                     NavigationLink(value: DetailRoute.item(item)) {
                         ClothingTile(item: item, wearCount: counts[item.id] ?? 0)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.vPressable)
                     .accessibilityHint("Öffnet die Details")
                 }
             }

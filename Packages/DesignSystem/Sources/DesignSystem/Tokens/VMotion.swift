@@ -34,3 +34,21 @@ public func withVAnimation(
     #endif
     withAnimation(reduceMotion ? nil : animation, changes, completion: completion)
 }
+
+extension View {
+    /// A short bounce of an SF Symbol whenever `value` changes, e.g. the weather icon after a refresh.
+    /// Nothing moves while "Bewegung reduzieren" is on.
+    public func vSymbolBounce<Value: Equatable>(value: Value) -> some View {
+        modifier(VSymbolBounce(value: value))
+    }
+}
+
+private struct VSymbolBounce<Value: Equatable>: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let value: Value
+
+    func body(content: Content) -> some View {
+        content.symbolEffect(.bounce.down, options: .nonRepeating, value: value)
+            .symbolEffectsRemoved(reduceMotion)
+    }
+}

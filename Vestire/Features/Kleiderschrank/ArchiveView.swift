@@ -12,6 +12,8 @@ struct ArchiveView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var itemToDelete: ClothingItem?
     @State private var error: String?
+    /// Haptic feedback for deleting for good (#116).
+    @State private var haptic: VHapticEvent?
 
     var body: some View {
         ScrollView {
@@ -51,6 +53,7 @@ struct ArchiveView: View {
                 onCancel: { itemToDelete = nil }
             )
         }
+        .vHaptic(haptic)
         .alert("Das hat nicht geklappt", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -110,6 +113,7 @@ struct ArchiveView: View {
                 try await WardrobeStore.delete(item, in: modelContext, images: images)
                 // No copy of the deleted photo stays in memory.
                 ThumbnailCache.shared.removeAll()
+                haptic = VHapticEvent(.deleted)
                 AccessibilityNotification.Announcement("Endgültig gelöscht.").post()
             } catch {
                 self.error = "Das Teil konnte nicht gelöscht werden."

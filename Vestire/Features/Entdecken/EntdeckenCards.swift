@@ -30,7 +30,7 @@ struct PaletteCard: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.vPressable)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Deine Farbrichtung: \(type.displayName). Palette: \(type.palette.map(\.name).joined(separator: ", "))")
         .accessibilityHint("Öffnet dein Farbprofil")

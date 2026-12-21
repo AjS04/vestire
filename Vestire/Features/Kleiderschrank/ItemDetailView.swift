@@ -21,6 +21,8 @@ struct ItemDetailView: View {
     @State private var confirmsArchive = false
 
     @State private var wearFailure: WearFailure?
+    /// Haptic feedback for "Rückgängig" (#116).
+    @State private var haptic: VHapticEvent?
 
     var body: some View {
         // Deleted in the Archiv while the details are open in another tab.
@@ -69,6 +71,7 @@ struct ItemDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .vOpaqueNavigationBar()
         .wearFailureAlert($wearFailure)
+        .vHaptic(haptic)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Kleidungsdetail")
@@ -162,7 +165,7 @@ struct ItemDetailView: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.vPressable)
             .accessibilityLabel("\(outfit.title): \(items.map(\.name).joined(separator: ", "))")
             .accessibilityHint("Öffnet das Outfitdetail")
         } else {
@@ -237,7 +240,7 @@ struct ItemDetailView: View {
 
     private func undo(_ logID: UUID) {
         guard let log = wearLogs.first(where: { $0.id == logID }) else { return }
-        if !modelContext.undoWear(log) { wearFailure = .undo }
+        if modelContext.undoWear(log) { haptic = VHapticEvent(.undone) } else { wearFailure = .undo }
     }
 
     // MARK: - Helpers
