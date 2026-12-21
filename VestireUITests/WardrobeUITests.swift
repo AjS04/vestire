@@ -289,11 +289,23 @@ final class WardrobeUITests: XCTestCase {
     }
 
     /// Types into the first field, or into the one with this label.
+    /// Types `text` into the field. The Marke and Größe sheets focus their field themselves while they slide up;
+    /// typing before the keyboard has settled lost the end of the text on CI ("Nord" instead of "Nordwolle"),
+    /// and with it the Return, so the keyboard covered the next row. So: wait for the focus, type without the
+    /// Return, check the value, and only then press Return.
     private func enter(_ text: String, into label: String? = nil) {
         let field = label.map { vestire.app.textFields[$0].firstMatch } ?? vestire.nameField
         XCTAssertTrue(field.waitForExistence(timeout: VestireApp.timeout))
+        let submits = text.hasSuffix("\n")
+        let typed = submits ? String(text.dropLast()) : text
+        let before = (field.value as? String).flatMap { $0 == field.placeholderValue ? "" : $0 } ?? ""
         field.tap()
-        field.typeText(text)
+        let focused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
+        XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: VestireApp.timeout), .completed, "No keyboard focus")
+        field.typeText(typed)
+        let complete = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", before + typed), object: field)
+        XCTAssertEqual(XCTWaiter.wait(for: [complete], timeout: 5), .completed, "Typed text incomplete: \(field.value ?? "")")
+        if submits { field.typeText("\n") }
     }
 
     /// Opens the picker of a form row and taps a value in it.
