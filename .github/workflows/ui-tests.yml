@@ -28,11 +28,12 @@ jobs:
   ui-tests:
     runs-on: macos-26
     timeout-minutes: 120
-    # The audits of all screens take as long as everything else, so the full suite runs in three parts.
+    # The audits of all screens take as long as everything else, so the full suite runs in parallel parts.
+    # features-1 names its classes, features-2 skips exactly those: a new test class always runs in features-2.
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON((github.event_name == 'push' || inputs.suite == 'smoke') && '["smoke"]' || '["features", "audit", "audit-contrast"]') }}
+        part: ${{ fromJSON((github.event_name == 'push' || inputs.suite == 'smoke') && '["smoke"]' || '["features-1", "features-2", "audit", "audit-contrast"]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -74,7 +75,8 @@ jobs:
       - name: Run UI tests
         run: |
           case "${{ matrix.part }}" in
-            features) tests=(-skip-testing:VestireUITests/AccessibilityUITests) ;; # with the largest text
+            features-1) tests=(-only-testing:VestireUITests/AccessibilityLargeTextUITests -only-testing:VestireUITests/OnboardingUITests -only-testing:VestireUITests/OutfitUITests) ;;
+            features-2) tests=(-skip-testing:VestireUITests/AccessibilityLargeTextUITests -skip-testing:VestireUITests/OnboardingUITests -skip-testing:VestireUITests/OutfitUITests -skip-testing:VestireUITests/AccessibilityUITests) ;;
             audit*) tests=(-only-testing:VestireUITests/AccessibilityUITests) ;;
             *) tests=() ;;
           esac
