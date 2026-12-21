@@ -15,7 +15,6 @@ public struct VFormInput: View {
     private let isLoading: Bool
     private let maxLines: Int
     @FocusState private var isFocused: Bool
-    @State private var selection: TextSelection?
     @Environment(\.isEnabled) private var isEnabled
 
     /// - Parameters:
@@ -43,8 +42,9 @@ public struct VFormInput: View {
 
             HStack(spacing: VSpacing.s) {
                 // The system placeholder colour is too light in both modes.
+                // No `selection:` binding: writing the cursor position back while someone types fast loses letters (#125).
                 TextField(
-                    label, text: $text, selection: $selection, prompt: Text(prompt).foregroundStyle(VColor.textSecondary),
+                    label, text: $text, prompt: Text(prompt).foregroundStyle(VColor.textSecondary),
                     axis: maxLines > 1 ? .vertical : .horizontal
                 )
                     .lineLimit(1...maxLines)
@@ -55,11 +55,6 @@ public struct VFormInput: View {
                     .accessibilityLabel(label)
                     .accessibilityHint(error ?? helper ?? "")
                     // A vertical field turns Return into a line break: end the input instead.
-                    // Like a one-line field: focusing puts the cursor at the end, not where the tap landed.
-                    .onChange(of: isFocused) {
-                        guard isFocused, maxLines > 1 else { return }
-                        selection = TextSelection(insertionPoint: text.endIndex)
-                    }
                     .onChange(of: text) {
                         guard maxLines > 1, text.contains(where: \.isNewline) else { return }
                         text.removeAll(where: \.isNewline)

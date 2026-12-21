@@ -35,7 +35,7 @@ final class NameFieldLargeTextUITests: XCTestCase {
             vestire.see("Teil bearbeiten")
             let name = vestire.nameField
             XCTAssertTrue(name.waitForExistence(timeout: VestireApp.timeout))
-            name.tap()
+            vestire.tapEnd(of: name)
             name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20))
             enterLongName(tapFirst: false)
             checkWrapped(screenshot: "bearbeiten-name-gross-\(mode == nil ? "hell" : "dunkel")")

@@ -58,7 +58,7 @@ final class WardrobeUITests: XCTestCase {
         vestire.dontSee("Automatisch erkannt")
         let name = vestire.nameField
         XCTAssertEqual(name.value as? String, "Dunkle Jeans")
-        name.tap()
+        vestire.tapEnd(of: name)
         name.typeText(" kurz\n")
         vestire.tap(row("Kategorie"), name: "Kategorie")
         vestire.tap("Röcke")
@@ -167,6 +167,35 @@ final class WardrobeUITests: XCTestCase {
         vestire.tap("Zurück")
         vestire.see("12 Teile")
         XCTAssertEqual(vestire.tile("Weißes Leinenhemd, Oberteil").identifier, "tile.colour")
+    }
+
+    /// Fast typing must not lose letters (#125). Binding the cursor position of the text field did:
+    /// about every third fast entry arrived as "Nordwol" or "Norolle".
+    func testFastTypingKeepsEveryLetter() {
+        vestire.launch(.reset, .samples)
+        vestire.skipOnboarding()
+        vestire.tap("Kleiderschrank")
+        vestire.tap("Teil hinzufügen")
+        vestire.tap(row("Manuell hinzufügen"), name: "Manuell hinzufügen")
+        typeRepeatedly(in: vestire.nameField)
+        vestire.tap(row("Marke"), name: "Marke", inContent: true)
+        typeRepeatedly(in: vestire.app.textFields["Marke (optional)"].firstMatch)
+    }
+
+    private func typeRepeatedly(in field: XCUIElement) {
+        XCTAssertTrue(field.waitForExistence(timeout: VestireApp.timeout))
+        field.tap()
+        let word = "Nordwolle"
+        for round in 1...10 {
+            field.typeText(word)
+            let complete = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", word), object: field)
+            XCTAssertEqual(
+                XCTWaiter.wait(for: [complete], timeout: 5), .completed, "Round \(round): \(field.value ?? "")"
+            )
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: word.count))
+        }
+        // Closes the keyboard, which covers the next row.
+        field.typeText("\n")
     }
 
     /// P2, the whole life of one item: create → show → edit every field → worn and shown on Heute and in
@@ -288,18 +317,15 @@ final class WardrobeUITests: XCTestCase {
         vestire.see("12 Teile · erscheinen nicht in Vorschlägen")
     }
 
-    /// Types into the first field, or into the one with this label.
-    /// Types `text` into the field. The Marke and Größe sheets focus their field themselves while they slide up;
-    /// typing before the keyboard has settled lost the end of the text on CI ("Nord" instead of "Nordwolle"),
-    /// and with it the Return, so the keyboard covered the next row. So: wait for the focus, type without the
-    /// Return, check the value, and only then press Return.
+    /// Appends `text` to the first field, or to the one with this label, and checks that all of it arrived
+    /// before pressing Return.
     private func enter(_ text: String, into label: String? = nil) {
         let field = label.map { vestire.app.textFields[$0].firstMatch } ?? vestire.nameField
         XCTAssertTrue(field.waitForExistence(timeout: VestireApp.timeout))
         let submits = text.hasSuffix("\n")
         let typed = submits ? String(text.dropLast()) : text
         let before = (field.value as? String).flatMap { $0 == field.placeholderValue ? "" : $0 } ?? ""
-        field.tap()
+        vestire.tapEnd(of: field)
         let focused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
         XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: VestireApp.timeout), .completed, "No keyboard focus")
         field.typeText(typed)
@@ -364,7 +390,7 @@ final class WardrobeUITests: XCTestCase {
 
         let name = vestire.nameField
         XCTAssertTrue(name.waitForExistence(timeout: VestireApp.timeout))
-        name.tap()
+        vestire.tapEnd(of: name)
         let suggested = (name.value as? String) ?? ""
         name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: suggested.count) + "Fotohemd\n")
         vestire.tap(row("Kategorie"), name: "Kategorie")
