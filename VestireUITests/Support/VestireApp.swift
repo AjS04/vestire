@@ -69,6 +69,11 @@ struct VestireApp {
 
     // MARK: - Tapping
 
+    /// Taps behind the last letter, so that typing appends (a tap in the middle puts the cursor there).
+    func tapEnd(of field: XCUIElement) {
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.85)).tap()
+    }
+
     /// Taps a button with exactly this label. If it is in the scrolling content, it is first moved
     /// above the action bar, which would otherwise catch the tap.
     func tap(_ label: String, inContent: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
