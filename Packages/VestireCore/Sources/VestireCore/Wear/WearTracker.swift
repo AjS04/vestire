@@ -96,9 +96,20 @@ public enum WearTracker {
         in records: [WearRecord],
         calendar: Calendar
     ) -> Set<UUID> {
+        Set(recentOutfits(before: date, days: days, in: records, calendar: calendar).joined())
+    }
+
+    /// The exact combinations worn in the `days` calendar days before `date`, for `OutfitRequest.recentOutfits`.
+    /// Leaves out `date`'s own day, like `recentlyWorn`.
+    public static func recentOutfits(
+        before date: Date,
+        days: Int,
+        in records: [WearRecord],
+        calendar: Calendar
+    ) -> Set<Set<UUID>> {
         let startOfToday = calendar.startOfDay(for: date)
         guard let cutoff = calendar.date(byAdding: .day, value: -days, to: startOfToday) else { return [] }
-        return Set(records.filter { $0.date >= cutoff && $0.date < startOfToday }.flatMap(\.itemIDs))
+        return Set(records.filter { $0.date >= cutoff && $0.date < startOfToday }.map(\.itemIDs))
     }
 
     // MARK: - SwiftData

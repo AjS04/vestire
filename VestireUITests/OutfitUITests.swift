@@ -111,6 +111,9 @@ final class OutfitUITests: XCTestCase {
     /// P-06: the picture has no names until they are switched on, and the share sheet of iOS opens.
     func testShareOutfit() {
         openHeute()
+        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        // At 18 °C the outfit changes from day to day.
+        let item = itemNames(vestire.outfitCard).components(separatedBy: ", ")[0]
         vestire.openOutfit()
         vestire.tap("Outfit teilen")
         let picture = vestire.app.images.matching(NSPredicate(format: "label BEGINSWITH 'Bild zum Teilen'")).firstMatch
@@ -119,7 +122,7 @@ final class OutfitUITests: XCTestCase {
         vestire.see("Geteilt wird nur dieses Bild")
 
         vestire.app.switches["Namen der Teile zeigen"].switches.firstMatch.tap()
-        let named = vestire.app.images.matching(NSPredicate(format: "label CONTAINS 'Dunkle Jeans'")).firstMatch
+        let named = vestire.app.images.matching(NSPredicate(format: "label BEGINSWITH 'Bild zum Teilen' AND label CONTAINS %@", item)).firstMatch
         XCTAssertTrue(named.waitForExistence(timeout: VestireApp.timeout))
 
         vestire.tap("Teilen …")

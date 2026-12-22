@@ -73,7 +73,6 @@ struct OutfitEngineTests {
         let list = OutfitEngine.suggestions(from: wardrobe, request: request(weather: mild), limit: 3)
         #expect(list.count == 3)
         #expect(Set(list.map(\.id)).count == 3)
-        #expect(list.map(\.score) == list.map(\.score).sorted(by: >))
     }
 
     // MARK: Weather
@@ -97,16 +96,18 @@ struct OutfitEngineTests {
 
     // MARK: Scoring
 
-    @Test("Prefers items from the colour profile")
+    /// One palette item more (2 points) is a near-tie, two decide.
+    @Test("Prefers outfits in the colours of the profile")
     func palette() throws {
         let wardrobe = [
-            item("Grau", .oberteil, "#808080"),
-            item("Salbei", .oberteil, "#5E8B5A"),
-            item("Chino", .hose, "#C19A6B"),
+            item("Grau", .oberteil, "#808080"), item("Salbei", .oberteil, "#5E8B5A"),
+            item("Graue Hose", .hose, "#808080"), item("Chino", .hose, "#C19A6B"),
         ]
-        let result = try #require(OutfitEngine.suggest(from: wardrobe, request: request(palette: [.gruen, .braun])))
-        #expect(result.items.map(\.name).contains("Salbei"))
-        #expect(result.reasons.contains("In deinen Farben"))
+        for day in 1...28 {
+            let result = try #require(OutfitEngine.suggest(from: wardrobe, request: request(palette: [.gruen, .braun], day: day)))
+            #expect(result.items.map(\.name) != ["Grau", "Graue Hose"])
+            #expect(result.reasons.contains("In deinen Farben"))
+        }
     }
 
     @Test("H-04: without a colour profile there is still an outfit, and no reason claims your colours")
@@ -131,16 +132,17 @@ struct OutfitEngineTests {
         #expect(result.items.map(\.name).contains("Frisch"))
     }
 
-    @Test("Prefers calm colour combinations over three accent colours")
+    @Test("Three accent colours are never suggested while there is a calm combination")
     func harmony() throws {
         let wardrobe = [
-            item("Rot", .oberteil, "#C0392B"),
-            item("Weiß", .oberteil, "#FFFFFF"),
-            item("Gelber Rock", .rock, "#F4C430"),
+            item("Rot", .oberteil, "#C0392B"), item("Weiß", .oberteil, "#FFFFFF"),
+            item("Gelber Rock", .rock, "#F4C430"), item("Graue Hose", .hose, "#808080"),
             item("Lila Schuh", .schuhe, "#8E44AD"),
         ]
-        let result = try #require(OutfitEngine.suggest(from: wardrobe, request: request()))
-        #expect(result.items.map(\.name).contains("Weiß"))
+        for day in 1...28 {
+            let result = try #require(OutfitEngine.suggest(from: wardrobe, request: request(day: day)))
+            #expect(result.items.map(\.name) != ["Rot", "Gelber Rock", "Lila Schuh"])
+        }
     }
 
     // MARK: Season

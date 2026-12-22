@@ -41,6 +41,19 @@ struct ColorIdeaTests {
         #expect(idea.added == [sneakers])
     }
 
+    @Test("An idea is completed with items of the season, even when others suit the temperature")
+    func completedInSeason() throws {
+        // 18 °C in December: the summer shirt would be possible, too.
+        let summer = item("Hemd", .oberteil, "#8A8C90", [.sommer]), winter = item("Pullover", .oberteil, "#8A8C90", [.winter])
+        let shoes = item("Schuhe", .schuhe, "#E8DECA")
+        for day in 1...28 {
+            var request = request
+            request.date = berlin.date(from: DateComponents(year: 2026, month: 12, day: day, hour: 12))!
+            let idea = try #require(ColorIdea.ideas(from: [summer, winter, camelChino, shoes], type: .fruehling, request: request).first)
+            #expect(idea.outfit.contains(winter))
+        }
+    }
+
     @Test("No pair with only one palette colour, without items or with two colours of one family")
     func noPair() {
         #expect(ideas(cremePullover, jeans, sneakers).isEmpty)

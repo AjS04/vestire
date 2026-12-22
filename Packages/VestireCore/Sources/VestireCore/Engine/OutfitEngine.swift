@@ -25,6 +25,18 @@ public struct EngineItem: Identifiable, Hashable, Sendable {
     var colorFamily: ColorFamily? { ColorFamily(hex: colorHex) }
     /// The name, or the category while there is none.
     var displayName: String { name.isEmpty ? category.label : name }
+
+    /// Dark, muted blue trousers. They go with everything, so the harmony rule treats them as neutral;
+    /// for the colour profile they stay blue.
+    var isDenim: Bool {
+        guard category == .hose, colorFamily == .blau, let color = RGBColor(hex: colorHex)?.hsl else { return false }
+        return color.lightness < 0.35 && color.saturation < 0.45
+    }
+
+    /// Shoes for Herbst or Winter that are not also marked for Sommer.
+    var isColdSeasonShoe: Bool {
+        category == .schuhe && !seasons.isDisjoint(with: [.herbst, .winter]) && !seasons.contains(.sommer)
+    }
 }
 
 /// Weather input, already reduced to what the engine needs.
@@ -98,6 +110,8 @@ public struct OutfitRequest: Sendable {
     public var paletteWeight: Int
     /// Items worn in the last few days; the engine avoids repeating them.
     public var recentlyWorn: Set<UUID>
+    /// Exact combinations worn in the last 7 days (`WearTracker.recentOutfits`).
+    public var recentOutfits: Set<Set<UUID>>
     public var calendar: Calendar
 
     public init(
@@ -107,6 +121,7 @@ public struct OutfitRequest: Sendable {
         palette: Set<ColorFamily> = [],
         paletteWeight: Int = OutfitRequest.defaultPaletteWeight,
         recentlyWorn: Set<UUID> = [],
+        recentOutfits: Set<Set<UUID>> = [],
         calendar: Calendar = .current
     ) {
         self.date = date
@@ -115,6 +130,7 @@ public struct OutfitRequest: Sendable {
         self.palette = palette
         self.paletteWeight = paletteWeight
         self.recentlyWorn = recentlyWorn
+        self.recentOutfits = recentOutfits
         self.calendar = calendar
     }
 
@@ -147,17 +163,28 @@ public struct OutfitSuggestion: Identifiable, Hashable, Sendable {
 ///
 /// Rules:
 /// 1. At least `minimumWardrobeCount` items, otherwise no suggestion.
-/// 2. Base outfit: a dress, or a top plus trousers/skirt. Items of the current season first;
-///    if that gives nothing, all items.
+/// 2. Base outfit: a dress, or a top plus trousers/skirt. Which items are possible depends on the
+///    temperature: below `coldLimitC` only items for Herbst or Winter, above `warmLimitC` only items for
+///    Frühling or Sommer. Without weather only items of the current season. If that gives nothing, all items.
 /// 3. Jacket below `jacketThresholdC`, when it rains or when rain is forecast for later today;
 ///    shoes when available.
-/// 4. Score: +2 per item in the colour profile (`paletteWeight`; +1 when unsure),
-///    −3 per item worn recently,
-///    colour harmony +2 (at most one non-neutral colour) / −2 (three or more).
-/// 5. Ties are broken by a stable per-day hash, so the outfit varies day to day.
+/// 4. Score (decided in #129, measured in docs/beleg/engine-analyse.md):
+///    +1 per item of the current season,
+///    +2 per item in the colour profile (`paletteWeight`; +1 when unsure), for at most two items,
+///    +2 for shoes for the cold season in jacket weather,
+///    −3 per item worn recently, −4 more if exactly this outfit was worn in the last 7 days,
+///    colour harmony +2 (at most one non-neutral colour) / −2 (three or more); denim counts as neutral.
+/// 5. Outfits within `nearTie` points of the best take turns by a stable per-day hash, so the outfit
+///    varies day to day but never during a day. The rest follow by score.
 public enum OutfitEngine {
     public static let minimumWardrobeCount = 3
     public static let jacketThresholdC = 12.0
+    static let coldLimitC = 12.0
+    static let warmLimitC = 20.0
+    /// Outfits at most this many points below the best count as equally good.
+    static let nearTie = 2
+    /// So many items of the colour profile give points; more don't make an outfit better.
+    static let maximumPaletteItems = 2
     static let neutralFamilies: Set<ColorFamily> = [.schwarz, .weiss, .grau, .beige, .braun]
 
     public static func suggest(from wardrobe: [EngineItem], request: OutfitRequest) -> OutfitSuggestion? {
@@ -173,10 +200,9 @@ public enum OutfitEngine {
     ) -> [OutfitSuggestion] {
         guard wardrobe.count >= minimumWardrobeCount, limit > 0 else { return [] }
 
-        let inSeason = wardrobe.filter { $0.seasons.contains(request.season) }
-        var ranked = rank(inSeason, request: request, seasonMatched: true)
+        var ranked = rank(suitable(wardrobe, request: request), request: request)
         if ranked.isEmpty {
-            ranked = rank(wardrobe, request: request, seasonMatched: false)
+            ranked = rank(wardrobe, request: request)
         }
         return Array(ranked.prefix(limit))
     }
@@ -184,7 +210,7 @@ public enum OutfitEngine {
     /// Ranked, distinct outfits that can be built with this item (K-07, decision R4).
     /// Only filters, with the same rules and scores as `suggestions(from:request:limit:)`: the item is the only
     /// candidate of its category, and it must be part of the result. So jackets appear only when the
-    /// weather asks for one, accessories never, and an item out of season is matched with all items.
+    /// weather asks for one, accessories never, and an item that doesn't suit today is matched with all items.
     public static func suggestions(
         containing itemID: UUID,
         from wardrobe: [EngineItem],
@@ -216,15 +242,11 @@ public enum OutfitEngine {
         let items = wardrobe.filter { itemIDs.contains($0.id) }
         guard wardrobe.count >= minimumWardrobeCount, !items.isEmpty, items.count == itemIDs.count else { return [] }
 
-        func withAll(_ outfits: [OutfitSuggestion]) -> [OutfitSuggestion] {
-            outfits.filter { itemIDs.isSubset(of: $0.items.map(\.id)) }
-        }
         let categories = Set(items.map(\.category))
         let candidates = wardrobe.filter { !categories.contains($0.category) || itemIDs.contains($0.id) }
-        let inSeason = candidates.filter { $0.seasons.contains(request.season) }
-        let ranked = withAll(rank(inSeason, request: request, seasonMatched: true))
+        let ranked = rank(suitable(candidates, request: request), request: request, containing: itemIDs)
         if !ranked.isEmpty { return ranked }
-        return withAll(rank(candidates, request: request, seasonMatched: false))
+        return rank(candidates, request: request, containing: itemIDs)
     }
 
     /// Outfits for "Neu kombiniert" on Entdecken (E-01): the best ones that were never worn exactly like this.
@@ -244,8 +266,8 @@ public enum OutfitEngine {
 
     /// Outfits for "Andere Outfits" (H-02), best first, without the one with exactly the `current` items.
     /// Same rules and scores as `suggestions(from:request:limit:)`, which gives up to `limit` outfits of
-    /// the season. Only if those are fewer than `minimum`, it is filled up: first with other shoes or
-    /// jackets of the season, then with the whole wardrobe.
+    /// today's suitable items. Only if those are fewer than `minimum`, it is filled up: first with other shoes
+    /// or jackets that suit today, then with the whole wardrobe.
     public static func alternatives(
         to current: Set<UUID>,
         from wardrobe: [EngineItem],
@@ -254,7 +276,7 @@ public enum OutfitEngine {
         limit: Int = 3
     ) -> [OutfitSuggestion] {
         guard wardrobe.count >= minimumWardrobeCount else { return [] }
-        let inSeason = wardrobe.filter { $0.seasons.contains(request.season) }
+        let suitable = suitable(wardrobe, request: request)
 
         var seen: Set<Set<UUID>> = [current]
         var result: [OutfitSuggestion] = []
@@ -263,21 +285,20 @@ public enum OutfitEngine {
                 result.append(outfit)
             }
         }
-        add(rank(inSeason, request: request, seasonMatched: true), upTo: limit)
-        let fallbacks: [([EngineItem], allAdditions: Bool)] = [(inSeason, true), (wardrobe, false), (wardrobe, true)]
+        add(rank(suitable, request: request), upTo: limit)
+        let fallbacks: [([EngineItem], allAdditions: Bool)] = [(suitable, true), (wardrobe, false), (wardrobe, true)]
         for (items, allAdditions) in fallbacks where result.count < minimum {
-            add(rank(items, request: request, seasonMatched: false, allAdditions: allAdditions), upTo: minimum)
+            add(rank(items, request: request, allAdditions: allAdditions), upTo: minimum)
         }
-        return result.map { explain($0.items, request: request) }
+        return result
     }
 
     /// Reasons and sentence for a fixed set of items, without ranking — used to show an outfit
     /// that was already worn today ("Angezogen" state on Heute).
     public static func explain(_ items: [EngineItem], request: OutfitRequest) -> OutfitSuggestion {
-        let seasonMatched = items.allSatisfy { $0.seasons.contains(request.season) }
-        return OutfitSuggestion(
+        OutfitSuggestion(
             items: items,
-            reasons: reasons(for: items, request: request, seasonMatched: seasonMatched),
+            reasons: reasons(for: items, request: request),
             sentence: sentence(for: items, request: request),
             title: title(for: request),
             score: score(items, request: request)
@@ -286,9 +307,22 @@ public enum OutfitEngine {
 
     // MARK: - Ranking
 
-    /// - Parameter allAdditions: one outfit for every jacket and pair of shoes, instead of only the best ones.
+    /// The items that can be worn today: by temperature, or by season as long as there is no weather.
+    private static func suitable(_ items: [EngineItem], request: OutfitRequest) -> [EngineItem] {
+        let seasons: Set<Season> = switch request.weather?.temperatureC {
+        case nil: [request.season]
+        case let temperature? where temperature < coldLimitC: [.herbst, .winter]
+        case let temperature? where temperature > warmLimitC: [.fruehling, .sommer]
+        default: Set(Season.allCases)
+        }
+        return items.filter { !$0.seasons.isDisjoint(with: seasons) }
+    }
+
+    /// - Parameters:
+    ///   - required: only outfits with all of these items.
+    ///   - allAdditions: one outfit for every jacket and pair of shoes, instead of only the best ones.
     private static func rank(
-        _ items: [EngineItem], request: OutfitRequest, seasonMatched: Bool, allAdditions: Bool = false
+        _ items: [EngineItem], request: OutfitRequest, containing required: Set<UUID> = [], allAdditions: Bool = false
     ) -> [OutfitSuggestion] {
         let byCategory = Dictionary(grouping: items, by: \.category)
         let bottoms = (byCategory[.hose] ?? []) + (byCategory[.rock] ?? [])
@@ -314,20 +348,18 @@ public enum OutfitEngine {
                 return additions.map { outfit + [$0] }
             }
         }
-        let scored = outfits.map { outfit -> (outfit: [EngineItem], score: Int, tie: UInt64) in
-            (outfit, score(outfit, request: request), tieBreaker(outfit, seed: seed))
-        }
-        .sorted { $0.score != $1.score ? $0.score > $1.score : $0.tie < $1.tie }
+        let scored = outfits.filter { required.isSubset(of: $0.map(\.id)) }
+            .map { outfit in (outfit: outfit, score: score(outfit, request: request), tie: tieBreaker(outfit, seed: seed)) }
+        guard let best = scored.map(\.score).max() else { return [] }
+        // All near-ties share the best score here, so only the hash orders them.
+        func rankingScore(_ score: Int) -> Int { score >= best - nearTie ? best : score }
 
-        return scored.map { entry in
-            OutfitSuggestion(
-                items: entry.outfit,
-                reasons: reasons(for: entry.outfit, request: request, seasonMatched: seasonMatched),
-                sentence: sentence(for: entry.outfit, request: request),
-                title: title(for: request),
-                score: entry.score
-            )
-        }
+        return scored
+            .sorted {
+                let (first, second) = (rankingScore($0.score), rankingScore($1.score))
+                return first != second ? first > second : $0.tie < $1.tie
+            }
+            .map { explain($0.outfit, request: request) }
     }
 
     private static func bestAddition(
@@ -344,12 +376,17 @@ public enum OutfitEngine {
 
     static func score(_ outfit: [EngineItem], request: OutfitRequest) -> Int {
         var total = 0
+        var paletteItems = 0
         for item in outfit {
-            if let family = item.colorFamily, request.palette.contains(family) { total += request.paletteWeight }
+            if item.seasons.contains(request.season) { total += 1 }
+            if let family = item.colorFamily, request.palette.contains(family) { paletteItems += 1 }
             if request.recentlyWorn.contains(item.id) { total -= 3 }
+            // The forecast counts, too (`needsJacket`), so the shoes don't change when the rain starts.
+            if request.needsJacket, item.isColdSeasonShoe { total += 2 }
         }
-        let accents = Set(outfit.compactMap(\.colorFamily).filter { !neutralFamilies.contains($0) })
-        switch accents.count {
+        total += min(paletteItems, maximumPaletteItems) * request.paletteWeight
+        if !request.recentOutfits.isEmpty, request.recentOutfits.contains(Set(outfit.map(\.id))) { total -= 4 }
+        switch accentFamilies(of: outfit).count {
         case 0, 1: total += 2
         case 2: break
         default: total -= 2
@@ -357,9 +394,14 @@ public enum OutfitEngine {
         return total
     }
 
+    /// The colours that count for the harmony rule: not neutral, and not denim.
+    static func accentFamilies(of outfit: [EngineItem]) -> Set<ColorFamily> {
+        Set(outfit.filter { !$0.isDenim }.compactMap(\.colorFamily)).subtracting(neutralFamilies)
+    }
+
     // MARK: - Explanation
 
-    private static func reasons(for outfit: [EngineItem], request: OutfitRequest, seasonMatched: Bool) -> [String] {
+    private static func reasons(for outfit: [EngineItem], request: OutfitRequest) -> [String] {
         var chips: [String] = []
         if let weather = request.weather {
             chips.append(weather.temperatureLabel)
@@ -369,7 +411,7 @@ public enum OutfitEngine {
                 chips.append(laterRain)
             }
         }
-        if seasonMatched { chips.append("Passt zum \(request.season.label)") }
+        if outfit.allSatisfy({ $0.seasons.contains(request.season) }) { chips.append("Passt zum \(request.season.label)") }
         if isInPalette(outfit, request: request) { chips.append("In deinen Farben") }
         return chips
     }
@@ -432,8 +474,11 @@ public enum OutfitEngine {
 
     // MARK: - Determinism
 
+    /// Taken at noon: Foundation counts the days in GMT, so the number would change at 1 or 2 o'clock
+    /// in Germany instead of at midnight.
     private static func dayOrdinal(_ request: OutfitRequest) -> Int {
-        request.calendar.ordinality(of: .day, in: .era, for: request.date) ?? 0
+        let noon = request.calendar.date(bySettingHour: 12, minute: 0, second: 0, of: request.date) ?? request.date
+        return request.calendar.ordinality(of: .day, in: .era, for: noon) ?? 0
     }
 
     /// FNV-1a over the day and the sorted item IDs. Stable across launches

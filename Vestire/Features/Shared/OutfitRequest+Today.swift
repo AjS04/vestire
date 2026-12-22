@@ -4,6 +4,8 @@ import VestireCore
 extension OutfitRequest {
     /// Items worn in the last 3 days are avoided.
     private static let recentDays = 3
+    /// Exactly the same outfit is avoided for a week.
+    private static let recentOutfitDays = 7
 
     /// Everything the app knows about today. Shared, so Heute and Kleidungsdetail rank the same way.
     /// Today's own logs are left out, so wearing (or undoing) never changes today's suggestion.
@@ -13,14 +15,18 @@ extension OutfitRequest {
     static func today(
         weather: WeatherModel, colorProfile: ColorProfileModel, calendar: CalendarModel, wearLogs: [WearLog]
     ) -> OutfitRequest {
-        OutfitRequest(
+        let records = wearLogs.map(\.record)
+        return OutfitRequest(
             date: .now,
             weather: weather.displayStatus.context,
             occasion: calendar.occasion(),
             palette: colorProfile.profile?.palette ?? [],
             paletteWeight: colorProfile.profile?.paletteWeight ?? defaultPaletteWeight,
             recentlyWorn: WearTracker.recentlyWorn(
-                before: .now, days: recentDays, in: wearLogs.map(\.record), calendar: .current
+                before: .now, days: recentDays, in: records, calendar: .current
+            ),
+            recentOutfits: WearTracker.recentOutfits(
+                before: .now, days: recentOutfitDays, in: records, calendar: .current
             )
         )
     }

@@ -23,13 +23,13 @@ final class StatistikUITests: XCTestCase {
         vestire.tap("Profil")
         vestire.see("1 von 3 Einträgen")
 
-        // 2 and 3: single items that are not part of today's outfit
+        // 2 and 3: single items that are never part of today's outfit: no jacket at 18 °C, no accessories
         vestire.tap("Kleiderschrank")
-        wearSingle("Weißes Leinenhemd, Oberteil")
+        wearSingle("Wollmantel, Jacke")
         vestire.tap("Profil")
         vestire.see("2 von 3 Einträgen")
         vestire.tap("Kleiderschrank")
-        wearSingle("Salbeigrünes T-Shirt, Oberteil")
+        wearSingle("Seidenschal, Accessoire")
         vestire.tap("Profil")
         vestire.see("deiner Garderobe getragen")
         vestire.dontSee("Noch keine Statistik.")

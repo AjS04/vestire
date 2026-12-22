@@ -84,8 +84,10 @@ public struct ColorIdea: Hashable, Sendable, Identifiable {
         let wardrobe = [a, b] + fillers.filter { $0 != a && $0 != b }
         let accessories = [a, b].filter { $0.category == .accessoire }
         let garments = Set([a, b].filter { $0.category != .accessoire }.map(\.id))
-        return OutfitEngine.suggestions(containingAll: garments, from: wardrobe, request: request).first
-            .map { $0.items + accessories }
+        // The season is only a preference for the engine; an idea is completed with items of the season if possible.
+        let outfits = OutfitEngine.suggestions(containingAll: garments, from: wardrobe, request: request).map(\.items)
+        return (outfits.first { $0.allSatisfy { $0.seasons.contains(request.season) } } ?? outfits.first)
+            .map { $0 + accessories }
     }
 
     /// In season before out of season, garments before accessories, then the score of the engine.

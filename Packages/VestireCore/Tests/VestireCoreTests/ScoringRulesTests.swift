@@ -1,0 +1,263 @@
+import Foundation
+import Testing
+@testable import VestireCore
+
+private let berlin: Calendar = {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+    return calendar
+}()
+
+private func date(_ month: Int, _ day: Int, hour: Int = 8) -> Date {
+    berlin.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour))!
+}
+
+private func item(
+    _ name: String, _ category: ClothingCategory, _ hex: String = "#8A8C90", _ seasons: Set<Season> = Set(Season.allCases)
+) -> EngineItem {
+    EngineItem(name: name, category: category, seasons: seasons, colorHex: hex)
+}
+
+private func dry(_ temperature: Double) -> WeatherContext { WeatherContext(temperatureC: temperature, isRaining: false) }
+
+private func ids(_ items: [EngineItem]) -> Set<UUID> { Set(items.map(\.id)) }
+
+/// The scoring rules V1–V6 of #129, one test per rule. Season is winter unless the test says otherwise.
+@Suite("OutfitEngine · scoring rules (H-01)")
+struct ScoringRulesTests {
+    private let samples = EngineAnalysisTests.wardrobe
+
+    private func request(
+        _ weather: WeatherContext? = dry(16), on date: Date = date(12, 14), palette: Set<ColorFamily> = [], weight: Int = 2,
+        recentlyWorn: Set<UUID> = [], recentOutfits: Set<Set<UUID>> = []
+    ) -> OutfitRequest {
+        OutfitRequest(
+            date: date, weather: weather, palette: palette, paletteWeight: weight,
+            recentlyWorn: recentlyWorn, recentOutfits: recentOutfits, calendar: berlin
+        )
+    }
+
+    private func names(_ wardrobe: [EngineItem], _ request: OutfitRequest) -> Set<String> {
+        Set(OutfitEngine.suggestions(from: wardrobe, request: request, limit: .max).flatMap(\.items).map(\.name))
+    }
+
+    // MARK: V1
+
+    @Test("V1: +1 per item of the current season")
+    func seasonPoints() {
+        let winter = item("Pullover", .oberteil, "#8A8C90", [.winter]), summer = item("Hemd", .oberteil, "#8A8C90", [.sommer])
+        let trousers = item("Hose", .hose)
+        // +2 for calm colours in both cases.
+        #expect(OutfitEngine.score([winter, trousers], request: request()) == 4)
+        #expect(OutfitEngine.score([summer, trousers], request: request()) == 3)
+    }
+
+    @Test("V1: with weather, the temperature decides what is possible, not the season", arguments: [
+        (11.9, ["Winter", "Herbst", "Immer"]),
+        (12.0, ["Winter", "Herbst", "Frühling", "Sommer", "Immer"]),
+        (20.0, ["Winter", "Herbst", "Frühling", "Sommer", "Immer"]),
+        (20.1, ["Frühling", "Sommer", "Immer"]),
+    ] as [(Double, Set<String>)])
+    func temperatureGuard(temperature: Double, tops: Set<String>) {
+        let wardrobe = Season.allCases.map { item($0.label, .oberteil, "#8A8C90", [$0]) } + [item("Immer", .oberteil), item("Hose", .hose)]
+        #expect(names(wardrobe, request(dry(temperature))) == tops.union(["Hose"]))
+    }
+
+    @Test("V1: without weather only items of the season, and all items if that gives nothing")
+    func withoutWeather() {
+        let pullover = item("Pullover", .oberteil, "#8A8C90", [.winter]), shirt = item("Hemd", .oberteil, "#8A8C90", [.sommer])
+        #expect(names([pullover, shirt, item("Hose", .hose)], request(nil)) == ["Pullover", "Hose"])
+        #expect(names([shirt, item("Shorts", .hose, "#8A8C90", [.sommer]), item("Schuhe", .schuhe)], request(nil))
+            == ["Hemd", "Shorts", "Schuhe"])
+    }
+
+    @Test("V1: if nothing suits the temperature, there is still an outfit")
+    func temperatureFallback() {
+        let summerOnly = [item("Hemd", .oberteil, "#8A8C90", [.sommer]), item("Shorts", .hose, "#8A8C90", [.sommer]), item("Schuhe", .schuhe)]
+        #expect(names(summerOnly, request(dry(0))) == ["Hemd", "Shorts", "Schuhe"])
+    }
+
+    @Test("'Passt zum …' appears only if every item is marked for the season", arguments: [3, 7, 10, 12], [nil, 6.0, 16.0, 25.0])
+    func seasonReason(month: Int, temperature: Double?) {
+        let request = request(temperature.map(dry), on: date(month, 14))
+        let outfits = OutfitEngine.suggestions(from: samples, request: request, limit: .max)
+            + samples.flatMap { OutfitEngine.suggestions(containing: $0.id, from: samples, request: request) }
+            + OutfitEngine.alternatives(to: [], from: samples, request: request, minimum: 20, limit: 20)
+        #expect(!outfits.isEmpty)
+        for outfit in outfits {
+            #expect(outfit.reasons.contains("Passt zum \(request.season.label)")
+                == outfit.items.allSatisfy { $0.seasons.contains(request.season) })
+        }
+    }
+
+    // MARK: V2
+
+    @Test("V2: dark, muted blue trousers are neutral, other blue items are not", arguments: [
+        ("#2E3A59", ClothingCategory.hose, 0), ("#1F2A44", .hose, 0), ("#3B4A6B", .hose, 0),
+        ("#2F4F86", .hose, 1), ("#8FB0D0", .hose, 1), ("#5E8B5A", .hose, 1),
+        ("#2E3A59", .oberteil, 1), ("#2E3A59", .rock, 1),
+    ])
+    func denim(hex: String, category: ClothingCategory, accents: Int) {
+        #expect(OutfitEngine.accentFamilies(of: [item("Teil", category, hex)]).count == accents)
+    }
+
+    @Test("V2: a green shirt with jeans is as calm as with grey trousers, and jeans still match a blue palette")
+    func denimScore() {
+        let shirt = item("Shirt", .oberteil, "#9CAF88"), jeans = item("Jeans", .hose, "#2E3A59"), grey = item("Hose", .hose)
+        #expect(OutfitEngine.score([shirt, jeans], request: request()) == OutfitEngine.score([shirt, grey], request: request()))
+        #expect(OutfitEngine.score([shirt, jeans], request: request(palette: [.blau]))
+            == OutfitEngine.score([shirt, jeans], request: request()) + 2)
+    }
+
+    // MARK: V3
+
+    @Test("V3: +2 for shoes for the cold season in jacket weather", arguments: [
+        (dry(11.9), 2), (WeatherContext(temperatureC: 18, isRaining: true), 2), (dry(12), 0), (nil, 0),
+    ] as [(WeatherContext?, Int)])
+    func shoes(weather: WeatherContext?, points: Int) {
+        func score(_ seasons: Set<Season>, _ category: ClothingCategory = .schuhe) -> Int {
+            // Without the season point of V1, so only V3 is measured.
+            OutfitEngine.score([item("Teil", category, "#8A8C90", seasons)], request: request(weather))
+                - 2 - (seasons.contains(.winter) ? 1 : 0)
+        }
+        #expect(score([.herbst, .winter]) == points)
+        #expect(score([.herbst]) == points)
+        #expect(score([.fruehling, .winter]) == points)
+        #expect(score(Set(Season.allCases)) == 0)
+        #expect(score([.fruehling]) == 0)
+        #expect(score([.herbst, .winter], .jacke) == 0)
+    }
+
+    @Test("V3: the forecast counts like rain, so the outfit doesn't change when the rain starts")
+    func rainLater() {
+        let later = WeatherContext(temperatureC: 16, isRaining: false, rainStartsAt: date(12, 14, hour: 15))
+        let now = WeatherContext(temperatureC: 16, isRaining: true)
+        #expect(OutfitEngine.suggestions(from: samples, request: request(later), limit: .max).map(\.id)
+            == OutfitEngine.suggestions(from: samples, request: request(now, on: date(12, 14, hour: 15)), limit: .max).map(\.id))
+    }
+
+    // MARK: V4
+
+    @Test("V4: −4 for exactly the same combination, on top of −3 per item")
+    func repeatedOutfit() {
+        let top = item("Pullover", .oberteil), trousers = item("Hose", .hose), shoes = item("Schuhe", .schuhe)
+        let worn = ids([top, trousers, shoes])
+        let fresh = OutfitEngine.score([top, trousers, shoes], request: request())
+        #expect(OutfitEngine.score([top, trousers, shoes], request: request(recentOutfits: [worn])) == fresh - 4)
+        #expect(OutfitEngine.score([top, trousers, shoes], request: request(recentlyWorn: worn, recentOutfits: [worn])) == fresh - 13)
+        #expect(OutfitEngine.score([top, trousers], request: request(recentOutfits: [worn]))
+            == OutfitEngine.score([top, trousers], request: request()))
+    }
+
+    @Test("V4: other shoes are chosen instead of repeating the outfit")
+    func repeatedOutfitChangesShoes() throws {
+        let base = [item("Pullover", .oberteil), item("Hose", .hose)]
+        let sneakers = item("Sneaker", .schuhe), boots = item("Stiefel", .schuhe)
+        for (worn, other) in [(sneakers, boots), (boots, sneakers)] {
+            let top = try #require(OutfitEngine.suggest(
+                from: base + [sneakers, boots], request: request(recentOutfits: [ids(base + [worn])])
+            ))
+            #expect(top.items.last == other)
+        }
+    }
+
+    @Test("V4: the last 7 days count, today doesn't")
+    func recentOutfits() {
+        let a = Set([UUID(), UUID()]), b = Set([UUID(), UUID()]), c = Set([UUID(), UUID()]), d = Set([UUID(), UUID()])
+        let records = [
+            WearRecord(date: date(12, 14, hour: 1), itemIDs: a), WearRecord(date: date(12, 13, hour: 23), itemIDs: b),
+            WearRecord(date: date(12, 7, hour: 0), itemIDs: c), WearRecord(date: date(12, 6, hour: 23), itemIDs: d),
+        ]
+        #expect(WearTracker.recentOutfits(before: date(12, 14, hour: 18), days: 7, in: records, calendar: berlin) == [b, c])
+    }
+
+    // MARK: V5
+
+    @Test("V5: at most two items give palette points", arguments: [(2, [2, 4, 4, 4]), (1, [1, 2, 2, 2])])
+    func paletteCap(weight: Int, points: [Int]) {
+        let outfit = [item("A", .oberteil), item("B", .hose), item("C", .jacke), item("D", .schuhe)]
+        for count in 1...4 {
+            let items = Array(outfit.prefix(count))
+            #expect(OutfitEngine.score(items, request: request(palette: [.grau], weight: weight))
+                - OutfitEngine.score(items, request: request()) == points[count - 1])
+        }
+    }
+
+    // MARK: V6
+
+    /// Four tops with the scores 5, 4, 3 and 2 (season point, recently worn, palette).
+    @Test("V6: outfits within 2 points of the best take turns, the rest follow by score")
+    func nearTies() {
+        let trousers = item("Hose", .hose)
+        let best = item("Bestes", .oberteil, "#5E8B5A"), close = item("Knapp", .oberteil), far = item("Weit", .oberteil)
+        let farthest = item("Weiter", .oberteil, "#8A8C90", [.sommer])
+        var firsts: Set<String> = []
+        for day in 1...28 {
+            // Best 6, close 4, far 1, farthest 0.
+            let request = request(on: date(12, day), palette: [.gruen], recentlyWorn: [far.id, farthest.id])
+            let ranked = OutfitEngine.suggestions(from: [best, close, far, farthest, trousers], request: request, limit: .max)
+            #expect(ranked.map(\.score).sorted(by: >) == [6, 4, 1, 0])
+            #expect(ranked.suffix(2).map(\.items[0].name) == ["Weit", "Weiter"])
+            #expect(ranked.map(\.id) == OutfitEngine.suggestions(
+                from: [trousers, farthest, far, close, best], request: request, limit: .max).map(\.id))
+            firsts.insert(ranked[0].items[0].name)
+        }
+        #expect(firsts == ["Bestes", "Knapp"])
+    }
+
+    @Test("V6: with a required item, only outfits with it decide what the best score is")
+    func nearTiesWithItem() {
+        let dress = item("Kleid", .kleid, "#5E8B5A"), top = item("Pullover", .oberteil), skirt = item("Rock", .rock)
+        let trousers = item("Hose", .hose, "#5E8B5A")
+        // The dress would be the best outfit, but it can't contain the pullover.
+        let request = request(palette: [.gruen], recentlyWorn: [top.id])
+        let ranked = OutfitEngine.suggestions(containing: top.id, from: [dress, top, skirt, trousers], request: request)
+        let best = ranked.map(\.score).max()!
+        #expect(ranked.count == 2)
+        #expect(ranked.allSatisfy { $0.score >= best - 2 })
+        let leads = Set((1...28).map { day in
+            OutfitEngine.suggestions(containing: top.id, from: [dress, top, skirt, trousers], request: OutfitRequest(
+                date: date(12, day), weather: dry(16), palette: [.gruen], recentlyWorn: [top.id], calendar: berlin
+            ))[0].items[1].name
+        })
+        #expect(leads == ["Rock", "Hose"])
+    }
+
+    // MARK: Checks of #129
+
+    /// Berlin is ahead of GMT, and by another hour in summer.
+    @Test("The outfit stays the same all day, also after wearing it and with an appointment",
+          arguments: [7, 12], [nil, 6.0, 16.0, 25.0])
+    func stableDuringTheDay(month: Int, temperature: Double?) throws {
+        var history = [
+            WearRecord(date: date(month, 8), itemIDs: ids([samples[1], samples[3], samples[9]])),
+            WearRecord(date: date(month, 13), itemIDs: ids([samples[1], samples[4], samples[10]])),
+        ]
+        func top(_ hour: Int) throws -> OutfitSuggestion {
+            let now = date(month, 14, hour: hour)
+            return try #require(OutfitEngine.suggest(from: samples, request: OutfitRequest(
+                date: now, weather: temperature.map(dry), occasion: hour > 12 ? "Meeting" : nil,
+                recentlyWorn: WearTracker.recentlyWorn(before: now, days: 3, in: history, calendar: berlin),
+                recentOutfits: WearTracker.recentOutfits(before: now, days: 7, in: history, calendar: berlin), calendar: berlin
+            )))
+        }
+        let morning = try top(0)
+        history.append(WearRecord(date: date(month, 14, hour: 7), itemIDs: ids(morning.items)))
+        for hour in [1, 2, 7, 12, 18, 23] { #expect(try top(hour).id == morning.id) }
+    }
+
+    @Test("'Anderes Outfit' never offers the current outfit again", arguments: [3, 7, 10, 12], [nil, 6.0, 16.0, 25.0])
+    func alternativesDiffer(month: Int, temperature: Double?) {
+        for day in 1...28 {
+            let request = request(temperature.map(dry), on: date(month, day), palette: ColorType.winter.colorFamilies)
+            for current in OutfitEngine.suggestions(from: samples, request: request, limit: 6) {
+                let options = OutfitEngine.options(
+                    alternativesTo: current.items.map(\.id), from: samples, records: [], request: request
+                ).map { ids($0.outfit.items) }
+                #expect(options.first == ids(current.items))
+                #expect(options.count >= 3)
+                #expect(Set(options).count == options.count)
+            }
+        }
+    }
+}

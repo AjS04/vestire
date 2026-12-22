@@ -210,10 +210,10 @@ struct PaletteWeightTests {
 
     @Test("Default is +2 per item, 'unsicher' +1, no palette nothing")
     func weights() {
-        // +2 for the calm colour combination in every case.
-        #expect(score(weight: nil) == 4)
-        #expect(score(weight: ColorFeedback.fits.paletteWeight) == 4)
-        #expect(score(weight: ColorFeedback.unsure.paletteWeight) == 3)
-        #expect(score(weight: nil, palette: []) == 2)
+        // +2 for the calm colour combination and +2 for two items of the season in every case.
+        #expect(score(weight: nil) == 6)
+        #expect(score(weight: ColorFeedback.fits.paletteWeight) == 6)
+        #expect(score(weight: ColorFeedback.unsure.paletteWeight) == 5)
+        #expect(score(weight: nil, palette: []) == 4)
     }
 }
