@@ -1,0 +1,4 @@
+# One person, several Git identities. Used by git shortlog, git log --use-mailmap and git blame.
+# GitHub ignores this file; see docs/beleg/beitraege.md.
+AjS04 <86837257+AjS04@users.noreply.github.com> <mac@Sandeeps-MacBook.local>
+AjS04 <86837257+AjS04@users.noreply.github.com> <AjS04@users.noreply.github.com>
