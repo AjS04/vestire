@@ -108,6 +108,34 @@ final class OutfitUITests: XCTestCase {
         XCTAssertFalse(vestire.app.buttons["Ja, passt"].isSelected)
     }
 
+    /// New weather during the day only adds or removes the jacket, also after a restart (#129).
+    func testOutfitStaysWhenTheWeatherChanges() {
+        vestire.launch(.reset, .samples, .profile)
+        vestire.skipOnboarding()
+        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        let morning = itemNames(vestire.outfitCard).components(separatedBy: ", ")
+
+        simulateWeather("5 °C, trocken")
+        vestire.see("5°")
+        let cold = itemNames(vestire.outfitCard).components(separatedBy: ", ")
+        XCTAssertEqual(cold.count, morning.count + 1, "\(cold)")
+        XCTAssertTrue(Set(morning).isSubset(of: cold), "\(morning) → \(cold)")
+
+        simulateWeather("26 °C, trocken")
+        vestire.see("26°")
+        XCTAssertEqual(itemNames(vestire.outfitCard).components(separatedBy: ", "), morning)
+
+        vestire.launch()
+        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        XCTAssertEqual(itemNames(vestire.outfitCard).components(separatedBy: ", "), morning)
+    }
+
+    private func simulateWeather(_ name: String) {
+        vestire.tap("Mehr")
+        vestire.tap("Wetter simulieren")
+        vestire.tap(name)
+    }
+
     /// P-06: the picture has no names until they are switched on, and the share sheet of iOS opens.
     func testShareOutfit() {
         openHeute()

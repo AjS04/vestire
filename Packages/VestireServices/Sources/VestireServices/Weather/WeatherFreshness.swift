@@ -20,6 +20,12 @@ public enum WeatherFreshness {
         guard let lastSuccess else { return true }
         return now.timeIntervalSince(lastSuccess) >= refreshAfter
     }
+
+    /// Whether a request of this app session has ended today, successful or not. Before that, Heute may show an
+    /// outfit for yesterday's reading, which must not become the outfit that is kept all day.
+    public static func isAnswered(lastAnswer: Date?, now: Date, calendar: Calendar = .current) -> Bool {
+        lastAnswer.map { calendar.isDate($0, inSameDayAs: now) } ?? false
+    }
 }
 
 extension WeatherStatus {

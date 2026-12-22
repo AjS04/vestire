@@ -1,15 +1,16 @@
 import Foundation
 import VestireCore
 
-/// Persists today's chosen outfit (H-02) and the answers to "Passt das zu dir?" (Flow-07.1) in
+/// Persists today's chosen outfit (H-02), the first suggestion of the day (#129) and the answers to "Passt das zu dir?" (Flow-07.1) in
 /// `UserDefaults`. Device only: item IDs, dates and answers, nothing else about the wardrobe.
 public struct TodayStore: @unchecked Sendable {
     // UserDefaults is thread-safe; it is just not annotated as Sendable.
     private let defaults: UserDefaults
 
     static let choiceKey = "today.choice"
+    static let firstSuggestionKey = "today.firstSuggestion"
     static let feedbackKey = "today.outfitFeedback"
-    static let keys = [choiceKey, feedbackKey]
+    static let keys = [choiceKey, firstSuggestionKey, feedbackKey]
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -19,6 +20,12 @@ public struct TodayStore: @unchecked Sendable {
     public var choice: TodayChoice? {
         get { read(TodayChoice.self, Self.choiceKey) }
         nonmutating set { write(newValue, Self.choiceKey) }
+    }
+
+    /// The first suggestion of the day. Heute keeps it when the weather changes (`OutfitEngine.suggestion(keeping:)`).
+    public var firstSuggestion: TodayChoice? {
+        get { read(TodayChoice.self, Self.firstSuggestionKey) }
+        nonmutating set { write(newValue, Self.firstSuggestionKey) }
     }
 
     /// All answers, oldest first. Not used by any rule in v1.

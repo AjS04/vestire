@@ -51,4 +51,4 @@ Termine werden nicht gespeichert. Heute liest sie bei jedem Öffnen, bei der Rü
 
 ## Tageswechsel
 
-Um Mitternacht (auch bei geöffneter App) und bei der Rückkehr in den Vordergrund setzt Heute den Tag neu, damit ein gestern gewähltes oder getragenes Outfit nicht stehen bleibt (`TodayModel.refreshDay()`, `.NSCalendarDayChanged` in `HeuteView`).
+Um Mitternacht (auch bei geöffneter App) und bei der Rückkehr in den Vordergrund setzt Heute den Tag neu, damit ein gestern gewähltes, getragenes oder vorgeschlagenes Outfit nicht stehen bleibt (`TodayModel.refreshDay()`, `.NSCalendarDayChanged` in `HeuteView`).

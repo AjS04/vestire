@@ -16,7 +16,17 @@ struct TodayStoreTests {
     @Test("Empty at first start")
     func empty() {
         #expect(makeStore().choice == nil)
+        #expect(makeStore().firstSuggestion == nil)
         #expect(makeStore().feedback.isEmpty)
+    }
+
+    @Test("The day's first suggestion survives a restart, independent of the choice")
+    func firstSuggestion() {
+        makeStore().firstSuggestion = TodayChoice(date: Self.date, itemIDs: [b, a])
+        #expect(makeStore().firstSuggestion == TodayChoice(date: Self.date, itemIDs: [b, a]))
+        #expect(makeStore().choice == nil)
+        makeStore().choice = TodayChoice(date: Self.date, itemIDs: [a])
+        #expect(makeStore().firstSuggestion?.itemIDs == [b, a])
     }
 
     @Test("The choice survives a restart and can be replaced and removed")

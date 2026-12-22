@@ -21,6 +21,8 @@ final class WeatherModel {
     private let store: WeatherStore
     /// When the last request of this app session succeeded (rules in `WeatherFreshness`).
     private var lastSuccess: Date?
+    /// When the last request of this app session ended, successful or not.
+    private var lastAnswer: Date?
     private var refreshTask: Task<Void, Never>?
     private let now: () -> Date
 
@@ -118,6 +120,11 @@ final class WeatherModel {
     /// Whether the shown reading must be marked "veraltet" now.
     var isOutdated: Bool { displayStatus.isOutdated(now: now()) }
 
+    /// Whether today's weather is known, or known to be missing (`WeatherFreshness.isAnswered`).
+    var isAnswered: Bool {
+        service == nil || refreshTask == nil && WeatherFreshness.isAnswered(lastAnswer: lastAnswer, now: now())
+    }
+
     /// Launch, return to the foreground and Heute appearing: refreshes only if no request succeeded
     /// in the last 30 minutes, or the location permission changed. Never blocks the caller's UI.
     func refreshIfNeeded() {
@@ -150,6 +157,7 @@ final class WeatherModel {
             updateAuthorization()
             guard !Task.isCancelled else { return }
             status = result
+            lastAnswer = now()
             if case .current = result { lastSuccess = now() }
             refreshTask = nil
         }

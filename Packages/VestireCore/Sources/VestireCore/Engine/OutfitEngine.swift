@@ -175,7 +175,8 @@ public struct OutfitSuggestion: Identifiable, Hashable, Sendable {
 ///    −3 per item worn recently, −4 more if exactly this outfit was worn in the last 7 days,
 ///    colour harmony +2 (at most one non-neutral colour) / −2 (three or more); denim counts as neutral.
 /// 5. Outfits within `nearTie` points of the best take turns by a stable per-day hash, so the outfit
-///    varies day to day but never during a day. The rest follow by score.
+///    varies day to day but not during a day. The rest follow by score.
+/// 6. New weather would still change the outfit, so Heute keeps the first one of the day: `suggestion(keeping:)`.
 public enum OutfitEngine {
     public static let minimumWardrobeCount = 3
     public static let jacketThresholdC = 12.0
@@ -189,6 +190,26 @@ public enum OutfitEngine {
 
     public static func suggest(from wardrobe: [EngineItem], request: OutfitRequest) -> OutfitSuggestion? {
         suggestions(from: wardrobe, request: request, limit: 1).first
+    }
+
+    /// The outfit suggested earlier today, adapted to the weather now: everything stays except the jacket, which
+    /// is there exactly when one is needed (the same one, if the outfit had one). Without it, new weather that
+    /// crosses `coldLimitC` or `warmLimitC` would often change the whole outfit during the day.
+    /// Missing shoes are added. `nil` if an item is gone or the rest is no outfit; then `suggest` applies again.
+    public static func suggestion(
+        keeping itemIDs: [UUID],
+        from wardrobe: [EngineItem],
+        request: OutfitRequest
+    ) -> OutfitSuggestion? {
+        let earlier = wardrobe.filter { itemIDs.contains($0.id) }
+        guard wardrobe.count >= minimumWardrobeCount, earlier.count == itemIDs.count else { return nil }
+
+        let kept = earlier.filter { $0.category != .jacke }
+        var candidates = earlier
+        for category in [ClothingCategory.jacke, .schuhe] where !earlier.contains(where: { $0.category == category }) {
+            candidates += suitable(wardrobe, request: request).filter { $0.category == category }
+        }
+        return rank(candidates, request: request, containing: Set(kept.map(\.id))).first
     }
 
     /// Ranked, distinct suggestions (best first). The first one is today's outfit,
