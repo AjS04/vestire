@@ -1,6 +1,19 @@
-# Bekannte Fehler und Einschränkungen (Release Candidate v1.0.0-rc2)
+# Bekannte Fehler und Einschränkungen (Release Candidate v1.0.0-rc4)
 
-Stand: 20.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
+Stand: 23.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
+
+## Behoben in rc4
+
+| Fehler | Behoben durch |
+|---|---|
+| Outfit-Vorschläge wiederholten sich stark, z. B. 2 verschiedene in 14 Sommertagen | #129 / PR #130: neue Bewertung, vorher und nachher gemessen in [engine-analyse.md](engine-analyse.md) |
+| Der Vorschlag wechselte um 1 Uhr (Sommerzeit: 2 Uhr) statt um Mitternacht | #129 / PR #130: Es zählt der Kalendertag des iPhones, nicht der Tag in GMT (`ScoringRulesTests`) |
+
+## Behoben in rc3
+
+| Fehler | Behoben durch |
+|---|---|
+| Beim schnellen Tippen gingen in Textfeldern Buchstaben verloren | #125 / PR #126 |
 
 ## Behoben in rc2
 
