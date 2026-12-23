@@ -188,10 +188,17 @@ final class WardrobeUITests: XCTestCase {
         let word = "Nordwolle"
         for round in 1...10 {
             field.typeText(word)
+            // Generous: on a slow CI machine a single look at the field has taken more than 4 s (run 51284225307).
+            let limit: TimeInterval = 20
             let complete = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", word), object: field)
-            XCTAssertEqual(
-                XCTWaiter.wait(for: [complete], timeout: 5), .completed, "Round \(round): \(field.value ?? "")"
-            )
+            if XCTWaiter.wait(for: [complete], timeout: limit) != .completed {
+                let text = field.value as? String ?? ""
+                return XCTFail(
+                    text == word
+                        ? "Round \(round): too late, the text is right but was not seen within \(Int(limit)) s"
+                        : "Round \(round): wrong text after \(Int(limit)) s: \"\(text)\" instead of \"\(word)\""
+                )
+            }
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: word.count))
         }
         // Closes the keyboard, which covers the next row.
