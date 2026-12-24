@@ -2,7 +2,7 @@
 
 Stand: 24.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel.
 
-- **Entscheidungs-ID:** D1–D7, O1–O17, R1–R13 und I1–I2 (nach Interview P1) stehen in `docs/design-specs.md`. „neu“ heißt: hier zum ersten Mal festgehalten.
+- **Entscheidungs-ID:** D1–D7, O1–O17, R1–R13 und I1 ff. (nach Interview P1) stehen in `docs/design-specs.md`. „neu“ heißt: hier zum ersten Mal festgehalten.
 - **Dunkel:** Exporte gibt es nur in Hell. Für Dunkel gelten die Farb-Tokens aus Figma (jeder Token hat einen hellen und einen dunklen Wert). Layout, Texte und Navigation sind in beiden Darstellungen gleich.
 - Namen, Termine, Wetter und Fotos in Figma sind Beispielinhalte und keine Abweichung.
 
