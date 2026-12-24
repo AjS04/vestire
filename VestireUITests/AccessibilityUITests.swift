@@ -125,6 +125,35 @@ class AccessibilityUITests: XCTestCase {
         }
     }
 
+    /// The add flow for several photos (#153). In the Simulator Vision finds nothing to cut out.
+    func testSeveralPhotos() throws {
+        try inLightAndDark { mode in
+            launch(.reset, .samples, mode)
+            vestire.skipOnboarding()
+            vestire.tap("Kleiderschrank")
+            vestire.tap("Teil hinzufügen")
+            vestire.tap(vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Drei Beispielfotos'")).firstMatch, name: "Drei Beispielfotos verwenden")
+            vestire.see("So klappt es meistens")
+            try audit("Freistellen fehlgeschlagen · mehrere Fotos", isSheet: true)
+            vestire.tap("Ohne Freistellen speichern")
+            vestire.tap(vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kategorie'")).firstMatch, name: "Kategorie")
+            vestire.tap("Oberteile")
+            vestire.see("Überspringen")
+            try audit("Angaben · mehrere Fotos", isSheet: true)
+            vestire.tap("Teil speichern")
+            vestire.see("Nächstes Foto (2 von 3)")
+            try audit("Gespeichert · mehrere Fotos", isSheet: true)
+            vestire.tap("Nächstes Foto (2 von 3)")
+            vestire.see("Das Foto lässt sich nicht laden.")
+            try audit("Foto lässt sich nicht laden", isSheet: true)
+            vestire.tap("Teil hinzufügen abbrechen")
+            vestire.see("Noch 1 Foto offen")
+            try audit("Noch Fotos offen", isSheet: true)
+            vestire.tap("Beenden")
+            vestire.see("13 Teile")
+        }
+    }
+
     func testWardrobe() throws {
         try inLightAndDark { mode in
             launch(.reset, .samples, .profile, mode)

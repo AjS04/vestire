@@ -79,13 +79,14 @@ struct AddItemDetailsView: View {
             }
             .disabled(!model.canSave)
             .accessibilityHint(model.saveHint)
+            SkipPhotoButton(model: model)
         }
         .vOpaqueNavigationBar()
         .toolbar {
             // In manual mode the form is the flow's root, which already shows "Angaben".
             if !model.isManual {
                 ToolbarItem(placement: .principal) {
-                    Text("Angaben")
+                    Text(model.barTitle("Angaben"))
                         .vFont(VFont.footnote.limited(to: 20))
                         .foregroundStyle(VColor.textSecondary)
                 }

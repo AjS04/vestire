@@ -69,6 +69,7 @@ struct CutoutFailureView: View {
                 model.continueWithoutCutout()
             }
             .accessibilityHint("Das Originalfoto verwenden und Angaben prüfen")
+            SkipPhotoButton(model: model)
         }
         .onAppear {
             AccessibilityNotification.Announcement("Freistellen hat nicht geklappt").post()
