@@ -131,6 +131,10 @@ Alle Änderungen nutzen vorhandene Tokens und Komponenten.
 | 06 Farbprofil | Hinweis endet mit „Alle deine Teile bleiben in den Vorschlägen.“ statt „Dein Stil bleibt frei.“ | I2 | #150 · **Figma folgt** |
 | 16 Detail | Teil außerhalb der Palette: Überschrift „So kombinierst du Braun“ und ein Satz mit zwei Farben aus der Palette. Teile in der Palette behalten „Passt zu deinen Farben“ | I1 | #150 · **Figma folgt** |
 | 17 Outfitdetail | Ohne Palettenfarbe heißt die Farbharmonie „Dein eigener Mix“; der Satz über die Palette fällt weg | I1 | #150 · **Figma folgt** |
+| 14 Angaben | Neue Zeile „Details“ unter „Kategorie“ mit „Optional“ oder z. B. „Pullover · Rollkragen“ | I3 | #151 · **Figma folgt** |
+| 14 Angaben, neues Sheet „Details“ | Chip-Gruppen Art, Ausschnitt, Ärmel und Länge, nur was zur Kategorie passt; „Vorgeschlagen“ neben der Überschrift, wenn der Wert aus dem Namen oder Foto kommt | I3, I4 | #151 · **Figma folgt** |
+| 10 Kleiderschrank | Filter „Art“ vor „Farbe“ und „Saison“, solange eine Kategorie gewählt ist | I3 | #151 · **Figma folgt** |
+| 16 Detail | Zeile mit den angegebenen Details unter Marke, Größe und Kategorie | I3 | #151 · **Figma folgt** |
 
 ## Beim Vergleich behoben
 

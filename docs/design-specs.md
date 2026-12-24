@@ -25,6 +25,9 @@ Source: Interview P1, 24.12.2026. Four issues, #150 to #153. Figma follows (`doc
 |---|---|---|
 | I1 | How to talk about colours outside the palette (#150) | **Combine, never judge.** A comparison colour comes with the palette colour that differs most from it in lightness (CIELAB); an item outside the palette gets the two that do. The segment is called "Andere Farben". `NoJudgingTests` reads every text of the app |
 | I2 | Does every garment get its turn? (#150) | **Yes, and the note under the colour texts promises it:** "Alle deine Teile bleiben in den Vorschlägen." Outfits with a garment not worn in the last 28 days get +3 once and come first among equally good ones (rule V7, `docs/beleg/engine-analyse.md`). The palette keeps its weight |
+| I3 | How to log many types of clothes without a longer form? (#151) | **One new row, "Details"**, under "Kategorie" in Flow-14, "Optional" or e.g. "Pullover · Rollkragen". It opens one sheet with chip groups for Art, Ausschnitt, Ärmel and Länge, only what the category has. Tapping a selected chip clears it. Nothing is required, and every option is there for everyone |
+| I4 | Who fills in the details? (#151) | **The typed name first**, then the photo (only the Art). In a German compound the last part decides ("Jeansjacke" is a Jacke). Suggestions carry "Vorgeschlagen" and never replace a choice; a detail that the user cleared stays empty. Unclear names suggest nothing |
+| I5 | What do the details change in the suggestions? (#151) | **−3 for a piece that is too airy below 12 °C or a turtleneck above 20 °C**, once per piece (rule V8). A score, never a filter |
 
 ## 1. Global layout rules
 
@@ -138,7 +141,7 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 1. **Page header row** (gap 8): title "Kleiderschrank" 32 SB + subtitle "48 Teile · viele Möglichkeiten" 14 R secondary (filtered: "0 von 48 Teilen") · IconButton **Add** on the right.
 2. **Search field** (custom, not `.searchable`): 48 high, r12, `surface/card`, padding 16, gap 12, 20 pt magnifier + placeholder "Deine Kleidung suchen" 16 R secondary.
 3. **Category chips** (horizontal scroll, gap 8): Oberteile, Hosen, Schuhe, Jacken, Accessoires (+ Röcke, Kleider from our model).
-4. **Filter chips**: "Farbe", "Saison" (FilterChip).
+4. **Filter chips**: "Farbe", "Saison" (FilterChip). "Art" comes first while a category is selected and lists its kinds (I3).
 5. Section header "Zuletzt hinzugefügt" 18 SB.
 6. **Grid**: 2 columns, gap 16 (both axes). Tile = vertical stack gap 8:
    - image 169 × 168, **r24** (cut-out on `surface/card` with padding, or photo filling the frame),
@@ -187,7 +190,8 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 - "Fast im Schrank." 34 SB.
 - Identity row (gap 16): image 96 × 104 r16 · suggested name as a sentence 20 SB (e.g. "Dein cremefarbener Strick" — keep our `NameSuggester` output) + pill "Automatisch erkannt" (12 SB, `surface/brand-subtle`, padding 8/12, r full; only when something was suggested).
 - FormInput "Name des Kleidungsstücks" (required).
-- Rows (D4): **Kategorie** · **Hauptfarbe** · **Marke** · **Größe** · **Saison** — label 16 R left, value 13 R secondary right, chevron 18. Each opens a picker (chips for category/season, swatches for colour, text field for brand/size).
+- Rows (D4): **Kategorie** · **Details** (I3) · **Hauptfarbe** · **Marke** · **Größe** · **Saison** — label 16 R left, value 13 R secondary right, chevron 18. Each opens a picker (chips for category/details/season, swatches for colour, text field for brand/size).
+- Sheet "Details" (I3, full height): note "Alles freiwillig. Was du angibst, hilft beim Suchen und bei passenden Vorschlägen." 14 R secondary · groups with gap 24, each with a heading 18 SB ("Art", "Ausschnitt", "Ärmel", "Länge"), the pill "Vorgeschlagen" next to it when the value is a suggestion, and CategoryChips in columns of at least 140, gap 8. Without a category: "Wähle zuerst eine Kategorie." and the category chips.
 - Footnote "Alle Angaben sind später jederzeit änderbar." 13 R secondary.
 - Action bar: "Teil speichern" (Primary; disabled until name and category are set).
 
@@ -388,7 +392,7 @@ _Added 13 Dec 2026. Reference PNGs (2x): `docs/figma-reference/remaining/`. Shar
 ### 6.1 Flow-16 · Kleidungsdetail (`50:744`) — K-07 #19
 Nav: back · "Kleidungsdetail" · `…` (menu: "Bearbeiten", "Teil archivieren"). Content gap 16:
 - Image 240 × 240, r24 (cut-out on `surface/card`, else photo; no image → colour swatch + symbol).
-- Name 28 SB · "<Marke> · <Größe> · <Kategorie plural>" 14 R secondary · "<Farbe> · <Saisons>" 13 R secondary (omit empty parts).
+- Name 28 SB · "<Marke> · <Größe> · <Kategorie plural>" 14 R secondary · details "<Art> · <Ausschnitt> · <Ärmel> · <Länge>" 14 R secondary (I3; no line without details) · "<Farbe> · <Saisons>" 13 R secondary (omit empty parts).
 - Two stat cards side by side (gap 16, `surface/card`, r24, p16): big number 28 SB ("12×" / "3") + 13 R secondary label ("getragen" / "passende Outfits").
 - "Passt zu deinen Farben" 20 SB + palette swatches 64 × 48 r12 with 11 R name below (hidden without a colour profile). Item outside the palette (I1): heading "So kombinierst du <Farbfamilie>", sentence "Besonders schön mit <A> und <B> aus deiner Palette." 14 R `text/primary`, then the same swatches.
 - "Zuletzt getragen" 20 SB + up to 3 dates 14 R secondary, "·"-separated ("Noch nie getragen" if none).

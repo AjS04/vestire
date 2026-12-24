@@ -104,7 +104,8 @@ The modules "Einstieg & Farbanalyse" (#1–#7) and "Heute" (#8–#12) are comple
 2. **Feature freeze since 24 Dec 2026:** only bug fixes and findings from the usability test (G2). Two exceptions: `WardrobeRepository` (P4, #141, merged) and the four changes after interview P1 (24 Dec 2026), see 3.
 3. **After interview P1 (24 Dec 2026):** four issues, four PRs, each on the branch of the one before. **None of them is merged before it was reviewed, and none before rc5 is tagged.**
    - #150 Colour trust (`feature/150-farbvertrauen`): no text judges clothes the user owns (`NoJudgingTests`), every garment gets its turn (rule V7, measured in `docs/beleg/engine-analyse.md`). 446 unit tests (VestireCore 285, VestireServices 148, DesignSystem 13), 69 UI tests. **PR open.**
-   - #151 Clothing details, #152 Accessories in outfits, #153 The wardrobe comes first: next, in this order.
+   - #151 Clothing details (`feature/151-kleidungsdetails`): Art, Ausschnitt, Ärmel and Länge for every item, suggested from its name and photo, in the search, the filter "Art" and the suggestions (rule V8). 487 unit tests (VestireCore 325, VestireServices 149, DesignSystem 13), 70 UI tests. **PR open.**
+   - #152 Accessories in outfits, #153 The wardrobe comes first: next, in this order.
 4. **Kann:** #30 done (Outfit teilen); #31 (widget) won't be built, see "Nicht-Ziele in v1" in `docs/anforderungen.md`.
 
 New screens need an entry in `AccessibilityUITests`.

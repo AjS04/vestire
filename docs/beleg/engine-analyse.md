@@ -1,6 +1,6 @@
 # Analyse der Outfit-Vorschläge (#117)
 
-Stand: 20.12.2026, `OutfitEngine` wie in `v1.0.0-rc2`. Anlass ist die Rückmeldung aus dem Gerätetest ([geraetetest.md](geraetetest.md)), die Vorschläge überzeugten nicht ganz. Bei der Analyse wurde die Bewertung nicht geändert. **Seit dem 22.12.2026 sind V1 bis V5 und zusätzlich V6 umgesetzt**, siehe „Umsetzung“; seit dem 24.12.2026 kommt V7 dazu, siehe „Jedes Teil kommt dran“. Ausgeliefert werden V1 bis V6 mit `v1.0.0-rc5` (rc4 wurde übersprungen), V7 erst danach. Die Abschnitte „Aufbau“ bis „Rohdaten“ beschreiben den Stand davor.
+Stand: 20.12.2026, `OutfitEngine` wie in `v1.0.0-rc2`. Anlass ist die Rückmeldung aus dem Gerätetest ([geraetetest.md](geraetetest.md)), die Vorschläge überzeugten nicht ganz. Bei der Analyse wurde die Bewertung nicht geändert. **Seit dem 22.12.2026 sind V1 bis V5 und zusätzlich V6 umgesetzt**, siehe „Umsetzung“; seit dem 24.12.2026 kommen V7 dazu, siehe „Jedes Teil kommt dran“, und V8, siehe „Details zählen beim Wetter mit“. Ausgeliefert werden V1 bis V6 mit `v1.0.0-rc5` (rc4 wurde übersprungen), V7 und V8 erst danach. Die Abschnitte „Aufbau“ bis „Rohdaten“ beschreiben den Stand davor.
 
 ## Jedes Teil kommt dran (H-01, #150)
 
@@ -88,6 +88,49 @@ Vorher = ohne V7. „Seltenstes Teil“ nennt, wie oft das am seltensten vorgesc
 | Warm (25 °C) | Warmer Herbst | 19 | 2: Plisseerock, Gelbes Sommerkleid | – | Plisseerock (1×) | 25 → 24 | 1 → 0 | 5 → 6 | – | 3: Plisseerock, Terracotta-Kleid, Gelbes Sommerkleid |
 | Warm (25 °C) | Klarer Winter | 19 | 3: Plisseerock, Terracotta-Kleid, Gelbes Sommerkleid | – | Terracotta-Kleid (1×) | 28 → 26 | 0 → 0 | 7 → 8 | – | 3: Plisseerock, Terracotta-Kleid, Gelbes Sommerkleid |
 
+## Details zählen beim Wetter mit (H-01, #151)
+
+Stand: 24.12.2026. Quelle: Interview P1, 24.12.2026. Ein Teil kann jetzt vier freiwillige Details haben: Art, Ausschnitt, Ärmel und Länge. Die Jahreszeiten sagen nur grob, wann man es trägt: Ein ärmelloses Oberteil „für alle Jahreszeiten“ kam bisher auch bei 6 °C.
+
+### Regel V8
+
+- **−3 je Teil,** höchstens einmal je Teil:
+  - unter 12 °C für luftige Teile: Ärmellos, Träger, Neckholder, Schulterfrei, Trägerlos, Cropped, Shorts, kurze Hosen, Mini
+  - über 20 °C für Rollkragen
+- Eine Bewertung, kein Filter: Das Teil steht weiter in der Liste aller Outfits und kann vorn sein, wenn alles andere dafür spricht.
+- An einem Tag, an dem ein Teil so nicht zum Wetter passt, zählt es nicht als „lange nicht getragen“ (V7). Es kommt bei passendem Wetter dran.
+- Teile ohne Details werden bewertet wie bisher.
+
+### Vorher und nachher
+
+**Aufbau:** wie bei V7 (28 Tage, täglich „Anziehen“, 30 Teile, ohne Profil und mit allen vier Farbtypen). Zehn Teile haben Details, drei davon sind für alle Jahreszeiten markiert: eine ärmellose Bluse, ein T-Shirt „Cropped“ und eine Bluse mit Rollkragen. Vorher = dieselben Teile ohne Details. Summe über je 5 Läufe, zusammen 140 Tage je Wetterlage:
+
+| Wetterlage | Tage mit zu luftigem oder zu warmem Teil | 3 oder mehr Akzentfarben | 2 Akzentfarben | Kälte ohne Herbst- oder Winterschuhe |
+|---|---|---|---|---|
+| Kalt + Regen (6 °C) | 33 → 3 | 2 → 1 | 19 → 21 | 66 → 65 |
+| Mild + trocken (15 °C) | 0 → 0 | 0 → 0 | 7 → 7 | – |
+| Warm (25 °C) | 19 → 2 | 0 → 0 | 28 → 22 | – |
+
+Insgesamt werden Wetter und Farbharmonie dafür nicht schlechter: 2 Akzentfarben gab es an 54 → 50 Tagen, bei Kälte allein an 19 → 21. Das Ziel aus #150 gilt weiter: Jedes passende Teil war in jedem Lauf mindestens einmal in der Top-Empfehlung. Ganz verschwinden unpassende Teile nicht, weil −3 eine Vorliebe ist.
+
+| Wetterlage | Profil | Tage mit zu luftigem oder zu warmem Teil | Passende Teile, nie vorgeschlagen | Verschiedene Outfits | ≥ 3 Akzentfarben | 2 Akzentfarben | Kälte: ohne Herbst-/Winterschuhe |
+|---|---|---|---|---|---|---|---|
+| Kalt + Regen (6 °C) | ohne | 8 → 0 | 0 | 27 → 27 | 0 → 0 | 3 → 5 | 15 → 15 |
+| Kalt + Regen (6 °C) | Warmer Frühling | 6 → 0 | 0 | 25 → 27 | 0 → 0 | 3 → 1 | 6 → 7 |
+| Kalt + Regen (6 °C) | Kühler Sommer | 6 → 0 | 0 | 27 → 24 | 0 → 0 | 5 → 5 | 15 → 16 |
+| Kalt + Regen (6 °C) | Warmer Herbst | 6 → 0 | 0 | 28 → 27 | 1 → 1 | 4 → 5 | 12 → 11 |
+| Kalt + Regen (6 °C) | Klarer Winter | 7 → 3 | 0 | 26 → 27 | 1 → 0 | 4 → 5 | 18 → 16 |
+| Mild + trocken (15 °C) | ohne | 0 → 0 | 0 | 26 → 26 | 0 → 0 | 1 → 1 | – |
+| Mild + trocken (15 °C) | Warmer Frühling | 0 → 0 | 0 | 27 → 27 | 0 → 0 | 1 → 1 | – |
+| Mild + trocken (15 °C) | Kühler Sommer | 0 → 0 | 0 | 27 → 27 | 0 → 0 | 0 → 0 | – |
+| Mild + trocken (15 °C) | Warmer Herbst | 0 → 0 | 0 | 27 → 27 | 0 → 0 | 2 → 2 | – |
+| Mild + trocken (15 °C) | Klarer Winter | 0 → 0 | 0 | 28 → 28 | 0 → 0 | 3 → 3 | – |
+| Warm (25 °C) | ohne | 3 → 0 | 0 | 26 → 24 | 0 → 0 | 6 → 6 | – |
+| Warm (25 °C) | Warmer Frühling | 3 → 0 | 0 | 25 → 22 | 0 → 0 | 1 → 2 | – |
+| Warm (25 °C) | Kühler Sommer | 5 → 2 | 0 | 25 → 24 | 0 → 0 | 7 → 5 | – |
+| Warm (25 °C) | Warmer Herbst | 4 → 0 | 0 | 24 → 26 | 0 → 0 | 6 → 3 | – |
+| Warm (25 °C) | Klarer Winter | 4 → 0 | 0 | 26 → 26 | 0 → 0 | 8 → 6 | – |
+
 ## Umsetzung (H-01, #129)
 
 Entschieden am 22.12.2026, auf Grundlage der Vorschläge unten.
@@ -139,7 +182,7 @@ Zum Sommer mit Profil: Dort liegen genau 5 Outfits höchstens 2 Punkte unter dem
 - **Werkzeug:** `EngineAnalysisTests` in VestireCore (Swift Testing).
   - Es ruft `OutfitEngine.suggestions` genau so auf wie die App (`OutfitRequest.today`).
   - Mit `ENGINE_ANALYSIS_OUT=<Datei> swift test --package-path Packages/VestireCore --filter EngineAnalysis` schreibt es die Tabellen unten.
-  - Im normalen Testlauf prüft es, dass jeder Tag ein Outfit bekommt, dass der Lauf reproduzierbar ist, und die Ziele aus #129 und #150.
+  - Im normalen Testlauf prüft es, dass jeder Tag ein Outfit bekommt, dass der Lauf reproduzierbar ist, und die Ziele aus #129, #150 und #151.
 - **Kleiderschrank:** die 12 Beispielteile (`ClothingItem.makeSamples`), wie in den UI-Tests. Sie haben feste IDs, weil die Engine Gleichstände pro Tag über einen Hash der IDs entscheidet; mit anderen IDs ändert sich bei Gleichstand die Reihenfolge, nicht die Punkte.
 - **14 Tage in Folge, 3 Wetterlagen.** Die Jahreszeit kommt in der App aus dem Datum, deshalb hat jede Wetterlage einen passenden Starttag:
   - Kalt + Regen: 6 °C, Regen, Winter ab 21.12.2026.

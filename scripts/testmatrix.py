@@ -104,6 +104,7 @@ UI = {
     "StatistikUITests.testEmptyStateThenStatistics": ["E-02", "E-03"],
     "StatistikUITests": ["E-02"],
     "WardrobeUITests.testAddItemManually": ["K-03", "K-04", "K-06", "Q-02"],
+    "WardrobeUITests.testAddItemWithDetails": ["K-03", "K-05", "K-07"],
     "WardrobeUITests.testAddItemWithPhoto": ["K-01", "K-04"],
     "WardrobeUITests.testSearchAndFilter": ["K-05"],
     "WardrobeUITests.testRemovePhoto": ["K-08"],

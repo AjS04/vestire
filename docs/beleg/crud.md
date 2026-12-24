@@ -20,6 +20,7 @@ Gelöscht wird nur aus dem Archiv. So braucht es immer zwei Schritte, bis ein Te
 | Name | ja | Pflicht, Länge |
 | Kategorie | ja | Pflicht |
 | Hauptfarbe | ja | Auswahl aus Farbfamilien |
+| Details: Art, Ausschnitt, Ärmel, Länge | ja | optional, Auswahl passend zur Kategorie; nochmal antippen entfernt die Angabe |
 | Marke, Größe | ja | optional, Länge |
 | Saison | ja | mindestens eine |
 | Foto | hinzufügen, ersetzen und entfernen („Foto entfernen“ mit Rückfrage; danach zeigt das Teil seine Farbfläche) | – |
