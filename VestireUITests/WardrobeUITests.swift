@@ -39,6 +39,57 @@ final class WardrobeUITests: XCTestCase {
         vestire.see("Roter Pulli, Oberteil")
     }
 
+    /// K-03 and K-05: the name fills in category and details, the user adds one, and search and filter find it (#151).
+    func testAddItemWithDetails() {
+        openWardrobe()
+        vestire.tap("Teil hinzufügen")
+        vestire.tap(row("Manuell hinzufügen"), name: "Manuell hinzufügen")
+        let details = vestire.app.buttons["Details"]
+        XCTAssertTrue(details.waitForExistence(timeout: VestireApp.timeout))
+        XCTAssertEqual(details.value as? String, "Optional")
+        let name = vestire.nameField
+        name.tap()
+        vestire.type("Rollkragenpullover\n", into: name)
+        XCTAssertEqual(vestire.app.buttons["Kategorie"].value as? String, "Oberteile")
+        XCTAssertEqual(details.value as? String, "Pullover · Rollkragen")
+
+        vestire.tap("Details")
+        vestire.see("Alles freiwillig.")
+        vestire.see("vorgeschlagen")
+        XCTAssertTrue(vestire.app.buttons["Pullover"].isSelected)
+        vestire.tap("Langarm")
+        XCTAssertTrue(vestire.app.buttons["Langarm"].isSelected)
+        // Tapping a selected chip clears it.
+        vestire.tap("Rollkragen")
+        XCTAssertFalse(vestire.app.buttons["Rollkragen"].isSelected)
+        vestire.tap("Rollkragen")
+        vestire.tap("Fertig")
+        XCTAssertEqual(details.value as? String, "Pullover · Rollkragen · Langarm")
+        vestire.tap("Teil speichern")
+        vestire.see("Ein Liebling mehr.")
+        vestire.tap("Zum Kleiderschrank")
+        vestire.see("13 Teile")
+
+        let search = vestire.app.textFields["Teile suchen"]
+        search.tap()
+        vestire.type("langarm\n", into: search)
+        vestire.see("1 von 13 Teilen")
+        vestire.openItem("Rollkragenpullover, Oberteil")
+        vestire.see("Pullover · Rollkragen · Langarm")
+        vestire.goBack()
+        vestire.tap("Suche löschen")
+        vestire.see("13 Teile")
+
+        // "Art" is there once a category is selected.
+        XCTAssertFalse(vestire.app.buttons["Art"].exists)
+        vestire.tap("Oberteile")
+        vestire.see("4 von 13 Teilen")
+        vestire.tap("Art")
+        vestire.tap("Pullover")
+        vestire.see("1 von 13 Teilen")
+        XCTAssertTrue(vestire.tile("Rollkragenpullover, Oberteil").exists)
+    }
+
     /// K-07 and K-08: details, "Als getragen markieren" with undo, edit and save.
     func testWearAndEditItem() {
         openWardrobe()

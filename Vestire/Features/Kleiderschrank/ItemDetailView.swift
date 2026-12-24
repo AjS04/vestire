@@ -117,6 +117,11 @@ struct ItemDetailView: View {
             Text(Self.joined([item.brand, item.size, item.category.pluralLabel]))
                 .vFont(VFont.subheadline)
                 .foregroundStyle(VColor.textSecondary)
+            if let details = item.traits.summary {
+                Text(details)
+                    .vFont(VFont.subheadline)
+                    .foregroundStyle(VColor.textSecondary)
+            }
             Text(Self.joined([ColorFamily(hex: item.colorHex)?.label, item.seasons.label]))
                 .vFont(VFont.footnote)
                 .foregroundStyle(VColor.textSecondary)
@@ -251,12 +256,15 @@ struct ItemDetailView: View {
 private struct ItemDetailPreview: View {
     var type: ColorType?
     let index: Int
+    var traits = GarmentTraits()
 
     var body: some View {
         DependenciesPreview(.preview(type, wardrobe: .init(samples: true, wornToday: true))) { dependencies in
+            let item = dependencies.wardrobe.activeItems[index]
             NavigationStack {
-                ItemDetailView(item: dependencies.wardrobe.activeItems[index], dependencies: dependencies) {}
+                ItemDetailView(item: item, dependencies: dependencies) {}
             }
+            .onAppear { item.traits = traits }
         }
     }
 }
@@ -270,7 +278,10 @@ private struct DeletedItemPreview: View {
     }
 }
 
-#Preview("Light") { ItemDetailPreview(type: .fruehling, index: 1) }
+private let previewTraits = GarmentTraits(kind: .pullover, neckline: .rollkragen, sleeve: .langarm)
+
+#Preview("Light · Details") { ItemDetailPreview(type: .fruehling, index: 1, traits: previewTraits) }
+#Preview("Dark · Details") { ItemDetailPreview(type: .fruehling, index: 1, traits: previewTraits).preferredColorScheme(.dark) }
 #Preview("Light · andere Farbe") { ItemDetailPreview(type: .winter, index: 6) }
 #Preview("Dark · andere Farbe") { ItemDetailPreview(type: .winter, index: 6).preferredColorScheme(.dark) }
 #Preview("Light · gelöscht") { DeletedItemPreview() }

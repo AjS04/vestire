@@ -40,7 +40,7 @@ final class KleiderschrankModel {
     /// "Für „Gelb“ in Oberteile gibt es nichts. Probier einen anderen Filter oder setz alle zurück."
     var noResultsHint: String {
         let query = filter.searchText.trimmingCharacters(in: .whitespaces)
-        let terms = [query.isEmpty ? nil : query, filter.colorFamily?.label, filter.season?.label].compactMap { $0 }
+        let terms = [query.isEmpty ? nil : query, filter.kind?.label, filter.colorFamily?.label, filter.season?.label].compactMap { $0 }
         let hasFilter = filter.category != nil || filter.hasMenuFilters
         let tip = hasFilter ? "Probier einen anderen Filter oder setz alle zurück." : "Probier einen anderen Suchbegriff."
         switch (terms.isEmpty, filter.category) {

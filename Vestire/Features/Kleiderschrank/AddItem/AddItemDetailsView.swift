@@ -40,6 +40,7 @@ struct AddItemDetailsView: View {
 
                 VListGroup(cornerRadius: VRadius.image) {
                     VListRow("Kategorie", value: model.category?.pluralLabel ?? "Auswählen", isLoading: model.isRecognizing(.category)) { picker = .category }
+                    VListRow("Details", value: model.garment.traits.summary ?? "Optional") { picker = .details }
                     VListRow("Hauptfarbe", value: ColorFamily(hex: model.colorHex)?.label ?? "Auswählen", isLoading: model.isRecognizing(.color)) { picker = .color }
                     VListRow("Marke", value: model.brand.isEmpty ? "Optional" : model.brand) { picker = .brand }
                     VListRow("Größe", value: model.size.isEmpty ? "Optional" : model.size) { picker = .size }
@@ -212,11 +213,11 @@ struct AddItemDetailsView: View {
 // MARK: - Pickers
 
 enum DetailPicker: String, Identifiable {
-    case category, color, brand, size, seasons
+    case category, details, color, brand, size, seasons
     var id: String { rawValue }
 }
 
-/// One picker per row: chips for category/season, swatches for colour, a text field for brand/size.
+/// One picker per row: chips for category, details and season, swatches for colour, a text field for brand/size.
 struct DetailPickerSheet: View {
     @Bindable var model: AddItemModel
     let kind: DetailPicker
@@ -224,7 +225,6 @@ struct DetailPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @FocusState private var isFocused: Bool
 
-    private let chipColumns = [GridItem(.adaptive(minimum: 140), spacing: VSpacing.s)]
     private let swatchColumns = [GridItem(.adaptive(minimum: VSize.minTouchTarget), spacing: VSpacing.s)]
 
     var body: some View {
@@ -248,7 +248,8 @@ struct DetailPickerSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        // Up to four groups of chips need the whole height.
+        .presentationDetents(kind == .details ? [.large] : [.medium, .large])
         .presentationDragIndicator(.visible)
         .onAppear { if kind == .brand || kind == .size { isFocused = true } }
     }
@@ -256,6 +257,7 @@ struct DetailPickerSheet: View {
     private var title: String {
         switch kind {
         case .category: "Kategorie"
+        case .details: "Details"
         case .color: "Hauptfarbe"
         case .brand: "Marke"
         case .size: "Größe"
@@ -268,7 +270,8 @@ struct DetailPickerSheet: View {
         case .category: .category
         case .color: .color
         case .seasons: .seasons
-        case .brand, .size: nil
+        // Every group of the details has its own hint.
+        case .details, .brand, .size: nil
         }
     }
 
@@ -276,14 +279,12 @@ struct DetailPickerSheet: View {
     private var content: some View {
         switch kind {
         case .category:
-            LazyVGrid(columns: chipColumns, alignment: .leading, spacing: VSpacing.s) {
-                ForEach(ClothingCategory.chipOrder, id: \.self) { category in
-                    CategoryChip(LocalizedStringKey(category.pluralLabel), systemImage: category.symbolName, isSelected: model.category == category) {
-                        model.select(category)
-                        dismiss()
-                    }
-                }
+            CategoryChips(selected: model.category) { category in
+                model.select(category)
+                dismiss()
             }
+        case .details:
+            GarmentDetailsPicker(model: model)
         case .color:
             if let detected = model.suggestion.colorHex {
                 let family = ColorFamily(hex: detected)?.label ?? ""
@@ -311,7 +312,7 @@ struct DetailPickerSheet: View {
                 .submitLabel(.done)
                 .onSubmit { dismiss() }
         case .seasons:
-            LazyVGrid(columns: chipColumns, alignment: .leading, spacing: VSpacing.s) {
+            ChipGrid {
                 ForEach(Season.allCases, id: \.self) { season in
                     CategoryChip(LocalizedStringKey(season.label), isSelected: model.seasons.contains(season)) {
                         model.toggle(season)

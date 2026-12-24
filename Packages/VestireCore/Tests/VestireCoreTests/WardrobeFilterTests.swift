@@ -114,9 +114,10 @@ struct WardrobeFilterTests {
         name: String = "Dunkle Jeans",
         category: ClothingCategory = .hose,
         colorHex: String = "#2E3A59",
-        seasons: Set<Season> = Set(Season.allCases)
+        seasons: Set<Season> = Set(Season.allCases),
+        traits: GarmentTraits = GarmentTraits()
     ) -> Bool {
-        filter.matches(name: name, category: category, colorHex: colorHex, seasons: seasons)
+        filter.matches(name: name, category: category, colorHex: colorHex, seasons: seasons, traits: traits)
     }
 
     @Test("Empty filter matches everything and is inactive")
@@ -146,6 +147,37 @@ struct WardrobeFilterTests {
         #expect(!matches(WardrobeFilter(colorFamily: .rot)))
         #expect(matches(WardrobeFilter(colorFamily: .blau)))
         #expect(!matches(WardrobeFilter(season: .winter), seasons: [.sommer]))
+    }
+
+    @Test("Search finds the details (#151)", arguments: [
+        ("Rollkragen", true), ("rollkr", true), ("langarm", true), ("pullover", true), ("cropped", true), ("Kurzarm", false),
+    ])
+    func searchDetails(query: String, isFound: Bool) {
+        let traits = GarmentTraits(kind: .pullover, neckline: .rollkragen, sleeve: .langarm, length: .cropped)
+        #expect(matches(WardrobeFilter(searchText: query), name: "Lieblingsteil", category: .oberteil, traits: traits) == isFound)
+        #expect(!matches(WardrobeFilter(searchText: query), name: "Lieblingsteil", category: .oberteil))
+    }
+
+    @Test("\"Art\" narrows the category; items without one are left out")
+    func kindFilter() {
+        let filter = WardrobeFilter(category: .hose, kind: .jeans)
+        #expect(filter.isActive && filter.hasMenuFilters)
+        #expect(matches(filter, traits: GarmentTraits(kind: .jeans)))
+        #expect(!matches(filter, traits: GarmentTraits(kind: .chino)))
+        #expect(!matches(filter))
+    }
+
+    @Test("Another category, or none, clears \"Art\"")
+    func kindFollowsCategory() {
+        var filter = WardrobeFilter(category: .hose, kind: .jeans)
+        filter.category = .hose
+        #expect(filter.kind == .jeans)
+        filter.category = .rock
+        #expect(filter.kind == nil)
+        filter.kind = .jeansrock
+        filter.category = nil
+        #expect(filter.kind == nil && !filter.isActive)
+        #expect(WardrobeFilter(kind: .jeans).kind == nil)
     }
 
     @Test("The green filter finds forest green and olive", arguments: ["#3D4944", "#6B6B3A"])
