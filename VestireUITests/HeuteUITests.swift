@@ -5,7 +5,10 @@ import XCTest
 final class HeuteUITests: XCTestCase {
     private let vestire = VestireApp()
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
+    }
 
     /// Heute → Anziehen → Angezogen → undo. `OnboardingUITests.testQuestionnairePath` covers the way to Heute.
     func testWearOutfitAndUndo() {

@@ -8,6 +8,7 @@ final class KalenderUITests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
         vestire.resetCalendarPermission()
     }
 

@@ -5,9 +5,13 @@ import XCTest
 final class OnboardingUITests: XCTestCase {
     private let vestire = VestireApp()
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
+    }
 
     func testQuestionnairePath() {
+        vestire.forbidSecondTap()
         vestire.launch(.reset)
         vestire.see("Weniger Grübeln")
         vestire.goToQuestionnaire()

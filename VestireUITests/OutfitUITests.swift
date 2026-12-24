@@ -5,7 +5,10 @@ import XCTest
 final class OutfitUITests: XCTestCase {
     private let vestire = VestireApp()
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
+    }
 
     /// H-02: choose an alternative; Heute keeps it after a relaunch, and it can be worn.
     func testChooseOtherOutfit() {
@@ -23,7 +26,7 @@ final class OutfitUITests: XCTestCase {
         XCTAssertNotEqual(chosen, suggested)
         vestire.tap(alternative, name: "alternative", inContent: true)
         let isSelected = NSPredicate(format: "label CONTAINS 'Ausgewählt' AND label ENDSWITH %@", chosen)
-        XCTAssertTrue(vestire.app.buttons.matching(isSelected).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(vestire.app.buttons.matching(isSelected).firstMatch.waitForExistence(timeout: VestireApp.timeout))
         vestire.tap("Dieses Outfit wählen")
         vestire.see("Darum passt es heute")
         XCTAssertEqual(itemNames(vestire.outfitCard), chosen)

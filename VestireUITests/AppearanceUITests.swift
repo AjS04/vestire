@@ -7,6 +7,7 @@ final class AppearanceUITests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
         XCUIDevice.shared.appearance = .light
     }
 
@@ -20,7 +21,7 @@ final class AppearanceUITests: XCTestCase {
         XCTAssertTrue(vestire.app.buttons["System"].isSelected)
         try expectDark(false)
 
-        vestire.tap("Dunkel")
+        vestire.select("Dunkel")
         try expectDark(true)
         vestire.goBack()
         vestire.see("Dein Vestire.")
@@ -36,9 +37,9 @@ final class AppearanceUITests: XCTestCase {
         try expectDark(true)
 
         openAppearance(current: "Dunkel")
-        vestire.tap("Hell")
+        vestire.select("Hell")
         try expectDark(false)
-        vestire.tap("System")
+        vestire.select("System")
         try expectDark(false)
 
         vestire.launch()
@@ -54,9 +55,9 @@ final class AppearanceUITests: XCTestCase {
         try expectDark(true)
 
         openAppearance(current: "System")
-        vestire.tap("Hell")
+        vestire.select("Hell")
         try expectDark(false)
-        vestire.tap("System")
+        vestire.select("System")
         try expectDark(true)
         XCUIDevice.shared.appearance = .light
         try expectDark(false)
@@ -70,7 +71,7 @@ final class AppearanceUITests: XCTestCase {
         defer { settings.terminate() }
         let isDark = style == .dark
         try XCTSkipUnless(
-            Self.matches(try brightness(of: settings, until: isDark), isDark),
+            Self.matches(try brightness(of: settings, until: isDark, within: 10), isDark),
             "This simulator doesn't switch to \(isDark ? "dark" : "light")"
         )
     }
@@ -92,15 +93,16 @@ final class AppearanceUITests: XCTestCase {
         )
     }
 
-    /// Looks at the pixels: the mean brightness of the screen, as soon as it fits or after about 5 s.
-    private func brightness(of app: XCUIApplication, until isDark: Bool) throws -> Double {
-        var brightness = 0.0
-        for _ in 0..<20 {
-            brightness = try app.screenshot().image.meanBrightness()
-            if Self.matches(brightness, isDark) { break }
+    /// Looks at the pixels: the mean brightness of the screen, as soon as it fits or when the time is over.
+    private func brightness(
+        of app: XCUIApplication, until isDark: Bool, within timeout: TimeInterval = VestireApp.timeout
+    ) throws -> Double {
+        let deadline = Date.now.addingTimeInterval(timeout)
+        while true {
+            let brightness = try app.screenshot().image.meanBrightness()
+            if Self.matches(brightness, isDark) || Date.now > deadline { return brightness }
             Thread.sleep(forTimeInterval: 0.25)
         }
-        return brightness
     }
 
     private static func matches(_ brightness: Double, _ isDark: Bool) -> Bool {

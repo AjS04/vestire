@@ -5,9 +5,13 @@ import XCTest
 final class WardrobeUITests: XCTestCase {
     private let vestire = VestireApp()
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
+    }
 
     func testAddItemManually() {
+        vestire.forbidSecondTap()
         vestire.launch(.reset)
         vestire.skipOnboarding()
         vestire.tap("Kleiderschrank")
@@ -20,7 +24,7 @@ final class WardrobeUITests: XCTestCase {
         XCTAssertFalse(save.isEnabled, "Name and category are missing")
         let name = vestire.nameField
         name.tap()
-        name.typeText("Roter Pulli\n")
+        vestire.type("Roter Pulli\n", into: name)
         vestire.tap(vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kategorie'")).firstMatch, name: "Kategorie")
         vestire.tap("Oberteile")
         vestire.tap("Teil speichern")
@@ -59,7 +63,7 @@ final class WardrobeUITests: XCTestCase {
         let name = vestire.nameField
         XCTAssertEqual(name.value as? String, "Dunkle Jeans")
         vestire.tapEnd(of: name)
-        name.typeText(" kurz\n")
+        vestire.type(" kurz\n", into: name)
         vestire.tap(row("Kategorie"), name: "Kategorie")
         vestire.tap("Röcke")
         vestire.tap("Änderungen speichern")
@@ -172,6 +176,7 @@ final class WardrobeUITests: XCTestCase {
     /// Fast typing must not lose letters (#125). Binding the cursor position of the text field did:
     /// about every third fast entry arrived as "Nordwol" or "Norolle".
     func testFastTypingKeepsEveryLetter() {
+        vestire.forbidSecondTap()
         vestire.launch(.reset, .samples)
         vestire.skipOnboarding()
         vestire.tap("Kleiderschrank")
@@ -186,19 +191,8 @@ final class WardrobeUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: VestireApp.timeout))
         field.tap()
         let word = "Nordwolle"
-        for round in 1...10 {
-            field.typeText(word)
-            // Generous: on a slow CI machine a single look at the field has taken more than 4 s (run 51284225307).
-            let limit: TimeInterval = 20
-            let complete = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", word), object: field)
-            if XCTWaiter.wait(for: [complete], timeout: limit) != .completed {
-                let text = field.value as? String ?? ""
-                return XCTFail(
-                    text == word
-                        ? "Round \(round): too late, the text is right but was not seen within \(Int(limit)) s"
-                        : "Round \(round): wrong text after \(Int(limit)) s: \"\(text)\" instead of \"\(word)\""
-                )
-            }
+        for _ in 1...10 {
+            vestire.type(word, into: field, expecting: word)
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: word.count))
         }
         // Closes the keyboard, which covers the next row.
@@ -296,7 +290,7 @@ final class WardrobeUITests: XCTestCase {
         let search = vestire.app.textFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: VestireApp.timeout))
         search.tap()
-        search.typeText("\(name)\n")
+        vestire.type("\(name)\n", into: search)
         vestire.openItem(label)
         vestire.archiveOpenItem()
         deleteFromArchive(name)
@@ -324,28 +318,24 @@ final class WardrobeUITests: XCTestCase {
         vestire.see("12 Teile · erscheinen nicht in Vorschlägen")
     }
 
-    /// Appends `text` to the first field, or to the one with this label, and checks that all of it arrived
-    /// before pressing Return.
+    /// Appends `text` to the name, or to the field with this label.
     private func enter(_ text: String, into label: String? = nil) {
         let field = label.map { vestire.app.textFields[$0].firstMatch } ?? vestire.nameField
         XCTAssertTrue(field.waitForExistence(timeout: VestireApp.timeout))
-        let submits = text.hasSuffix("\n")
-        let typed = submits ? String(text.dropLast()) : text
-        let before = (field.value as? String).flatMap { $0 == field.placeholderValue ? "" : $0 } ?? ""
         vestire.tapEnd(of: field)
         let focused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
         XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: VestireApp.timeout), .completed, "No keyboard focus")
-        field.typeText(typed)
-        let complete = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", before + typed), object: field)
-        XCTAssertEqual(XCTWaiter.wait(for: [complete], timeout: 5), .completed, "Typed text incomplete: \(field.value ?? "")")
-        if submits { field.typeText("\n") }
+        vestire.type(text, into: field)
     }
 
     /// Opens the picker of a form row and taps a value in it.
     private func choose(_ title: String, _ value: String, closesWith done: String? = nil) {
         vestire.tap(row(title), name: title, inContent: true)
         vestire.tap(value)
-        if let done { vestire.tap(done) }
+        guard let done else { return }
+        vestire.tap(done)
+        // The row behind the sheet has no valid position until the sheet is gone.
+        XCTAssertTrue(vestire.app.buttons[done].firstMatch.waitForNonExistence(timeout: VestireApp.timeout), "Sheet still open: \(title)")
     }
 
     /// Entdecken → Statistik → back.
@@ -358,14 +348,17 @@ final class WardrobeUITests: XCTestCase {
 
     /// The tab may still show the details of an item.
     private func openFromWardrobe(_ label: String) {
-        if !vestire.tile(label).waitForExistence(timeout: 5) { vestire.goBack() }
+        let tile = vestire.tile(label), details = vestire.element("Kleidungsdetail")
+        let deadline = Date.now.addingTimeInterval(VestireApp.timeout)
+        while Date.now < deadline, !tile.exists, !details.exists { Thread.sleep(forTimeInterval: 0.2) }
+        if details.exists { vestire.goBack() }
         vestire.openItem(label)
     }
 
     private func deleteFromArchive(_ name: String) {
         // The menu is at the top. Another tab can have a "Mehr" button, too; only one is on the screen.
         let more = vestire.app.buttons.matching(identifier: "Mehr")
-        var visible: XCUIElement? { more.allElementsBoundByIndex.first { $0.isHittable } }
+        var visible: XCUIElement? { more.allElementsBoundByIndex.first { vestire.canTap($0) } }
         for _ in 0..<3 where visible == nil { vestire.app.swipeDown(velocity: .fast) }
         vestire.tap(visible ?? more.firstMatch, name: "Mehr")
         vestire.tap("Archiv (1)")
@@ -399,7 +392,8 @@ final class WardrobeUITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: VestireApp.timeout))
         vestire.tapEnd(of: name)
         let suggested = (name.value as? String) ?? ""
-        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: suggested.count) + "Fotohemd\n")
+        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: suggested.count))
+        vestire.type("Fotohemd\n", into: name, expecting: "Fotohemd")
         vestire.tap(row("Kategorie"), name: "Kategorie")
         vestire.tap("Oberteile")
         vestire.tap("Teil speichern")
@@ -419,7 +413,7 @@ final class WardrobeUITests: XCTestCase {
         openWardrobe()
         let search = vestire.app.textFields["Teile suchen"]
         search.tap()
-        search.typeText("Leinen")
+        vestire.type("Leinen", into: search)
         vestire.see("1 von 12 Teilen")
         XCTAssertTrue(vestire.tile("Weißes Leinenhemd, Oberteil").exists)
         vestire.tap("Suche löschen")

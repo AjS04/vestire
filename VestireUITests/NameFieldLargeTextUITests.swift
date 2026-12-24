@@ -7,7 +7,10 @@ final class NameFieldLargeTextUITests: XCTestCase {
     private let vestire = VestireApp(isLargestText: true)
     private let longName = "Dunkelblaue Strickjacke mit Zopfmuster"
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
+    }
 
     func testLongNameWrapsInAngaben() {
         for mode in [VestireApp.Start?.none, .dark] {
@@ -47,7 +50,7 @@ final class NameFieldLargeTextUITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: VestireApp.timeout))
         if tapFirst { name.tap() }
         // Return ends the input; no line break is stored.
-        name.typeText(longName + "\n")
+        vestire.type(longName + "\n", into: name, expecting: longName)
     }
 
     private func checkWrapped(screenshot: String) {

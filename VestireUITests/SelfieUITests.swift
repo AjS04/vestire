@@ -8,6 +8,7 @@ final class SelfieUITests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
         vestire.resetCameraPermission()
     }
 

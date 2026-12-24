@@ -42,10 +42,24 @@ struct VestireApp {
     /// The largest Dynamic Type size. Buttons can then be below the screen, so `tap` scrolls to them.
     var isLargestText = false
 
+    /// The last button tapped, until the screen after it was seen (see `appears`).
+    private let lastTap = LastTap()
+
+    /// Call it in `setUp` with the test's `name`: a tap that gets lost is then repeated once (see `appears`).
+    /// Not for tests that check a tap itself; without this call there is never a second tap.
+    func allowSecondTap(in test: String) { lastTap.test = test }
+
+    /// For single tests that check a tap itself: disabled buttons, fast typing.
+    func forbidSecondTap() { lastTap.test = nil }
+
+    /// Never tapped a second time: that would hide a first tap that did nothing, or an outfit counted twice.
+    private static let wearButtons: Set = ["Anziehen", "Angezogen", "Als getragen markieren", "Diese Kombination anziehen"]
+
     /// Without `.reset` this is a relaunch: the data of the previous launch is still there.
     func launch(_ options: Start...) { launch(options) }
 
     func launch(_ options: [Start]) {
+        lastTap.button = nil
         app.launchArguments = ["-uitest", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + options.map(\.rawValue) + extraArguments
             + (isLargestText ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] : [])
         app.launchEnvironment["TZ"] = Self.middayTimeZone
@@ -71,12 +85,12 @@ struct VestireApp {
     }
 
     func see(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element(text).waitForExistence(timeout: Self.timeout), "Not shown: \(text)", file: file, line: line)
+        XCTAssertTrue(appears(element(text)), "Not shown: \(text)", file: file, line: line)
     }
 
     /// Call it after `see`, when the new screen is there.
     func dontSee(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element(text).waitForNonExistence(timeout: 5), "Still shown: \(text)", file: file, line: line)
+        XCTAssertTrue(element(text).waitForNonExistence(timeout: Self.timeout), "Still shown: \(text)", file: file, line: line)
     }
 
     // MARK: - Tapping
@@ -95,7 +109,7 @@ struct VestireApp {
     func tap(
         _ button: XCUIElement, name: String, inContent: Bool = false, file: StaticString = #filePath, line: UInt = #line
     ) {
-        guard button.waitForExistence(timeout: Self.timeout) else {
+        guard appears(button) else {
             return XCTFail("No button: \(name)", file: file, line: line)
         }
         if inContent {
@@ -104,19 +118,68 @@ struct VestireApp {
         }
         waitUntilStill(button)
         if isLargestText {
-            for attempt in 0..<20 where !button.isHittable {
+            for attempt in 0..<20 where !canTap(button) {
                 // Above the screen or below it; the status bar ends at 62 pt. A multi-line text field
                 // off-screen has no frame at all (inf, inf, 0, 0): look above first, then below.
                 let isAbove = button.frame.isEmpty ? attempt < 10 : button.frame.minY < 62
                 if isAbove { app.swipeDown() } else { app.swipeUp(velocity: .slow) }
             }
         }
-        XCTAssertTrue(button.wait(for: \.isHittable, toEqual: true, timeout: 10), "Not tappable: \(name)", file: file, line: line)
+        XCTAssertTrue(becomesTappable(button), "Not tappable: \(name)", file: file, line: line)
+        lastTap.button = Self.wearButtons.contains(name) ? nil : button
+        lastTap.name = name
+        lastTap.frame = button.frame
         button.tap()
     }
 
-    /// While a screen appears, a button moves or has no valid position yet. A tap then gets lost, and
-    /// asking whether it is hittable can even fail the test.
+    /// Picks one of several choices, e.g. "Dunkel" under Erscheinungsbild, and checks that it is selected.
+    func select(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
+        tap(label, file: file, line: line)
+        let selected = app.buttons.matching(NSPredicate(format: "label == %@ AND selected == true", label)).firstMatch
+        XCTAssertTrue(appears(selected), "Not selected: \(label)", file: file, line: line)
+    }
+
+    /// Waits for what the last tap leads to. iOS sometimes takes a touch for a system gesture, and the app
+    /// never gets the tap (run 51599557083). So if nothing has come after 10 s and the tapped button is still
+    /// there, unchanged, it is tapped once more. The same button needing this in two different runs counts as
+    /// a bug in the app.
+    private func appears(_ element: XCUIElement) -> Bool {
+        defer { lastTap.button = nil }
+        guard let button = lastTap.button, lastTap.mayRepeat else { return element.waitForExistence(timeout: Self.timeout) }
+        if element.waitForExistence(timeout: 10) { return true }
+        if button.exists, canTap(button), !button.isSelected, button.frame == lastTap.frame {
+            secondTap(on: lastTap.name) { button.tap() }
+        }
+        return element.waitForExistence(timeout: Self.timeout)
+    }
+
+    /// At most one per test, and always in the result bundle and in the log of the run (see ui-tests.yml).
+    private func secondTap(on name: String, _ tap: () -> Void) {
+        guard let test = lastTap.test, !lastTap.isRepeated else { return }
+        lastTap.isRepeated = true
+        let note = "Second tap: \(test) · \(name)"
+        print(note)
+        XCTContext.runActivity(named: note) { _ in tap() }
+    }
+
+    /// Asking for `isHittable` fails the test on the spot if the element has no valid position, e.g. while a
+    /// sheet above it is closing (run 51599557083). So look at the position first, every time.
+    func canTap(_ element: XCUIElement) -> Bool {
+        let frame = element.frame
+        return !frame.isEmpty && frame.origin.x.isFinite && frame.origin.y.isFinite && element.isHittable
+    }
+
+    private func becomesTappable(_ button: XCUIElement) -> Bool {
+        let deadline = Date.now.addingTimeInterval(Self.timeout)
+        repeat {
+            if button.exists, canTap(button) { return true }
+            Thread.sleep(forTimeInterval: 0.2)
+            waitUntilStill(button)
+        } while Date.now < deadline
+        return false
+    }
+
+    /// While a screen appears, a button moves or has no valid position yet. A tap then gets lost.
     private func waitUntilStill(_ element: XCUIElement) {
         let deadline = Date.now.addingTimeInterval(10)
         var last = CGRect.null
@@ -128,20 +191,61 @@ struct VestireApp {
         }
     }
 
-    /// Taps a button that opens the next screen and waits for a text on it. On slow machines a tap during
-    /// the previous screen change can get lost, so it taps once more if the same button is still there.
+    /// Taps a button that opens the next screen and waits for a text on it.
     func tap(_ label: String, opens text: String, file: StaticString = #filePath, line: UInt = #line) {
         tap(label, file: file, line: line)
-        if !element(text).waitForExistence(timeout: 10), app.buttons[label].firstMatch.isHittable {
-            tap(label, file: file, line: line)
-        }
         see(text, file: file, line: line)
+    }
+
+    // MARK: - Typing
+
+    /// Types into the field that has the keyboard and checks that every letter arrived. A "\n" at the end is
+    /// pressed after that and closes the keyboard. `expected` is the whole text of the field afterwards; without
+    /// it, the text so far plus the new one.
+    func type(
+        _ text: String, into field: XCUIElement, expecting expected: String? = nil, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let submits = text.hasSuffix("\n")
+        let typed = submits ? String(text.dropLast()) : text
+        let before = (field.value as? String).flatMap { $0 == field.placeholderValue ? "" : $0 } ?? ""
+        field.typeText(typed)
+        guard shows(expected ?? before + typed, in: field, file: file, line: line), submits else { return }
+        field.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: Self.timeout), "Keyboard still open", file: file, line: line)
+    }
+
+    /// Generous, because on a slow CI machine a single look at the field has taken more than 4 s (runs
+    /// 51284225307 and 51599557083). The message says whether letters are missing or only came late.
+    private func shows(_ text: String, in field: XCUIElement, file: StaticString, line: UInt) -> Bool {
+        let complete = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: field)
+        if XCTWaiter.wait(for: [complete], timeout: Self.timeout) == .completed { return true }
+        let found = field.value as? String ?? ""
+        XCTFail(
+            found == text
+                ? "Text late: \"\(text)\" is right, but was not seen within \(Int(Self.timeout)) s"
+                : "Text wrong after \(Int(Self.timeout)) s: \"\(found)\" instead of \"\(text)\"",
+            file: file, line: line
+        )
+        return false
     }
 
     /// System back button of the current screen.
     func goBack() {
+        lastTap.button = nil
         app.navigationBars.buttons.firstMatch.tap()
     }
+}
+
+@MainActor
+private final class LastTap {
+    var button: XCUIElement?
+    var name = ""
+    var frame = CGRect.null
+    /// Nil: this test never taps twice.
+    var test: String?
+    var isRepeated = false
+
+    var mayRepeat: Bool { test != nil && !isRepeated }
 }
 
 // MARK: - Steps used by several tests
@@ -229,9 +333,8 @@ extension VestireApp {
 
     /// Picks one of the drawn test portraits on Flow-04 ("Warm", "Kühl", "Zu dunkel").
     func usePortrait(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        // The first tap is sometimes lost while the camera starts; `tap` then repeats it.
         tap("Testporträt verwenden", inContent: true, file: file, line: line)
-        // The first tap is sometimes lost while the camera starts.
-        if !app.buttons[name].waitForExistence(timeout: 5) { tap("Testporträt verwenden", file: file, line: line) }
         tap(name, file: file, line: line)
     }
 
@@ -272,12 +375,14 @@ extension VestireApp {
         let refuse = NSPredicate(format: "label BEGINSWITH 'Don' OR label BEGINSWITH 'Nicht'")
         let accept = NSPredicate(format: "label CONTAINS 'Full Access' OR label CONTAINS 'Vollzugriff' OR label CONTAINS 'vollen Zugriff' OR label CONTAINS 'Vollen Zugriff'")
         // iOS builds this prompt in stages (with a preview of the calendar); a tap while it appears gets lost.
-        for _ in 0..<3 where alert.exists {
+        let answer = alert.buttons.matching(allow ? accept : refuse).firstMatch
+        waitUntilStill(alert)
+        answer.tap()
+        if !alert.waitForNonExistence(timeout: 10) {
             waitUntilStill(alert)
-            alert.buttons.matching(allow ? accept : refuse).firstMatch.tap()
-            _ = alert.waitForNonExistence(timeout: 5)
+            secondTap(on: "calendar prompt of iOS") { answer.tap() }
         }
-        XCTAssertFalse(alert.exists, "Calendar prompt still open", file: file, line: line)
+        XCTAssertTrue(alert.waitForNonExistence(timeout: Self.timeout), "Calendar prompt still open", file: file, line: line)
     }
 
     /// Ends the app; iOS asks again at the next "verbinden".

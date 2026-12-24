@@ -8,7 +8,10 @@ import XCTest
 final class JourneyUITests: XCTestCase {
     private let vestire = VestireApp()
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
+    }
 
     func testCriticalJourney() {
         // 1. Onboarding with the questionnaire (A-01, A-03, A-06, A-07).
@@ -60,7 +63,7 @@ final class JourneyUITests: XCTestCase {
         let field = vestire.nameField
         XCTAssertTrue(field.waitForExistence(timeout: VestireApp.timeout), line: line)
         field.tap()
-        field.typeText("\(name)\n")
+        vestire.type("\(name)\n", into: field, line: line)
         vestire.tap(
             vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kategorie'")).firstMatch,
             name: "Kategorie", line: line
