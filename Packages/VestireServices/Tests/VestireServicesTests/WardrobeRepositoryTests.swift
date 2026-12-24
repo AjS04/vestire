@@ -192,6 +192,22 @@ struct WardrobeRepositoryTests {
         #expect(changes.count == 8, "delete")
     }
 
+    /// Details of an archived item show the wardrobe and the wear entries, and both stay the same when it
+    /// is deleted. They must hear about it anyway, or they keep showing an item that is gone (#87).
+    @Test("Every open screen is told when an archived item is deleted", arguments: Version.allCases)
+    func observationOfUnchangedLists(version: Version) async throws {
+        let wardrobe = repository(version)
+        let item = try await wardrobe.add(.shirt, photo: nil)
+        try wardrobe.archive(item)
+        let changes = Changes()
+
+        changes.track { _ = wardrobe.activeItems }
+        changes.track { _ = wardrobe.wearLogs }
+        try await wardrobe.delete(item)
+
+        #expect(changes.count == 2)
+    }
+
     // MARK: - Failed saves
 
     @Test("A photo that can't be written: no item without its photo")

@@ -8,9 +8,19 @@ import VestireCore
 @MainActor
 @Observable
 public final class LiveWardrobeRepository: WardrobeRepository {
-    public private(set) var activeItems: [ClothingItem] = []
-    public private(set) var archivedItems: [ClothingItem] = []
-    public private(set) var wearLogs: [WearLog] = []
+    public var activeItems: [ClothingItem] { lists.active }
+    public var archivedItems: [ClothingItem] { lists.archived }
+    public var wearLogs: [WearLog] { lists.logs }
+
+    /// One value for all three and not `Equatable`, so every change reaches every screen that shows a list.
+    /// Observation leaves out lists that stay equal, and the details of a deleted item would stay open (#87).
+    private struct Lists {
+        var active: [ClothingItem] = []
+        var archived: [ClothingItem] = []
+        var logs: [WearLog] = []
+    }
+
+    private var lists = Lists()
 
     @ObservationIgnored let context: ModelContext
     /// A context doesn't keep its container alive, and without one every change ends the app.
@@ -82,9 +92,11 @@ public final class LiveWardrobeRepository: WardrobeRepository {
     }
 
     private func refresh() {
-        activeItems = fetch(ClothingItem.activeFilter, by: SortDescriptor(\.createdAt, order: .reverse), current: activeItems)
-        archivedItems = fetch(ClothingItem.archivedFilter, by: SortDescriptor(\.archivedAt, order: .reverse), current: archivedItems)
-        wearLogs = fetch(nil, by: SortDescriptor(\.date, order: .reverse), current: wearLogs)
+        lists = Lists(
+            active: fetch(ClothingItem.activeFilter, by: SortDescriptor(\.createdAt, order: .reverse), current: lists.active),
+            archived: fetch(ClothingItem.archivedFilter, by: SortDescriptor(\.archivedAt, order: .reverse), current: lists.archived),
+            logs: fetch(nil, by: SortDescriptor(\.date, order: .reverse), current: lists.logs)
+        )
     }
 
     /// If reading fails, the list stays, without anything that was deleted.
