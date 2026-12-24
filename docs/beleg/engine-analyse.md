@@ -1,6 +1,6 @@
 # Analyse der Outfit-Vorschläge (#117)
 
-Stand: 20.12.2026, `OutfitEngine` wie in `v1.0.0-rc2`. Anlass ist die Rückmeldung aus dem Gerätetest ([geraetetest.md](geraetetest.md)), die Vorschläge überzeugten nicht ganz. Bei der Analyse wurde die Bewertung nicht geändert. **Seit dem 22.12.2026 sind V1 bis V5 und zusätzlich V6 umgesetzt**, siehe „Umsetzung“. Die Abschnitte „Aufbau“ bis „Rohdaten“ beschreiben den Stand davor.
+Stand: 20.12.2026, `OutfitEngine` wie in `v1.0.0-rc2`. Anlass ist die Rückmeldung aus dem Gerätetest ([geraetetest.md](geraetetest.md)), die Vorschläge überzeugten nicht ganz. Bei der Analyse wurde die Bewertung nicht geändert. **Seit dem 22.12.2026 sind V1 bis V5 und zusätzlich V6 umgesetzt**, siehe „Umsetzung“; ausgeliefert werden sie mit `v1.0.0-rc5` (rc4 wurde übersprungen). Die Abschnitte „Aufbau“ bis „Rohdaten“ beschreiben den Stand davor.
 
 ## Umsetzung (H-01, #129)
 

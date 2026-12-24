@@ -1,8 +1,10 @@
-# Bekannte Fehler und Einschränkungen (Release Candidate v1.0.0-rc4)
+# Bekannte Fehler und Einschränkungen (Release Candidate v1.0.0-rc5)
 
-Stand: 23.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
+Stand: 24.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
 
-## Behoben in rc4
+## Behoben in rc5
+
+rc4 wurde übersprungen, die Gründe stehen in [release-kandidat.md](release-kandidat.md#rc4-wurde-übersprungen).
 
 | Fehler | Behoben durch |
 |---|---|
