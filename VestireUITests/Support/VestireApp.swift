@@ -48,8 +48,20 @@ struct VestireApp {
     func launch(_ options: [Start]) {
         app.launchArguments = ["-uitest", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"] + options.map(\.rawValue) + extraArguments
             + (isLargestText ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] : [])
+        app.launchEnvironment["TZ"] = Self.middayTimeZone
         app.launch()
     }
+
+    /// The app runs in a time zone where it is midday now, so no test comes near midnight: there "later
+    /// today" is over soon, and an outfit worn before midnight is yesterday's. Set once per run (at most
+    /// about an hour), so a relaunch stays on the same day.
+    private static let middayTimeZone: String = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let hoursAhead = 12 - calendar.component(.hour, from: .now)
+        // POSIX counts the other way round: "Etc/GMT-3" is three hours ahead of GMT.
+        return hoursAhead == 0 ? "Etc/GMT" : String(format: "Etc/GMT%+d", -hoursAhead)
+    }()
 
     // MARK: - Looking
 
