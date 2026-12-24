@@ -27,7 +27,7 @@ final class Dependencies {
 
     /// The outfit rules for today. The same for every screen, so all of them rank outfits the same way.
     var request: OutfitRequest {
-        .today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wardrobe.wearLogs)
+        .today(weather: weather, colorProfile: colorProfile, calendar: calendar, today: today, wearLogs: wardrobe.wearLogs)
     }
 }
 

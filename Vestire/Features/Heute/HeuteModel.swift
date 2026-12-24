@@ -56,7 +56,7 @@ final class HeuteModel {
         }
         let wardrobe = items.map(\.engineItem)
         if let chosen = today.chosenItems(in: wardrobe) {
-            return .suggestion(OutfitEngine.explain(chosen, request: request))
+            return .suggestion(OutfitEngine.complete(chosen, from: wardrobe, request: request))
         }
         let suggestion = today.keptSuggestion(in: wardrobe, request: request)
             ?? OutfitEngine.suggest(from: wardrobe, request: request)
@@ -68,7 +68,13 @@ final class HeuteModel {
         guard weather.isAnswered else { return nil }
         let wardrobe = items.map(\.engineItem)
         guard today.keptSuggestion(in: wardrobe, request: request) == nil else { return nil }
-        return OutfitEngine.suggest(from: wardrobe, request: request)?.items.map(\.id)
+        return OutfitEngine.suggest(from: wardrobe, request: request)?.clothes.map(\.id)
+    }
+
+    /// The first accessory of the day stays, too (#152). Like the suggestion, not before the weather has answered.
+    func accessoryToKeep(in mode: Mode) -> UUID? {
+        guard weather.isAnswered, today.accessory == .open, case .suggestion(let suggestion) = mode else { return nil }
+        return suggestion.accessory?.id
     }
 
     var isWardrobeEmpty: Bool { items.isEmpty }
@@ -97,11 +103,11 @@ final class HeuteModel {
     }
 
     func answer(for suggestion: OutfitSuggestion) -> OutfitFeedback.Answer? {
-        today.answer(for: Set(suggestion.items.map(\.id)))
+        today.answer(for: suggestion.combination)
     }
 
     func save(_ answer: OutfitFeedback.Answer, for suggestion: OutfitSuggestion) {
-        today.save(answer, for: Set(suggestion.items.map(\.id)))
+        today.save(answer, for: suggestion.combination)
     }
 
     // MARK: - Day and weather
@@ -130,6 +136,10 @@ final class HeuteModel {
     /// The first suggestion with today's weather stays for the day (#129).
     func keep(_ itemIDs: [UUID]) {
         today.keep(itemIDs)
+    }
+
+    func keepAccessory(_ id: UUID) {
+        today.keepAccessory(id)
     }
 
     // MARK: - Actions

@@ -7,7 +7,8 @@ import Foundation
 /// - An item has a palette colour when its `ColorFamily` is the explicit family of that colour. If the palette
 ///   has two colours of one family, the nearer one counts.
 /// - The two colours have different families, because the family can't tell two browns apart reliably.
-/// - There must be an outfit with both items. Accessories, which the engine leaves out, are added to one.
+/// - There must be an outfit with both items. One of them can be an accessory that suits today; no other
+///   accessory is added.
 public struct ColorIdea: Hashable, Sendable, Identifiable {
     public let type: ColorType
     public let first: PaletteColor
@@ -23,7 +24,9 @@ public struct ColorIdea: Hashable, Sendable, Identifiable {
 
     /// The items that only complete the outfit.
     public var added: [EngineItem] { outfit.filter { !matching.contains($0) } }
-    var isInSeason: Bool { outfit.allSatisfy { $0.seasons.contains(season) } }
+    /// See `OutfitSuggestion.combination`.
+    public var combination: Set<UUID> { outfit.combination }
+    var isInSeason: Bool { OutfitEngine.isInSeason(outfit, season) }
 
     // MARK: - Finding
 
@@ -32,6 +35,11 @@ public struct ColorIdea: Hashable, Sendable, Identifiable {
         from wardrobe: [EngineItem], type: ColorType, request: OutfitRequest, limit: Int = 3
     ) -> [ColorIdea] {
         guard wardrobe.count >= OutfitEngine.minimumWardrobeCount else { return [] }
+        // Before the shortlist: a hat for the summer must not take the place of a scarf in winter.
+        let wardrobe = wardrobe.filter { $0.category != .accessoire || OutfitEngine.isAccessory($0, suitableFor: request) }
+        // The idea is about its two colours, so none of the outfits gets the day's accessory.
+        var request = request
+        request.accessory = .without
         let palette = type.palette
         let colors = Dictionary(uniqueKeysWithValues: wardrobe.compactMap { item in
             color(of: item, in: palette).map { (item.id, $0) }
@@ -82,18 +90,15 @@ public struct ColorIdea: Hashable, Sendable, Identifiable {
         with a: EngineItem, _ b: EngineItem, fillers: [EngineItem], request: OutfitRequest
     ) -> [EngineItem]? {
         let wardrobe = [a, b] + fillers.filter { $0 != a && $0 != b }
-        let accessories = [a, b].filter { $0.category == .accessoire }
-        let garments = Set([a, b].filter { $0.category != .accessoire }.map(\.id))
         // The season is only a preference for the engine; an idea is completed with items of the season if possible.
-        let outfits = OutfitEngine.suggestions(containingAll: garments, from: wardrobe, request: request).map(\.items)
-        return (outfits.first { $0.allSatisfy { $0.seasons.contains(request.season) } } ?? outfits.first)
-            .map { $0 + accessories }
+        let outfits = OutfitEngine.suggestions(containingAll: [a.id, b.id], from: wardrobe, request: request).map(\.items)
+        return outfits.first { OutfitEngine.isInSeason($0, request.season) } ?? outfits.first
     }
 
     /// In season before out of season, garments before accessories, then the score of the engine.
     private static func best(_ outfits: [[EngineItem]], request: OutfitRequest) -> [EngineItem]? {
         func rank(_ outfit: [EngineItem]) -> (Int, Int, Int) {
-            (outfit.allSatisfy { $0.seasons.contains(request.season) } ? 0 : 1,
+            (OutfitEngine.isInSeason(outfit, request.season) ? 0 : 1,
              outfit.contains { $0.category == .accessoire } ? 1 : 0,
              -OutfitEngine.score(outfit, request: request))
         }

@@ -165,18 +165,9 @@ struct ItemDetailView: View {
             .accessibilityLabel("\(outfit.title): \(items.map(\.name).joined(separator: ", "))")
             .accessibilityHint("Öffnet das Outfitdetail")
         } else {
-            Text(noOutfitHint)
+            Text(model.noOutfitHint)
                 .vFont(VFont.subheadline)
                 .foregroundStyle(VColor.textSecondary)
-        }
-    }
-
-    /// Why the engine has no outfit with this item today.
-    private var noOutfitHint: String {
-        switch item.category {
-        case .accessoire: "Accessoires kombinierst du selbst. Vestire schlägt sie noch nicht vor."
-        case .jacke: "Jacken schlägt Vestire bei Kälte oder Regen vor."
-        default: "Dafür fehlen noch passende Teile in deinem Kleiderschrank."
         }
     }
 

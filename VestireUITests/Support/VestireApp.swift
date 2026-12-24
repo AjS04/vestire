@@ -9,6 +9,8 @@ struct VestireApp {
         case reset = "-uitest-reset"
         /// The twelve sample items (together with `reset`).
         case samples = "-uitest-samples"
+        /// Also "Ledergürtel", which goes with every outfit in any weather (together with `samples`).
+        case accessory = "-uitest-accessory"
         /// All sample items are archived (together with `samples`).
         case archived = "-uitest-archived"
         /// Every item was worn 12 days ago (together with `samples`).

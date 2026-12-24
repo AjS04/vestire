@@ -17,7 +17,19 @@ struct TodayStoreTests {
     func empty() {
         #expect(makeStore().choice == nil)
         #expect(makeStore().firstSuggestion == nil)
+        #expect(makeStore().accessory == nil)
         #expect(makeStore().feedback.isEmpty)
+    }
+
+    @Test("The accessory of the day, or that it was taken off, survives a restart (#152)")
+    func accessory() {
+        let shown = DayAccessory(date: Self.date, itemID: a), takenOff = DayAccessory(date: Self.date, itemID: a, isTakenOff: true)
+        for accessory in [shown, takenOff] {
+            makeStore().accessory = accessory
+            #expect(makeStore().accessory == accessory)
+        }
+        #expect(makeStore().choice == nil)
+        #expect(makeStore().firstSuggestion == nil)
     }
 
     @Test("The day's first suggestion survives a restart, independent of the choice")

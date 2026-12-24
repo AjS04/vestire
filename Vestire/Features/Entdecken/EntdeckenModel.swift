@@ -49,9 +49,9 @@ final class EntdeckenModel {
 
         let request = dependencies.request
         let outfits = OutfitEngine.newOutfits(
-            from: items, worn: Set(wardrobe.wearLogs.map(\.record.itemIDs)), request: request
+            from: items, worn: Set(wardrobe.wearLogs.map(\.record.combination)), request: request
         )
-        let titles = OutfitEngine.alternativeTitles(for: outfits.map(\.items), comparedTo: [])
+        let titles = OutfitEngine.alternativeTitles(for: outfits.map(\.clothes), comparedTo: [])
         return Content(
             missingItems: 0,
             ideas: profile.map { ColorIdea.ideas(from: items, type: $0.type, request: request) },

@@ -54,6 +54,7 @@ final class DataEraserTests {
         let today = TodayStore(defaults: defaults)
         today.choice = TodayChoice(date: .now, itemIDs: [UUID()])
         today.firstSuggestion = TodayChoice(date: .now, itemIDs: [UUID()])
+        today.accessory = DayAccessory(date: .now, itemID: UUID())
         today.save(OutfitFeedback(date: .now, itemIDs: [UUID()], answer: .fits))
         let weather = WeatherStore(defaults: defaults)
         weather.settings = WeatherSettings(isEnabled: false)
@@ -94,6 +95,7 @@ final class DataEraserTests {
         #expect(ColorProfileStore(defaults: defaults).profile == nil)
         #expect(TodayStore(defaults: defaults).feedback.isEmpty)
         #expect(TodayStore(defaults: defaults).firstSuggestion == nil)
+        #expect(TodayStore(defaults: defaults).accessory == nil)
         #expect(CategoryLearningStore(defaults: defaults).learning.isEmpty)
         #expect(WeatherStore(defaults: defaults).settings == WeatherSettings())
     }

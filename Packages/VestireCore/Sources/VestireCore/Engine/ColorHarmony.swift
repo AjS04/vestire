@@ -5,9 +5,9 @@ import Foundation
 public struct ColorHarmony: Hashable, Sendable {
     /// Families of the outfit that are in the palette.
     public let inPalette: [ColorFamily]
-    /// Neutral families outside the palette. Without a profile: all neutral families.
+    /// Neutral families outside the palette. Without a profile: all neutral families. Also the blue of dark jeans.
     public let calm: [ColorFamily]
-    /// Other families outside the palette. Without a profile: all that are not neutral.
+    /// Other families outside the palette. Without a profile: all that are not neutral. Counted like in the engine.
     public let accents: [ColorFamily]
     public let title: String
     /// One or two full sentences for Outfitdetail. Never that a colour is outside the palette (#150).
@@ -22,8 +22,9 @@ public struct ColorHarmony: Hashable, Sendable {
         let palette = type?.colorFamilies ?? []
         let others = families.filter { !palette.contains($0) }
         inPalette = families.filter(palette.contains)
-        calm = others.filter(OutfitEngine.neutralFamilies.contains)
-        accents = others.filter { !OutfitEngine.neutralFamilies.contains($0) }
+        let accentFamilies = OutfitEngine.accentFamilies(of: items)
+        calm = others.filter { !accentFamilies.contains($0) }
+        accents = others.filter(accentFamilies.contains)
 
         guard let type else {
             let count = accents.count

@@ -38,9 +38,9 @@ extension [WearLog] {
         return record.flatMap { record in first { $0.id == record.id } }
     }
 
-    /// Today's entry for exactly these items.
-    func todaysEntry(for itemIDs: Set<UUID>) -> WearLog? {
-        let record = WearTracker.record(for: itemIDs, on: .now, in: map(\.record), calendar: .current)
+    /// Today's entry for these clothes, whatever the accessory (`OutfitSuggestion.combination`).
+    func todaysEntry(for combination: Set<UUID>) -> WearLog? {
+        let record = WearTracker.record(for: combination, on: .now, in: map(\.record), calendar: .current)
         return record.flatMap { record in first { $0.id == record.id } }
     }
 }
