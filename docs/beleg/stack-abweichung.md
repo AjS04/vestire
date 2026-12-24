@@ -35,7 +35,7 @@ Kleine Regeln sind nach `VestireCore` bzw. `VestireServices` gewandert, also in 
 |---|---|---|---|
 | „Bewährte“ oder „frische“ Kombination | `OutfitDetailView.subtitle` durchsuchte die Trage-Einträge selbst | `WearTracker.wasWorn(_:before:in:calendar:)` | `ViewRulesTests` · „Outfitdetail: worn before“ |
 | Das heute gewählte Outfit steht in Kleidungsdetail zuerst | `ItemDetailView.matchingOutfits` sortierte und filterte | `OutfitEngine.suggestions(containing:from:request:chosenToday:)` | `ViewRulesTests` · „Kleidungsdetail: outfits with this item“ |
-| „Passt zu deinen Farben“ | `ItemDetailView.colors` ordnete die Farbe selbst zu | `ColorProfile.includes(hex:)` | `ViewRulesTests` · „Kleidungsdetail: colour in the palette“ |
+| „Passt zu deinen Farben“ oder „So kombinierst du …“ | `ItemDetailView.colors` ordnete die Farbe selbst zu | `ColorExplanation.item(hex:type:)` | `ColorProfileTests` · „Kleidungsdetail (K-07): …“ |
 | Wiederherstellen aus dem Archiv mit Rücknahme bei Fehler | `ArchiveView.restore` speicherte selbst und setzte zurück | `WardrobeStore.restore(_:in:)` | `WardrobeStoreTests` · „Restoring brings an archived item back and is saved“ |
 
 ### Bleibt in der View (nur Anzeige)

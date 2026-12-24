@@ -86,6 +86,7 @@ Als Nutzerin möchte ich mein Farbprofil mit Beispielfarben sehen, damit ich die
 - [ ] Zeigt Farbtyp (z. B. „Warmer Frühling“), 5 Alltagsfarben und eine kurze Erklärung
 - [ ] Hinweis „illustrativ, nicht wissenschaftlich validiert“ ist sichtbar
 - [ ] Jederzeit über Profil → Farbprofil erreichbar
+- [ ] „Andere Farben“ zeigt, womit man sie kombiniert. Kein Text sagt, dass eine Farbe jemandem nicht steht
 
 **Priorität:** Muss  
 **Modul:** Einstieg & Farbanalyse  
@@ -105,6 +106,7 @@ Als Nutzerin möchte ich morgens ein Outfit aus meinem eigenen Schrank sehen, da
 - [ ] Ein Begründungssatz erklärt die Auswahl (z. B. „Für 17° und dein Meeting …“)
 - [ ] Ab 3 Teilen im Schrank; darunter Hinweis mit Link zum Hinzufügen
 - [ ] Kein LLM in v1 – Regeln/Templates, deterministisch testbar
+- [ ] Jedes Kleidungsstück kommt dran: Bei täglichem „Anziehen“ ist jedes, das zum Wetter passt, in 28 Tagen mindestens einmal Teil des Vorschlags, in der Palette oder nicht
 
 **Priorität:** Muss  
 **Modul:** Heute  
@@ -255,6 +257,7 @@ Als Nutzerin möchte ich zu jedem Teil sehen, wie oft und womit ich es trage.
 **Akzeptanzkriterien**
 
 - [ ] Trageanzahl, Anzahl passender Outfits, passende Farben, letzte Tragedaten
+- [ ] Teil außerhalb der Palette: „So kombinierst du <Farbe>“ mit zwei passenden Farben aus der Palette, keine Wertung
 - [ ] Keine Preise oder Kosten pro Tragen
 - [ ] „Als getragen markieren“
 
@@ -412,7 +415,7 @@ Als Nutzerin möchte ich sehen, aus welchen Teilen ein Outfit besteht und warum 
 **Akzeptanzkriterien**
 
 - [ ] Liste aller Teile mit Bild
-- [ ] Erklärung der Farbharmonie bezogen auf den Farbtyp
+- [ ] Erklärung der Farbharmonie bezogen auf den Farbtyp, ohne Wertung („Dein eigener Mix“, wenn keine Palettenfarbe dabei ist)
 - [ ] Aktionen „Anderes Outfit“ und „Angezogen“
 
 **Priorität:** Soll  
@@ -609,5 +612,7 @@ Diese Punkte sind bewusst nicht Teil der Abgabe.
 
 | Datum | Anforderung | Änderung | Grund |
 |---|---|---|---|
+| 24.12.2026 | A-06, K-07, H-05 (#150) | Je ein Kriterium: Texte über Farben sagen, womit man etwas kombiniert, und werten nichts ab. Geprüft von `NoJudgingTests` | Interview P1, 24.12.2026 |
+| 24.12.2026 | H-01 (#150) | Neues Kriterium: Jedes Kleidungsstück kommt dran, auch außerhalb der Palette. Dafür eine neue Regel in der Bewertung (V7), gemessen in `docs/beleg/engine-analyse.md` | Interview P1, 24.12.2026 |
 | 17.12.2026 | P-07 (#31) | Gestrichen („Won't“), siehe Nicht-Ziele | Aufwand und Risiko kurz vor der Abgabe |
 | 14.12.2026 | P-02 (#26) | Drittes Kriterium: statt „nur Stadt“ stehen dort der auf ca. 10 km gerundete Standort an Bright Sky und der Suchtext der Ortssuche an Apple. Neuer Hinweis zum iCloud-Backup | Die Prüfung in #59 zeigte, dass die Ortssuche Apple nutzt und dass Kleiderschrank, Fotos und Farbprofil im iOS-Backup liegen. Beides bleibt so und wird in der App genannt (R9, R9a in `docs/design-specs.md`) |

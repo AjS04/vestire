@@ -111,6 +111,7 @@ UI = {
     "NameFieldLargeTextUITests": ["Q-01", "K-03", "K-08"],
     "LayoutScreenshotUITests": ["P-05"],
     "WardrobeUITests.testWearAndEditItem": ["K-07", "K-08"],
+    "WardrobeUITests.testColoursOfAnItem": ["K-07"],
     "WardrobeUITests.testArchiveAndUndo": ["K-09"],
     "WardrobeUITests.testRestoreFromArchive": ["K-09"],
     "WardrobeUITests.testReplacePhotoAndDeleteFromArchive": ["K-02", "K-08", "K-09"],
