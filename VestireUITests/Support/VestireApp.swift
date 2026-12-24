@@ -310,6 +310,12 @@ extension VestireApp {
         for _ in 0..<10 where !canTap(button) { app.swipeDown(velocity: .fast) }
     }
 
+    /// Down a long page until the button is on the screen. Chips in a grid don't exist before that.
+    func scrollDown(to label: String) {
+        let button = app.buttons[label].firstMatch
+        for _ in 0..<10 where !button.exists || !canTap(button) { app.swipeUp(velocity: .slow) }
+    }
+
     /// Kleidungsdetail → "…" → "Teil archivieren" → confirm. Ends in the Kleiderschrank with the toast.
     func archiveOpenItem(file: StaticString = #filePath, line: UInt = #line) {
         tap("Mehr", file: file, line: line)
