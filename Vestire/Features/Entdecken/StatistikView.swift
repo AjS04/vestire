@@ -1,28 +1,23 @@
 import SwiftUI
-import SwiftData
 import DesignSystem
 import VestireCore
+import VestireServices
 
 /// Statistik (Flow-20, E-02; empty state Flow-20a, E-03): what was worn in the last 30 days.
 /// No prices and no comparison with other people on purpose.
 struct StatistikView: View {
     /// Switches to the Heute tab.
-    let onShowToday: () -> Void
+    private let onShowToday: () -> Void
 
-    @Query(filter: ClothingItem.activeFilter) private var wardrobe: [ClothingItem]
-    @Query private var wearLogs: [WearLog]
-    @Environment(WeatherModel.self) private var weather
-    @Environment(ColorProfileModel.self) private var colorProfile
-    @Environment(CalendarModel.self) private var calendar
-    @Environment(TodayModel.self) private var today
-    /// The item for "Neu kombinieren".
-    @State private var combined: UUID?
+    @State private var model: StatistikModel
+
+    init(dependencies: Dependencies, onShowToday: @escaping () -> Void) {
+        _model = State(initialValue: StatistikModel(dependencies))
+        self.onShowToday = onShowToday
+    }
 
     var body: some View {
-        // Read here, so the period moves on at midnight.
-        let _ = today.now
-        let items = wardrobe.map(\.engineItem)
-        let stats = WardrobeStats(records: wearLogs.map(\.record), activeItems: items)
+        let stats = model.stats
 
         ScrollView {
             VStack(alignment: .leading, spacing: VSpacing.m) {
@@ -40,7 +35,7 @@ struct StatistikView: View {
                         .foregroundStyle(VColor.textSecondary)
                 }
                 if stats.hasEnoughEntries {
-                    statistics(stats, items: items)
+                    statistics(stats)
                 } else {
                     empty(stats)
                 }
@@ -59,9 +54,9 @@ struct StatistikView: View {
                     .foregroundStyle(VColor.textSecondary)
             }
         }
-        .navigationDestination(item: $combined) { itemID in
-            OtherOutfitsView(start: .item(itemID)) {
-                combined = nil
+        .navigationDestination(item: $model.combined) { itemID in
+            OtherOutfitsView(start: .item(itemID), dependencies: model.dependencies) {
+                model.combined = nil
                 onShowToday()
             }
         }
@@ -70,7 +65,7 @@ struct StatistikView: View {
     // MARK: - Statistics
 
     @ViewBuilder
-    private func statistics(_ stats: WardrobeStats, items: [EngineItem]) -> some View {
+    private func statistics(_ stats: WardrobeStats) -> some View {
         share(stats)
         VAdaptiveStack(spacing: VSpacing.sm) {
             StatCard(value: "\(stats.entries)", label: "Trageeinträge")
@@ -81,11 +76,10 @@ struct StatistikView: View {
             )
         }
         WeeklyChart(weeks: stats.weeks)
-        if let most = stats.mostWorn, let item = item(most.id) { mostWorn(item, count: most.count) }
+        if let most = model.mostWorn(in: stats) { mostWorn(most.item, count: most.count) }
         average(stats)
-        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
-        if let rare = stats.rediscovery(in: items, request: request), let item = item(rare.id) {
-            rarelyWorn(item, count: rare.count, wasWornBefore: stats.wasWornBefore(rare.id))
+        if let rare = model.rediscovery(in: stats) {
+            rarelyWorn(rare.item, count: rare.count, wasWornBefore: stats.wasWornBefore(rare.item.id))
         }
         Text("Mehr aus Vorhandenem machen – ganz ohne Vergleich.")
             .vFont(VFont.footnote)
@@ -162,7 +156,7 @@ struct StatistikView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .accessibilityElement(children: .combine)
-                VButton("Neu kombinieren", kind: .secondary) { combined = item.id }
+                VButton("Neu kombinieren", kind: .secondary) { model.combined = item.id }
                     .accessibilityHint("Zeigt Outfits mit diesem Teil.")
             }
         }
@@ -211,8 +205,6 @@ struct StatistikView: View {
 
     // MARK: - Helpers
 
-    private func item(_ id: UUID) -> ClothingItem? { wardrobe.first { $0.id == id } }
-
     /// "15. Nov. – 14. Dez."
     private static func periodLabel(_ stats: WardrobeStats) -> String {
         let format = Date.FormatStyle(locale: Locale(identifier: "de_DE")).day().month(.abbreviated)
@@ -221,20 +213,17 @@ struct StatistikView: View {
 }
 
 private struct StatistikPreview: View {
-    var container = PreviewData.container(wornThisMonth: true)
+    var wardrobe = InMemoryWardrobeRepository(samples: true, wornThisMonth: true)
 
     var body: some View {
-        NavigationStack { StatistikView {} }
-            .modelContainer(container)
-            .environment(WeatherModel.preview(.loading))
-            .environment(CalendarModel.preview())
-            .environment(ColorProfileModel.preview(.winter))
-            .environment(TodayModel.preview())
+        DependenciesPreview(.preview(.winter, wardrobe: wardrobe)) { dependencies in
+            NavigationStack { StatistikView(dependencies: dependencies) {} }
+        }
     }
 }
 
 #Preview("Light") { StatistikPreview() }
 #Preview("Dark") { StatistikPreview().preferredColorScheme(.dark) }
-#Preview("Light · leer") { StatistikPreview(container: PreviewData.container(wornToday: true)) }
-#Preview("Dark · leer") { StatistikPreview(container: PreviewData.container()).preferredColorScheme(.dark) }
+#Preview("Light · leer") { StatistikPreview(wardrobe: .init(samples: true, wornToday: true)) }
+#Preview("Dark · leer") { StatistikPreview(wardrobe: .init(samples: true)).preferredColorScheme(.dark) }
 #Preview("Light · große Schrift") { StatistikPreview().dynamicTypeSize(.accessibility5) }

@@ -7,7 +7,7 @@ extension ClothingItem {
     /// an item while the user can delete it elsewhere (Archiv, another tab) checks this first.
     public var isGone: Bool { modelContext == nil || isDeleted }
 
-    /// For every `@Query` that feeds the wardrobe, its filters, the starter checklist or the engine.
+    /// For every list that feeds the wardrobe, its filters, the starter checklist or the engine.
     public static var activeFilter: Predicate<ClothingItem> { #Predicate { !$0.isArchived } }
     public static var archivedFilter: Predicate<ClothingItem> { #Predicate { $0.isArchived } }
 

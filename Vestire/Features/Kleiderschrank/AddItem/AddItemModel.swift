@@ -1,5 +1,4 @@
 import SwiftUI
-import SwiftData
 import UIKit
 import VestireCore
 import VestireServices
@@ -78,6 +77,7 @@ final class AddItemModel {
     private var cutoutData: Data?
     private var processing: Task<Void, Never>?
     private var analysis: Task<Void, Never>?
+    private let wardrobe: any WardrobeRepository
     private let service: CutoutService
     private let analyzer: ItemAnalysisService
     /// Categories the user chose instead of the suggestion (K-03).
@@ -90,11 +90,13 @@ final class AddItemModel {
     let isCameraAvailable = UIImagePickerController.isSourceTypeAvailable(.camera)
 
     init(
+        wardrobe: any WardrobeRepository,
         service: CutoutService = CutoutService(),
         analyzer: ItemAnalysisService = ItemAnalysisService(),
         learningStore: CategoryLearningStore = CategoryLearningStore(),
         onPhoto: ((ChosenPhoto) -> Void)? = nil
     ) {
+        self.wardrobe = wardrobe
         self.service = service
         self.analyzer = analyzer
         self.learningStore = learningStore
@@ -103,7 +105,8 @@ final class AddItemModel {
     }
 
     /// "Teil bearbeiten": the current values, none of them marked as suggested.
-    init(editing item: ClothingItem) {
+    init(editing item: ClothingItem, in wardrobe: any WardrobeRepository) {
+        self.wardrobe = wardrobe
         service = CutoutService()
         analyzer = ItemAnalysisService()
         learningStore = CategoryLearningStore()
@@ -116,6 +119,11 @@ final class AddItemModel {
         brand = item.brand ?? ""
         size = item.size ?? ""
         editedFields = [.name, .category, .color, .seasons]
+    }
+
+    /// The model for "Foto ändern" on this item.
+    func photoModel(onPhoto: @escaping (ChosenPhoto) -> Void) -> AddItemModel {
+        AddItemModel(wardrobe: wardrobe, onPhoto: onPhoto)
     }
 
     /// "Foto ändern": only the photo steps, no details.
@@ -346,57 +354,60 @@ final class AddItemModel {
     var saveHint: String { saveSummary ?? "" }
     var previewImage: UIImage? { savesOriginal ? original : cutout }
 
+    /// The form as it is stored; `nil` without a category.
+    private var details: WardrobeStore.Details? {
+        category.map { category in
+            .init(
+                name: trimmedName,
+                category: category,
+                colorHex: colorHex,
+                seasons: seasons.isEmpty ? Set(Season.allCases) : seasons,
+                brand: Self.optional(brand),
+                size: Self.optional(size)
+            )
+        }
+    }
+
     /// Stores exactly one image (cut-out PNG, or the original as JPEG), inserts the item and
     /// shows the confirmation. The photo data stays in memory so "Rückgängig" can return to the form.
     /// - Returns: `true` when the item was saved.
     @discardableResult
-    func save(in context: ModelContext, store: ImageStore? = .shared) async -> Bool {
-        guard canSave, let category, let store else {
+    func save() async -> Bool {
+        guard canSave, let details else {
             saveError = "Speichern ist gerade nicht möglich."
             return false
         }
         isSaving = true
         defer { isSaving = false }
 
-        let fileName: String?
-        do {
-            if isManual {
-                fileName = nil
-            } else if savesOriginal {
+        var photo: WardrobeStore.Photo?
+        if !isManual {
+            if savesOriginal {
                 guard let originalData, let jpeg = await service.normalizedJPEG(from: originalData) else {
                     saveError = "Das Foto konnte nicht gelesen werden."
                     return false
                 }
-                fileName = try await store.save(jpeg, fileExtension: "jpg")
+                photo = .init(data: jpeg, fileExtension: "jpg")
             } else {
                 guard let cutoutData else { return false }
-                fileName = try await store.save(cutoutData, fileExtension: "png")
+                photo = .init(data: cutoutData, fileExtension: "png")
             }
-        } catch {
+        }
+        let item: ClothingItem
+        do {
+            item = try await wardrobe.add(details, photo: photo)
+        } catch WardrobeError.photosUnavailable {
+            saveError = "Speichern ist gerade nicht möglich."
+            return false
+        } catch WardrobeError.photoNotWritten {
             saveError = "Das Foto konnte nicht gespeichert werden."
             return false
-        }
-
-        let item = ClothingItem(
-            name: trimmedName,
-            category: category,
-            colorHex: colorHex,
-            seasons: seasons.isEmpty ? Set(Season.allCases) : seasons,
-            imageFileName: fileName,
-            brand: Self.optional(brand),
-            size: Self.optional(size)
-        )
-        context.insert(item)
-        do {
-            try context.save()
         } catch {
-            context.delete(item)
-            if let fileName { try? await store.delete(fileName) }
             saveError = "Das Teil konnte nicht gespeichert werden."
             return false
         }
         savedItem = item
-        learnCategory(category)
+        learnCategory(item.category)
         phaseBeforeSave = phase
         phase = .saved
         showsDetails = false
@@ -421,8 +432,8 @@ final class AddItemModel {
 
     /// "Änderungen speichern": updates the item; a replaced photo file is deleted afterwards.
     /// - Returns: `true` when the changes were saved.
-    func saveChanges(in context: ModelContext, store: ImageStore? = .shared) async -> Bool {
-        guard canSave, let item = editedItem, let category, let store else {
+    func saveChanges() async -> Bool {
+        guard canSave, let item = editedItem, let details else {
             saveError = "Speichern ist gerade nicht möglich."
             return false
         }
@@ -440,16 +451,11 @@ final class AddItemModel {
                 return false
             }
         }
-        let details = WardrobeStore.Details(
-            name: trimmedName,
-            category: category,
-            colorHex: colorHex,
-            seasons: seasons.isEmpty ? Set(Season.allCases) : seasons,
-            brand: Self.optional(brand),
-            size: Self.optional(size)
-        )
         do {
-            try await WardrobeStore.update(item, with: details, photo: photo, removesPhoto: removesPhoto, in: context, images: store)
+            try await wardrobe.update(item, with: details, photo: photo, removesPhoto: removesPhoto)
+        } catch WardrobeError.photosUnavailable {
+            saveError = "Speichern ist gerade nicht möglich."
+            return false
         } catch {
             saveError = "Die Änderungen konnten nicht gespeichert werden."
             return false
@@ -460,11 +466,11 @@ final class AddItemModel {
     // MARK: - Saved (K-04)
 
     /// "Rückgängig": deletes the item and its image file, then returns to the filled-in form.
-    func undoSave(in context: ModelContext, store: ImageStore? = .shared) async {
-        guard let item = savedItem, let store else { return }
+    func undoSave() async {
+        guard let item = savedItem else { return }
         do {
             // Same as "Endgültig löschen": item first, then its photo file (tested in `WardrobeStoreTests`).
-            try await WardrobeStore.delete(item, in: context, images: store)
+            try await wardrobe.delete(item)
         } catch {
             saveError = "Das Teil konnte nicht entfernt werden."
             return
@@ -533,7 +539,7 @@ final class AddItemModel {
 
     /// Preview helper: jump straight to a phase with the bundled sample (no image in Release).
     static func preview(_ phase: Phase) -> AddItemModel {
-        let model = AddItemModel()
+        let model = AddItemModel(wardrobe: InMemoryWardrobeRepository())
         if let url = Bundle.main.url(forResource: "sample-garment", withExtension: "jpg"),
            let data = try? Data(contentsOf: url) {
             model.originalData = data

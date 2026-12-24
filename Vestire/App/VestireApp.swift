@@ -1,5 +1,4 @@
 import SwiftUI
-import SwiftData
 import DesignSystem
 
 @main
@@ -11,11 +10,7 @@ struct VestireApp: App {
             Group {
                 if let data = session.data {
                     RootView()
-                        .environment(data.weather)
-                        .environment(data.colorProfile)
-                        .environment(data.today)
-                        .environment(data.calendar)
-                        .modelContainer(data.container)
+                        .dependencies(data.dependencies)
                         .environment(\.erase, EraseActions(
                             colorProfile: session.eraseColorProfile,
                             all: { Task { await session.eraseAll() } }

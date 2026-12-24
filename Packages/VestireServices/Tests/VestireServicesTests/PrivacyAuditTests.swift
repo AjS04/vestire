@@ -60,7 +60,7 @@ struct StorageRegistryTests {
             "StorageLocations.swift", "DataEraser.swift", "RootView.swift", "AppSession.swift", "ProfilView.swift",
             "AppAppearance.swift", "ErscheinungsbildView.swift",
             // DEBUG only: previews and UI tests with their own data.
-            "ColorProfileModel.swift", "TodayModel.swift", "WeatherModel.swift", "CalendarModel.swift", "PreviewData.swift",
+            "ColorProfileModel.swift", "TodayModel.swift", "WeatherModel.swift", "CalendarModel.swift",
             "UITestEnvironment.swift",
             // Previews and tests only; its database is in memory.
             "InMemoryWardrobeRepository.swift",

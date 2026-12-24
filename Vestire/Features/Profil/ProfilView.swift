@@ -9,6 +9,7 @@ struct ProfilView: View {
 
     var onOpenToday: () -> Void = {}
 
+    @Environment(Dependencies.self) private var dependencies
     @Environment(WeatherModel.self) private var weather
     @Environment(ColorProfileModel.self) private var colorProfile
     @Environment(CalendarModel.self) private var calendar
@@ -74,7 +75,7 @@ struct ProfilView: View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .colorProfile: ColorProfileScreen()
-                case .statistics: StatistikView(onShowToday: onOpenToday)
+                case .statistics: StatistikView(dependencies: dependencies, onShowToday: onOpenToday)
                 case .weather: WeatherSettingsView()
                 case .calendar: KalenderView { path = [] }
                 case .privacy: DatenschutzView()
@@ -120,16 +121,12 @@ private let previewWeather = WeatherStatus.current(WeatherSnapshot(
 ))
 
 #Preview("Light") {
-    ProfilView()
-        .environment(WeatherModel.preview(previewWeather))
-        .environment(CalendarModel.preview())
-        .environment(ColorProfileModel.preview(.fruehling))
+    DependenciesPreview(.preview(.fruehling, weather: previewWeather)) { _ in ProfilView() }
 }
 
 #Preview("Dark · nichts verbunden") {
-    ProfilView()
-        .environment(WeatherModel.preview(.off, settings: WeatherSettings(isEnabled: false)))
-        .environment(CalendarModel.preview())
-        .environment(ColorProfileModel.preview())
-        .preferredColorScheme(.dark)
+    DependenciesPreview { _ in
+        ProfilView().environment(WeatherModel.preview(.off, settings: WeatherSettings(isEnabled: false)))
+    }
+    .preferredColorScheme(.dark)
 }

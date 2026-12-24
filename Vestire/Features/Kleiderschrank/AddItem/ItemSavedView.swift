@@ -1,5 +1,4 @@
 import SwiftUI
-import SwiftData
 import DesignSystem
 import VestireCore
 
@@ -8,7 +7,6 @@ struct ItemSavedView: View {
     let model: AddItemModel
     let onClose: () -> Void
 
-    @Environment(\.modelContext) private var modelContext
     @State private var isUndoing = false
     /// Haptic feedback for "Teil speichern" and "Rückgängig" (#116).
     @State private var haptic: VHapticEvent?
@@ -81,7 +79,7 @@ struct ItemSavedView: View {
     private func undo() {
         isUndoing = true
         Task {
-            await model.undoSave(in: modelContext)
+            await model.undoSave()
             haptic = VHapticEvent(.undone)
             isUndoing = false
         }
@@ -118,7 +116,6 @@ struct ItemSavedView: View {
         ItemSavedView(model: .previewSaved()) {}
             .background(VColor.background)
     }
-    .modelContainer(PreviewData.container(withSamples: false))
 }
 
 #Preview("Dark") {
@@ -126,6 +123,5 @@ struct ItemSavedView: View {
         ItemSavedView(model: .previewSaved()) {}
             .background(VColor.background)
     }
-    .modelContainer(PreviewData.container(withSamples: false))
     .preferredColorScheme(.dark)
 }
