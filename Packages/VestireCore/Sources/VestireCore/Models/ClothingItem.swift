@@ -20,6 +20,12 @@ public final class ClothingItem {
     public var isArchived: Bool
     /// When the item was archived (K-09, decision R1). Optional, so lightweight migration works.
     public var archivedAt: Date?
+    /// Art, Ausschnitt, Ärmel and Länge (K-03, #151): raw values of `traits`, `nil` = not given. Optional, so
+    /// lightweight migration works.
+    public var kindRaw: String?
+    public var necklineRaw: String?
+    public var sleeveRaw: String?
+    public var lengthRaw: String?
 
     @Relationship(inverse: \Outfit.items)
     public var outfits: [Outfit] = []
@@ -33,6 +39,7 @@ public final class ClothingItem {
         imageFileName: String? = nil,
         brand: String? = nil,
         size: String? = nil,
+        traits: GarmentTraits = GarmentTraits(),
         createdAt: Date = .now,
         isArchived: Bool = false
     ) {
@@ -44,6 +51,10 @@ public final class ClothingItem {
         self.imageFileName = imageFileName
         self.brand = brand
         self.size = size
+        self.kindRaw = traits.kind?.rawValue
+        self.necklineRaw = traits.neckline?.rawValue
+        self.sleeveRaw = traits.sleeve?.rawValue
+        self.lengthRaw = traits.length?.rawValue
         self.createdAt = createdAt
         self.isArchived = isArchived
     }
@@ -58,8 +69,24 @@ public final class ClothingItem {
         set { seasonsRaw = newValue.map(\.rawValue).sorted() }
     }
 
+    /// The optional details. Unknown stored values and ones that the category doesn't have read as not given.
+    public var traits: GarmentTraits {
+        get {
+            GarmentTraits(
+                kind: kindRaw.flatMap(ClothingKind.init(rawValue:)), neckline: necklineRaw.flatMap(Neckline.init(rawValue:)),
+                sleeve: sleeveRaw.flatMap(SleeveLength.init(rawValue:)), length: lengthRaw.flatMap(GarmentLength.init(rawValue:))
+            ).fitting(category)
+        }
+        set {
+            kindRaw = newValue.kind?.rawValue
+            necklineRaw = newValue.neckline?.rawValue
+            sleeveRaw = newValue.sleeve?.rawValue
+            lengthRaw = newValue.length?.rawValue
+        }
+    }
+
     /// Plain value copy for the OutfitEngine (keeps the engine free of SwiftData).
     public var engineItem: EngineItem {
-        EngineItem(id: id, name: name, category: category, seasons: seasons, colorHex: colorHex)
+        EngineItem(id: id, name: name, category: category, seasons: seasons, colorHex: colorHex, traits: traits)
     }
 }

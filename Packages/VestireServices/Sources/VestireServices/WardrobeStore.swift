@@ -15,9 +15,12 @@ public enum WardrobeStore {
         public var seasons: Set<Season>
         public var brand: String?
         public var size: String?
+        /// Art, Ausschnitt, Ärmel, Länge (#151).
+        public var traits: GarmentTraits
 
         public init(
-            name: String, category: ClothingCategory, colorHex: String, seasons: Set<Season>, brand: String?, size: String?
+            name: String, category: ClothingCategory, colorHex: String, seasons: Set<Season>, brand: String?, size: String?,
+            traits: GarmentTraits = GarmentTraits()
         ) {
             self.name = name
             self.category = category
@@ -25,12 +28,13 @@ public enum WardrobeStore {
             self.seasons = seasons
             self.brand = brand
             self.size = size
+            self.traits = traits
         }
 
         public init(_ item: ClothingItem) {
             self.init(
                 name: item.name, category: item.category, colorHex: item.colorHex,
-                seasons: item.seasons, brand: item.brand, size: item.size
+                seasons: item.seasons, brand: item.brand, size: item.size, traits: item.traits
             )
         }
 
@@ -41,6 +45,7 @@ public enum WardrobeStore {
             item.seasons = seasons
             item.brand = brand
             item.size = size
+            item.traits = traits
         }
     }
 
@@ -69,7 +74,7 @@ public enum WardrobeStore {
         }
         let item = ClothingItem(
             name: details.name, category: details.category, colorHex: details.colorHex, seasons: details.seasons,
-            imageFileName: file, brand: details.brand, size: details.size
+            imageFileName: file, brand: details.brand, size: details.size, traits: details.traits
         )
         context.insert(item)
         do {

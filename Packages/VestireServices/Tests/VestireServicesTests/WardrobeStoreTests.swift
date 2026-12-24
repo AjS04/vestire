@@ -47,6 +47,29 @@ struct WardrobeStoreTests {
         #expect(item.engineItem.seasons == [.sommer])
     }
 
+    @Test("Art, Ausschnitt, Ärmel and Länge are stored, changed and cleared like the other details (#151)")
+    func garmentDetails() async throws {
+        func stored() throws -> ClothingItem {
+            try #require(try ModelContext(container).fetch(FetchDescriptor<ClothingItem>()).first)
+        }
+        let traits = GarmentTraits(kind: .pullover, neckline: .rollkragen, sleeve: .langarm, length: .normal)
+        var details = WardrobeStore.Details(
+            name: "Rolli", category: .oberteil, colorHex: "#1A1A1A", seasons: [.winter], brand: nil, size: nil, traits: traits
+        )
+        let item = try await WardrobeStore.add(details, photo: nil, in: context, images: images)
+        #expect(try stored().traits == traits)
+        #expect(WardrobeStore.Details(item) == details)
+
+        details.traits = GarmentTraits(kind: .pullover, sleeve: .kurzarm)
+        try await WardrobeStore.update(item, with: details, in: context, images: images)
+        #expect(try stored().traits == details.traits)
+
+        // `changed` has none.
+        try await WardrobeStore.update(item, with: changed, in: context, images: images)
+        #expect(try stored().traits.isEmpty)
+        #expect(try stored().kindRaw == nil)
+    }
+
     @Test("A new photo replaces the old file", arguments: [true, false])
     func replacePhoto(hadPhoto: Bool) async throws {
         let item = try await makeItem(photo: hadPhoto ? Data([1]) : nil)

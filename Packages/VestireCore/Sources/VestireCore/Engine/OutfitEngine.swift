@@ -7,19 +7,23 @@ public struct EngineItem: Identifiable, Hashable, Sendable {
     public let category: ClothingCategory
     public let seasons: Set<Season>
     public let colorHex: String
+    /// Art, Ausschnitt, Ärmel, Länge as far as they are given (#151).
+    public let traits: GarmentTraits
 
     public init(
         id: UUID = UUID(),
         name: String = "",
         category: ClothingCategory,
         seasons: Set<Season>,
-        colorHex: String
+        colorHex: String,
+        traits: GarmentTraits = GarmentTraits()
     ) {
         self.id = id
         self.name = name
         self.category = category
         self.seasons = seasons
         self.colorHex = colorHex
+        self.traits = traits
     }
 
     var colorFamily: ColorFamily? { ColorFamily(hex: colorHex) }
@@ -36,6 +40,11 @@ public struct EngineItem: Identifiable, Hashable, Sendable {
     /// Shoes for Herbst or Winter that are not also marked for Sommer.
     var isColdSeasonShoe: Bool {
         category == .schuhe && !seasons.isDisjoint(with: [.herbst, .winter]) && !seasons.contains(.sommer)
+    }
+
+    /// The details say it is too light for the cold or too warm for the heat (V8). `false` without details.
+    func isWrong(for temperatureC: Double) -> Bool {
+        temperatureC < OutfitEngine.coldLimitC && traits.isAiry || temperatureC > OutfitEngine.warmLimitC && traits.isWarm
     }
 }
 
@@ -180,6 +189,8 @@ public struct OutfitSuggestion: Identifiable, Hashable, Sendable {
 ///    +2 for shoes for the cold season in jacket weather,
 ///    −3 per item worn recently, −4 more if exactly this outfit was worn in the last 7 days,
 ///    +3 once if a garment was not worn in the last 28 days (`isDue`, #150),
+///    −3 per item whose details don't suit the temperature: sleeveless or short below `coldLimitC`, a turtleneck
+///    above `warmLimitC` (`isWrong(for:)`, #151). Such an item can still win, but it is never due,
 ///    colour harmony +2 (at most one non-neutral colour) / −2 (three or more); denim counts as neutral.
 /// 5. Outfits within `nearTie` points of the best take turns: first those with a garment not worn in the last
 ///    28 days, so every garment gets its turn, in or outside the colour profile, and of these the ones with
@@ -417,6 +428,7 @@ public enum OutfitEngine {
             if item.seasons.contains(request.season) { total += 1 }
             if let family = item.colorFamily, request.palette.contains(family) { paletteItems += 1 }
             if request.recentlyWorn.contains(item.id) { total -= 3 }
+            if isWrongForWeather(item, request: request) { total -= 3 }
             // The forecast counts, too (`needsJacket`), so the shoes don't change when the rain starts.
             if request.needsJacket, item.isColdSeasonShoe { total += 2 }
         }
@@ -432,10 +444,15 @@ public enum OutfitEngine {
         return total
     }
 
+    private static func isWrongForWeather(_ item: EngineItem, request: OutfitRequest) -> Bool {
+        request.weather.map { item.isWrong(for: $0.temperatureC) } ?? false
+    }
+
     /// The outfit has a garment that was not worn in the last 28 days (`OutfitRequest.wornLately`). Not with three
-    /// or more accent colours: a garment gets its turn in a calm outfit.
+    /// or more accent colours: a garment gets its turn in a calm outfit, and in weather it is made for.
     private static func isDue(_ outfit: [EngineItem], accents: Int, request: OutfitRequest) -> Bool {
-        !request.wornLately.isEmpty && accents < 3 && outfit.contains { !request.wornLately.contains($0.id) }
+        !request.wornLately.isEmpty && accents < 3
+            && outfit.contains { !request.wornLately.contains($0.id) && !isWrongForWeather($0, request: request) }
     }
 
     /// Order of equally good outfits, lowest first: 0 to 3 for one that is due (shoes for the weather before
