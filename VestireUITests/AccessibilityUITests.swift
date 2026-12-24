@@ -276,7 +276,7 @@ class AccessibilityUITests: XCTestCase {
                 passes.append(.contrast)
             }
             for types in passes {
-                try vestire.app.performAccessibilityAudit(for: types) { issue in
+                try performAudit(for: types, on: "\(appearance) · \(screen) · \(count)") { issue in
                     // Text that grows, but only up to a limit: titles, buttons, chips and bar titles (`VFont`), so
                     // long German words don't break. `TypographyTests` checks the limits. Fixed sizes are still
                     // reported. Checked first, because looking up the element takes long.
@@ -289,7 +289,7 @@ class AccessibilityUITests: XCTestCase {
                     if issue.auditType == .contrast, frame.maxX > self.vestire.app.frame.maxX { return true }
                     if issue.auditType == .contrast, page.covers(frame) {
                         covered.append((label, count, text))
-                    } else {
+                    } else if !self.issues.contains(text) { // A repeated check reports the same finding again.
                         self.issues.append(text)
                         self.attachScreenshot(named: text)
                     }
@@ -307,6 +307,28 @@ class AccessibilityUITests: XCTestCase {
         guard !isSheet else { return }
         for _ in 1..<max(count, 2) { vestire.app.swipeDown(velocity: .fast) }
         _ = try stillPage()
+    }
+
+    /// On a slow machine the audit sometimes runs into its own time limit. Then, and only then, the same check
+    /// runs once more. Findings from before the limit stay: `handler` has already collected them.
+    private func performAudit(
+        for types: XCUIAccessibilityAuditType, on page: String, _ handler: @escaping (XCUIAccessibilityAuditIssue) throws -> Bool
+    ) throws {
+        do {
+            try vestire.app.performAccessibilityAudit(for: types, handler)
+        } catch let error as NSError where Self.isTimeLimit(error) {
+            // In the result bundle and (see ui-tests.yml) in the log of the run.
+            let note = "Audit retry after time limit: \(name) · \(page) · types \(types.rawValue)"
+            print(note)
+            try XCTContext.runActivity(named: note) { _ in
+                try vestire.app.performAccessibilityAudit(for: types, handler)
+            }
+        }
+    }
+
+    private static func isTimeLimit(_ error: NSError) -> Bool {
+        error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56
+            && error.localizedDescription.contains("failed to complete in time")
     }
 
     /// Waits until nothing moves any more: while scrolling the audit measures wrong colours.
@@ -328,7 +350,7 @@ class AccessibilityUITests: XCTestCase {
         // Measures the picture of a dark blue garment on the dark page instead of its name. The colour is data.
         if issue.auditType == .contrast, label.hasPrefix("Marine Strickpullover") { return true }
         // The garments on Outfitdetail: a square picture with the name below, reported as one element. The
-        // picture's colour is data (and the outfit differs from start to start), so only the name is measured.
+        // picture's colour is data (and the outfit differs from day to day), so only the name is measured.
         var text = frame
         if screen == "Outfitdetail", frame.height > frame.width, frame.width < 100 {
             text = CGRect(x: frame.minX, y: frame.minY + frame.width, width: frame.width, height: frame.height - frame.width)

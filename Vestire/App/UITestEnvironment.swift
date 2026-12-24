@@ -71,6 +71,10 @@ struct UITestEnvironment {
                 let container = try AppData.makeContainer()
                 if Self.arguments.contains(Argument.samples) {
                     let samples = ClothingItem.makeSamples()
+                    // The outfit of the day depends on the IDs: fixed ones suggest the same on every start of a day.
+                    for (index, item) in samples.enumerated() {
+                        item.id = UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", index + 1))!
+                    }
                     samples.forEach(container.mainContext.insert)
                     if Self.arguments.contains(Argument.archived) { samples.forEach { $0.archive() } }
                     if Self.arguments.contains(Argument.history),
