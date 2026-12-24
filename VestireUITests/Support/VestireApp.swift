@@ -296,8 +296,18 @@ extension VestireApp {
 
     /// Kleiderschrank → Kleidungsdetail.
     func openItem(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
+        // The grid loads its tiles while scrolling. With the largest text only the first one or two are there.
+        if isLargestText, tile(label).waitForNonExistence(timeout: 1) {
+            for _ in 0..<15 where !tile(label).exists { app.swipeUp() }
+        }
         tap(label, inContent: true, file: file, line: line)
         see("Kleidungsdetail", file: file, line: line)
+    }
+
+    /// Back up a long page until the button in its header is on the screen. One swipe is not always enough.
+    func scrollUp(to label: String) {
+        let button = app.buttons[label].firstMatch
+        for _ in 0..<10 where !canTap(button) { app.swipeDown(velocity: .fast) }
     }
 
     /// Kleidungsdetail → "…" → "Teil archivieren" → confirm. Ends in the Kleiderschrank with the toast.

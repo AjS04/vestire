@@ -48,7 +48,7 @@ private struct VSegmentedControlGallery: View {
     @State private var selection = 0
 
     var body: some View {
-        VSegmentedControl(selection: $selection, options: [(0, "Deine Farben"), (1, "Zum Vergleich")])
+        VSegmentedControl(selection: $selection, options: [(0, "Deine Farben"), (1, "Andere Farben")])
             .padding(VSpacing.page)
             .background(VColor.background)
     }

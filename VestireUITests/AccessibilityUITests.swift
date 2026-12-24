@@ -33,6 +33,9 @@ class AccessibilityUITests: XCTestCase {
             vestire.answer()
             vestire.see("Klarer Winter")
             try audit("06 Farbprofil")
+            vestire.tap("Andere Farben")
+            vestire.see("Trag es, wie du magst")
+            try audit("06 Farbprofil · Andere Farben")
             vestire.tap("Meinen Kleiderschrank entdecken")
             vestire.see("Passt das zu dir?")
             try audit("06a Passt das zu dir?")
@@ -120,12 +123,14 @@ class AccessibilityUITests: XCTestCase {
 
     func testWardrobe() throws {
         try inLightAndDark { mode in
-            launch(.reset, .samples, mode)
+            launch(.reset, .samples, .profile, mode)
             vestire.skipOnboarding()
             vestire.tap("Kleiderschrank")
             vestire.see("12 Teile")
             try audit("Kleiderschrank")
-            vestire.openItem("Weißes Leinenhemd, Oberteil")
+            // Outside the palette of the profile, so with the sentence what goes with it.
+            vestire.openItem("Terracotta-Kleid, Kleid")
+            vestire.see("So kombinierst du Braun")
             try audit("Kleidungsdetail")
             vestire.tap("Mehr")
             vestire.tap("Bearbeiten")
@@ -133,6 +138,8 @@ class AccessibilityUITests: XCTestCase {
             try audit("Teil bearbeiten", isSheet: true)
             vestire.tap("Bearbeiten abbrechen")
             vestire.archiveOpenItem()
+            // The list is still scrolled down to the dress.
+            vestire.scrollUp(to: "Mehr")
             vestire.tap("Mehr")
             vestire.tap("Archiv (1)")
             vestire.see("1 Teil · erscheint nicht in Vorschlägen")

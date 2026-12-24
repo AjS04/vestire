@@ -75,6 +75,20 @@ final class WardrobeUITests: XCTestCase {
         XCTAssertFalse(vestire.tile("Dunkle Jeans, Hose").exists)
     }
 
+    /// K-07 with a colour profile: an item outside the palette gets an idea what goes with it, never a judgement (#150).
+    func testColoursOfAnItem() {
+        vestire.launch(.reset, .samples, .profile)
+        vestire.skipOnboarding()
+        vestire.tap("Kleiderschrank")
+        vestire.openItem("Marine Strickpullover, Oberteil")
+        vestire.see("Passt zu deinen Farben")
+        vestire.goBack()
+        vestire.openItem("Terracotta-Kleid, Kleid")
+        vestire.see("So kombinierst du Braun")
+        vestire.see("Besonders schön mit Reinweiß und Schwarz aus deiner Palette.")
+        vestire.dontSee("Passt zu deinen Farben")
+    }
+
     /// K-09: asks first; the toast brings the item back.
     func testArchiveAndUndo() {
         openWardrobe()

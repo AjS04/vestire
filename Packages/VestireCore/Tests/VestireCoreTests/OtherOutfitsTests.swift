@@ -301,8 +301,8 @@ struct ColorHarmonyTests {
     @Test("No item in the palette")
     func outside() {
         let harmony = ColorHarmony(items: [creme, red], type: .winter)
-        #expect(harmony.title == "Mal etwas anderes")
-        #expect(harmony.text == "Diese Farben liegen außerhalb deiner Palette. Beige sorgt für Ruhe. Rot setzt einen Akzent.")
+        #expect(harmony.title == "Dein eigener Mix")
+        #expect(harmony.text == "Beige sorgt für Ruhe. Rot setzt einen Akzent.")
         #expect(harmony.paletteReason == nil)
     }
 
