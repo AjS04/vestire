@@ -107,7 +107,7 @@ class AccessibilityUITests: XCTestCase {
             try audit("Teil hinzufügen · Angaben", isSheet: true)
             let name = vestire.nameField
             vestire.tap(name, name: "name field")
-            name.typeText("Roter Pulli\n")
+            vestire.type("Roter Pulli\n", into: name, expecting: "Roter Pulli")
             vestire.tap(vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kategorie'")).firstMatch, name: "Kategorie")
             vestire.see("Oberteile")
             try audit("Kategorie wählen", isSheet: true)

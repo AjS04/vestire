@@ -13,7 +13,8 @@ on:
       suite:
         description: Which tests to run
         type: choice
-        options: [full, smoke]
+        # item-cycle: WardrobeUITests.testFullItemCycle five times in a row, all five must pass.
+        options: [full, smoke, item-cycle]
         default: full
 
 env:
@@ -33,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON((github.event_name == 'push' || inputs.suite == 'smoke') && '["smoke"]' || '["features-1", "features-2", "audit", "audit-contrast"]') }}
+        part: ${{ fromJSON((github.event_name == 'push' || inputs.suite == 'smoke') && '["smoke"]' || inputs.suite == 'item-cycle' && '["item-cycle"]' || '["features-1", "features-2", "audit", "audit-contrast"]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -78,6 +79,7 @@ jobs:
             features-1) tests=(-only-testing:VestireUITests/AccessibilityLargeTextUITests -only-testing:VestireUITests/OnboardingUITests -only-testing:VestireUITests/OutfitUITests) ;;
             features-2) tests=(-skip-testing:VestireUITests/AccessibilityLargeTextUITests -skip-testing:VestireUITests/OnboardingUITests -skip-testing:VestireUITests/OutfitUITests -skip-testing:VestireUITests/AccessibilityUITests) ;;
             audit*) tests=(-only-testing:VestireUITests/AccessibilityUITests) ;;
+            item-cycle) tests=(-only-testing:VestireUITests/WardrobeUITests/testFullItemCycle -test-iterations 5) ;;
             *) tests=() ;;
           esac
           xcodebuild test-without-building \

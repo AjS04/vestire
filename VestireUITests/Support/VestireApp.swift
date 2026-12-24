@@ -118,14 +118,14 @@ struct VestireApp {
         }
         waitUntilStill(button)
         if isLargestText {
-            for attempt in 0..<20 where !button.isHittable {
+            for attempt in 0..<20 where !canTap(button) {
                 // Above the screen or below it; the status bar ends at 62 pt. A multi-line text field
                 // off-screen has no frame at all (inf, inf, 0, 0): look above first, then below.
                 let isAbove = button.frame.isEmpty ? attempt < 10 : button.frame.minY < 62
                 if isAbove { app.swipeDown() } else { app.swipeUp(velocity: .slow) }
             }
         }
-        XCTAssertTrue(button.wait(for: \.isHittable, toEqual: true, timeout: Self.timeout), "Not tappable: \(name)", file: file, line: line)
+        XCTAssertTrue(becomesTappable(button), "Not tappable: \(name)", file: file, line: line)
         lastTap.button = Self.wearButtons.contains(name) ? nil : button
         lastTap.name = name
         lastTap.frame = button.frame
@@ -147,7 +147,7 @@ struct VestireApp {
         defer { lastTap.button = nil }
         guard let button = lastTap.button, lastTap.mayRepeat else { return element.waitForExistence(timeout: Self.timeout) }
         if element.waitForExistence(timeout: 10) { return true }
-        if button.exists, button.isHittable, !button.isSelected, button.frame == lastTap.frame {
+        if button.exists, canTap(button), !button.isSelected, button.frame == lastTap.frame {
             secondTap(on: lastTap.name) { button.tap() }
         }
         return element.waitForExistence(timeout: Self.timeout)
@@ -162,8 +162,24 @@ struct VestireApp {
         XCTContext.runActivity(named: note) { _ in tap() }
     }
 
-    /// While a screen appears, a button moves or has no valid position yet. A tap then gets lost, and
-    /// asking whether it is hittable can even fail the test.
+    /// Asking for `isHittable` fails the test on the spot if the element has no valid position, e.g. while a
+    /// sheet above it is closing (run 51599557083). So look at the position first, every time.
+    func canTap(_ element: XCUIElement) -> Bool {
+        let frame = element.frame
+        return !frame.isEmpty && frame.origin.x.isFinite && frame.origin.y.isFinite && element.isHittable
+    }
+
+    private func becomesTappable(_ button: XCUIElement) -> Bool {
+        let deadline = Date.now.addingTimeInterval(Self.timeout)
+        repeat {
+            if button.exists, canTap(button) { return true }
+            Thread.sleep(forTimeInterval: 0.2)
+            waitUntilStill(button)
+        } while Date.now < deadline
+        return false
+    }
+
+    /// While a screen appears, a button moves or has no valid position yet. A tap then gets lost.
     private func waitUntilStill(_ element: XCUIElement) {
         let deadline = Date.now.addingTimeInterval(10)
         var last = CGRect.null
@@ -179,6 +195,38 @@ struct VestireApp {
     func tap(_ label: String, opens text: String, file: StaticString = #filePath, line: UInt = #line) {
         tap(label, file: file, line: line)
         see(text, file: file, line: line)
+    }
+
+    // MARK: - Typing
+
+    /// Types into the field that has the keyboard and checks that every letter arrived. A "\n" at the end is
+    /// pressed after that and closes the keyboard. `expected` is the whole text of the field afterwards; without
+    /// it, the text so far plus the new one.
+    func type(
+        _ text: String, into field: XCUIElement, expecting expected: String? = nil, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let submits = text.hasSuffix("\n")
+        let typed = submits ? String(text.dropLast()) : text
+        let before = (field.value as? String).flatMap { $0 == field.placeholderValue ? "" : $0 } ?? ""
+        field.typeText(typed)
+        guard shows(expected ?? before + typed, in: field, file: file, line: line), submits else { return }
+        field.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: Self.timeout), "Keyboard still open", file: file, line: line)
+    }
+
+    /// Generous, because on a slow CI machine a single look at the field has taken more than 4 s (runs
+    /// 51284225307 and 51599557083). The message says whether letters are missing or only came late.
+    private func shows(_ text: String, in field: XCUIElement, file: StaticString, line: UInt) -> Bool {
+        let complete = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: field)
+        if XCTWaiter.wait(for: [complete], timeout: Self.timeout) == .completed { return true }
+        let found = field.value as? String ?? ""
+        XCTFail(
+            found == text
+                ? "Text late: \"\(text)\" is right, but was not seen within \(Int(Self.timeout)) s"
+                : "Text wrong after \(Int(Self.timeout)) s: \"\(found)\" instead of \"\(text)\"",
+            file: file, line: line
+        )
+        return false
     }
 
     /// System back button of the current screen.

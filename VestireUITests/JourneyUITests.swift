@@ -63,7 +63,7 @@ final class JourneyUITests: XCTestCase {
         let field = vestire.nameField
         XCTAssertTrue(field.waitForExistence(timeout: VestireApp.timeout), line: line)
         field.tap()
-        field.typeText("\(name)\n")
+        vestire.type("\(name)\n", into: field, line: line)
         vestire.tap(
             vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kategorie'")).firstMatch,
             name: "Kategorie", line: line

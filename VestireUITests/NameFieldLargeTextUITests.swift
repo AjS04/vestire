@@ -50,7 +50,7 @@ final class NameFieldLargeTextUITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: VestireApp.timeout))
         if tapFirst { name.tap() }
         // Return ends the input; no line break is stored.
-        name.typeText(longName + "\n")
+        vestire.type(longName + "\n", into: name, expecting: longName)
     }
 
     private func checkWrapped(screenshot: String) {
