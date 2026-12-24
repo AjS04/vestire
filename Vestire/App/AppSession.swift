@@ -9,17 +9,16 @@ import VestireServices
 @MainActor
 struct AppData {
     let id = UUID()
+    /// The database behind the wardrobe; only `AppSession.eraseAll()` needs it.
     let container: ModelContainer
-    let weather: WeatherModel
-    let colorProfile: ColorProfileModel
-    let today: TodayModel
-    let calendar: CalendarModel
+    let dependencies: Dependencies
 
     static func load() throws -> AppData {
-        AppData(
-            container: try makeContainer(), weather: WeatherModel(), colorProfile: ColorProfileModel(), today: TodayModel(),
-            calendar: CalendarModel()
-        )
+        let container = try makeContainer()
+        return AppData(container: container, dependencies: Dependencies(
+            wardrobe: LiveWardrobeRepository(context: container.mainContext),
+            weather: WeatherModel(), colorProfile: ColorProfileModel(), calendar: CalendarModel(), today: TodayModel()
+        ))
     }
 
     static func makeContainer() throws -> ModelContainer {
@@ -74,7 +73,7 @@ final class AppSession {
 
     /// "Selfies und Farbprofil löschen". Returns `false` if something is left.
     func eraseColorProfile() -> Bool {
-        data?.colorProfile.deleteAll()
+        data?.dependencies.colorProfile.deleteAll()
         do {
             try eraser.eraseColorProfile()
             return true
@@ -89,7 +88,7 @@ final class AppSession {
         eraseFailed = false
         loadFailed = false
         retryFailed = false
-        let weather = data?.weather
+        let weather = data?.dependencies.weather
         var container = data?.container
         // The confirmation dialog closes first; a dialog over a view that disappears would stay.
         try? await Task.sleep(for: .milliseconds(300))

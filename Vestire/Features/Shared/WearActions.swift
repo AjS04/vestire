@@ -1,16 +1,16 @@
 import Foundation
-import SwiftData
 import SwiftUI
 import DesignSystem
 import VestireCore
+import VestireServices
 
 /// Wear tracking (H-03) as used by Heute, Outfitdetail and Kleidungsdetail.
-extension ModelContext {
+extension WardrobeRepository {
     /// "Anziehen" / "Angezogen": records the items as worn today.
     func wearToday(_ items: [ClothingItem], reasons: [String]) -> Bool {
         guard !items.isEmpty else { return false }
         do {
-            try WearTracker.wear(items, reasons: reasons, in: self)
+            try wear(items, reasons: reasons)
             return true
         } catch {
             return false
@@ -18,9 +18,9 @@ extension ModelContext {
     }
 
     /// "Eintrag rückgängig machen"
-    func undoWear(_ log: WearLog) -> Bool {
+    func removeWearEntry(_ log: WearLog) -> Bool {
         do {
-            try WearTracker.undo(log, in: self)
+            try undoWear(log)
         } catch {
             return false
         }

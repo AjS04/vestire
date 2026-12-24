@@ -1,32 +1,26 @@
 import SwiftUI
-import SwiftData
 import DesignSystem
 import VestireCore
 
 /// Kleidungsdetail (Flow-16, K-07): one item with its wear history, colours and matching outfits.
 /// No price or cost per wear on purpose.
 struct ItemDetailView: View {
-    let item: ClothingItem
     /// Called after the user confirmed "Archivieren"; the wardrobe archives the item and offers the undo.
-    let onArchive: () -> Void
+    private let onArchive: () -> Void
 
-    @Query(filter: ClothingItem.activeFilter) private var wardrobe: [ClothingItem]
-    @Query private var wearLogs: [WearLog]
-    @Environment(\.modelContext) private var modelContext
-    @Environment(WeatherModel.self) private var weather
-    @Environment(ColorProfileModel.self) private var colorProfile
-    @Environment(CalendarModel.self) private var calendar
-    @Environment(TodayModel.self) private var today
+    @State private var model: ItemDetailModel
     @State private var isEditing = false
     @State private var confirmsArchive = false
 
-    @State private var wearFailure: WearFailure?
-    /// Haptic feedback for "Rückgängig" (#116).
-    @State private var haptic: VHapticEvent?
+    init(item: ClothingItem, dependencies: Dependencies, onArchive: @escaping () -> Void) {
+        _model = State(initialValue: ItemDetailModel(item: item, dependencies: dependencies))
+        self.onArchive = onArchive
+    }
+
+    private var item: ClothingItem { model.item }
 
     var body: some View {
-        // Deleted in the Archiv while the details are open in another tab.
-        if item.isGone { deleted } else { details }
+        if model.isGone { deleted } else { details }
     }
 
     private var deleted: some View {
@@ -42,8 +36,8 @@ struct ItemDetailView: View {
 
     @ViewBuilder
     private var details: some View {
-        let stats = WearTracker.stats(for: item.id, in: wearLogs.map(\.record))
-        let outfits = matchingOutfits
+        let stats = model.stats
+        let outfits = model.matchingOutfits
 
         ScrollView {
             VStack(alignment: .leading, spacing: VSpacing.m) {
@@ -53,7 +47,7 @@ struct ItemDetailView: View {
                     StatCard(value: "\(stats.wearCount)×", label: "getragen")
                     StatCard(value: "\(outfits.count)", label: outfits.count == 1 ? "passendes Outfit" : "passende Outfits")
                 }
-                if let profile = colorProfile.profile { colors(profile) }
+                if let profile = model.profile { colors(profile) }
                 section("Zuletzt getragen") {
                     Text(Self.datesLabel(stats.recentDates))
                         .vFont(VFont.subheadline)
@@ -70,8 +64,8 @@ struct ItemDetailView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(stats.today) }
         .navigationBarTitleDisplayMode(.inline)
         .vOpaqueNavigationBar()
-        .wearFailureAlert($wearFailure)
-        .vHaptic(haptic)
+        .wearFailureAlert($model.wearFailure)
+        .vHaptic(model.haptic)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Kleidungsdetail")
@@ -86,7 +80,7 @@ struct ItemDetailView: View {
                 .tint(VColor.textPrimary)
             }
         }
-        .sheet(isPresented: $isEditing) { EditItemView(item: item) }
+        .sheet(isPresented: $isEditing) { EditItemView(item: item, wardrobe: model.dependencies.wardrobe) }
         .vDialog(isPresented: $confirmsArchive) {
             VDialog(
                 title: "\(item.name) archivieren?",
@@ -131,14 +125,6 @@ struct ItemDetailView: View {
 
     // MARK: - Colours and outfits
 
-    /// Best first. If today's outfit on Heute, chosen (H-02) or suggested, has this item, it comes before all others.
-    private var matchingOutfits: [OutfitSuggestion] {
-        let items = wardrobe.map(\.engineItem)
-        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
-        let outfitToday = today.chosenItems(in: items) ?? today.keptSuggestion(in: items, request: request)?.items
-        return OutfitEngine.suggestions(containing: item.id, from: items, request: request, chosenToday: outfitToday)
-    }
-
     /// The heading promises a match only if the item's colour is in the palette.
     private func colors(_ profile: ColorProfile) -> some View {
         section(profile.includes(hex: item.colorHex) ? "Passt zu deinen Farben" : "Deine Farben") {
@@ -149,7 +135,7 @@ struct ItemDetailView: View {
     @ViewBuilder
     private func matchingOutfit(_ outfit: OutfitSuggestion?) -> some View {
         if let outfit {
-            let items = outfit.items.compactMap { item in wardrobe.first { $0.id == item.id } }
+            let items = model.clothing(of: outfit)
             NavigationLink(value: DetailRoute.outfit(outfit.items.map(\.id))) {
                 VStack(alignment: .leading, spacing: VSpacing.s) {
                     FlatLay(items: items, height: 200, cornerRadius: VRadius.card, surface: VColor.card)
@@ -202,11 +188,11 @@ struct ItemDetailView: View {
         VActionBar {
             switch today {
             case .notWorn:
-                VButton("Als getragen markieren", action: markWorn)
+                VButton("Als getragen markieren", action: model.markWorn)
                     .accessibilityHint("Trägt dieses Teil für heute ein.")
             case .ownEntry(let logID):
                 wornLabel
-                VButton("Eintrag rückgängig machen", kind: .tertiary) { undo(logID) }
+                VButton("Eintrag rückgängig machen", kind: .tertiary) { model.undo(logID) }
                     .accessibilityHint("Entfernt den heutigen Eintrag für dieses Teil.")
             case .partOfOutfit:
                 wornLabel
@@ -225,21 +211,6 @@ struct ItemDetailView: View {
             .frame(maxWidth: .infinity, minHeight: VSize.buttonHeight)
             .background(VColor.brandSubtle, in: RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
             .accessibilityLabel("Heute getragen")
-    }
-
-    private func markWorn() {
-        do {
-            try WearTracker.wearSingle(item, in: modelContext)
-        } catch {
-            wearFailure = .wear
-            return
-        }
-        AccessibilityNotification.Announcement("Heute getragen.").post()
-    }
-
-    private func undo(_ logID: UUID) {
-        guard let log = wearLogs.first(where: { $0.id == logID }) else { return }
-        if modelContext.undoWear(log) { haptic = VHapticEvent(.undone) } else { wearFailure = .undo }
     }
 
     // MARK: - Helpers
@@ -274,32 +245,22 @@ struct ItemDetailView: View {
 private struct ItemDetailPreview: View {
     var type: ColorType?
     let index: Int
-    private let container = PreviewData.container(wornToday: true)
 
     var body: some View {
-        let items = (try? container.mainContext.fetch(
-            FetchDescriptor<ClothingItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
-        )) ?? []
-        NavigationStack {
-            ItemDetailView(item: items[index]) {}
+        DependenciesPreview(.preview(type, wardrobe: .init(samples: true, wornToday: true))) { dependencies in
+            NavigationStack {
+                ItemDetailView(item: dependencies.wardrobe.activeItems[index], dependencies: dependencies) {}
+            }
         }
-        .modelContainer(container)
-        .environment(WeatherModel.preview(.loading))
-        .environment(CalendarModel.preview())
-        .environment(ColorProfileModel.preview(type))
-        .environment(TodayModel.preview())
     }
 }
 
 /// The item was never stored, which looks the same as deleted.
 private struct DeletedItemPreview: View {
     var body: some View {
-        NavigationStack { ItemDetailView(item: ClothingItem.makeSamples()[0]) {} }
-            .modelContainer(PreviewData.container(withSamples: false))
-            .environment(WeatherModel.preview(.loading))
-            .environment(CalendarModel.preview())
-            .environment(ColorProfileModel.preview(nil))
-            .environment(TodayModel.preview())
+        DependenciesPreview(.preview(wardrobe: .init())) { dependencies in
+            NavigationStack { ItemDetailView(item: ClothingItem.makeSamples()[0], dependencies: dependencies) {} }
+        }
     }
 }
 

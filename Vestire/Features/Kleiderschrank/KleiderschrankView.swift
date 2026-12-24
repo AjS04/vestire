@@ -1,38 +1,20 @@
 import SwiftUI
-import SwiftData
 import DesignSystem
 import VestireCore
-import VestireServices
 
 /// Kleiderschrank tab (Figma Flow-10, 10a, 10b).
 /// Issues: K-05 (search & filter), K-06 (empty wardrobe), K-07 (tap a tile → Kleidungsdetail), K-09 (Archiv).
 struct KleiderschrankView: View {
     /// After choosing or wearing an outfit from Outfitdetail.
-    var onOpenToday: () -> Void = {}
+    private let onOpenToday: () -> Void
 
-    @Environment(\.modelContext) private var modelContext
-
-    @Query(
-        filter: ClothingItem.activeFilter,
-        sort: \ClothingItem.createdAt,
-        order: .reverse
-    )
-    private var items: [ClothingItem]
-
-    @Query(filter: ClothingItem.archivedFilter) private var archivedItems: [ClothingItem]
-    @Query private var wearLogs: [WearLog]
-
-    @State private var path: [DetailRoute] = []
-    /// Offers "Rückgängig" right after archiving.
-    @State private var justArchived: ClothingItem?
-    /// Haptic feedback for archiving (#116).
-    @State private var haptic: VHapticEvent?
-    @State private var filter = WardrobeFilter()
+    @State private var model: KleiderschrankModel
     @State private var addStart: AddItemStart?
     @FocusState private var isSearchFocused: Bool
 
-    private var visibleItems: [ClothingItem] {
-        items.filter(filter.matches)
+    init(dependencies: Dependencies, onOpenToday: @escaping () -> Void = {}) {
+        _model = State(initialValue: KleiderschrankModel(dependencies))
+        self.onOpenToday = onOpenToday
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -46,19 +28,19 @@ struct KleiderschrankView: View {
     }
 
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationStack(path: $model.path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: VSpacing.m) {
                     VStack(alignment: .leading, spacing: VSpacing.m) {
                         VPageHeader("vestire", style: .wordmark) {
                             moreMenu
                         }
-                        VPageHeader("Kleiderschrank", subtitle: subtitle) {
+                        VPageHeader("Kleiderschrank", subtitle: model.subtitle) {
                             VIconButton(.add, accessibilityLabel: "Teil hinzufügen", isProminent: true) { addStart = .options }
                         }
                     }
 
-                    if items.isEmpty {
+                    if model.items.isEmpty {
                         emptyWardrobe
                     } else {
                         wardrobe
@@ -66,30 +48,21 @@ struct KleiderschrankView: View {
                 }
                 .padding(.horizontal, VSpacing.page)
                 .padding(.bottom, VSpacing.xl)
-                .vAnimation(.easeOut(duration: 0.2), value: filter)
+                .vAnimation(.easeOut(duration: 0.2), value: model.filter)
             }
             .scrollDismissesKeyboard(.immediately)
             .background(VColor.background)
             .vHidesNavigationBar()
-            .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $justArchived) }
-            .vHaptic(haptic)
+            .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $model.justArchived, onUndo: model.undoArchive) }
+            .vHaptic(model.haptic)
             .sheet(item: $addStart) { start in
-                AddItemFlowView(start: start)
+                AddItemFlowView(wardrobe: model.dependencies.wardrobe, start: start)
             }
-            .detailDestinations(onArchive: archive, onShowToday: {
-                path = []
+            .detailDestinations(model.dependencies, onArchive: model.archive, onShowToday: {
+                model.showGrid()
                 onOpenToday()
             })
         }
-    }
-
-    // MARK: - Archive (K-09)
-
-    private func archive(_ item: ClothingItem) {
-        guard modelContext.archive(item) else { return }
-        haptic = VHapticEvent(.archived)
-        path = []
-        withVAnimation { justArchived = item }
     }
 
     /// "Archiv (n)", hidden while nothing is archived.
@@ -98,20 +71,17 @@ struct KleiderschrankView: View {
         #if DEBUG
         let isVisible = true
         #else
-        let isVisible = !archivedItems.isEmpty
+        let isVisible = model.archivedCount > 0
         #endif
         if isVisible {
             VIconMenu(.more, accessibilityLabel: "Mehr") {
-                if !archivedItems.isEmpty {
-                    Button("Archiv (\(archivedItems.count))", systemImage: "archivebox") {
-                        justArchived = nil
-                        path = [.archive]
-                    }
+                if model.archivedCount > 0 {
+                    Button("Archiv (\(model.archivedCount))", systemImage: "archivebox") { model.openArchive() }
                 }
                 #if DEBUG
                 Section("Entwicklung") {
                     Button("Beispieldaten einfügen", systemImage: "tray.and.arrow.down") { insertSamples() }
-                    Button("Alle Teile löschen", systemImage: "trash", role: .destructive) { deleteAll() }
+                    Button("Alle Teile löschen", systemImage: "trash", role: .destructive) { Task { await model.deleteAll() } }
                 }
                 #endif
             }
@@ -119,12 +89,6 @@ struct KleiderschrankView: View {
             // Same width as the menu, so the context line keeps its place.
             Color.clear.frame(width: VSize.buttonHeight, height: 1).accessibilityHidden(true)
         }
-    }
-
-    private var subtitle: String {
-        if items.isEmpty { return "Noch keine Teile" }
-        if filter.isActive { return "\(visibleItems.count) von \(items.count) Teilen" }
-        return "\(WardrobeFilter.countLabel(items.count)) · viele Möglichkeiten"
     }
 
     // MARK: - Flow-10a · empty
@@ -197,17 +161,17 @@ struct KleiderschrankView: View {
         categoryChips
         filterChips
 
-        if visibleItems.isEmpty {
+        if model.visibleItems.isEmpty {
             noResults
         } else {
-            Text(filter.isActive ? "Ergebnisse" : "Zuletzt hinzugefügt")
+            Text(model.filter.isActive ? "Ergebnisse" : "Zuletzt hinzugefügt")
                 .vFont(VFont.sectionHeader)
                 .foregroundStyle(VColor.textPrimary)
                 .accessibilityAddTraits(.isHeader)
 
-            let counts = WearTracker.wearCounts(wearLogs.map(\.record))
+            let counts = model.wearCounts
             LazyVGrid(columns: columns, spacing: VSpacing.m) {
-                ForEach(visibleItems) { item in
+                ForEach(model.visibleItems) { item in
                     NavigationLink(value: DetailRoute.item(item)) {
                         ClothingTile(item: item, wearCount: counts[item.id] ?? 0)
                     }
@@ -227,7 +191,7 @@ struct KleiderschrankView: View {
                 .accessibilityHidden(true)
             TextField(
                 "Deine Kleidung suchen",
-                text: $filter.searchText,
+                text: $model.filter.searchText,
                 // The system placeholder colour is too light (about 1.7 : 1).
                 prompt: Text("Deine Kleidung suchen").foregroundStyle(VColor.textSecondary)
             )
@@ -237,9 +201,9 @@ struct KleiderschrankView: View {
             .submitLabel(.search)
             .autocorrectionDisabled()
             .accessibilityLabel("Teile suchen")
-            if !filter.searchText.isEmpty {
+            if !model.filter.searchText.isEmpty {
                 Button {
-                    filter.searchText = ""
+                    model.filter.searchText = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(VColor.textSecondary)
@@ -251,7 +215,7 @@ struct KleiderschrankView: View {
             }
         }
         .padding(.leading, VSpacing.m)
-        .padding(.trailing, filter.searchText.isEmpty ? VSpacing.m : 0)
+        .padding(.trailing, model.filter.searchText.isEmpty ? VSpacing.m : 0)
         .frame(minHeight: VSize.buttonHeight)
         .background(VColor.card, in: RoundedRectangle(cornerRadius: VRadius.input, style: .continuous))
         .overlay {
@@ -270,9 +234,9 @@ struct KleiderschrankView: View {
                     CategoryChip(
                         LocalizedStringKey(category.pluralLabel),
                         systemImage: category.symbolName,
-                        isSelected: filter.category == category
+                        isSelected: model.filter.category == category
                     ) {
-                        filter.category = filter.category == category ? nil : category
+                        model.filter.category = model.filter.category == category ? nil : category
                     }
                 }
             }
@@ -286,16 +250,16 @@ struct KleiderschrankView: View {
     private var filterChips: some View {
         ScrollView(.horizontal) {
             HStack(spacing: VSpacing.s) {
-                FilterChip("Farbe", value: filter.colorFamily?.label, onClear: { filter.colorFamily = nil }) {
-                    Picker("Farbe", selection: $filter.colorFamily) {
+                FilterChip("Farbe", value: model.filter.colorFamily?.label, onClear: { model.filter.colorFamily = nil }) {
+                    Picker("Farbe", selection: $model.filter.colorFamily) {
                         Text("Alle Farben").tag(ColorFamily?.none)
                         ForEach(ColorFamily.allCases) { family in
                             Text(family.label).tag(Optional(family))
                         }
                     }
                 }
-                FilterChip("Saison", value: filter.season?.label, onClear: { filter.season = nil }) {
-                    Picker("Saison", selection: $filter.season) {
+                FilterChip("Saison", value: model.filter.season?.label, onClear: { model.filter.season = nil }) {
+                    Picker("Saison", selection: $model.filter.season) {
                         Text("Alle Saisons").tag(Season?.none)
                         ForEach(Season.allCases, id: \.self) { season in
                             Text(season.label).tag(Optional(season))
@@ -321,88 +285,40 @@ struct KleiderschrankView: View {
                 Text("Keine Teile gefunden.")
                     .vFont(VFont.cardTitle)
                     .foregroundStyle(VColor.textPrimary)
-                Text(noResultsHint)
+                Text(model.noResultsHint)
                     .vFont(VFont.body)
                     .foregroundStyle(VColor.textSecondary)
             }
             VButton("Filter zurücksetzen", kind: .secondary) {
-                withVAnimation { filter.reset() }
+                withVAnimation { model.filter.reset() }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// "Für „Gelb“ in Oberteile gibt es nichts. Probier einen anderen Filter oder setz alle zurück."
-    private var noResultsHint: String {
-        let query = filter.searchText.trimmingCharacters(in: .whitespaces)
-        let terms = [query.isEmpty ? nil : query, filter.colorFamily?.label, filter.season?.label].compactMap { $0 }
-        let hasFilter = filter.category != nil || filter.hasMenuFilters
-        let tip = hasFilter ? "Probier einen anderen Filter oder setz alle zurück." : "Probier einen anderen Suchbegriff."
-        switch (terms.isEmpty, filter.category) {
-        case (false, let category?): return "Für „\(terms.joined(separator: ", "))“ in \(category.pluralLabel) gibt es nichts. \(tip)"
-        case (false, nil): return "Für „\(terms.joined(separator: ", "))“ gibt es nichts. \(tip)"
-        case (true, let category?): return "In \(category.pluralLabel) gibt es noch nichts. \(tip)"
-        case (true, nil): return tip
-        }
-    }
-
     // MARK: - Debug helpers
 
+    #if DEBUG
     private func insertSamples() {
-        withVAnimation {
-            for item in ClothingItem.makeSamples() {
-                modelContext.insert(item)
-            }
-        }
+        Task { await model.insertSamples() }
     }
-
-    /// Deletes every item and its photo file.
-    private func deleteAll() {
-        justArchived = nil
-        let fileNames = ((try? modelContext.fetch(FetchDescriptor<ClothingItem>())) ?? []).compactMap(\.imageFileName)
-        withVAnimation {
-            try? modelContext.delete(model: ClothingItem.self)
-            try? modelContext.save()
-        }
-        ThumbnailCache.shared.removeAll()
-        Task { try? await ImageStore.shared?.delete(fileNames) }
-    }
+    #endif
 }
 
 #Preview("Light · gefüllt") {
-    KleiderschrankView()
-        .modelContainer(PreviewData.container())
-        .environment(WeatherModel.preview(.loading))
-        .environment(CalendarModel.preview())
-        .environment(ColorProfileModel.preview(.fruehling))
-        .environment(TodayModel.preview())
+    DependenciesPreview(.preview(.fruehling)) { KleiderschrankView(dependencies: $0) }
 }
 
 #Preview("Dark · gefüllt") {
-    KleiderschrankView()
-        .modelContainer(PreviewData.container())
-        .environment(WeatherModel.preview(.loading))
-        .environment(CalendarModel.preview())
-        .environment(ColorProfileModel.preview(.fruehling))
-        .environment(TodayModel.preview())
+    DependenciesPreview(.preview(.fruehling)) { KleiderschrankView(dependencies: $0) }
         .preferredColorScheme(.dark)
 }
 
 #Preview("Light · leer") {
-    KleiderschrankView()
-        .modelContainer(PreviewData.container(withSamples: false))
-        .environment(WeatherModel.preview(.loading))
-        .environment(CalendarModel.preview())
-        .environment(ColorProfileModel.preview(.fruehling))
-        .environment(TodayModel.preview())
+    DependenciesPreview(.preview(.fruehling, wardrobe: .init())) { KleiderschrankView(dependencies: $0) }
 }
 
 #Preview("Dark · leer") {
-    KleiderschrankView()
-        .modelContainer(PreviewData.container(withSamples: false))
-        .environment(WeatherModel.preview(.loading))
-        .environment(CalendarModel.preview())
-        .environment(ColorProfileModel.preview(.fruehling))
-        .environment(TodayModel.preview())
+    DependenciesPreview(.preview(.fruehling, wardrobe: .init())) { KleiderschrankView(dependencies: $0) }
         .preferredColorScheme(.dark)
 }

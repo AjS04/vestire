@@ -1,35 +1,30 @@
 import SwiftUI
-import SwiftData
 import DesignSystem
 import VestireCore
+import VestireServices
 
-extension ModelContext {
+extension WardrobeRepository {
     /// Archives the item (K-09). Returns `false` and changes nothing if saving failed.
-    func archive(_ item: ClothingItem) -> Bool {
-        item.archive()
-        guard saveWardrobe() else {
-            item.restore()
+    func archiveAndAnnounce(_ item: ClothingItem) -> Bool {
+        do {
+            try archive(item)
+        } catch {
+            assertionFailure("Wardrobe not saved")
             return false
         }
         AccessibilityNotification.Announcement("\(item.name) archiviert. Rückgängig ist unten möglich.").post()
         return true
     }
 
-    fileprivate func undoArchive(_ item: ClothingItem) {
-        let archivedAt = item.archivedAt
-        item.restore()
-        guard saveWardrobe() else { return item.archive(on: archivedAt ?? .now) }
-        AccessibilityNotification.Announcement("\(item.name) ist wieder im Kleiderschrank.").post()
-    }
-
-    private func saveWardrobe() -> Bool {
+    /// "Rückgängig" on the toast. If saving fails, the item stays archived.
+    func undoArchive(_ item: ClothingItem) {
         do {
-            try save()
-            return true
+            try restore(item)
         } catch {
             assertionFailure("Wardrobe not saved")
-            return false
+            return
         }
+        AccessibilityNotification.Announcement("\(item.name) ist wieder im Kleiderschrank.").post()
     }
 }
 
@@ -37,7 +32,7 @@ extension ModelContext {
 struct ArchivedToast: View {
     /// The item that was just archived; `nil` hides the toast.
     @Binding var item: ClothingItem?
-    @Environment(\.modelContext) private var modelContext
+    let onUndo: (ClothingItem) -> Void
     /// Haptic feedback for "Rückgängig" (#116).
     @State private var haptic: VHapticEvent?
 
@@ -53,7 +48,7 @@ struct ArchivedToast: View {
         if let item, !item.isGone {
             VToast("Archiviert", kind: .undo {
                 withVAnimation {
-                    modelContext.undoArchive(item)
+                    onUndo(item)
                     self.item = nil
                 }
                 haptic = VHapticEvent(.undone)
@@ -73,12 +68,14 @@ struct ArchivedToast: View {
 }
 
 #Preview("Light") {
-    ArchivedToast(item: .constant(ClothingItem.makeSamples()[0])).background(VColor.background)
-        .modelContainer(PreviewData.container())
+    DependenciesPreview { dependencies in
+        ArchivedToast(item: .constant(dependencies.wardrobe.activeItems[0])) { _ in }.background(VColor.background)
+    }
 }
 
 #Preview("Dark") {
-    ArchivedToast(item: .constant(ClothingItem.makeSamples()[0])).background(VColor.background)
-        .modelContainer(PreviewData.container())
-        .preferredColorScheme(.dark)
+    DependenciesPreview { dependencies in
+        ArchivedToast(item: .constant(dependencies.wardrobe.activeItems[0])) { _ in }.background(VColor.background)
+    }
+    .preferredColorScheme(.dark)
 }

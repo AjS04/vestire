@@ -1,23 +1,19 @@
 import SwiftUI
-import SwiftData
 import DesignSystem
 import VestireCore
 import VestireServices
 
 /// Kleiderschrank → Archiv (Flow-16b, K-09): restore an item or delete it for good (decision R2).
 struct ArchiveView: View {
-    @Query(filter: ClothingItem.archivedFilter, sort: \ClothingItem.archivedAt, order: .reverse)
-    private var items: [ClothingItem]
-    @Query private var wearLogs: [WearLog]
-    @Environment(\.modelContext) private var modelContext
-    @State private var itemToDelete: ClothingItem?
-    @State private var error: String?
-    /// Haptic feedback for deleting for good (#116).
-    @State private var haptic: VHapticEvent?
+    @State private var model: ArchiveModel
+
+    init(wardrobe: any WardrobeRepository) {
+        _model = State(initialValue: ArchiveModel(wardrobe: wardrobe))
+    }
 
     var body: some View {
         ScrollView {
-            if items.isEmpty {
+            if model.items.isEmpty {
                 VEmptyState(
                     systemImage: "archivebox",
                     title: "Das Archiv ist leer.",
@@ -40,29 +36,30 @@ struct ArchiveView: View {
                     .foregroundStyle(VColor.textSecondary)
             }
         }
-        .vDialog(isPresented: Binding(get: { itemToDelete != nil }, set: { if !$0 { itemToDelete = nil } })) {
+        .vDialog(isPresented: Binding(get: { model.itemToDelete != nil }, set: { if !$0 { model.itemToDelete = nil } })) {
             VDialog(
-                title: "\(itemToDelete?.name ?? "Teil") endgültig löschen?",
+                title: "\(model.itemToDelete?.name ?? "Teil") endgültig löschen?",
                 message: "Das Teil und sein Foto werden von deinem iPhone gelöscht. Das lässt sich nicht rückgängig machen.",
                 note: "Deine Trageeinträge bleiben erhalten, aber ohne dieses Teil.",
                 confirmLabel: "Endgültig löschen",
                 onConfirm: {
-                    if let item = itemToDelete { delete(item) }
-                    itemToDelete = nil
+                    if let item = model.itemToDelete { Task { await model.delete(item) } }
+                    model.itemToDelete = nil
                 },
-                onCancel: { itemToDelete = nil }
+                onCancel: { model.itemToDelete = nil }
             )
         }
-        .vHaptic(haptic)
-        .alert("Das hat nicht geklappt", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+        .vHaptic(model.haptic)
+        .alert("Das hat nicht geklappt", isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(error ?? "")
+            Text(model.error ?? "")
         }
     }
 
     private var list: some View {
-        let counts = WearTracker.wearCounts(wearLogs.map(\.record))
+        let items = model.items
+        let counts = model.wearCounts
         return VStack(alignment: .leading, spacing: VSpacing.m) {
             VStack(alignment: .leading, spacing: VSpacing.s) {
                 Text("Archiv")
@@ -77,8 +74,8 @@ struct ArchiveView: View {
                 ArchiveRow(
                     item: item,
                     wearCount: counts[item.id] ?? 0,
-                    onRestore: { restore(item) },
-                    onDelete: { itemToDelete = item }
+                    onRestore: { model.restore(item) },
+                    onDelete: { model.itemToDelete = item }
                 )
             }
             Text("Archivierte Teile bleiben gespeichert, bis du sie wiederherstellst oder löschst.")
@@ -90,36 +87,6 @@ struct ArchiveView: View {
         .padding(.bottom, VSpacing.xl)
     }
 
-    private func restore(_ item: ClothingItem) {
-        let name = item.name
-        var restored = true
-        withVAnimation {
-            do { try WardrobeStore.restore(item, in: modelContext) } catch { restored = false }
-        }
-        if restored {
-            AccessibilityNotification.Announcement("\(name) ist wieder im Kleiderschrank.").post()
-        } else {
-            error = "Das Teil konnte nicht wiederhergestellt werden."
-        }
-    }
-
-    private func delete(_ item: ClothingItem) {
-        guard let images = ImageStore.shared else {
-            error = "Das Teil konnte nicht gelöscht werden."
-            return
-        }
-        Task {
-            do {
-                try await WardrobeStore.delete(item, in: modelContext, images: images)
-                // No copy of the deleted photo stays in memory.
-                ThumbnailCache.shared.removeAll()
-                haptic = VHapticEvent(.deleted)
-                AccessibilityNotification.Announcement("Endgültig gelöscht.").post()
-            } catch {
-                self.error = "Das Teil konnte nicht gelöscht werden."
-            }
-        }
-    }
 }
 
 private struct ArchiveRow: View {
@@ -202,17 +169,22 @@ private struct ArchiveRow: View {
     }
 }
 
-@MainActor
-private func archivePreview(archived: Int) -> some View {
-    let container = PreviewData.container()
-    let items = (try? container.mainContext.fetch(FetchDescriptor<ClothingItem>(sortBy: [SortDescriptor(\.name)]))) ?? []
-    items.prefix(archived).forEach { $0.archive() }
-    return NavigationStack { ArchiveView() }.modelContainer(container)
+private struct ArchivePreview: View {
+    let archived: Int
+
+    var body: some View {
+        DependenciesPreview { dependencies in
+            NavigationStack { ArchiveView(wardrobe: dependencies.wardrobe) }
+                .onAppear {
+                    for item in dependencies.wardrobe.activeItems.prefix(archived) { try? dependencies.wardrobe.archive(item) }
+                }
+        }
+    }
 }
 
-#Preview("Light") { archivePreview(archived: 3) }
-#Preview("Dark") { archivePreview(archived: 3).preferredColorScheme(.dark) }
-#Preview("Light · leer") { archivePreview(archived: 0) }
+#Preview("Light") { ArchivePreview(archived: 3) }
+#Preview("Dark") { ArchivePreview(archived: 3).preferredColorScheme(.dark) }
+#Preview("Light · leer") { ArchivePreview(archived: 0) }
 #Preview("Dark · große Schrift") {
-    archivePreview(archived: 2).dynamicTypeSize(.accessibility5).preferredColorScheme(.dark)
+    ArchivePreview(archived: 2).dynamicTypeSize(.accessibility5).preferredColorScheme(.dark)
 }

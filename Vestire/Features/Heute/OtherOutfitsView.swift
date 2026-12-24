@@ -1,32 +1,22 @@
 import SwiftUI
-import SwiftData
 import DesignSystem
 import VestireCore
 
 /// Andere Outfits (Flow-08, H-02): the current outfit and alternatives with a short reason.
 /// "Dieses Outfit wählen" makes the selected one today's outfit on Heute.
 struct OtherOutfitsView: View {
-    let onChosen: () -> Void
+    private let onChosen: () -> Void
 
-    @Query(filter: ClothingItem.activeFilter) private var wardrobe: [ClothingItem]
-    @Query private var wearLogs: [WearLog]
-    @Environment(\.modelContext) private var modelContext
-    @Environment(WeatherModel.self) private var weather
-    @Environment(ColorProfileModel.self) private var colorProfile
-    @Environment(CalendarModel.self) private var calendar
-    @Environment(TodayModel.self) private var today
     @State private var model: OtherOutfitsModel
-    /// Haptic feedback for "Anziehen" (#116).
-    @State private var haptic: VHapticEvent?
 
-    init(start: OtherOutfitsModel.Start, onChosen: @escaping () -> Void) {
+    init(start: OtherOutfitsModel.Start, dependencies: Dependencies, onChosen: @escaping () -> Void) {
+        _model = State(initialValue: OtherOutfitsModel(start: start, dependencies: dependencies))
         self.onChosen = onChosen
-        _model = State(initialValue: OtherOutfitsModel(start: start))
     }
 
     var body: some View {
-        let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
-        let options = model.options(in: wardrobe, wearLogs: wearLogs, request: request)
+        let request = model.request
+        let options = model.options(for: request)
         let selected = model.selected(in: options)
 
         ScrollView {
@@ -36,7 +26,7 @@ struct OtherOutfitsView: View {
                         .vFont(VFont.screenTitle)
                         .foregroundStyle(VColor.textPrimary)
                         .accessibilityAddTraits(.isHeader)
-                    Text(model.focusItem(in: wardrobe).map { "Neu kombiniert mit: \($0.name)" } ?? "Neue Kombinationen. Alles schon deins.")
+                    Text(model.focusItem.map { "Neu kombiniert mit: \($0.name)" } ?? "Neue Kombinationen. Alles schon deins.")
                         .vFont(VFont.body)
                         .foregroundStyle(VColor.textSecondary)
                 }
@@ -60,20 +50,16 @@ struct OtherOutfitsView: View {
         }
         .background(VColor.background)
         .vActionBar {
-            // Heute keeps showing an outfit that was already worn, so choosing another one would do nothing.
-            if wearLogs.todaysOutfit != nil {
+            if model.isOutfitWornToday {
                 VButton("Anziehen") {
-                    if let selected, model.wear(selected, from: wardrobe, in: modelContext) {
-                        haptic = VHapticEvent(.worn)
-                        onChosen()
-                    }
+                    if let selected, model.wear(selected) { onChosen() }
                 }
                 .disabled(selected == nil)
                 .accessibilityHint("Speichert dieses Outfit als heute getragen.")
             } else {
                 VButton("Dieses Outfit wählen") {
                     guard let selected else { return }
-                    today.choose(selected.outfit.items.map(\.id))
+                    model.choose(selected)
                     onChosen()
                 }
                 .disabled(selected == nil)
@@ -83,7 +69,7 @@ struct OtherOutfitsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .vOpaqueNavigationBar()
         .wearFailureAlert($model.wearFailure)
-        .vHaptic(haptic)
+        .vHaptic(model.haptic)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Andere Outfits")
@@ -96,7 +82,7 @@ struct OtherOutfitsView: View {
     // MARK: - Card
 
     private func card(_ option: OutfitOption, isSelected: Bool, request: OutfitRequest) -> some View {
-        let items = option.outfit.items.compactMap { item in wardrobe.first { $0.id == item.id } }
+        let items = model.clothing(of: option)
         let shape = RoundedRectangle(cornerRadius: VRadius.card, style: .continuous)
         let meta = isSelected ? selectedMeta(items.count, request) : "\(OutfitReasons.countLabel(items.count)) · \(option.reason)"
 
@@ -146,15 +132,10 @@ struct OtherOutfitsView: View {
 }
 
 private struct OtherOutfitsPreview: View {
-    var container = PreviewData.container()
-
     var body: some View {
-        NavigationStack { OtherOutfitsView(start: .outfit([])) {} }
-            .modelContainer(container)
-            .environment(WeatherModel.preview(.loading))
-            .environment(CalendarModel.previewConnected())
-            .environment(ColorProfileModel.preview(.winter))
-            .environment(TodayModel.preview())
+        DependenciesPreview(.preview(.winter, calendar: .previewConnected())) { dependencies in
+            NavigationStack { OtherOutfitsView(start: .outfit([]), dependencies: dependencies) {} }
+        }
     }
 }
 
