@@ -141,14 +141,24 @@ public enum WearTracker {
 
         let log = WearLog(date: date, outfit: outfit)
         context.insert(log)
-        try context.save()
+        try save(context)
         return log
     }
 
     /// Deletes the log. The `Outfit` stays (it may be a favourite or have other logs).
     public static func undo(_ log: WearLog, in context: ModelContext) throws {
         context.delete(log)
-        try context.save()
+        try save(context)
+    }
+
+    /// If saving fails, nothing of the change stays behind for the next save.
+    private static func save(_ context: ModelContext) throws {
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
     }
 }
 
