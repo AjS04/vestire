@@ -132,8 +132,8 @@ public enum WearTracker {
             return existing
         }
 
-        let outfits = try context.fetch(FetchDescriptor<Outfit>())
-        let outfit = outfits.first { Set($0.items.map(\.id)) == itemIDs } ?? {
+        let stored = try context.fetch(FetchDescriptor<Outfit>()).first { Set($0.items.map(\.id)) == itemIDs }
+        let outfit = stored ?? {
             let new = Outfit(items: items, reasons: reasons, createdAt: date)
             context.insert(new)
             return new
@@ -141,14 +141,31 @@ public enum WearTracker {
 
         let log = WearLog(date: date, outfit: outfit)
         context.insert(log)
-        try context.save()
+        try save(context) {
+            // On macOS 26 (CI) a rollback removes the new outfit and entry, but not the links to them:
+            // the items would keep the new outfit, and a stored outfit the new entry.
+            log.outfit = nil
+            if stored == nil { outfit.items = [] }
+        }
         return log
     }
 
     /// Deletes the log. The `Outfit` stays (it may be a favourite or have other logs).
     public static func undo(_ log: WearLog, in context: ModelContext) throws {
         context.delete(log)
-        try context.save()
+        try save(context)
+    }
+
+    /// If saving fails, nothing of the change stays behind for the next save.
+    /// - Parameter unlink: takes new objects out of the stored ones before the rollback.
+    private static func save(_ context: ModelContext, unlink: () -> Void = {}) throws {
+        do {
+            try context.save()
+        } catch {
+            unlink()
+            context.rollback()
+            throw error
+        }
     }
 }
 

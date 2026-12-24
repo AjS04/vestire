@@ -62,6 +62,8 @@ struct StorageRegistryTests {
             // DEBUG only: previews and UI tests with their own data.
             "ColorProfileModel.swift", "TodayModel.swift", "WeatherModel.swift", "CalendarModel.swift", "PreviewData.swift",
             "UITestEnvironment.swift",
+            // Previews and tests only; its database is in memory.
+            "InMemoryWardrobeRepository.swift",
         ])
     }
 }
