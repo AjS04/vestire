@@ -274,7 +274,7 @@ struct WardrobeRepositoryOnDiskTests {
         #expect(wardrobe.wearLogs.map(\.record.itemIDs) == [Set(wardrobe.activeItems.map(\.id))])
     }
 
-    enum Operation: CaseIterable, Sendable { case add, update, archive, restore, delete, wear, wearSingle, undoWear }
+    enum Operation: CaseIterable, Sendable { case add, update, archive, restore, delete, wear, wearAgain, wearSingle, undoWear }
 
     @Test("A failed save leaves nothing half-saved, neither in the lists nor for the next save", arguments: Operation.allCases)
     func failedSave(operation: Operation) async throws {
@@ -293,6 +293,8 @@ struct WardrobeRepositoryOnDiskTests {
             case .restore: try wardrobe.restore(jeans)
             case .delete: try await wardrobe.delete(shirt)
             case .wear: try wardrobe.wear([skirt], reasons: ["neu"])
+            // The same outfit on another day: a new entry for an outfit that is already stored.
+            case .wearAgain: try WearTracker.wear([shirt, skirt], on: .now.addingTimeInterval(2 * 86_400), in: wardrobe.context)
             case .wearSingle: try wardrobe.wearSingle(jeans)
             case .undoWear: try wardrobe.undoWear(log)
             }
@@ -312,7 +314,9 @@ struct WardrobeRepositoryOnDiskTests {
     /// Everything the screens show, as values.
     private struct Snapshot: Equatable {
         let active: [WardrobeStore.Details], archived: [WardrobeStore.Details]
-        let files: [String?], archivedAt: [Date?], logs: [WearRecord], outfitCounts: [Int]
+        let files: [String?], archivedAt: [Date?], logs: [WearRecord]
+        /// The other side of each link: on macOS 26 a rollback alone leaves a new outfit or entry in there.
+        let outfitCounts: [Int], logCounts: [Int?]
 
         @MainActor
         init(_ wardrobe: any WardrobeRepository) {
@@ -322,6 +326,7 @@ struct WardrobeRepositoryOnDiskTests {
             archivedAt = wardrobe.allItems.map(\.archivedAt)
             logs = wardrobe.wearLogs.map(\.record)
             outfitCounts = wardrobe.allItems.map(\.outfits.count)
+            logCounts = wardrobe.wearLogs.map { $0.outfit?.wearLogs.count }
         }
     }
 }
