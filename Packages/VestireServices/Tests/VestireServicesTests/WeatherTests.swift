@@ -353,6 +353,18 @@ struct WeatherFreshnessTests {
         #expect(WeatherFreshness.shouldRefresh(lastSuccess: Self.now.addingTimeInterval(-30 * 60), now: Self.now))
     }
 
+    @Test("The outfit is kept only once the weather request of the same day has ended")
+    func answeredToday() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        let morning = calendar.date(from: DateComponents(year: 2026, month: 4, day: 14, hour: 7))!
+        func answered(_ last: Date?) -> Bool { WeatherFreshness.isAnswered(lastAnswer: last, now: morning, calendar: calendar) }
+        #expect(!answered(nil))
+        #expect(!answered(morning.addingTimeInterval(-8 * 3600)))
+        #expect(answered(morning.addingTimeInterval(-6 * 3600)))
+        #expect(answered(morning))
+    }
+
     @Test("A cached reading from 4 hours ago is shown at launch, marked outdated")
     func cachedAtLaunch() async {
         let store = WeatherStore(defaults: UserDefaults(suiteName: "WeatherFreshnessTests-\(UUID().uuidString)")!)

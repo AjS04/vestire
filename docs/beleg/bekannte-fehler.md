@@ -1,6 +1,19 @@
-# Bekannte Fehler und Einschränkungen (Release Candidate v1.0.0-rc2)
+# Bekannte Fehler und Einschränkungen (Release Candidate v1.0.0-rc4)
 
-Stand: 20.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
+Stand: 23.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
+
+## Behoben in rc4
+
+| Fehler | Behoben durch |
+|---|---|
+| Outfit-Vorschläge wiederholten sich stark, z. B. 2 verschiedene in 14 Sommertagen | #129 / PR #130: neue Bewertung, vorher und nachher gemessen in [engine-analyse.md](engine-analyse.md) |
+| Der Vorschlag wechselte um 1 Uhr (Sommerzeit: 2 Uhr) statt um Mitternacht | #129 / PR #130: Es zählt der Kalendertag des iPhones, nicht der Tag in GMT (`ScoringRulesTests`) |
+
+## Behoben in rc3
+
+| Fehler | Behoben durch |
+|---|---|
+| Beim schnellen Tippen gingen in Textfeldern Buchstaben verloren | #125 / PR #126 |
 
 ## Behoben in rc2
 
@@ -20,6 +33,8 @@ Stand: 20.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis i
 | Freistellen und Kategorie-Erkennung laufen nur auf einem echten iPhone; im Simulator endet „Freistellen“ immer auf „Das hat nicht geklappt.“ | mittel (nur Simulator) | „Ohne Freistellen speichern“ oder „Manuell hinzufügen“; zum Prüfen ein iPhone nutzen | `docs/status.md` (Cut-out needs a real iPhone) |
 | Die Farbanalyse per Selfie nutzt Schwellenwerte, die noch nicht mit echten Selfies abgestimmt sind. Der Ablauf funktioniert auf einem iPhone (Gerätetest T7), geprüft mit einer Person; ob der Farbtyp stimmt, ist damit nicht belegt | mittel | „Passt das zu dir?“ beantworten oder den Fragebogen nutzen; das Ergebnis ist als „KI-generiert · illustrativ“ gekennzeichnet | `SelfieThresholds`, [geraetetest.md](geraetetest.md) |
 | Farbklassifikation: Sehr helle Pfirsich- und Weizentöne (wheat, peach puff, moccasin) zählen als Orange, Vanille, Ecru und Blassgold als Gelb. Eierschale, Creme und Flieder sind seit rc2 behoben (#108) | niedrig | Farbe im Formular selbst wählen | `ColorFamily`, PR #109 |
+| Das Outfit des Tages bleibt, auch wenn es deutlich wärmer oder kälter wird; nur die Jacke kommt dazu oder fällt weg (#129). Nach einem kalten Morgen kann es am Nachmittag zu warm sein | niedrig | „Anderes Outfit“: Die Alternativen richten sich nach dem aktuellen Wetter | [engine-analyse.md](engine-analyse.md) |
+| Mit wenigen Teilen wiederholen sich Outfits weiter: Mit den 12 Beispielteilen, Farbprofil und ohne „Anziehen“ kommen im Sommer 4 statt der angestrebten 5 verschiedenen in 14 Tagen | niedrig | Mehr Teile anlegen oder „Anziehen“ nutzen; Getragenes wird seltener vorgeschlagen | [engine-analyse.md](engine-analyse.md) |
 | Anlässe aus dem Kalender gehen noch nicht in die Bewertung ein (P-04 vorbereitet, nicht angeschlossen) | niedrig | – | `docs/status.md` (Engine inputs) |
 
 ## Darstellung und Barrierefreiheit

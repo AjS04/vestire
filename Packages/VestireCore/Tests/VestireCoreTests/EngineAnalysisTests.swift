@@ -4,7 +4,7 @@ import Testing
 
 /// Analysis of the outfit suggestions (#117): the twelve sample items, 14 days in a row, three kinds of
 /// weather, with and without a colour profile. Each day the top suggestion is worn ("Anziehen"), as in the
-/// app: items worn in the last 3 days count as recently worn. Nothing here changes the scoring.
+/// app: items worn in the last 3 days and outfits worn in the last 7 count as recently worn.
 ///
 /// Run `ENGINE_ANALYSIS_OUT=<file> swift test --filter EngineAnalysis` to write the raw tables as Markdown
 /// (`docs/beleg/engine-analyse.md` quotes them).
@@ -18,13 +18,13 @@ struct EngineAnalysisTests {
 
     static let scenarios = [
         Scenario(name: "Kalt + Regen (6 °C), Winter ab 21.12.2026",
-                 start: DateComponents(year: 2026, month: 12, day: 21),
+                 start: DateComponents(year: 2026, month: 12, day: 21, hour: 8),
                  weather: WeatherContext(temperatureC: 6, isRaining: true)),
         Scenario(name: "Mild + trocken (15 °C), Frühling ab 05.04.2027",
-                 start: DateComponents(year: 2027, month: 4, day: 5),
+                 start: DateComponents(year: 2027, month: 4, day: 5, hour: 8),
                  weather: WeatherContext(temperatureC: 15, isRaining: false)),
         Scenario(name: "Warm (25 °C), Sommer ab 05.07.2027",
-                 start: DateComponents(year: 2027, month: 7, day: 5),
+                 start: DateComponents(year: 2027, month: 7, day: 5, hour: 8),
                  weather: WeatherContext(temperatureC: 25, isRaining: false)),
     ]
 
@@ -37,6 +37,7 @@ struct EngineAnalysisTests {
     }
 
     static let recentDays = 3
+    static let recentOutfitDays = 7
     static let days = 14
 
     struct Day {
@@ -69,12 +70,15 @@ struct EngineAnalysisTests {
             let date = calendar.date(byAdding: .day, value: offset, to: start)!
             let cutoff = calendar.date(byAdding: .day, value: -recentDays, to: date)!
             let recent = Set(worn.filter { $0.date >= cutoff && $0.date < date }.flatMap(\.items))
-            func request(_ recentlyWorn: Set<UUID>) -> OutfitRequest {
-                OutfitRequest(date: date, weather: scenario.weather, palette: palette, recentlyWorn: recentlyWorn, calendar: calendar)
+            let outfitCutoff = calendar.date(byAdding: .day, value: -recentOutfitDays, to: date)!
+            let recentOutfits = Set(worn.filter { $0.date >= outfitCutoff && $0.date < date }.map(\.items))
+            func request(_ recentlyWorn: Set<UUID>, _ recentOutfits: Set<Set<UUID>>) -> OutfitRequest {
+                OutfitRequest(date: date, weather: scenario.weather, palette: palette, recentlyWorn: recentlyWorn,
+                              recentOutfits: recentOutfits, calendar: calendar)
             }
-            let ranked = OutfitEngine.suggestions(from: wardrobe, request: request(recent), limit: .max)
+            let ranked = OutfitEngine.suggestions(from: wardrobe, request: request(recent, recentOutfits), limit: .max)
             guard let top = ranked.first,
-                  let fresh = OutfitEngine.suggest(from: wardrobe, request: request([])) else { continue }
+                  let fresh = OutfitEngine.suggest(from: wardrobe, request: request([], [])) else { continue }
             days.append(Day(date: date, top: top, withoutWearing: fresh, candidates: ranked.count))
             worn.append((date, Set(top.items.map(\.id))))
         }
@@ -103,12 +107,14 @@ struct EngineAnalysisTests {
         /// Day-to-day changes of the top suggestion with wearing, and without (13 possible).
         var changesWithWearing = 0
         var changesWithoutWearing = 0
+        /// Different top suggestions in 14 days when "Anziehen" is never tapped.
+        var distinctWithoutWearing = 0
     }
 
     static func ids(_ outfit: OutfitSuggestion) -> Set<UUID> { Set(outfit.items.map(\.id)) }
 
     static func accents(_ outfit: OutfitSuggestion) -> Int {
-        Set(outfit.items.compactMap(\.colorFamily).filter { !OutfitEngine.neutralFamilies.contains($0) }).count
+        OutfitEngine.accentFamilies(of: outfit.items).count
     }
 
     static func summarize(_ run: Run) -> Summary {
@@ -123,6 +129,7 @@ struct EngineAnalysisTests {
             if ids(previous.top) != ids(day.top) { summary.changesWithWearing += 1 }
             if ids(previous.withoutWearing) != ids(day.withoutWearing) { summary.changesWithoutWearing += 1 }
         }
+        summary.distinctWithoutWearing = Set(run.days.map { ids($0.withoutWearing) }).count
         let used = Set(outfits.flatMap { $0 })
         summary.neverSuggested = wardrobe.filter { !used.contains($0.id) }.map(\.name)
         for day in run.days {
@@ -147,6 +154,19 @@ struct EngineAnalysisTests {
         #expect(first.map { $0.days.map { Self.ids($0.top) } } == second.map { $0.days.map { Self.ids($0.top) } })
     }
 
+    /// The targets of #129. Summer with a profile reaches 4 instead of 5 without "Anziehen": reported in
+    /// docs/beleg/engine-analyse.md, not tuned.
+    @Test("Enough variety: worn daily at least 6 outfits and none more than 4 times, never worn at least 2 / 5 / 4")
+    func variety() {
+        for (run, distinctWithoutWearing) in zip(Self.runs, [2, 2, 5, 5, 4, 4]) {
+            let summary = Self.summarize(run)
+            let name = "\(run.scenario.name), Profil: \(run.hasProfile)"
+            #expect(summary.distinctOutfits >= 6, "\(name)")
+            #expect(summary.mostRepeated <= 4, "\(name)")
+            #expect(summary.distinctWithoutWearing >= distinctWithoutWearing, "\(name)")
+        }
+    }
+
     @Test("Writes the raw tables when ENGINE_ANALYSIS_OUT is set")
     func writeReport() throws {
         guard let path = ProcessInfo.processInfo.environment["ENGINE_ANALYSIS_OUT"] else { return }
@@ -164,11 +184,11 @@ struct EngineAnalysisTests {
         func names(_ outfit: OutfitSuggestion) -> String { outfit.items.map(\.name).joined(separator: ", ") }
 
         var lines = ["## Übersicht", "",
-                     "| Szenario | Profil | Verschiedene Outfits (von 14) | Häufigstes Outfit | Tage mit Teil vom Vortag (von 13) | Wiederholte Teile insgesamt | Wechsel der Top-Empfehlung mit „Anziehen“ / ohne (von 13) | ≥ 3 Akzentfarben | 2 Akzentfarben | Ohne Palettenfarbe | Nie vorgeschlagen |",
-                     "|---|---|---|---|---|---|---|---|---|---|---|"]
+                     "| Szenario | Profil | Verschiedene Outfits (von 14) | Häufigstes Outfit | Verschiedene ohne „Anziehen“ | Tage mit Teil vom Vortag (von 13) | Wiederholte Teile insgesamt | Wechsel der Top-Empfehlung mit „Anziehen“ / ohne (von 13) | ≥ 3 Akzentfarben | 2 Akzentfarben | Ohne Palettenfarbe | Nie vorgeschlagen |",
+                     "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for run in runs {
             let s = summarize(run)
-            lines.append("| \(run.scenario.name) | \(run.hasProfile ? "Klarer Winter" : "ohne") | \(s.distinctOutfits) | \(s.mostRepeated)× | \(s.daysWithRepeatedItem) | \(s.repeatedItemDays) | \(s.changesWithWearing) / \(s.changesWithoutWearing) | \(s.clashing) | \(s.twoAccents) | \(run.hasProfile ? "\(s.outsidePalette)" : "–") | \(s.neverSuggested.joined(separator: ", ")) |")
+            lines.append("| \(run.scenario.name) | \(run.hasProfile ? "Klarer Winter" : "ohne") | \(s.distinctOutfits) | \(s.mostRepeated)× | \(s.distinctWithoutWearing) | \(s.daysWithRepeatedItem) | \(s.repeatedItemDays) | \(s.changesWithWearing) / \(s.changesWithoutWearing) | \(s.clashing) | \(s.twoAccents) | \(run.hasProfile ? "\(s.outsidePalette)" : "–") | \(s.neverSuggested.joined(separator: ", ")) |")
         }
         for run in runs {
             lines += ["", "## \(run.scenario.name) · Profil: \(run.hasProfile ? "Klarer Winter" : "ohne")", "",

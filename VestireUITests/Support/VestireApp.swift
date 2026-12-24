@@ -11,7 +11,7 @@ struct VestireApp {
         case samples = "-uitest-samples"
         /// All sample items are archived (together with `samples`).
         case archived = "-uitest-archived"
-        /// Pullover, jeans and sneakers were worn 12 days ago (together with `samples`).
+        /// Every item was worn 12 days ago (together with `samples`).
         case history = "-uitest-history"
         /// Outfits and single items worn in the last weeks, for Statistik (together with `samples`).
         case month = "-uitest-month"

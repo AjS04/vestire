@@ -58,6 +58,7 @@ Die Abhängigkeitsregel (Features → DesignSystem / Core / Services, Services �
 | Kein Backend | Kein Server, kein Konto, kein Abgleich | Datenschutz (O2); keine Kosten und keine Ausfälle eines Servers | `PrivacyAuditTests` (nur Bright Sky im Netz) |
 | Keine Analyse | Keine Analyse- oder Tracking-SDKs (R10) | Keine Daten an Dritte | `PrivacyAuditTests` „No third-party packages (R10)“, `PrivacyInfo.xcprivacy` ohne Tracking |
 | Outfit-Logik | `OutfitEngine` als reine Funktion ohne Ein- und Ausgabe | Ohne Simulator testbar; gleiche Eingabe gibt gleiches Ergebnis | `Packages/VestireCore/Sources/VestireCore/Engine/OutfitEngine.swift`, `OutfitEngineTests` |
+| Outfit-Bewertung (seit rc4) | Temperatur bestimmt, welche Teile möglich sind; die Jahreszeit ist nur eine Vorliebe. Punkte für Jahreszeit, Farbprofil (gedeckelt), ruhige Farben und wetterfeste Schuhe, Abzug für kürzlich Getragenes. Fast gleich gute Outfits wechseln sich pro Tag ab. Der erste Vorschlag des Tages bleibt, bei neuem Wetter ändert sich nur die Jacke | Weniger Wiederholung; gemessen über 14 Tage vor und nach der Änderung (#129) | [engine-analyse.md](engine-analyse.md), `ScoringRulesTests`, `KeptOutfitTests`, `EngineAnalysisTests` |
 
 ## Risiken
 

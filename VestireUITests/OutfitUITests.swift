@@ -108,9 +108,40 @@ final class OutfitUITests: XCTestCase {
         XCTAssertFalse(vestire.app.buttons["Ja, passt"].isSelected)
     }
 
+    /// New weather during the day only adds or removes the jacket, also after a restart (#129).
+    func testOutfitStaysWhenTheWeatherChanges() {
+        vestire.launch(.reset, .samples, .profile)
+        vestire.skipOnboarding()
+        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        let morning = itemNames(vestire.outfitCard).components(separatedBy: ", ")
+
+        simulateWeather("5 °C, trocken")
+        vestire.see("5°")
+        let cold = itemNames(vestire.outfitCard).components(separatedBy: ", ")
+        XCTAssertEqual(cold.count, morning.count + 1, "\(cold)")
+        XCTAssertTrue(Set(morning).isSubset(of: cold), "\(morning) → \(cold)")
+
+        simulateWeather("26 °C, trocken")
+        vestire.see("26°")
+        XCTAssertEqual(itemNames(vestire.outfitCard).components(separatedBy: ", "), morning)
+
+        vestire.launch()
+        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        XCTAssertEqual(itemNames(vestire.outfitCard).components(separatedBy: ", "), morning)
+    }
+
+    private func simulateWeather(_ name: String) {
+        vestire.tap("Mehr")
+        vestire.tap("Wetter simulieren")
+        vestire.tap(name)
+    }
+
     /// P-06: the picture has no names until they are switched on, and the share sheet of iOS opens.
     func testShareOutfit() {
         openHeute()
+        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        // At 18 °C the outfit changes from day to day.
+        let item = itemNames(vestire.outfitCard).components(separatedBy: ", ")[0]
         vestire.openOutfit()
         vestire.tap("Outfit teilen")
         let picture = vestire.app.images.matching(NSPredicate(format: "label BEGINSWITH 'Bild zum Teilen'")).firstMatch
@@ -119,7 +150,7 @@ final class OutfitUITests: XCTestCase {
         vestire.see("Geteilt wird nur dieses Bild")
 
         vestire.app.switches["Namen der Teile zeigen"].switches.firstMatch.tap()
-        let named = vestire.app.images.matching(NSPredicate(format: "label CONTAINS 'Dunkle Jeans'")).firstMatch
+        let named = vestire.app.images.matching(NSPredicate(format: "label BEGINSWITH 'Bild zum Teilen' AND label CONTAINS %@", item)).firstMatch
         XCTAssertTrue(named.waitForExistence(timeout: VestireApp.timeout))
 
         vestire.tap("Teilen …")

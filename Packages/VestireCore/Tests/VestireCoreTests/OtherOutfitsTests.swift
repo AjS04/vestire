@@ -63,24 +63,24 @@ struct AlternativesTests {
         #expect(Set(others.map { ids($0.items) } + [ids(current.items)]).count == others.count + 1)
     }
 
-    @Test("Other shoes of the season come before items of another season")
+    @Test("Other shoes that suit the weather come before items that are too light for it")
     func fillsUpInOrder() {
         let wardrobe = [
             item("Pullover", .oberteil), item("Jeans", .hose), item("Sneaker", .schuhe), item("Stiefel", .schuhe),
             item("Leinenhemd", .oberteil, "#F5F2EA", [.sommer]),
         ]
-        let others = alternatives(wardrobe, request())
+        let others = alternatives(wardrobe, request(cold))
         #expect(others.count == 2)
         #expect(others[0].items.first?.name == "Pullover")
         #expect(others[1].items.first?.name == "Leinenhemd")
         #expect(!others[1].reasons.contains("Passt zum Winter"))
     }
 
-    @Test("Enough outfits of the season: nothing of another season is added")
+    @Test("Enough outfits for the weather: nothing too light is added")
     func noFillUp() {
         let wardrobe = ["A", "B", "C"].map { item($0, .oberteil) }
             + [item("Jeans", .hose), item("Leinenhemd", .oberteil, "#F5F2EA", [.sommer])]
-        #expect(alternatives(wardrobe, request()).allSatisfy { !$0.items.contains { $0.name == "Leinenhemd" } })
+        #expect(alternatives(wardrobe, request(cold)).allSatisfy { !$0.items.contains { $0.name == "Leinenhemd" } })
     }
 
     @Test("A small wardrobe gives what there is")

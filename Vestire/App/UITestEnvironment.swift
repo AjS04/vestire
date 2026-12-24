@@ -19,7 +19,7 @@ struct UITestEnvironment {
         static let samples = "-uitest-samples"
         /// Archive all sample items (K-09). Use together with `samples`.
         static let archived = "-uitest-archived"
-        /// Pullover, jeans and sneakers were worn 12 days ago. Use together with `samples`.
+        /// Every item was worn 12 days ago, whatever is suggested today. Use together with `samples`.
         static let history = "-uitest-history"
         /// Outfits and single items worn in the last weeks, for Statistik. Use together with `samples`.
         static let month = "-uitest-month"
@@ -75,7 +75,7 @@ struct UITestEnvironment {
                     if Self.arguments.contains(Argument.archived) { samples.forEach { $0.archive() } }
                     if Self.arguments.contains(Argument.history),
                        let date = Calendar.current.date(byAdding: .day, value: -12, to: .now) {
-                        try WearTracker.wear([samples[1], samples[3], samples[9]], on: date, in: container.mainContext)
+                        try WearTracker.wear(samples, on: date, in: container.mainContext)
                     }
                     if Self.arguments.contains(Argument.month) {
                         try WearTracker.wearSampleHistory(samples, in: container.mainContext)

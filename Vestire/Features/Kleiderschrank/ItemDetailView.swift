@@ -131,13 +131,12 @@ struct ItemDetailView: View {
 
     // MARK: - Colours and outfits
 
-    /// Best first. An outfit with this item that was chosen for today (H-02) comes before all others.
+    /// Best first. If today's outfit on Heute, chosen (H-02) or suggested, has this item, it comes before all others.
     private var matchingOutfits: [OutfitSuggestion] {
         let items = wardrobe.map(\.engineItem)
         let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
-        return OutfitEngine.suggestions(
-            containing: item.id, from: items, request: request, chosenToday: today.chosenItems(in: items)
-        )
+        let outfitToday = today.chosenItems(in: items) ?? today.keptSuggestion(in: items, request: request)?.items
+        return OutfitEngine.suggestions(containing: item.id, from: items, request: request, chosenToday: outfitToday)
     }
 
     /// The heading promises a match only if the item's colour is in the palette.

@@ -3,12 +3,13 @@ import Observation
 import VestireCore
 import VestireServices
 
-/// Today's chosen outfit and the answers to "Passt das zu dir?". Shared by Heute and Kleiderschrank,
+/// Today's outfit (chosen, or the first suggestion of the day) and the answers to "Passt das zu dir?". Shared by Heute and Kleiderschrank,
 /// injected via `.environment`.
 @MainActor
 @Observable
 final class TodayModel {
     private var choice: TodayChoice?
+    private var firstSuggestion: TodayChoice?
     private var feedback: [OutfitFeedback]
     /// Heute reads this in its body, so it updates when a new day starts.
     private(set) var now = Date.now
@@ -18,6 +19,7 @@ final class TodayModel {
     init(store: TodayStore = TodayStore()) {
         self.store = store
         choice = store.choice
+        firstSuggestion = store.firstSuggestion
         feedback = store.feedback
     }
 
@@ -33,6 +35,19 @@ final class TodayModel {
     /// The outfit chosen for today, or `nil` when the suggestion applies.
     func chosenItems(in wardrobe: [EngineItem]) -> [EngineItem]? {
         choice?.items(in: wardrobe, on: .now)
+    }
+
+    /// The day's first suggestion, adapted to the weather now, or `nil` when there is none yet (#129).
+    func keptSuggestion(in wardrobe: [EngineItem], request: OutfitRequest) -> OutfitSuggestion? {
+        guard let items = firstSuggestion?.items(in: wardrobe, on: .now) else { return nil }
+        return OutfitEngine.suggestion(keeping: items.map(\.id), from: wardrobe, request: request)
+    }
+
+    /// Makes this the suggestion that stays for the rest of the day.
+    func keep(_ itemIDs: [UUID]) {
+        let suggestion = TodayChoice(date: .now, itemIDs: itemIDs)
+        store.firstSuggestion = suggestion
+        firstSuggestion = suggestion
     }
 
     /// "Dieses Outfit wählen"

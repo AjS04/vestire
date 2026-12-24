@@ -1,7 +1,7 @@
 import Foundation
 
 /// The outfit the user picked for one day under "Andere Outfits" (H-02). It replaces the suggestion on
-/// Heute until the day is over.
+/// Heute until the day is over. The first suggestion of the day is stored in the same form.
 public struct TodayChoice: Codable, Hashable, Sendable {
     public let date: Date
     /// In the order of the outfit (main piece first).

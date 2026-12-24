@@ -132,7 +132,11 @@ struct HeuteView: View {
                 today.refreshDay()
                 calendar.refresh()
             }
-            // Yesterday's outfit, worn or chosen, ends at midnight, also while the app is open.
+            // The first suggestion with today's weather stays for the day (#129).
+            .onChange(of: suggestionToKeep, initial: true) { _, itemIDs in
+                if let itemIDs { today.keep(itemIDs) }
+            }
+            // Yesterday's outfit, worn, chosen or suggested, ends at midnight, also while the app is open.
             .onReceive(
                 NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)
             ) { _ in today.refreshDay() }
@@ -155,7 +159,17 @@ struct HeuteView: View {
         if let chosen = today.chosenItems(in: wardrobe) {
             return .suggestion(OutfitEngine.explain(chosen, request: request))
         }
-        return OutfitEngine.suggest(from: wardrobe, request: request).map(Mode.suggestion) ?? .incomplete
+        let suggestion = today.keptSuggestion(in: wardrobe, request: request)
+            ?? OutfitEngine.suggest(from: wardrobe, request: request)
+        return suggestion.map(Mode.suggestion) ?? .incomplete
+    }
+
+    /// The suggestion to keep from now on: only while none is kept, and not before the weather has answered.
+    private var suggestionToKeep: [UUID]? {
+        guard weather.isAnswered else { return nil }
+        let wardrobe = items.map(\.engineItem)
+        guard today.keptSuggestion(in: wardrobe, request: request) == nil else { return nil }
+        return OutfitEngine.suggest(from: wardrobe, request: request)?.items.map(\.id)
     }
 
     private func modeID(_ mode: Mode) -> String {
