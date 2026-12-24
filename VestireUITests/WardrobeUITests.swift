@@ -16,6 +16,7 @@ final class WardrobeUITests: XCTestCase {
         vestire.skipOnboarding()
         vestire.tap("Kleiderschrank")
         vestire.see("Hier beginnt dein Kleiderschrank")
+        vestire.see("Ab 3 Teilen schlägt Vestire dir Outfits vor.")
         vestire.tap("Teil hinzufügen")
         vestire.tap(vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Manuell hinzufügen'")).firstMatch, name: "Manuell hinzufügen")
 
