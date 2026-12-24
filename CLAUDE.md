@@ -24,6 +24,7 @@ Vestire is an iOS wardrobe and outfit app (HSZG student project). The app's UI c
 ## Rules
 - Never hard-code colours or font sizes in views: use DesignSystem tokens. Every token has Light and Dark values.
 - Every new view and component gets a `#Preview` in Light **and** Dark mode.
+- Files in `Vestire/Features` never use SwiftData: no `import SwiftData`, `@Query`, `modelContext` or `ModelContext`. Every screen with data has a view model that reads and changes items and wear entries through `WardrobeRepository`; the view only shows its state and calls its methods. `ArchitectureTests` checks the first part.
 - Images are stored as files on disk; SwiftData stores only the file name.
 - All user data stays on the device. Do not add analytics events that contain wardrobe content.
 - There is no purchase price field (Kaufpreis was removed from the design on purpose).

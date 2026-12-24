@@ -2,35 +2,6 @@ import Foundation
 import Testing
 @testable import VestireServices
 
-/// Reads the source code of the app and its packages, so the promises in Profil → Datenschutz can't
-/// become wrong unnoticed (P-01, P-02).
-private enum SourceCode {
-    static let repository = URL(filePath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .deletingLastPathComponent().deletingLastPathComponent()
-
-    /// File name → code without comment lines.
-    static let files: [String: String] = {
-        var result: [String: String] = [:]
-        let folders = ["Vestire"] + ["DesignSystem", "VestireCore", "VestireServices"].map { "Packages/\($0)/Sources" }
-        for folder in folders {
-            let urls = FileManager.default.enumerator(at: repository.appending(path: folder), includingPropertiesForKeys: nil)
-            for case let url as URL in urls ?? .init() where url.pathExtension == "swift" {
-                guard let text = try? String(contentsOf: url, encoding: .utf8) else { continue }
-                result[url.lastPathComponent] = text.split(separator: "\n", omittingEmptySubsequences: false)
-                    .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-                    .joined(separator: "\n")
-            }
-        }
-        return result
-    }()
-
-    static func files(using pattern: String) throws -> Set<String> {
-        let regex = try Regex(pattern)
-        return Set(files.filter { $0.value.contains(regex) }.keys)
-    }
-}
-
 @Suite("Storage registry (P-01)")
 struct StorageRegistryTests {
     @Test("The source code is found")

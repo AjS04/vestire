@@ -1,6 +1,6 @@
 # Pflichtanforderungen P1–P9
 
-Stand: 18.12.2026, Commit `45afe62` (Tag `v1.0.0-rc1`). „Erfüllt durch“ nennt Code und Nachweise, „geprüft durch“ Tests oder CI-Läufe. Testnamen in [testmatrix.md](testmatrix.md).
+Stand: 18.12.2026, Commit `45afe62` (Tag `v1.0.0-rc1`); P3 und P4 am 24.12.2026 neu geprüft (Commit `10a6e5f`). „Erfüllt durch“ nennt Code und Nachweise, „geprüft durch“ Tests oder CI-Läufe. Testnamen in [testmatrix.md](testmatrix.md).
 
 Die Überschriften geben den Wortlaut der Aufgabenstellung wieder. Übersicht aller Punkte des Belegs: [aufgabenstellung-uebersicht.md](aufgabenstellung-uebersicht.md).
 
@@ -16,14 +16,14 @@ Die Überschriften geben den Wortlaut der Aufgabenstellung wieder. Übersicht al
 
 ### P3 Der Zustand wird mit Riverpod verwaltet. Die Logik liegt in Notifiern bzw. AsyncNotifiern. Widgets lesen den Zustand über ref.watch.
 
-- **Genehmigte Abweichung:** Swift/SwiftUI statt Flutter (15.12.2026). Zuordnung Riverpod → Vestire in [stack-abweichung.md](stack-abweichung.md): Notifier → `@Observable`-Modelle, `ref.watch` → `@Environment`/`@Query` in den Views.
-- **Erfüllt durch:** geteilte Modelle über `.environment` (`Vestire/App/VestireApp.swift:14–17`), Ablaufmodelle wie `AddItemModel`, `OnboardingModel`, `OtherOutfitsModel`; Regeln in VestireCore.
+- **Genehmigte Abweichung:** Swift/SwiftUI statt Flutter (15.12.2026). Zuordnung Riverpod → Vestire in [stack-abweichung.md](stack-abweichung.md): Notifier → `@Observable`-Modelle, `ref.watch` → Lesen eines Modells im `body` der View.
+- **Erfüllt durch:** ein View-Model je Bildschirm mit Daten (`HeuteModel`, `KleiderschrankModel`, `ItemDetailModel`, `OutfitDetailModel`, `OtherOutfitsModel`, `ArchiveModel`, `EntdeckenModel`, `StatistikModel`, `FarbkombinationModel`), Ablaufmodelle `AddItemModel` und `OnboardingModel`, geteilte Modelle in `Dependencies` (`Vestire/App/VestireApp.swift:13`); Regeln in VestireCore. Die Views lesen Zustand und rufen Methoden auf (#141).
 - **Geprüft durch:** Unit-Tests der Regeln in VestireCore, z. B. `OutfitEngineTests`, `OtherOutfitsTests`, `TodayTests`, `SelfieEntryTests`; Prüfung der Views auf Logik in PR #72 und #83.
 
 ### P4 Die Oberfläche greift über ein Repository auf die Daten zu.
 
-- **Erfüllt durch:** Stores und Dienste in VestireServices: `WardrobeStore`, `ImageStore`, `WeatherService`/`BrightSkyClient`, `CalendarService`, `ColorProfileStore`, `TodayStore` ([stack-abweichung.md](stack-abweichung.md)). Lesen über `@Query` ist die SwiftData-Entsprechung eines beobachteten Providers.
-- **Geprüft durch:** `WardrobeStoreTests`, `ImageStoreTests`, `WeatherTests`, `CalendarTests`, `ColorProfileStoreTests`, `TodayStoreTests`.
+- **Erfüllt durch:** das Protokoll `WardrobeRepository` (VestireServices) für Kleidungsstücke und Trageeinträge: lesen, anlegen, ändern, archivieren, wiederherstellen, löschen, tragen, rückgängig. In der App arbeitet `LiveWardrobeRepository` mit SwiftData, in Vorschauen und Tests `InMemoryWardrobeRepository`. Kein Bildschirm greift direkt auf die Datenbank zu (#141). Wetter, Kalender, Fotos und Einstellungen laufen über eigene Dienste und Stores: `WeatherService`/`BrightSkyClient`, `CalendarService`, `ImageStore`, `ColorProfileStore`, `TodayStore` ([stack-abweichung.md](stack-abweichung.md)).
+- **Geprüft durch:** `ArchitectureTests` (liest den Quelltext; schlägt fehl, wenn eine Datei unter `Vestire/Features` `@Query`, `modelContext` oder `ModelContext` benutzt), `WardrobeRepositoryTests` (jede Operation in beiden Versionen, fehlgeschlagenes Speichern, Löschen eines geöffneten Teils), `WardrobeStoreTests`, `ImageStoreTests`, `WeatherTests`, `CalendarTests`, `ColorProfileStoreTests`, `TodayStoreTests`.
 
 ### P5 Lade-, Fehler- und Leerzustände sind sichtbar. Fehler werden verständlich angezeigt.
 

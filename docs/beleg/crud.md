@@ -1,15 +1,15 @@
 # Anlegen, Anzeigen, Bearbeiten, Löschen (P2)
 
-Stand: 17.12.2026. Datenobjekt: Kleidungsstück (`ClothingItem`).
+Stand: 24.12.2026. Datenobjekt: Kleidungsstück (`ClothingItem`).
 
 | Schritt | Wo in der App | Code |
 |---|---|---|
-| Anlegen | Kleiderschrank → „Teil hinzufügen“: per Foto oder „Manuell hinzufügen“; rückgängig über „Rückgängig“ direkt danach | `AddItemModel.save` |
-| Anzeigen | Kleiderschrank (Suche, Filter), Kleidungsdetail, Outfitdetail, Heute, Entdecken, Statistik | `@Query` je Seite |
-| Bearbeiten | Kleidungsdetail → „Bearbeiten“ | `WardrobeStore.update` |
-| Archivieren | Kleidungsdetail → „Teil archivieren“, mit Rückfrage und „Rückgängig“ (Entscheidung R1) | `ModelContext.archive` |
-| Wiederherstellen | Kleiderschrank → „…“ → Archiv | `WardrobeStore.restore` |
-| Löschen | Archiv → „…“ am Teil → „Endgültig löschen“, mit Rückfrage; löscht auch das Foto (Entscheidung R2) | `WardrobeStore.delete` |
+| Anlegen | Kleiderschrank → „Teil hinzufügen“: per Foto oder „Manuell hinzufügen“; rückgängig über „Rückgängig“ direkt danach | `AddItemModel.save` → `WardrobeRepository.add` |
+| Anzeigen | Kleiderschrank (Suche, Filter), Kleidungsdetail, Outfitdetail, Heute, Entdecken, Statistik | `WardrobeRepository` (`activeItems`, `archivedItems`, `wearLogs`), ein View-Model je Seite |
+| Bearbeiten | Kleidungsdetail → „Bearbeiten“ | `WardrobeRepository.update` |
+| Archivieren | Kleidungsdetail → „Teil archivieren“, mit Rückfrage und „Rückgängig“ (Entscheidung R1) | `WardrobeRepository.archive` |
+| Wiederherstellen | Kleiderschrank → „…“ → Archiv | `WardrobeRepository.restore` |
+| Löschen | Archiv → „…“ am Teil → „Endgültig löschen“, mit Rückfrage; löscht auch das Foto (Entscheidung R2) | `WardrobeRepository.delete` |
 
 Gelöscht wird nur aus dem Archiv. So braucht es immer zwei Schritte, bis ein Teil und sein Foto weg sind.
 
@@ -28,7 +28,7 @@ Nicht bearbeitbar sind die Werte, die die App selbst setzt: `id`, `createdAt`, `
 
 ## Wo eine Änderung sichtbar wird
 
-Alle Seiten lesen dieselbe lokale Datenbank über `@Query`. Es gibt keine Kopien, die veralten können.
+Alle Seiten lesen dieselben Listen aus einem `WardrobeRepository`. Es liest sie nach jeder Änderung neu aus der lokalen Datenbank, dadurch zeigt keine Seite einen alten Stand.
 
 | Änderung | Kleiderschrank | Kleidungsdetail | Heute | Outfitdetail | Statistik |
 |---|---|---|---|---|---|

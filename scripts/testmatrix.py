@@ -41,6 +41,7 @@ UNIT = {
     "TodayTests · Greeting": ["H-01"],
     "TodayTests · StarterChecklist": ["K-06", "Q-03"],
     "WardrobeFilterTests": ["K-05"],
+    "ArchitectureTests": ["Q-02"],
     "WardrobeRepositoryTests": ["K-03", "K-08", "K-09", "H-03", "Q-02"],
     "WardrobeStatsTests": ["E-02", "E-03"],
     "WearTrackerTests": ["H-03"],
