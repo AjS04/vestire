@@ -2,6 +2,7 @@ name: UI tests
 
 # Slow, so not part of the pull request checks (ci.yml).
 # Push to main: smoke tests (scheme VestireSmokeTests). Every night and by default when started by hand: all.
+# Until v1.0.0-rc5 is tagged, the nightly run also runs the item cycle: it is the full run for rc5.
 on:
   push:
     branches: [main]
@@ -14,27 +15,38 @@ on:
         description: Which tests to run
         type: choice
         # item-cycle: WardrobeUITests.testFullItemCycle five times in a row, all five must pass.
-        options: [full, smoke, item-cycle]
+        # The last four are the parts of "full".
+        options: [full, smoke, item-cycle, features-1, features-2, audit, audit-contrast]
         default: full
+      runner:
+        description: Intel only if GitHub has no other Mac
+        type: choice
+        options: [macos-26, macos-26-intel]
+        default: macos-26
 
 env:
   SCHEME: ${{ (github.event_name == 'push' || inputs.suite == 'smoke') && 'VestireSmokeTests' || 'VestireUITests' }}
 
 # A push to main must not cancel the nightly run.
 concurrency:
-  group: ui-tests-${{ github.event_name }}-${{ inputs.suite }}-${{ github.ref }}
+  group: ui-tests-${{ github.event_name }}-${{ inputs.suite }}-${{ inputs.runner }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   ui-tests:
-    runs-on: macos-26
-    timeout-minutes: 120
+    runs-on: ${{ inputs.runner || 'macos-26' }}
+    # The Intel Macs are slower.
+    timeout-minutes: ${{ inputs.runner == 'macos-26-intel' && 300 || 120 }}
     # The audits of all screens take as long as everything else, so the full suite runs in parallel parts.
     # features-1 names its classes, features-2 skips exactly those: a new test class always runs in features-2.
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON((github.event_name == 'push' || inputs.suite == 'smoke') && '["smoke"]' || inputs.suite == 'item-cycle' && '["item-cycle"]' || '["features-1", "features-2", "audit", "audit-contrast"]') }}
+        part: ${{ fromJSON(
+          (github.event_name == 'push' || inputs.suite == 'smoke') && '["smoke"]'
+          || github.event_name == 'schedule' && '["features-1", "features-2", "audit", "audit-contrast", "item-cycle"]'
+          || inputs.suite == 'full' && '["features-1", "features-2", "audit", "audit-contrast"]'
+          || format('["{0}"]', inputs.suite)) }}
     steps:
       - uses: actions/checkout@v4
 

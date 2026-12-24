@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Nächster Stand | `v1.0.0-rc5`, noch ohne Tag. Er entsteht, sobald alle vier Teile des vollständigen UI-Laufs auf demselben Commit grün sind; der Lauf ist ab dem 27.12.2026 geplant |
+| Nächster Stand | `v1.0.0-rc5`, noch ohne Tag. Er entsteht, sobald ein nächtlicher Lauf auf `main` grün ist: alle vier Teile der UI-Tests und fünfmal hintereinander `testFullItemCycle`, alles auf GitHub und auf demselben Commit |
 | Letzter veröffentlichter Stand | [`v1.0.0-rc3`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc3) vom 23.12.2026; davor [`rc2`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc2) und [`rc1`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc1) |
 | Version | 1.0.0 |
 | Starten | [README → App starten](../../README.md#app-starten): `./scripts/bootstrap.sh`, dann in Xcode das Schema **Vestire**, ein iPhone-17-Simulator und ⌘R |

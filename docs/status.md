@@ -79,7 +79,7 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 | V2 | Test matrix generated from test names, end-to-end test `JourneyUITests.testCriticalJourney` | `docs/beleg/testmatrix.md`, `scripts/testmatrix.py`, PR #76 | done |
 | Abgabe | README "App starten", history clean, sources and AI tools, contributions | `README.md`, `docs/beleg/quellen-und-ki.md`, `docs/beleg/beitraege.md`, PR #77 | done; "Kurzbeschreibung" is for @AjS04 to write |
 | Outfit teilen (P-06, #30) | Share an outfit as a picture; item names only when switched on; widget #31 closed as "Won't" | `docs/anforderungen.md` ("Nicht-Ziele in v1"), `docs/beleg/datenerhebung.md`, PR #94 | done |
-| Release candidate | Known bugs and limitations with severity and workaround; tags `v1.0.0-rc1` to `v1.0.0-rc3`; rc4 was skipped (P4 not met, `testFullItemCycle` failed on GitHub), next is `v1.0.0-rc5` | `docs/beleg/bekannte-fehler.md`, #95 | rc5: full UI run from 27 Dec 2026 |
+| Release candidate | Known bugs and limitations with severity and workaround; tags `v1.0.0-rc1` to `v1.0.0-rc3`; rc4 was skipped (P4 not met, `testFullItemCycle` failed on GitHub), next is `v1.0.0-rc5` | `docs/beleg/bekannte-fehler.md`, #95 | rc5: waits for a green nightly run |
 | D1 | Component diagram (Mermaid, checked against imports), decisions, risks, issue → requirement → PR → test table | `docs/beleg/architektur.md` | done |
 | D2 | Project tree, navigation, vertical slice "Kleidungsstück anlegen" with file:line | `docs/beleg/grundgeruest.md` | done |
 | P1–P9 | Each with "erfüllt durch" and "geprüft durch"; P1 navigation map (Mermaid), P8 git numbers | `docs/beleg/pflichtanforderungen.md` | done |
@@ -100,7 +100,7 @@ The modules "Einstieg & Farbanalyse" (#1–#7) and "Heute" (#8–#12) are comple
 
 **All Muss and Soll requirements are built** (the last one was #28 P-04, the calendar). The device test T1–T11 passed on 20 Dec 2026 (`docs/beleg/geraetetest.md`); what it did not cover stays in the list below.
 
-1. **`v1.0.0-rc5`:** rc4 was skipped. First `testFullItemCycle` five times in a row on GitHub (UI tests workflow, suite `item-cycle`), all five must pass. Then the full UI run, from 27 Dec 2026: all four parts green on the same commit, on GitHub. A local run only replaces a part that got no Mac twice, never one that failed there.
+1. **`v1.0.0-rc5`:** rc4 was skipped. The nightly run on `main` is the full run for rc5: all four parts green on GitHub plus `testFullItemCycle` five times in a row (part `item-cycle`), all on the same commit. **Nothing else goes to `main` until rc5 is tagged.** A part that got no Mac is restarted alone or waits for the next night; a failed test stops the release. If a part gets no Mac two nights in a row, `item-cycle` runs on `macos-26-intel`; if all five pass, that runner may also do parts that got no Mac (Actions → "UI tests" → Run workflow, choose part and runner). After the tag, take `item-cycle` out of the nightly run again.
 2. **Feature freeze since 24 Dec 2026:** only bug fixes and findings from the usability test (G2). The outfit weights stay as they are. The one exception, `WardrobeRepository` (P4, #141), is merged.
 3. **Kann:** #30 done (Outfit teilen); #31 (widget) won't be built, see "Nicht-Ziele in v1" in `docs/anforderungen.md`.
 
