@@ -9,6 +9,7 @@ final class LayoutScreenshotUITests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
         try XCTSkipUnless(ProcessInfo.processInfo.environment["VESTIRE_LAYOUT_SHOTS"] != nil, "Only for the layout audit")
     }
 

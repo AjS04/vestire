@@ -88,7 +88,7 @@ jobs:
             -parallel-testing-enabled NO \
             -resultBundlePath UITests.xcresult \
             ${tests[@]+"${tests[@]}"} \
-            | grep --line-buffered -E "Test Case|error:|Executed|\*\* TEST|Audit retry"
+            | grep --line-buffered -E "Test Case|error:|Executed|\*\* TEST|Audit retry|Second tap"
           exit "${PIPESTATUS[0]}"
 
       - name: Keep the result bundle of a failed run

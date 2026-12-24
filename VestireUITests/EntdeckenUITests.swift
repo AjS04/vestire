@@ -5,7 +5,10 @@ import XCTest
 final class EntdeckenUITests: XCTestCase {
     private let vestire = VestireApp()
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
+    }
 
     /// Entdecken → colour idea → "Diese Kombination anziehen" → Heute shows "Angezogen" with the same items.
     func testWearColorIdea() {

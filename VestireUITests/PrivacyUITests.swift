@@ -5,7 +5,10 @@ import XCTest
 final class PrivacyUITests: XCTestCase {
     private let vestire = VestireApp()
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
+    }
 
     /// Only the colour profile goes; the wardrobe stays.
     func testDeleteColorProfile() {

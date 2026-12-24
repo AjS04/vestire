@@ -5,7 +5,10 @@ import XCTest
 final class StatistikUITests: XCTestCase {
     private let vestire = VestireApp()
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
+    }
 
     /// The empty state counts the entries; after the third one the statistics appear.
     func testEmptyStateThenStatistics() {

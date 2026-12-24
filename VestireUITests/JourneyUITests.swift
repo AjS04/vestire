@@ -8,7 +8,10 @@ import XCTest
 final class JourneyUITests: XCTestCase {
     private let vestire = VestireApp()
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
+    }
 
     func testCriticalJourney() {
         // 1. Onboarding with the questionnaire (A-01, A-03, A-06, A-07).

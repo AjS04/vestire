@@ -5,9 +5,13 @@ import XCTest
 final class WardrobeUITests: XCTestCase {
     private let vestire = VestireApp()
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
+    }
 
     func testAddItemManually() {
+        vestire.forbidSecondTap()
         vestire.launch(.reset)
         vestire.skipOnboarding()
         vestire.tap("Kleiderschrank")
@@ -172,6 +176,7 @@ final class WardrobeUITests: XCTestCase {
     /// Fast typing must not lose letters (#125). Binding the cursor position of the text field did:
     /// about every third fast entry arrived as "Nordwol" or "Norolle".
     func testFastTypingKeepsEveryLetter() {
+        vestire.forbidSecondTap()
         vestire.launch(.reset, .samples)
         vestire.skipOnboarding()
         vestire.tap("Kleiderschrank")
@@ -337,7 +342,7 @@ final class WardrobeUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: VestireApp.timeout), .completed, "No keyboard focus")
         field.typeText(typed)
         let complete = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", before + typed), object: field)
-        XCTAssertEqual(XCTWaiter.wait(for: [complete], timeout: 5), .completed, "Typed text incomplete: \(field.value ?? "")")
+        XCTAssertEqual(XCTWaiter.wait(for: [complete], timeout: VestireApp.timeout), .completed, "Typed text incomplete: \(field.value ?? "")")
         if submits { field.typeText("\n") }
     }
 

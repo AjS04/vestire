@@ -10,7 +10,10 @@ class AccessibilityUITests: XCTestCase {
     var isLargestText: Bool { false }
     private var issues: [String] = []
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
+    }
 
     func testOnboarding() throws {
         try inLightAndDark { mode in

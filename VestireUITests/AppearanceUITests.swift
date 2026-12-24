@@ -7,6 +7,7 @@ final class AppearanceUITests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
         XCUIDevice.shared.appearance = .light
     }
 
@@ -20,7 +21,7 @@ final class AppearanceUITests: XCTestCase {
         XCTAssertTrue(vestire.app.buttons["System"].isSelected)
         try expectDark(false)
 
-        vestire.tap("Dunkel")
+        vestire.select("Dunkel")
         try expectDark(true)
         vestire.goBack()
         vestire.see("Dein Vestire.")
@@ -36,9 +37,9 @@ final class AppearanceUITests: XCTestCase {
         try expectDark(true)
 
         openAppearance(current: "Dunkel")
-        vestire.tap("Hell")
+        vestire.select("Hell")
         try expectDark(false)
-        vestire.tap("System")
+        vestire.select("System")
         try expectDark(false)
 
         vestire.launch()
@@ -54,9 +55,9 @@ final class AppearanceUITests: XCTestCase {
         try expectDark(true)
 
         openAppearance(current: "System")
-        vestire.tap("Hell")
+        vestire.select("Hell")
         try expectDark(false)
-        vestire.tap("System")
+        vestire.select("System")
         try expectDark(true)
         XCUIDevice.shared.appearance = .light
         try expectDark(false)
