@@ -108,6 +108,7 @@ Als Nutzerin möchte ich morgens ein Outfit aus meinem eigenen Schrank sehen, da
 - [ ] Kein LLM in v1 – Regeln/Templates, deterministisch testbar
 - [ ] Jedes Kleidungsstück kommt dran: Bei täglichem „Anziehen“ ist jedes, das zum Wetter passt, in 28 Tagen mindestens einmal Teil des Vorschlags, in der Palette oder nicht
 - [ ] Angegebene Details zählen mit: Unter 12 °C sind luftige Teile seltener dabei, über 20 °C Rollkragen. Ausgeschlossen wird nichts, und Teile ohne Details werden bewertet wie bisher
+- [ ] Höchstens ein Accessoire kommt dazu, passend zum Wetter und ohne eine dritte Akzentfarbe. Es ändert nie, welche Kleidungsstücke vorgeschlagen werden, bleibt den ganzen Tag dasselbe, und auch jedes passende Accessoire kommt in 28 Tagen dran
 
 **Priorität:** Muss  
 **Modul:** Heute  
@@ -122,7 +123,7 @@ Als Nutzerin möchte ich Alternativen sehen, wenn mir der Vorschlag nicht gefäl
 
 **Akzeptanzkriterien**
 
-- [ ] Mindestens 2 alternative Outfits mit kurzer Begründung
+- [ ] Mindestens 2 alternative Outfits mit kurzer Begründung, die sich in den Kleidungsstücken unterscheiden, nicht nur im Accessoire
 - [ ] „Dieses Outfit wählen“ ersetzt den Vorschlag auf Heute
 - [ ] Erreichbar über „Anderes Outfit“ auf Heute und Outfitdetail
 
@@ -142,7 +143,8 @@ Als Nutzerin möchte ich festhalten, was ich trage, damit Statistik und Vorschl�
 - [ ] „Anziehen“/„Angezogen“ erhöht die Trageanzahl jedes Teils um 1 und speichert das Datum
 - [ ] Bestätigungsscreen „Gut angezogen.“
 - [ ] „Eintrag rückgängig machen“ stellt alle Zähler exakt wieder her
-- [ ] Pro Tag höchstens ein Eintrag je Outfit
+- [ ] Pro Tag höchstens ein Eintrag je Outfit; ein anderes Accessoire macht daraus kein neues
+- [ ] Gezählt wird nur, was wirklich getragen wird: nach „Ohne Accessoire“ also nur die Kleidungsstücke
 
 **Priorität:** Muss  
 **Modul:** Heute  
@@ -264,6 +266,7 @@ Als Nutzerin möchte ich zu jedem Teil sehen, wie oft und womit ich es trage.
 - [ ] Zeigt die angegebenen Details, z. B. „Pullover · Rollkragen · Langarm“
 - [ ] Teil außerhalb der Palette: „So kombinierst du <Farbe>“ mit zwei passenden Farben aus der Palette, keine Wertung
 - [ ] Keine Preise oder Kosten pro Tragen
+- [ ] Auch ein Accessoire hat passende Outfits; passt es heute nicht zum Wetter, steht da, wann Vestire es vorschlägt
 - [ ] „Als getragen markieren“
 
 **Priorität:** Muss  
@@ -423,6 +426,7 @@ Als Nutzerin möchte ich sehen, aus welchen Teilen ein Outfit besteht und warum 
 - [ ] Liste aller Teile mit Bild
 - [ ] Erklärung der Farbharmonie bezogen auf den Farbtyp, ohne Wertung („Dein eigener Mix“, wenn keine Palettenfarbe dabei ist)
 - [ ] Aktionen „Anderes Outfit“ und „Angezogen“
+- [ ] „Ohne Accessoire“ lässt es für heute weg, auf allen Seiten; „Mit Accessoire“ holt es zurück
 
 **Priorität:** Soll  
 **Modul:** Heute  
@@ -618,6 +622,7 @@ Diese Punkte sind bewusst nicht Teil der Abgabe.
 
 | Datum | Anforderung | Änderung | Grund |
 |---|---|---|---|
+| 24.12.2026 | H-01, H-02, H-03, H-05, K-07 (#152) | Je ein Kriterium: Accessoires gehören zum Outfit, höchstens eins, für heute abwählbar. Verglichen werden Outfits ohne sie. Regeln und Messung in `docs/beleg/engine-analyse.md` | Interview P1, 24.12.2026 |
 | 24.12.2026 | K-03, K-05, K-07, K-08 (#151) | Vier freiwillige Details je Teil: Art, Ausschnitt, Ärmel und Länge. Vorgeschlagen aus dem Namen und dem Foto, zu sehen auf Kleidungsdetail, zu finden über Suche und Filter „Art“ | Interview P1, 24.12.2026 |
 | 24.12.2026 | H-01 (#151) | Neues Kriterium: Die Details zählen beim Wetter mit. Dafür eine neue Regel in der Bewertung (V8), gemessen in `docs/beleg/engine-analyse.md` | Interview P1, 24.12.2026 |
 | 24.12.2026 | A-06, K-07, H-05 (#150) | Je ein Kriterium: Texte über Farben sagen, womit man etwas kombiniert, und werten nichts ab. Geprüft von `NoJudgingTests` | Interview P1, 24.12.2026 |

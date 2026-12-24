@@ -28,6 +28,9 @@ Source: Interview P1, 24.12.2026. Four issues, #150 to #153. Figma follows (`doc
 | I3 | How to log many types of clothes without a longer form? (#151) | **One new row, "Details"**, under "Kategorie" in Flow-14, "Optional" or e.g. "Pullover · Rollkragen". It opens one sheet with chip groups for Art, Ausschnitt, Ärmel and Länge, only what the category has. Tapping a selected chip clears it. Nothing is required, and every option is there for everyone |
 | I4 | Who fills in the details? (#151) | **The typed name first**, then the photo (only the Art). In a German compound the last part decides ("Jeansjacke" is a Jacke). Suggestions carry "Vorgeschlagen" and never replace a choice; a detail that the user cleared stays empty. Unclear names suggest nothing |
 | I5 | What do the details change in the suggestions? (#151) | **−3 for a piece that is too airy below 12 °C or a turtleneck above 20 °C**, once per piece (rule V8). A score, never a filter |
+| I6 | Which accessory belongs to an outfit? (#152) | **At most one, added after the clothes are chosen,** so it never changes which clothes win. Below 12 °C Schal, Mütze, Handschuhe; above 20 °C without rain Sonnenbrille, Hut; Tasche, Gürtel, Schmuck, Uhr, Tuch, Krawatte in any weather; without an Art by its seasons. Never a third accent colour. Those not worn for a long time come first, and it stays the same all day |
+| I7 | What if the user doesn't want it? (#152) | **"Ohne Accessoire"** on Flow-17, below the items. It counts for today and on every screen, and "Mit Accessoire" brings the same one back. "Anziehen" records only what is worn |
+| I8 | Is the same outfit with another scarf a new one? (#152) | **No.** Outfits are compared by their clothes: one entry a day, "Eine frische Kombination.", "Neu kombiniert" and Andere Outfits |
 
 ## 1. Global layout rules
 
@@ -115,7 +118,7 @@ Current `VButton`: height 52 → 48, radius 14 → 12, Secondary is card + borde
    - Current `WeatherCard` is r24, 48 pt icon, padding 16 → align. Show the place name from the weather service.
 3. **Outfit card** "Outfit des Tages": `surface/card`, r24, padding 16, gap 12, no border.
    - Title row: outfit title (20 SB, e.g. "Leicht durch deinen Tag") + "4 Teile" (13 R secondary).
-   - **Flat-lay**: 150 high area, `surface/background`, r16, item cut-outs arranged freely (heights ~48–126, r12), no tiles/labels. Replaces the current tile grid inside the card.
+   - **Flat-lay**: 150 high area, `surface/background`, r16, item cut-outs arranged freely (heights ~48–126, r12), no tiles/labels. Replaces the current tile grid inside the card. An accessory (I6) lies below the shoes, or below the jacket when the middle column already has two pieces.
    - Row "Darum passt es heute" (13 SB secondary) + link "Alle Gründe ›" (14 SB `action/primary`) → opens Flow-07.1 "Warum dieses Outfit?" sheet (`86:610`) — can be a simple sheet listing all reasons for now.
    - Interactive reason chips + explanation (component above).
 4. **Action bar** (sticky): "Anderes Outfit" (Secondary) | "Anziehen" (Primary), side by side.
@@ -431,6 +434,7 @@ Nav: back · "Andere Outfits".
 Nav: back · "Outfitdetail".
 - Flat-lay 354 × 224 r24 · title 28 SB · "<n> vertraute Teile. Eine frische Kombination." 14 R secondary.
 - "Diese <n> Teile sind dabei" 20 SB + row of item thumbnails 83 × 88 r12 with 12 R name (tap → Kleidungsdetail).
+- Text button "Ohne Accessoire" / "Mit Accessoire" below the thumbnails (I7), only while the outfit isn't worn yet and there is one to take off or put back.
 - Harmony card `surface/brand-subtle`, r24, p16: "Harmonisch für deinen <Farbtyp>" 16 SB + explanation 14 R (template from palette families; without profile: "Ruhige Kombination mit <n> Akzentfarbe(n)").
 - Suitability row: "✓ <Wetter>" · "✓ <Termine>" 13 R (only what is known).
 - Weather card (as on Heute) and, with P-04, the next event card.
