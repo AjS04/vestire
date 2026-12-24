@@ -284,7 +284,7 @@ class AccessibilityUITests: XCTestCase {
                     let label = issue.element?.label ?? ""
                     let frame = issue.element?.frame ?? .null
                     let text = "\(self.appearance) · \(screen) · \(count): \(issue.compactDescription) · „\(label)“ \(frame)"
-                    if try self.isException(issue, label: label, frame: frame) { return true }
+                    if try self.isException(issue, on: screen, label: label, frame: frame) { return true }
                     // Reason chips beside the screen are reached by scrolling sideways; there are no pixels to measure.
                     if issue.auditType == .contrast, frame.maxX > self.vestire.app.frame.maxX { return true }
                     if issue.auditType == .contrast, page.covers(frame) {
@@ -322,13 +322,21 @@ class AccessibilityUITests: XCTestCase {
     }
 
     /// Contrast findings that are no problem. Keep the list short, and say why.
-    private func isException(_ issue: XCUIAccessibilityAuditIssue, label: String, frame: CGRect) throws -> Bool {
+    private func isException(
+        _ issue: XCUIAccessibilityAuditIssue, on screen: String, label: String, frame: CGRect
+    ) throws -> Bool {
         // Measures the picture of a dark blue garment on the dark page instead of its name. The colour is data.
         if issue.auditType == .contrast, label.hasPrefix("Marine Strickpullover") { return true }
+        // The garments on Outfitdetail: a square picture with the name below, reported as one element. The
+        // picture's colour is data (and the outfit differs from start to start), so only the name is measured.
+        var text = frame
+        if screen == "Outfitdetail", frame.height > frame.width, frame.width < 100 {
+            text = CGRect(x: frame.minX, y: frame.minY + frame.width, width: frame.width, height: frame.height - frame.width)
+        }
         // The audit sometimes reports a title that is fine ("Kein Selfie-Upload.", text/primary on the page).
         // So the screenshot decides: text colour against background, measured in the pixels.
         if issue.auditType == .contrast, !label.isEmpty,
-           try vestire.app.screenshot().image.textContrast(in: frame) >= 4.5 { return true }
+           try vestire.app.screenshot().image.textContrast(in: text) >= 4.5 { return true }
         return false
     }
 
