@@ -2,9 +2,9 @@ import Foundation
 import SwiftData
 import VestireCore
 
-/// Changes to a stored item that also concern its photo file (K-08, K-09).
+/// Changes to an item and its photo file, saved together (K-03, K-08, K-09). Used by `LiveWardrobeRepository`.
 /// The order is always: new file → database → old file. If something fails in between, the item
-/// still points to a photo that exists.
+/// still points to a photo that exists, and nothing is left for the next save.
 @MainActor
 public enum WardrobeStore {
     /// The editable fields of an item.
@@ -55,6 +55,33 @@ public enum WardrobeStore {
         }
     }
 
+    /// "Teil speichern" (K-03): the photo file, then the item. Without the one there is no other.
+    public static func add(
+        _ details: Details, photo: Photo?, in context: ModelContext, images: ImageStore
+    ) async throws -> ClothingItem {
+        var file: String?
+        if let photo {
+            do {
+                file = try await images.save(photo.data, fileExtension: photo.fileExtension)
+            } catch {
+                throw WardrobeError.photoNotWritten
+            }
+        }
+        let item = ClothingItem(
+            name: details.name, category: details.category, colorHex: details.colorHex, seasons: details.seasons,
+            imageFileName: file, brand: details.brand, size: details.size
+        )
+        context.insert(item)
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            if let file { try? await images.delete(file) }
+            throw error
+        }
+        return item
+    }
+
     /// Saves changed details and, if given, a new photo. With `removesPhoto` and no new photo the
     /// item keeps its details and shows its colour like an item without a photo.
     /// The old photo file is deleted after saving.
@@ -91,6 +118,17 @@ public enum WardrobeStore {
         if dropsOldFile, let oldFile { try? await images.delete(oldFile) }
     }
 
+    /// "Archivieren" (K-09). If saving fails, the item stays in the wardrobe.
+    public static func archive(_ item: ClothingItem, in context: ModelContext) throws {
+        item.archive()
+        do {
+            try context.save()
+        } catch {
+            item.restore()
+            throw error
+        }
+    }
+
     /// "Wiederherstellen" from the archive (K-09). If saving fails, the item stays archived as before.
     public static func restore(_ item: ClothingItem, in context: ModelContext) throws {
         let archivedAt = item.archivedAt
@@ -104,7 +142,10 @@ public enum WardrobeStore {
     }
 
     /// "Endgültig löschen" (R2): removes the item and its photo. Outfits and wear logs stay, without the item.
-    public static func delete(_ item: ClothingItem, in context: ModelContext, images: ImageStore) async throws {
+    /// - Parameter onDeleted: the item is gone, its photo file not yet.
+    public static func delete(
+        _ item: ClothingItem, in context: ModelContext, images: ImageStore, onDeleted: () -> Void = {}
+    ) async throws {
         let file = item.imageFileName
         context.delete(item)
         do {
@@ -113,6 +154,7 @@ public enum WardrobeStore {
             context.rollback()
             throw error
         }
+        onDeleted()
         if let file { try? await images.delete(file) }
     }
 }

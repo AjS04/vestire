@@ -2,6 +2,7 @@ import SwiftUI
 import PhotosUI
 import DesignSystem
 import VestireCore
+import VestireServices
 
 /// Where the add flow starts: the option sheet (Flow-12) or straight into a source.
 enum AddItemStart: Identifiable, Hashable {
@@ -23,7 +24,11 @@ struct AddItemFlowView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
-    init(model: AddItemModel = AddItemModel(), start: AddItemStart = .options) {
+    init(wardrobe: any WardrobeRepository, start: AddItemStart = .options) {
+        self.init(model: AddItemModel(wardrobe: wardrobe), start: start)
+    }
+
+    init(model: AddItemModel, start: AddItemStart = .options) {
         _model = State(initialValue: model)
         self.start = start
     }
@@ -286,11 +291,11 @@ struct CutoutProcessingView: View {
 // MARK: - Previews
 
 #Preview("Light · Optionen") {
-    Color.clear.sheet(isPresented: .constant(true)) { AddItemFlowView() }
+    Color.clear.sheet(isPresented: .constant(true)) { AddItemFlowView(wardrobe: InMemoryWardrobeRepository()) }
 }
 
 #Preview("Dark · Optionen") {
-    Color.clear.sheet(isPresented: .constant(true)) { AddItemFlowView() }
+    Color.clear.sheet(isPresented: .constant(true)) { AddItemFlowView(wardrobe: InMemoryWardrobeRepository()) }
         .preferredColorScheme(.dark)
 }
 

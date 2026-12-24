@@ -1,29 +1,24 @@
 import SwiftUI
-import SwiftData
 import DesignSystem
 import VestireCore
 
 /// Farbkombination (Flow-19, E-01): one colour pair, why it works, and the outfit for it from the user's
 /// own items. "Diese Kombination anziehen" records it like "Anziehen" on Heute (H-03).
 struct FarbkombinationView: View {
-    let idea: ColorIdea
-    let onShowToday: () -> Void
+    private let onShowToday: () -> Void
 
-    /// Also archived items: an outfit worn today stays complete.
-    @Query private var allItems: [ClothingItem]
-    @Query private var wearLogs: [WearLog]
-    @Environment(\.modelContext) private var modelContext
-    @Environment(WeatherModel.self) private var weather
-    @Environment(ColorProfileModel.self) private var colorProfile
-    @Environment(CalendarModel.self) private var calendar
-    @State private var showsWorn = false
-    /// Haptic feedback for wearing, archiving and "Rückgängig" (#116).
-    @State private var haptic: VHapticEvent?
-    @State private var wearFailure: WearFailure?
+    @State private var model: FarbkombinationModel
+
+    init(idea: ColorIdea, dependencies: Dependencies, onShowToday: @escaping () -> Void) {
+        _model = State(initialValue: FarbkombinationModel(idea: idea, dependencies: dependencies))
+        self.onShowToday = onShowToday
+    }
+
+    private var idea: ColorIdea { model.idea }
 
     var body: some View {
-        let items = idea.outfit.compactMap { item in allItems.first { $0.id == item.id } }
-        let entry = wearLogs.todaysEntry(for: Set(idea.outfit.map(\.id)))
+        let items = model.items
+        let entry = model.entry
 
         ScrollView {
             VStack(alignment: .leading, spacing: VSpacing.m) {
@@ -61,8 +56,8 @@ struct FarbkombinationView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(items, entry: entry) }
         .navigationBarTitleDisplayMode(.inline)
         .vOpaqueNavigationBar()
-        .wearFailureAlert($wearFailure)
-        .vHaptic(haptic)
+        .wearFailureAlert($model.wearFailure)
+        .vHaptic(model.haptic)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("Farbkombination")
@@ -70,16 +65,16 @@ struct FarbkombinationView: View {
                     .foregroundStyle(VColor.textSecondary)
             }
         }
-        .fullScreenCover(isPresented: $showsWorn) {
+        .fullScreenCover(isPresented: $model.showsWorn) {
             if let entry {
                 WornView(
                     title: idea.title,
                     items: items,
                     onDone: {
-                        showsWorn = false
+                        model.showsWorn = false
                         onShowToday()
                     },
-                    onUndo: { undo(entry) }
+                    onUndo: { model.undo(entry) }
                 )
             }
         }
@@ -126,48 +121,31 @@ struct FarbkombinationView: View {
     private func actionBar(_ items: [ClothingItem], entry: WearLog?) -> some View {
         VActionBar {
             if let entry {
-                VButton("Angezogen ✓", kind: .secondary) { showsWorn = true }
+                VButton("Angezogen ✓", kind: .secondary) { model.showsWorn = true }
                     .accessibilityLabel("Outfit heute angezogen")
                     .accessibilityHint("Zeigt die Bestätigung mit der Option zum Rückgängigmachen.")
-                VButton("Eintrag rückgängig machen", kind: .tertiary) { undo(entry) }
+                VButton("Eintrag rückgängig machen", kind: .tertiary) { model.undo(entry) }
                     .accessibilityHint("Entfernt den heutigen Eintrag. Die Tragezähler werden zurückgesetzt.")
             } else {
-                VButton("Diese Kombination anziehen") {
-                    let request = OutfitRequest.today(weather: weather, colorProfile: colorProfile, calendar: calendar, wearLogs: wearLogs)
-                    let reasons = OutfitEngine.explain(idea.outfit, request: request).reasons
-                    showsWorn = modelContext.wearToday(items, reasons: reasons)
-                    if showsWorn { haptic = VHapticEvent(.worn) } else { wearFailure = .wear }
-                }
-                // An item was deleted or archived meanwhile.
-                .disabled(items.count < idea.outfit.count || items.contains(where: \.isArchived))
-                .accessibilityHint("Speichert dieses Outfit als heute getragen.")
+                VButton("Diese Kombination anziehen") { model.wear(items) }
+                    .disabled(!model.canWear(items))
+                    .accessibilityHint("Speichert dieses Outfit als heute getragen.")
             }
         }
-    }
-
-    private func undo(_ entry: WearLog) {
-        if modelContext.undoWear(entry) {
-            showsWorn = false
-            haptic = VHapticEvent(.undone)
-        } else { wearFailure = .undo }
     }
 }
 
 private struct FarbkombinationPreview: View {
-    private let container = PreviewData.container()
-
     var body: some View {
-        let items = (try? container.mainContext.fetch(FetchDescriptor<ClothingItem>())) ?? []
-        let request = OutfitRequest(weather: WeatherContext(temperatureC: 18, isRaining: false))
-        NavigationStack {
-            if let idea = ColorIdea.ideas(from: items.map(\.engineItem), type: .winter, request: request).first {
-                FarbkombinationView(idea: idea) {}
+        DependenciesPreview(.preview(.winter)) { dependencies in
+            let items = dependencies.wardrobe.activeItems.map(\.engineItem)
+            let request = OutfitRequest(weather: WeatherContext(temperatureC: 18, isRaining: false))
+            NavigationStack {
+                if let idea = ColorIdea.ideas(from: items, type: .winter, request: request).first {
+                    FarbkombinationView(idea: idea, dependencies: dependencies) {}
+                }
             }
         }
-        .modelContainer(container)
-        .environment(WeatherModel.preview(.loading))
-        .environment(CalendarModel.preview())
-        .environment(ColorProfileModel.preview(.winter))
     }
 }
 

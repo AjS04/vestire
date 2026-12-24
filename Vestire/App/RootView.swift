@@ -35,20 +35,10 @@ struct RootView: View {
 }
 
 #Preview("Light") {
-    RootView()
-        .modelContainer(PreviewData.container())
-        .environment(WeatherModel.preview(.loading))
-        .environment(CalendarModel.preview())
-        .environment(ColorProfileModel.preview())
-        .environment(TodayModel.preview())
+    DependenciesPreview { _ in RootView() }
 }
 
 #Preview("Dark") {
-    RootView()
-        .modelContainer(PreviewData.container())
-        .environment(WeatherModel.preview(.loading))
-        .environment(CalendarModel.preview())
-        .environment(ColorProfileModel.preview())
-        .environment(TodayModel.preview())
+    DependenciesPreview { _ in RootView() }
         .preferredColorScheme(.dark)
 }

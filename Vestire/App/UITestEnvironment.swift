@@ -115,17 +115,18 @@ struct UITestEnvironment {
 
     /// What is stored now; after "Alle App-Daten löschen" nothing.
     func makeData() throws -> AppData {
-        AppData(
-            container: try AppData.makeContainer(),
+        let container = try AppData.makeContainer()
+        return AppData(container: container, dependencies: Dependencies(
+            wardrobe: LiveWardrobeRepository(context: container.mainContext),
             weather: .preview(
                 Self.weather,
                 authorization: Self.arguments.contains(Argument.locationUnasked) ? .notDetermined : .allowed
             ),
             colorProfile: ColorProfileModel(store: ColorProfileStore(defaults: defaults)),
-            today: TodayModel(store: TodayStore(defaults: defaults)),
             // The iOS permission is real, so the tests go through the prompt; calendars and events are fixed.
-            calendar: CalendarModel(source: PreviewCalendarSource(authorization: nil), store: CalendarStore(defaults: defaults))
-        )
+            calendar: CalendarModel(source: PreviewCalendarSource(authorization: nil), store: CalendarStore(defaults: defaults)),
+            today: TodayModel(store: TodayStore(defaults: defaults))
+        ))
     }
 }
 #endif

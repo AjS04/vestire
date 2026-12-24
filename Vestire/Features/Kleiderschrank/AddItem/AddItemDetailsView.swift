@@ -1,5 +1,4 @@
 import SwiftUI
-import SwiftData
 import DesignSystem
 import VestireCore
 
@@ -12,7 +11,6 @@ struct AddItemDetailsView: View {
     /// Closes the whole add flow (the x of the pushed form).
     var onClose: () -> Void = {}
 
-    @Environment(\.modelContext) private var modelContext
     @State private var picker: DetailPicker?
     @State private var isChangingPhoto = false
     @State private var confirmsRemovePhoto = false
@@ -72,9 +70,9 @@ struct AddItemDetailsView: View {
             VButton(isEditing ? "Änderungen speichern" : "Teil speichern", isLoading: model.isSaving) {
                 Task {
                     if isEditing {
-                        if await model.saveChanges(in: modelContext) { onClose() }
+                        if await model.saveChanges() { onClose() }
                     } else {
-                        await model.save(in: modelContext)
+                        await model.save()
                     }
                 }
             }
@@ -102,10 +100,10 @@ struct AddItemDetailsView: View {
             DetailPickerSheet(model: model, kind: kind)
         }
         .sheet(isPresented: $isChangingPhoto) {
-            AddItemFlowView(model: AddItemModel(onPhoto: { photo in
+            AddItemFlowView(model: model.photoModel { photo in
                 model.replacePhoto(photo)
                 isChangingPhoto = false
-            }))
+            })
         }
         .vDialog(isPresented: $confirmsRemovePhoto) {
             VDialog(
@@ -373,14 +371,12 @@ private let previewSuggestion = ItemSuggestion(category: .oberteil, colorHex: "#
     NavigationStack {
         AddItemDetailsView(model: .previewDetails(previewSuggestion))
     }
-    .modelContainer(PreviewData.container(withSamples: false))
 }
 
 #Preview("Dark · vorgeschlagen") {
     NavigationStack {
         AddItemDetailsView(model: .previewDetails(previewSuggestion))
     }
-    .modelContainer(PreviewData.container(withSamples: false))
     .preferredColorScheme(.dark)
 }
 

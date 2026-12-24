@@ -1,43 +1,59 @@
 # Architektur (D1)
 
-Stand: 18.12.2026, Commit `45afe62` (Tag `v1.0.0-rc1`). Jeder Pfeil im Diagramm entspricht einem `import` oder einem Aufruf im Code; geprüft mit `Package.swift`, `project.yml` und `grep "^import"` je Modul.
+Stand: Komponenten und Entscheidungen 24.12.2026, Commit `10a6e5f`; Risiken und Rückverfolgung 18.12.2026, Commit `45afe62` (Tag `v1.0.0-rc1`). Jeder Pfeil im Diagramm entspricht einem `import` oder einem Aufruf im Code; geprüft mit `Package.swift`, `project.yml` und `grep "^import"` je Modul.
 
 ## Komponenten
 
 ```mermaid
 flowchart TB
     subgraph App["App-Target Vestire/ (Features)"]
-        F["App/ · Onboarding · Heute · Kleiderschrank · Entdecken · Profil<br/>Views + @Observable-Modelle"]
+        A["App/<br/>Start: öffnet die Datenbank, erzeugt Dependencies"]
+        V["Views<br/>Onboarding · Heute · Kleiderschrank · Entdecken · Profil"]
+        M["View-Models (@Observable)"]
     end
     DS["DesignSystem<br/>Farb- und Schrift-Tokens, Komponenten, Share-Karte"]
     Core["VestireCore<br/>SwiftData-Modelle, OutfitEngine, Regeln, Validierung"]
-    Svc["VestireServices<br/>Stores, Wetter, Kalender, Bilder, Vision, Löschen"]
+    subgraph Svc["VestireServices"]
+        R["WardrobeRepository<br/>LiveWardrobeRepository · InMemoryWardrobeRepository"]
+        S["Stores, Wetter, Kalender, Bilder, Vision, Löschen"]
+    end
 
-    F --> DS
-    F --> Core
-    F --> Svc
+    A --> V
+    V -->|"liest Zustand, ruft Methoden auf"| M
+    V --> DS
+    V --> Core
+    V -->|"Fotos anzeigen, Kamera, Typen"| S
+    M --> Core
+    M -->|"Kleidung, Trageeinträge"| R
+    M --> S
+    A --> R
+    R --> S
     Svc --> Core
 
-    F --> SD[(SwiftData)]
+    A -->|"nur öffnen und löschen"| SD[(SwiftData)]
     Core --> SD
-    Svc --> SD
-    F --> PH[PhotosUI · AVFoundation-Vorschau · Charts]
-    Svc --> VI[Vision · CoreImage]
-    Svc --> EK[EventKit]
-    Svc --> CL[CoreLocation · MapKit-Ortssuche]
-    Svc --> AV[AVFoundation-Kamera]
-    Svc --> FS[(Dateisystem<br/>Application Support)]
-    Svc --> BS{{Bright Sky API<br/>api.brightsky.dev}}
+    R --> SD
+    S --> SD
+    V --> PH[PhotosUI · AVFoundation-Vorschau · Charts]
+    S --> VI[Vision · CoreImage]
+    S --> EK[EventKit]
+    S --> CL[CoreLocation · MapKit-Ortssuche]
+    S --> AV[AVFoundation-Kamera]
+    S --> FS[(Dateisystem<br/>Application Support)]
+    S --> BS{{Bright Sky API<br/>api.brightsky.dev}}
 ```
 
 | Pfeil | Beleg im Code |
 |---|---|
-| App → DesignSystem, VestireCore, VestireServices | `project.yml` (`dependencies` des Targets Vestire); `import` in 62, 57 und 25 Dateien |
+| App → DesignSystem, VestireCore, VestireServices | `project.yml` (`dependencies` des Targets Vestire); `import` in 70, 66 und 41 Dateien |
 | VestireServices → VestireCore | `Packages/VestireServices/Package.swift` (`.package(path: "../VestireCore")`) |
 | DesignSystem, VestireCore → keine anderen Pakete | Beide `Package.swift` ohne `dependencies`; DesignSystem importiert nur SwiftUI, UIKit, Foundation |
-| App → SwiftData | `ModelContainer` in `App/AppSession.swift:28`, `@Query` in den Views (20 Dateien) |
+| Views → View-Models | z. B. `HeuteView` → `HeuteModel`; `Dependencies` mit dem Repository und den geteilten Modellen kommt aus `App/VestireApp.swift:13` |
+| Views → Dienste | keine Kleidungs- oder Tragedaten: z. B. `Features/Kleiderschrank/ItemImage.swift` (Foto über `ImageStore`), `SelfieView.swift` (`SelfieCamera`), `WeatherCard.swift` (`WeatherStatus`) |
+| View-Models → WardrobeRepository | `Features/Shared/Dependencies.swift` (`wardrobe: any WardrobeRepository`); einziger Weg der Oberfläche zu Kleidungsstücken und Trageeinträgen (geprüft in `ArchitectureTests`) |
+| App/ → SwiftData | nur Start und „Alle App-Daten löschen“: `ModelContainer` in `App/AppSession.swift:24–33`; `App/UITestEnvironment.swift` legt Testdaten an (DEBUG). Unter `Features/` importiert keine Datei SwiftData |
 | VestireCore → SwiftData | `@Model` in `Models/ClothingItem.swift`, `Models/Outfit.swift`; Zählungen in `Wear/WearTracker.swift`, `Wear/ItemStats.swift` |
-| VestireServices → SwiftData | `WardrobeStore.swift` (Ändern, Archivieren, Löschen mit Foto) |
+| VestireServices → SwiftData | `LiveWardrobeRepository.swift` (lesen, nach jeder Änderung neu), `WardrobeStore.swift` (Anlegen, Ändern, Archivieren, Löschen mit Foto) |
 | App → PhotosUI, AVFoundation, Charts | `AddItemFlowView.swift`, `SelfieView.swift` (Kameravorschau), `WeeklyChart.swift` |
 | VestireServices → Vision | `Cutout/CutoutService.swift`, `Selfie/ColorAnalysisService.swift`, `Analysis/ItemAnalysisService.swift` |
 | VestireServices → EventKit | nur `Calendar/CalendarService.swift` (geprüft in `PrivacyAuditTests`) |
@@ -53,7 +69,8 @@ Die Abhängigkeitsregel (Features → DesignSystem / Core / Services, Services �
 | Thema | Entscheidung | Grund | Nachweis |
 |---|---|---|---|
 | Stack | Swift 6, SwiftUI, iOS 26 statt Flutter + Riverpod | Genehmigte Abweichung vom 15.12.2026; Vision, EventKit und SwiftData sind ohne Brücke nutzbar | [stack-abweichung.md](stack-abweichung.md) |
-| Zustand | `@Observable`-Modelle, über `.environment` geteilt (`WeatherModel`, `ColorProfileModel`, `TodayModel`, `CalendarModel`), je Ablauf ein eigenes Modell (`AddItemModel`, `OnboardingModel`, `OtherOutfitsModel`) | Ersatz für Riverpod-Provider; Regeln liegen testbar in VestireCore | `Vestire/App/VestireApp.swift:14–17`, [stack-abweichung.md](stack-abweichung.md) |
+| Zustand | Je Bildschirm mit Daten ein `@Observable`-View-Model; geteilte Modelle (`WeatherModel`, `ColorProfileModel`, `TodayModel`, `CalendarModel`) und das Repository stehen in `Dependencies` | Ersatz für Riverpod-Provider; Views zeigen nur an, Regeln liegen testbar in VestireCore | `Vestire/Features/Shared/Dependencies.swift`, `Vestire/App/VestireApp.swift:13`, [stack-abweichung.md](stack-abweichung.md) |
+| Datenzugriff (seit rc5) | Protokoll `WardrobeRepository` zwischen Oberfläche und Datenbank statt `@Query` in den Views | P4 verlangt es; ein Ort für alle Änderungen, bei einem Fehler bleibt nichts halb gespeichert, Vorschauen und Tests laufen im Speicher (#141) | `WardrobeRepository.swift`, `WardrobeRepositoryTests`, `ArchitectureTests` |
 | Datenquellen | SwiftData lokal (Kleidung, Outfits, Tragen), Fotos als Dateien, Einstellungen in `UserDefaults`; Wetter von Bright Sky; Termine nur lesend über EventKit | Alles bleibt auf dem Gerät; SwiftData speichert nur den Dateinamen des Fotos | `ImageStore.swift`, `AppDefaults.swift`, [datenerhebung.md](datenerhebung.md) |
 | Kein Backend | Kein Server, kein Konto, kein Abgleich | Datenschutz (O2); keine Kosten und keine Ausfälle eines Servers | `PrivacyAuditTests` (nur Bright Sky im Netz) |
 | Keine Analyse | Keine Analyse- oder Tracking-SDKs (R10) | Keine Daten an Dritte | `PrivacyAuditTests` „No third-party packages (R10)“, `PrivacyInfo.xcprivacy` ohne Tracking |

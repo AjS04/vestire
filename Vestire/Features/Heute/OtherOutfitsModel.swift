@@ -1,7 +1,8 @@
 import Foundation
 import Observation
-import SwiftData
+import DesignSystem
 import VestireCore
+import VestireServices
 
 /// State of Andere Outfits (H-02): which outfits are offered, which one is selected, and what the
 /// button does with it. The rules are in `OutfitEngine.options`.
@@ -19,16 +20,23 @@ final class OtherOutfitsModel {
     private static let fewOptions = 2
 
     var wearFailure: WearFailure?
+    /// Haptic feedback for "Anziehen" (#116).
+    private(set) var haptic: VHapticEvent?
     private var selectedID: OutfitOption.ID?
     private let start: Start
+    private let dependencies: Dependencies
 
-    init(start: Start) {
+    init(start: Start, dependencies: Dependencies) {
         self.start = start
+        self.dependencies = dependencies
     }
 
-    func options(in wardrobe: [ClothingItem], wearLogs: [WearLog], request: OutfitRequest) -> [OutfitOption] {
+    private var wardrobe: [ClothingItem] { dependencies.wardrobe.activeItems }
+    var request: OutfitRequest { dependencies.request }
+
+    func options(for request: OutfitRequest) -> [OutfitOption] {
         let items = wardrobe.map(\.engineItem)
-        let records = wearLogs.map(\.record)
+        let records = dependencies.wardrobe.wearLogs.map(\.record)
         return switch start {
         case .outfit(let itemIDs):
             OutfitEngine.options(alternativesTo: itemIDs, from: items, records: records, request: request)
@@ -38,9 +46,17 @@ final class OtherOutfitsModel {
     }
 
     /// The item of "Neu kombiniert mit: …".
-    func focusItem(in wardrobe: [ClothingItem]) -> ClothingItem? {
+    var focusItem: ClothingItem? {
         guard case .item(let id) = start else { return nil }
         return wardrobe.first { $0.id == id }
+    }
+
+    /// Heute keeps showing an outfit that was already worn, so choosing another one would do nothing.
+    var isOutfitWornToday: Bool { dependencies.wardrobe.wearLogs.todaysOutfit != nil }
+
+    /// The items of an offered outfit as they are in the wardrobe.
+    func clothing(of option: OutfitOption) -> [ClothingItem] {
+        option.outfit.items.compactMap { item in wardrobe.first { $0.id == item.id } }
     }
 
     func showsFewOptionsHint(for options: [OutfitOption]) -> Bool {
@@ -56,11 +72,15 @@ final class OtherOutfitsModel {
         selectedID = option.id
     }
 
+    /// "Dieses Outfit wählen": Heute shows it for the rest of the day.
+    func choose(_ option: OutfitOption) {
+        dependencies.today.choose(option.outfit.items.map(\.id))
+    }
+
     /// "Anziehen". Returns `false` and shows the alert if it could not be saved.
-    func wear(_ option: OutfitOption, from wardrobe: [ClothingItem], in context: ModelContext) -> Bool {
-        let items = option.outfit.items.compactMap { item in wardrobe.first { $0.id == item.id } }
-        let saved = context.wearToday(items, reasons: option.outfit.reasons)
-        if !saved { wearFailure = .wear }
+    func wear(_ option: OutfitOption) -> Bool {
+        let saved = dependencies.wardrobe.wearToday(clothing(of: option), reasons: option.outfit.reasons)
+        if saved { haptic = VHapticEvent(.worn) } else { wearFailure = .wear }
         return saved
     }
 }
