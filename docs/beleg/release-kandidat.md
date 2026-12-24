@@ -2,38 +2,50 @@
 
 | | |
 |---|---|
-| Tag | [`v1.0.0-rc2`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc2) (Vorabversion, veröffentlicht am 19.12.2026); ersetzt [`v1.0.0-rc1`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc1) vom 18.12.2026 |
-| Commit | `9a5199e3` auf `main` (Merge von PR #112) |
+| Nächster Stand | `v1.0.0-rc5`, noch ohne Tag. Er entsteht, sobald alle vier Teile des vollständigen UI-Laufs auf demselben Commit grün sind; der Lauf ist ab dem 27.12.2026 geplant |
+| Letzter veröffentlichter Stand | [`v1.0.0-rc3`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc3) vom 23.12.2026; davor [`rc2`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc2) und [`rc1`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc1) |
 | Version | 1.0.0 |
-| Starten | [README → App starten](../../README.md#app-starten): `./scripts/bootstrap.sh`, dann in Xcode das Schema **Vestire**, ein iPhone-17-Simulator und ⌘R. Für genau diesen Stand vorher `git checkout v1.0.0-rc2` |
+| Starten | [README → App starten](../../README.md#app-starten): `./scripts/bootstrap.sh`, dann in Xcode das Schema **Vestire**, ein iPhone-17-Simulator und ⌘R |
 
-## Neu seit rc1
+Seit dem 24.12.2026 gilt der **Feature-Freeze**: Es kommen nur noch Fehlerbehebungen und Befunde aus dem Usability-Test. Einzige Ausnahme war der Datenzugriff über ein Repository (P4, #141), ohne sichtbare Änderung.
 
-Fünf Fehler aus [bekannte-fehler.md](bekannte-fehler.md) behoben, je ein Issue und ein PR:
+## rc4 wurde übersprungen
 
-| Fehler | Anforderung | Issue / PR |
+Der Stand `82e3258` war als `v1.0.0-rc4` vorgesehen, bekam aber keinen Tag. Dafür gab es zwei Gründe:
+
+1. **P4 war nicht erfüllt.** Neun Bildschirme griffen direkt auf die Datenbank zu statt über ein Repository. Dieser Stand konnte also nie die Abgabe werden. Behoben mit #141 (PRs #142, #143, #144).
+2. **Der Nachweis für P2 fehlte auf GitHub.** `WardrobeUITests.testFullItemCycle` scheiterte in allen drei Versuchen, die einen Rechner bekamen. Die Ursachen lagen im Test, der für die langsamen Rechner zu knapp gebaut war; Buchstaben gingen nicht verloren. Behoben mit #145 (PR #146).
+
+| Lauf auf `82e3258` | Ergebnis |
+|---|---|
+| [CI 51599547539](https://github.com/AjS04/vestire/actions/runs/51599547539): Debug- und Release-Build, 417 Unit-Tests | bestanden im 3. Versuch, vorher zweimal kein Rechner |
+| [UI-Tests Smoke 51599547484](https://github.com/AjS04/vestire/actions/runs/51599547484) | bestanden, 1 von 9 übersprungen |
+| [UI-Tests vollständig 51599557083](https://github.com/AjS04/vestire/actions/runs/51599557083), `features-1` | bestanden, 19 Tests |
+| derselbe Lauf, `features-2` | **gescheitert**: Versuch 1 mit 2 Fehlern, Versuche 3 und 4 mit je 1 Fehler in 39 Tests; in Versuch 2 kein Rechner |
+| `audit` (Bedienungshilfen Hell und Dunkel) | auf GitHub zweimal kein Rechner, lokal bestanden, 10 Tests |
+| `audit-contrast` (erhöhter Kontrast) | auf GitHub zweimal kein Rechner, lokal im 2. Versuch bestanden, 10 Tests |
+
+Die Fehler in `features-2` und in der lokalen Kontrastprüfung:
+
+| Versuch | Test | Ursache |
 |---|---|---|
-| Kategorie lernt aus Korrekturen (nach 2 gleichen), 8 weitere Vision-Labels | K-03 | #102 / #103 |
-| „Foto entfernen“ in „Teil bearbeiten“ | K-08 | #104 / #105 |
-| Wetterkarte zeigt „Schnee“; Outfit wie bei Regen | P-03 | #106 / #107 |
-| Helle Neutraltöne → Beige, gedämpfte Violetttöne → Lila | K-03 (Farbe) | #108 / #109 |
-| Namensfeld wächst bei größter Schrift auf bis zu 3 Zeilen | Q-01 | #110 / #111, #112 |
+| 1 | `testFullItemCycle` | Der Test fragte die Zeile „Marke“ ab, während sich das Fenster darüber noch schloss. Sie hatte in dem Moment keine gültige Position |
+| 1 | `AppearanceUITests.testChoiceAppliesAndPersists` | iOS wertete den Tipp auf „Dunkel“ als Systemgeste, die App bekam ihn nicht |
+| 3 | `testFullItemCycle` | Der Test gab der App 5 s für „38“. Eine einzelne Abfrage dauerte 4,2 s. Der Text war danach vollständig |
+| 4 | `testFullItemCycle` | Dasselbe beim Namen „Testteil“ |
+| lokal, 1 | `AccessibilityUITests.testStatistik` | Der Tipp auf „Deine Statistik“ ging verloren wie in Versuch 1 der auf „Dunkel“ |
 
-## Läufe auf diesem Commit
+## Neu seit rc2
 
-Alle grün. Der erste vollständige Lauf auf `ddbde3d` ([50491859184](https://github.com/AjS04/vestire/actions/runs/50491859184)) scheiterte an `AccessibilityLargeTextUITests.testEmptyWardrobeAndAddItem`: Das mehrzeilige Namensfeld meldet außerhalb des Bildschirms keinen Rahmen, die Test-Hilfe scrollte deshalb in die falsche Richtung. Behoben in PR #112 (nur Test-Code); im selben Lauf scheiterte `testFullItemCycle` einmal an „Größe“, lokal dreimal grün und im zweiten Lauf ebenfalls grün.
-
-| Lauf | Ergebnis | Tests | Dauer |
+| Stand | Änderung | Anforderung | Issue / PR |
 |---|---|---|---|
-| [CI 50540814870](https://github.com/AjS04/vestire/actions/runs/50540814870) (Push auf `main`): Debug- und Release-Build, Unit-Tests | erfolgreich | 388 Unit-Tests | 4 min |
-| [UI-Tests Smoke 50540814868](https://github.com/AjS04/vestire/actions/runs/50540814868) | erfolgreich | 9, davon 1 übersprungen | 17 min (Tests 608 s) |
-| [UI-Tests vollständig 50540829403](https://github.com/AjS04/vestire/actions/runs/50540829403), Job `features` | erfolgreich | 55, davon 1 übersprungen | 89 min (4822 s) |
-| derselbe Lauf, Job `audit` (Bedienungshilfen Hell und Dunkel) | erfolgreich | 10 | 53 min (2619 s) |
-| derselbe Lauf, Job `audit-contrast` (erhöhter Kontrast) | erfolgreich | 10 | 56 min (2810 s) |
+| rc5 | Alle Bildschirme erreichen die Daten über `WardrobeRepository`; ein Test verhindert den direkten Zugriff | P3, P4 | #141 / #142, #143, #144 |
+| rc5 | Outfit-Vorschläge wiederholen sich weniger, der Vorschlag des Tages bleibt; Tageswechsel um Mitternacht statt um 1 Uhr | H-01 | #129 / #130 |
+| rc5 | Nur Tests: langsame Rechner, Uhrzeit Mittag, Kontrastprüfung, gleiche Outfits in jedem Lauf, je eine protokollierte Wiederholung bei Apples Zeitlimit und bei einem verlorenen Tipp | Q-01, Q-03 | #134, #136, #138, #140, #146 |
+| rc3 | Seitentitel nur einmal, ein Seitenrand für alle Screens; Haptik, Druckzustand, weichere Wechsel | Q-01 | #120, #122 |
+| rc3 | Beim schnellen Tippen gingen Buchstaben verloren | K-03 | #125 / #126 |
 
-Übersprungen wird jeweils `AppearanceUITests.testSystemFollowsIPhone`: Der Simulator auf GitHub wechselt nicht zwischen Hell und Dunkel; der Test prüft das in der Einstellungen-App und überspringt sich dann. Die Unit-Tests einzeln (CI-Lauf oben): VestireCore 247, VestireServices 128, DesignSystem 13, je unter 3 s Laufzeit. In der Testmatrix: 388 Unit-Tests und 65 UI-Tests (davon laufen die 10 Bedienungshilfen-Tests im Job `audit-contrast` ein zweites Mal).
-
-Bekannte Fehler und Einschränkungen dieses Stands: [bekannte-fehler.md](bekannte-fehler.md).
+Frühere Behebungen und bekannte Einschränkungen: [bekannte-fehler.md](bekannte-fehler.md).
 
 ## Backlog und Umfang
 
