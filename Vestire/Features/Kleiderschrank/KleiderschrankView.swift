@@ -105,6 +105,9 @@ struct KleiderschrankView: View {
                 Text("Fotografiere ein Teil. Vestire stellt es frei und erkennt Kategorie und Farbe – du prüfst nur noch.")
                     .vFont(VFont.callout)
                     .foregroundStyle(VColor.textSecondary)
+                Text("Ab \(OutfitEngine.minimumWardrobeCount) Teilen schlägt Vestire dir Outfits vor.")
+                    .vFont(VFont.callout)
+                    .foregroundStyle(VColor.textSecondary)
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)

@@ -32,11 +32,16 @@ final class OnboardingUITests: XCTestCase {
         vestire.see("Dein Profil ist schon kräftig.")
         vestire.tap("Eher kühlere Farben")
         vestire.tap("Bestätigen")
+        // The app opens with the Kleiderschrank, also after the onboarding (#153).
+        vestire.see("Hier beginnt dein Kleiderschrank")
+        vestire.tap("Heute")
         vestire.see("Farbprofil: Kühler Sommer")
         vestire.dontSee("Farbprofil erstellen")
 
         // Shown only once, and the profile is kept.
         vestire.launch()
+        vestire.see("Hier beginnt dein Kleiderschrank")
+        vestire.tap("Heute")
         vestire.see("Farbprofil: Kühler Sommer")
         vestire.openColorProfile()
         vestire.see("Kühler Sommer")
@@ -48,19 +53,19 @@ final class OnboardingUITests: XCTestCase {
     /// location already allowed, the weather stays on.
     func testCloseEarlyKeepsTheLocationUnasked() {
         vestire.launch(.reset, .samples, .locationUnasked)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         let card = vestire.app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH 'Dein Tag:'")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: VestireApp.timeout))
         XCTAssertTrue(card.label.contains("Wetter aus"), card.label)
 
         vestire.launch(.reset, .samples)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         XCTAssertTrue(card.waitForExistence(timeout: VestireApp.timeout))
         XCTAssertTrue(card.label.contains("18°"), card.label)
     }
 
-    /// Closing at any step leads to Heute and stores no profile.
+    /// Closing at any step leads to the Kleiderschrank and stores no profile.
     func testCloseOnEveryStep() {
         let steps: [(name: String, go: () -> Void)] = [
             ("01 Willkommen", {}),
@@ -81,11 +86,12 @@ final class OnboardingUITests: XCTestCase {
                 vestire.see("Weniger Grübeln")
                 step.go()
                 vestire.tap("Einführung schließen")
-                vestire.see("Dein erstes Outfit")
+                vestire.see("Hier beginnt dein Kleiderschrank")
+                vestire.tap("Heute")
                 vestire.see("Farbprofil erstellen")
             }
         }
         vestire.launch()
-        vestire.see("Dein erstes Outfit")
+        vestire.see("Hier beginnt dein Kleiderschrank")
     }
 }

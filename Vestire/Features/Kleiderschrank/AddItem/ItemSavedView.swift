@@ -3,6 +3,7 @@ import DesignSystem
 import VestireCore
 
 /// "Ein Liebling mehr." (K-04 · Flow-15): confirmation with an exact undo (toast).
+/// In a series of photos it leads to the next one (#153).
 struct ItemSavedView: View {
     let model: AddItemModel
     let onClose: () -> Void
@@ -65,7 +66,11 @@ struct ItemSavedView: View {
             .padding(.bottom, VSpacing.xl)
         }
         .vActionBar {
-            VButton("Noch ein Teil hinzufügen") { model.addAnother() }
+            if let next = model.series?.nextTitle {
+                VButton(LocalizedStringKey(next)) { model.nextPhoto() }
+            } else {
+                VButton("Noch ein Teil hinzufügen") { model.addAnother() }
+            }
             VButton("Zum Kleiderschrank", kind: .tertiary) { onClose() }
         }
         .vHaptic(haptic)
@@ -121,6 +126,21 @@ struct ItemSavedView: View {
 #Preview("Dark") {
     NavigationStack {
         ItemSavedView(model: .previewSaved()) {}
+            .background(VColor.background)
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Light · mehrere Fotos") {
+    NavigationStack {
+        ItemSavedView(model: .previewSeries(.saved, position: 1, of: 8)) {}
+            .background(VColor.background)
+    }
+}
+
+#Preview("Dark · mehrere Fotos") {
+    NavigationStack {
+        ItemSavedView(model: .previewSeries(.saved, position: 1, of: 8)) {}
             .background(VColor.background)
     }
     .preferredColorScheme(.dark)

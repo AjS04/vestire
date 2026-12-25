@@ -15,6 +15,7 @@ Als neue Nutzerin möchte ich beim ersten Start verstehen, was Vestire macht und
 - [ ] Wetter und Kalender sind optional und lassen sich überspringen
 - [ ] Vor dem ersten Selfie wird eine ausdrückliche Einwilligung eingeholt; ohne Zustimmung kein Kamerazugriff
 - [ ] Jeder Schritt hat einen Weg zurück oder zum Überspringen – keine Sackgasse
+- [ ] Danach und bei jedem weiteren Start öffnet die App mit dem Kleiderschrank
 
 **Priorität:** Muss  
 **Modul:** Einstieg & Farbanalyse  
@@ -179,6 +180,8 @@ Als Nutzerin möchte ich ein Kleidungsstück fotografieren und automatisch freis
 - [ ] Kamera oder Mediathek als Quelle
 - [ ] Freistellung mit Vision (VNGenerateForegroundInstanceMaskRequest) auf dem Gerät
 - [ ] Vergleich Original / Freigestellt; „Erneut fotografieren“ möglich
+- [ ] Bis zu 20 Fotos auf einmal aus der Mediathek: nacheinander mit denselben Schritten, jedes lässt sich überspringen, und vor dem vorzeitigen Schließen fragt die App nach
+- [ ] Lässt sich ein Foto nicht laden, sagt die App das und bietet das nächste an
 
 **Priorität:** Muss  
 **Modul:** Kleiderschrank  
@@ -611,7 +614,7 @@ Diese Punkte sind bewusst nicht Teil der Abgabe.
 | Konto, Anmeldung, eigener Server, Abgleich zwischen Geräten | Alle Daten bleiben auf dem iPhone (O2) |
 | Analyse-Werkzeuge | Keine Daten an Dritte außer Wetter und Ortssuche (R10) |
 | Kaufpreis und Kosten pro Tragen | Absichtlich aus dem Design entfernt |
-| Mehrere Fotos auf einmal hinzufügen | Keine Muss- oder Soll-Anforderung (D5) |
+| Eigener Bildschirm für viele Fotos auf einmal (Figma 12.1 bis 12.3) | Mehrere Fotos laufen nacheinander durch den vorhandenen Ablauf (K-01, D5) |
 | Favoriten | Kein Teil der Anforderungen (R13) |
 | Farbkarte teilen | Nicht in A-01 bis A-07 (O4) |
 | Andere Sprachen als Deutsch | (R6) |
@@ -623,6 +626,9 @@ Diese Punkte sind bewusst nicht Teil der Abgabe.
 | Datum | Anforderung | Änderung | Grund |
 |---|---|---|---|
 | 25.12.2026 | H-01, K-07 (#152) | Kriterium zum Accessoire genauer: Es passt auch zu den Kleidungsstücken, und zwei Akzentfarben sind die Ausnahme. Gemessen in `docs/beleg/engine-analyse.md`: 70 statt 239 von 420 Tagen | Review von PR #156 |
+| 25.12.2026 | K-01 (#153) | Zwei neue Kriterien: bis zu 20 Fotos auf einmal und eine Meldung, wenn sich ein Foto nicht laden lässt. Der Punkt steht nicht mehr unter „Nicht-Ziele“ | Interview P1, 24.12.2026 |
+| 25.12.2026 | K-06 (#153) | Kriterium unverändert, aber erst jetzt ganz erfüllt: Der Hinweis auf 3 Teile fehlte im leeren Kleiderschrank | Beim Umsetzen von #153 gefunden |
+| 25.12.2026 | A-01 (#153) | Neues Kriterium: Die App öffnet mit dem Kleiderschrank, er ist der erste Tab, Heute der zweite (D1) | Interview P1, 24.12.2026 |
 | 24.12.2026 | H-01, H-02, H-03, H-05, K-07 (#152) | Je ein Kriterium: Accessoires gehören zum Outfit, höchstens eins, für heute abwählbar. Verglichen werden Outfits ohne sie. Regeln und Messung in `docs/beleg/engine-analyse.md` | Interview P1, 24.12.2026 |
 | 24.12.2026 | K-03, K-05, K-07, K-08 (#151) | Vier freiwillige Details je Teil: Art, Ausschnitt, Ärmel und Länge. Vorgeschlagen aus dem Namen und dem Foto, zu sehen auf Kleidungsdetail, zu finden über Suche und Filter „Art“ | Interview P1, 24.12.2026 |
 | 24.12.2026 | H-01 (#151) | Neues Kriterium: Die Details zählen beim Wetter mit. Dafür eine neue Regel in der Bewertung (V8), gemessen in `docs/beleg/engine-analyse.md` | Interview P1, 24.12.2026 |

@@ -32,7 +32,7 @@ Die Pakete sind lokale Swift Packages (`project.yml`, `packages:`). Abhängigkei
 
 - **Start:** `VestireApp` öffnet die Datenbank über `AppSession`; scheitert das, erscheint `StoreFailedView` (`Vestire/App/VestireApp.swift:23`).
 - **Erster Start:** `RootView` zeigt das Onboarding, bis es abgeschlossen oder geschlossen ist (`@AppStorage(AppDefaults.onboardingKey)`, `Vestire/App/RootView.swift:8`, `:25`), danach die Tabs.
-- **Tabs:** `RootTabView` mit Heute, Kleiderschrank, Entdecken, Profil (`Vestire/App/RootTabView.swift:17–28`). Jeder Tab hat seinen eigenen `NavigationStack`.
+- **Tabs:** `RootTabView` mit Kleiderschrank, Heute, Entdecken, Profil (`Vestire/App/RootTabView.swift:18–29`). Jeder Tab hat seinen eigenen `NavigationStack`.
 - **Gemeinsame Ziele:** Kleidungsdetail, Outfitdetail, Andere Outfits und Archiv sind in `DetailRoute` zusammengefasst und von Heute, Kleiderschrank und Entdecken aus erreichbar (`Vestire/Features/Shared/DetailRoute.swift:6–34`).
 - **Abläufe als Sheet oder Vollbild:** Teil hinzufügen (Sheet), Farbanalyse (Vollbild), „Gut angezogen.“ (Vollbild), „Warum dieses Outfit?“ und „Outfit teilen“ (Sheet).
 

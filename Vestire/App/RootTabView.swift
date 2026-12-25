@@ -2,23 +2,24 @@ import SwiftUI
 import DesignSystem
 
 enum AppTab: Hashable {
-    case heute, schrank, entdecken, profil
+    case schrank, heute, entdecken, profil
 }
 
-/// The app's four main areas (decision D1). Native `TabView` (D2) with Figma's labels and icons.
+/// The app's four main areas (decision D1). It opens with the Kleiderschrank, also after the onboarding:
+/// logging what you own comes first (I11, #153). Native `TabView` (D2) with Figma's labels and icons.
 /// Statistik opens from Entdecken and Profil (R11).
 struct RootTabView: View {
-    @State private var selection: AppTab = .heute
+    @State private var selection: AppTab = .schrank
     @Environment(Dependencies.self) private var dependencies
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabView(selection: $selection) {
-            Tab("Heute", systemImage: "sun.max", value: AppTab.heute) {
-                HeuteView(dependencies: dependencies, onOpenWardrobe: { selection = .schrank })
-            }
             Tab("Kleiderschrank", systemImage: "tshirt", value: AppTab.schrank) {
                 KleiderschrankView(dependencies: dependencies, onOpenToday: { selection = .heute })
+            }
+            Tab("Heute", systemImage: "sun.max", value: AppTab.heute) {
+                HeuteView(dependencies: dependencies, onOpenWardrobe: { selection = .schrank })
             }
             Tab("Entdecken", systemImage: "safari", value: AppTab.entdecken) {
                 EntdeckenView(dependencies: dependencies, onOpenToday: { selection = .heute })

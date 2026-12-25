@@ -65,7 +65,7 @@ final class StatistikUITests: XCTestCase {
     /// Heute keeps an outfit that was already worn, so "Neu kombinieren" offers to wear the new one.
     func testCombineAgainAfterWearing() {
         vestire.launch(.reset, .samples, .month)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         vestire.tap("Anziehen")
         vestire.see("Gut angezogen.")
         vestire.tap("Zurück zu Heute")

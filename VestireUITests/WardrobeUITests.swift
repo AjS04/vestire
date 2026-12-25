@@ -16,6 +16,7 @@ final class WardrobeUITests: XCTestCase {
         vestire.skipOnboarding()
         vestire.tap("Kleiderschrank")
         vestire.see("Hier beginnt dein Kleiderschrank")
+        vestire.see("Ab 3 Teilen schlägt Vestire dir Outfits vor.")
         vestire.tap("Teil hinzufügen")
         vestire.tap(vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Manuell hinzufügen'")).firstMatch, name: "Manuell hinzufügen")
 
@@ -342,7 +343,7 @@ final class WardrobeUITests: XCTestCase {
     /// The details of an item are open on Heute while it is deleted in the Archiv.
     func testDeleteItemThatIsOpenOnHeute() {
         vestire.launch(.reset, .samples)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         vestire.openOutfit()
         let item = vestire.app.buttons.matching(NSPredicate(format: "label ENDSWITH ', Schuhe'")).firstMatch
         XCTAssertTrue(item.waitForExistence(timeout: VestireApp.timeout))
@@ -373,7 +374,7 @@ final class WardrobeUITests: XCTestCase {
     /// Q-03: with only archived items Heute starts at zero, and the Archiv stays reachable.
     func testOnlyArchivedItems() {
         vestire.launch(.reset, .samples, .archived)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         vestire.see("Dein erstes Outfit ist 3 Teile entfernt.")
         vestire.see("0 von 3")
         XCTAssertFalse(vestire.app.buttons["Anziehen"].exists)
@@ -442,28 +443,8 @@ final class WardrobeUITests: XCTestCase {
         vestire.tap("Teil hinzufügen")
         XCTAssertTrue(row("Aus Fotos wählen").waitForExistence(timeout: VestireApp.timeout), "Photo library as a source")
         vestire.tap(row("Beispielfoto verwenden"), name: "Beispielfoto verwenden")
-
-        let cutout = vestire.app.staticTexts["Nur dein Lieblingsstück."]
-        let failed = vestire.app.staticTexts["Das hat nicht geklappt."]
-        let appeared = NSPredicate { _, _ in cutout.exists || failed.exists }
-        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: appeared, object: nil)], timeout: 60), .completed)
-        XCTAssertTrue(vestire.app.buttons["Erneut fotografieren"].exists)
-        if cutout.exists {
-            vestire.tap("Sieht gut aus · Weiter")
-        } else {
-            vestire.tap("Ohne Freistellen speichern")
-        }
-
-        let name = vestire.nameField
-        XCTAssertTrue(name.waitForExistence(timeout: VestireApp.timeout))
-        vestire.tapEnd(of: name)
-        let suggested = (name.value as? String) ?? ""
-        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: suggested.count))
-        vestire.type("Fotohemd\n", into: name, expecting: "Fotohemd")
-        vestire.tap(row("Kategorie"), name: "Kategorie")
-        vestire.tap("Oberteile")
-        vestire.tap("Teil speichern")
-        vestire.see("Ein Liebling mehr.")
+        savePhoto(as: "Fotohemd")
+        XCTAssertTrue(vestire.app.buttons["Noch ein Teil hinzufügen"].exists)
         // K-04: undo removes the item and its photo and returns to the filled-in form.
         vestire.tap("Rückgängig")
         vestire.tap("Teil speichern")
@@ -472,6 +453,61 @@ final class WardrobeUITests: XCTestCase {
         vestire.see("13 Teile")
         vestire.openItem("Fotohemd, Oberteil")
         vestire.see("Foto von Fotohemd")
+    }
+
+    /// Several photos at once (#153) go through the same screens one after the other: undo works for each, one
+    /// can't be loaded, one is skipped, and closing early asks first. The picker of iOS isn't part of the app,
+    /// so the test takes three sample photos, of which the second can't be loaded.
+    func testAddSeveralPhotos() {
+        openWardrobe()
+        vestire.tap("Teil hinzufügen")
+        vestire.tap(row("Drei Beispielfotos verwenden"), name: "Drei Beispielfotos verwenden")
+        vestire.see("Freistellen · 1 von 3")
+        savePhoto(as: "Fotohemd")
+        vestire.see("Nächstes Foto (2 von 3)")
+        vestire.tap("Rückgängig")
+        vestire.see("Angaben · 1 von 3")
+        XCTAssertTrue(vestire.app.buttons["Überspringen"].exists)
+        vestire.tap("Teil speichern")
+
+        vestire.tap("Nächstes Foto (2 von 3)")
+        vestire.see("Das Foto lässt sich nicht laden.")
+        vestire.tap("Erneut versuchen")
+        vestire.see("Das Foto lässt sich nicht laden.")
+        vestire.tap("Nächstes Foto (3 von 3)")
+
+        vestire.see("Freistellen · 3 von 3")
+        XCTAssertTrue(vestire.app.buttons["Erneut fotografieren"].waitForExistence(timeout: 60))
+        vestire.tap("Teil hinzufügen abbrechen")
+        vestire.see("Noch 1 Foto offen")
+        vestire.see("Die Fotos bleiben in deiner Mediathek.")
+        vestire.tap("Weitermachen")
+        vestire.dontSee("Noch 1 Foto offen")
+        // Nothing comes after the last photo, so the Kleiderschrank is back.
+        vestire.tap("Überspringen")
+        vestire.see("13 Teile")
+        vestire.see("Fotohemd, Oberteil")
+    }
+
+    /// Accepts the photo, replaces the suggested name, chooses "Oberteile" and saves.
+    private func savePhoto(as text: String) {
+        let cutout = vestire.app.staticTexts["Nur dein Lieblingsstück."]
+        let failed = vestire.app.staticTexts["Das hat nicht geklappt."]
+        let appeared = NSPredicate { _, _ in cutout.exists || failed.exists }
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: appeared, object: nil)], timeout: 60), .completed)
+        XCTAssertTrue(vestire.app.buttons["Erneut fotografieren"].exists)
+        vestire.tap(cutout.exists ? "Sieht gut aus · Weiter" : "Ohne Freistellen speichern")
+
+        let name = vestire.nameField
+        XCTAssertTrue(name.waitForExistence(timeout: VestireApp.timeout))
+        vestire.tapEnd(of: name)
+        let suggested = (name.value as? String) ?? ""
+        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: suggested.count))
+        vestire.type("\(text)\n", into: name, expecting: text)
+        vestire.tap(row("Kategorie"), name: "Kategorie")
+        vestire.tap("Oberteile")
+        vestire.tap("Teil speichern")
+        vestire.see("Ein Liebling mehr.")
     }
 
     /// K-05: search, category chips, colour and season filters, the count, and no results with reset.

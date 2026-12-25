@@ -33,7 +33,7 @@ final class AppearanceUITests: XCTestCase {
         try expectDark(true)
 
         vestire.launch()
-        vestire.see("Darum passt es heute")
+        vestire.see("12 Teile")
         try expectDark(true)
 
         openAppearance(current: "Dunkel")
