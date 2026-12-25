@@ -4,7 +4,7 @@ Stand: 24.12.2026. Datenobjekt: Kleidungsstück (`ClothingItem`).
 
 | Schritt | Wo in der App | Code |
 |---|---|---|
-| Anlegen | Kleiderschrank → „Teil hinzufügen“: per Foto oder „Manuell hinzufügen“; rückgängig über „Rückgängig“ direkt danach | `AddItemModel.save` → `WardrobeRepository.add` |
+| Anlegen | Kleiderschrank → „Teil hinzufügen“: per Foto (bis zu 20 auf einmal, nacheinander, #153) oder „Manuell hinzufügen“; rückgängig über „Rückgängig“ direkt danach | `AddItemModel.save` → `WardrobeRepository.add` |
 | Anzeigen | Kleiderschrank (Suche, Filter), Kleidungsdetail, Outfitdetail, Heute, Entdecken, Statistik | `WardrobeRepository` (`activeItems`, `archivedItems`, `wearLogs`), ein View-Model je Seite |
 | Bearbeiten | Kleidungsdetail → „Bearbeiten“ | `WardrobeRepository.update` |
 | Archivieren | Kleidungsdetail → „Teil archivieren“, mit Rückfrage und „Rückgängig“ (Entscheidung R1) | `WardrobeRepository.archive` |

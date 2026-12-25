@@ -65,7 +65,7 @@ Stand: 24.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `do
 | 10 Kleiderschrank | Symbole für Hosen und Röcke: gehende Figur, Dreieck | Layout | SF Symbols hat keine Hose und keinen Rock; Figma zeigt auf jedem Chip ein Shirt | neu |
 | 10 Kleiderschrank | Chips laufen bis zum Bildschirmrand | Layout | Zeigt, dass die Reihe scrollt | neu |
 | 10a Leer | „Vestire lädt deine Fotos nicht hoch.“ statt „Deine Fotos bleiben auf deinem iPhone.“ | Text | Fotos können im iCloud-Backup stecken; der Satz aus Figma wäre nicht immer richtig | R9a |
-| 12 Hinzufügen | „Mehrere Fotos auf einmal“ fehlt, dafür „Aus Fotos wählen“ | Navigation | Mehrfach-Import ist keine Muss- oder Soll-Anforderung | D5 |
+| 12 Hinzufügen | Kein eigener Bildschirm für „Mehrere Fotos auf einmal“; „Aus Fotos wählen“ nimmt bis zu 20 und führt sie nacheinander durch 13 bis 15 | Navigation | Jedes Teil bekommt dieselben Schritte und Prüfungen wie ein einzelnes | D5, I9 |
 | 13–15 | Großes Blatt statt ganzer Bildschirm | Navigation | Übliches iOS-Muster für eine Eingabe, die man abbrechen kann | neu |
 | 14 Angaben | Überschrift ist der Name, kein Satz wie „Dein cremefarbener Strick“ | Text | Sätze lassen sich aus Kategorie und Farbe nicht zuverlässig bilden | neu |
 | 14 Angaben | Zeilen in einer Gruppe statt einzelner Balken; „Automatisch erkannt“ nur, wenn es stimmt | Layout, Zustand | Figma v2, Komponentenregel; ehrliche Anzeige | D4 |
@@ -137,6 +137,9 @@ Alle Änderungen nutzen vorhandene Tokens und Komponenten.
 | 16 Detail | Zeile mit den angegebenen Details unter Marke, Größe und Kategorie | I3 | #151 · **Figma folgt** |
 | 07 Heute, 08, 09, 17, 18, 19 | Zum Outfit gehört höchstens ein Accessoire. Im Flat-Lay liegt es unter den Schuhen, mit Jacke und Oberteil unter der Jacke | I6 | #152 · **Figma folgt** |
 | 17 Outfitdetail | Neue Textaktion „Ohne Accessoire“ unter den Teilen, danach „Mit Accessoire“ | I7 | #152 · **Figma folgt** |
+| 10a Leer | Zusätzlicher Satz „Ab 3 Teilen schlägt Vestire dir Outfits vor.“ (K-06) | – | #153 · **Figma folgt** |
+| 13–15 | Bei mehreren Fotos zählt der Titel mit („Freistellen · 2 von 8“); „Überspringen“ als letzte Taste, „Nächstes Foto (2 von 8)“ auf 15, vor dem Schließen „Noch 5 Fotos offen“ | I9 | #153 · **Figma folgt** |
+| Neuer Screen „Das Foto lässt sich nicht laden.“ | Aufbau wie 13a, mit „Nächstes Foto“ und „Erneut versuchen“ | I10 | #153 · **Figma folgt** |
 
 ## Beim Vergleich behoben
 

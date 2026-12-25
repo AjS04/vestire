@@ -50,9 +50,9 @@ Stand: 17.12.2026. Jeder Satz ist am Code geprüft; Dateien in Klammern. Vestire
 | | |
 |---|---|
 | Erklärung vor dem Systemdialog | Hinweis „Vestire liest nur die Fotos, die du auswählst.“ unter den Optionen (`AddItemFlowView.swift`) |
-| Ablehnung | Es gibt keinen Systemdialog: Die Auswahl läuft über `PhotosPicker` außerhalb der App, Vestire bekommt nur das gewählte Foto und keinen Zugriff auf die Mediathek |
+| Ablehnung | Es gibt keinen Systemdialog: Die Auswahl läuft über `PhotosPicker` außerhalb der App, Vestire bekommt nur die gewählten Fotos (beim Hinzufügen bis zu 20, sonst eins) und keinen Zugriff auf die Mediathek. Geladen wird immer nur das Foto, das gerade dran ist (`AddItemModel.loadPhoto`) |
 | Ersatzverhalten | Abbrechen der Auswahl führt zurück; „Foto aufnehmen“ oder „Manuell hinzufügen“ |
-| Fehlertest | Kein Ablehnungsfall möglich. Ein unlesbares Bild: `CutoutServiceTests.unreadable`; Freistellen gescheitert: Screen „Das hat nicht geklappt.“ (K-02) |
+| Fehlertest | Kein Ablehnungsfall möglich. Ein Foto, das sich nicht laden lässt: `WardrobeUITests.testAddSeveralPhotos`; ein unlesbares Bild: `CutoutServiceTests.unreadable`; Freistellen gescheitert: Screen „Das hat nicht geklappt.“ (K-02) |
 | Welche Daten, warum, wo, wann gelöscht | Wie bei „Kamera – Teil hinzufügen“; für das Selfie wie bei „Kamera – Selfie“ |
 
 ## Outfit teilen

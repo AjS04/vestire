@@ -13,7 +13,7 @@ All sizes are in points. Figma frames are 402 × 874 (iPhone 17 Pro). Colour nam
 | D2 | Tab bar style | Custom floating card (r24, `surface/card`, border, active item on `surface/brand-subtle` pill) | **Keep the native iOS 26 `TabView`** (Liquid Glass, accessibility, less code). Use Figma's labels and icons: `sun.max`, `tshirt`, `safari`, `person` |
 | D3 | Page header | Custom: wordmark "vestire" (25 SB) + context line (13 R secondary, e.g. "MONTAG, 2. NOVEMBER") + `…` button; the real page title is a large text inside the content (32–34 SB) | **Build a reusable `VPageHeader`** in DesignSystem (title, subtitle, optional trailing button) inside the scroll content; hide the system large title (`.navigationBarTitleDisplayMode(.inline)` with an empty or wordmark principal item) |
 | D4 | Details form (Flow-14) | List rows (Kategorie, Hauptfarbe, Marke, Größe, Saison) with value + chevron that open pickers | **Follow Figma.** Rows push or sheet-present pickers; the pickers can reuse the existing chip and swatch grids |
-| D5 | Add sheet (Flow-12) | "Mehrere Fotos auf einmal" (batch, Flow-12.1/12.2), "Foto aufnehmen", "Manuell hinzufügen" | **Foto aufnehmen · Aus Fotos wählen · Manuell hinzufügen.** Batch import is not in the Muss/Soll issues → leave it out of v1 |
+| D5 | Add sheet (Flow-12) | "Mehrere Fotos auf einmal" (batch, Flow-12.1/12.2), "Foto aufnehmen", "Manuell hinzufügen" | **Foto aufnehmen · Aus Fotos wählen · Manuell hinzufügen.** Batch import is not in the Muss/Soll issues → leave it out of v1. **Since #153 "Aus Fotos wählen" takes up to 20 photos (I9),** still without a batch screen |
 | D6 | Primary button, pressed state | Label switches to `text/primary` on `action/primary-pressed` (#223B68) — contrast ≈ 1.6 : 1 | **Design bug — keep `text/on-primary` when pressed** |
 | D7 | Greeting with name ("Guten Morgen, Lea") | Name comes from onboarding | "Guten Morgen" / "Guten Tag" / "Guten Abend" by time of day, no name and no name field (O14) |
 
@@ -31,6 +31,8 @@ Source: Interview P1, 24.12.2026. Four issues, #150 to #153. Figma follows (`doc
 | I6 | Which accessory belongs to an outfit? (#152) | **At most one, added after the clothes are chosen,** so it never changes which clothes win. Below 12 °C Schal, Mütze, Handschuhe; above 20 °C without rain Sonnenbrille, Hut; Tasche, Gürtel, Schmuck, Uhr, Tuch, Krawatte in any weather; without an Art by its seasons. Never a third accent colour. Those not worn for a long time come first, and it stays the same all day |
 | I7 | What if the user doesn't want it? (#152) | **"Ohne Accessoire"** on Flow-17, below the items. It counts for today and on every screen, and "Mit Accessoire" brings the same one back. "Anziehen" records only what is worn |
 | I8 | Is the same outfit with another scarf a new one? (#152) | **No.** Outfits are compared by their clothes: one entry a day, "Eine frische Kombination.", "Neu kombiniert" and Andere Outfits |
+| I9 | How to log a whole wardrobe quickly? (#153) | **"Aus Fotos wählen" takes up to 20 photos.** They go through Flow-13, 14 and 15 one after the other, loaded one at a time. The title counts ("Freistellen · 2 von 8"), Flow-15 leads on with "Nächstes Foto (2 von 8)", and "Überspringen" leaves one out. Closing early asks: "Noch 5 Fotos offen". No batch screen. "Foto ändern" still takes one photo |
+| I10 | What if a photo can't be loaded? (#153) | **A screen says so** and offers the next photo or to try again; before, nothing happened. For a single photo: try again or choose another one |
 
 ## 1. Global layout rules
 
@@ -156,7 +158,7 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 ### Flow-10a · Leerer Kleiderschrank (`88:1069`)
 - Header as above with subtitle "Noch keine Teile" (Add button stays).
 - Illustration area 220 × 136 (empty rail — use an SF Symbol composition or a simple drawing; no external assets needed).
-- "Hier beginnt dein Kleiderschrank" 24 SB · "Fotografiere ein Teil. Vestire stellt es frei und erkennt Kategorie und Farbe – du prüfst nur noch." 15 R secondary.
+- "Hier beginnt dein Kleiderschrank" 24 SB · "Fotografiere ein Teil. Vestire stellt es frei und erkennt Kategorie und Farbe – du prüfst nur noch." 15 R secondary · "Ab 3 Teilen schlägt Vestire dir Outfits vor." 15 R secondary (K-06, #153).
 - Buttons (gap 10): "Erstes Teil hinzufügen" (Primary) · "Aus Fotos wählen" (Secondary).
 - Privacy line: lock 14 + "Vestire lädt deine Fotos nicht hoch." 13 R secondary (R9a).
 - Tip card: `surface/card` r16 p14, 1 pt border, gap 12 · 36 pt square r10 `surface/warm` with sun 18 · "So wird dein Foto richtig gut" 14 SB + "Teil flach hinlegen, ruhiger Untergrund, Tageslicht." 13 R secondary.
@@ -170,7 +172,7 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 - Header: "Teile hinzufügen" 24 SB + "Ein Foto pro Teil reicht." 14 R secondary · close button 44 circle `surface/background` with x 18.
 - Option group (r20, 1 pt border, rows 64 high, padding 12/16, gap 14, separator 1 pt): each row = 40 pt square r12 `surface/background` with 20 pt icon + title 15 SB + subtitle 13 R secondary. Rows (D5):
   - `camera` "Foto aufnehmen" — "Ein Teil, direkt mit der Kamera"
-  - `photo` "Aus Fotos wählen" — "Ein Foto aus deiner Mediathek"
+  - `photo` "Aus Fotos wählen" — "Bis zu 20 aus deiner Mediathek" (I9; for "Foto ändern" "Ein Foto aus deiner Mediathek")
   - `pencil` "Manuell hinzufügen" — "Ohne Foto, nur Name und Kategorie" (skips straight to the details form; tile shows colour + symbol)
 - Privacy line: lock 14 + "Vestire liest nur die Fotos, die du auswählst." 13 R secondary.
 - Present as a sheet with `.presentationDetents([.height(…)])`, not a full navigation screen.
@@ -181,6 +183,12 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 - **Side by side** (gap 16): two images 169 × 176 r24 with captions "Original" (13 R secondary) and "Freigestellt ✓" (13 SB primary). Replaces the segmented control.
 - Card `surface/brand-subtle` r24 p16 gap 8: check-circle 20 + "Automatisch erkannt" 16 SB · "<Kategorie> · <Farbe>" 14 R · "Du kannst die Angaben im nächsten Schritt ändern." 13 R. (If no category was recognised: show only the colour.)
 - Action bar: "Sieht gut aus · Weiter" (Primary) · "Erneut fotografieren" (Tertiary).
+- With several photos (I9), here and on 13a and 14: "Überspringen" (Tertiary) last in the action bar and no back chevron, only the x, which asks first. "Erneut fotografieren" then replaces this one photo.
+- While the photo loads: "Foto wird geladen …", then "Wird freigestellt …".
+
+### Photo can't be loaded (not in Figma, I10)
+- Same layout as 13a: 64 pt circle `surface/brand-subtle` with `photo.badge.exclamationmark` · "Das Foto lässt sich nicht laden." 34 SB · "Vielleicht liegt es nur in iCloud und dein iPhone ist gerade offline. In deiner Mediathek ändert sich nichts." 16 R secondary.
+- Action bar with several photos: "Nächstes Foto (3 von 8)" (Primary) · "Erneut versuchen" (Secondary); at the last one "Erneut versuchen" · "Zum Kleiderschrank"; for a single photo "Erneut versuchen" · "Anderes Foto wählen".
 
 ### Flow-13a · Freistellen fehlgeschlagen (`61:642`)
 - "Das hat nicht geklappt." 34 SB · "Der Hintergrund ließ sich nicht sauber vom Teil trennen. …" 16 R secondary.
@@ -203,7 +211,8 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 - Image 184 × 184 r24 (left-aligned).
 - Name 20 SB + "<Marke> · <Größe> · <Saisons>" 13 R secondary (omit empty parts).
 - **Undo toast** (Toast/Undo): "Dein Teil ist im Kleiderschrank" + "Rückgängig".
-- Action bar: "Noch ein Teil hinzufügen" (Primary) · "Zum Kleiderschrank" (Tertiary).
+- Action bar: "Noch ein Teil hinzufügen" (Primary) · "Zum Kleiderschrank" (Tertiary). While photos are open (I9) the first is "Nächstes Foto (2 von 8)".
+- Closing with open photos (I9): dialog "Noch 5 Fotos offen" · "Die Fotos bleiben in deiner Mediathek." · "Beenden" (Primary) · "Weitermachen" (Tertiary).
 
 ## 4. Out of scope for the first design pass
 Flows 01–06 are covered in section 5. Still out of scope: 07.1 full "Warum"-sheet details, 08 Andere Outfits, 09a Teilen, 12.1–12.3 batch import, 16 Kleidungsdetail, 16a/b Archiv, 17 Outfitdetail, 18–24 — they belong to their own issues.

@@ -55,7 +55,7 @@ Dafür kamen die Variablen `surface/track` und `border/control` dazu; sie heiße
 | `VPrivacyLine` | Standard | `VHint.swift` | Dein Alltag, Deine Farben, Selfie, Datenschutz |
 | `VPill` | Standard | `VHint.swift` | Willkommen, Dein Alltag, Farbprofil, Wetterkarte, Entdecken, Farbkombination, Kachel ohne Fotodatei |
 | `VToast` | Standard, mit Rückgängig | `VToast.swift` | Gespeichert, Archivieren, Datenschutz |
-| `VDialog` | offen | `VDialog.swift` | Archivieren, Löschen im Archiv, Datenschutz, „Daten nicht lesbar“ |
+| `VDialog` | offen | `VDialog.swift` | Archivieren, Löschen im Archiv, Datenschutz, „Daten nicht lesbar“, Teil hinzufügen mit offenen Fotos |
 | `VEmptyState` | mit und ohne Aktion | `VEmptyState.swift` | Heute, Archiv, Farbprofil, Andere Outfits, „Daten nicht lesbar“ |
 | `VActionBar` | untereinander, nebeneinander | `VActionBar.swift` | alle Seiten mit fester Aktionsleiste |
 | `OutfitCard` | Standard; ohne Outfit zeigt Heute `VEmptyState` oder `StarterView` | `Vestire/Features/Heute/OutfitCard.swift` | Heute |

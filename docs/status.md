@@ -106,7 +106,7 @@ The modules "Einstieg & Farbanalyse" (#1–#7) and "Heute" (#8–#12) are comple
    - #150 Colour trust (`feature/150-farbvertrauen`): no text judges clothes the user owns (`NoJudgingTests`), every garment gets its turn (rule V7, measured in `docs/beleg/engine-analyse.md`). 446 unit tests (VestireCore 285, VestireServices 148, DesignSystem 13), 69 UI tests. **PR open.**
    - #151 Clothing details (`feature/151-kleidungsdetails`): Art, Ausschnitt, Ärmel and Länge for every item, suggested from its name and photo, in the search, the filter "Art" and the suggestions (rule V8). 487 unit tests (VestireCore 325, VestireServices 149, DesignSystem 13), 70 UI tests. **PR open.**
    - #152 Accessories in outfits (`feature/152-accessoires`): at most one, added after the clothes are chosen, "Ohne Accessoire" for today, outfits compared by their clothes (`Accessories.swift`). 516 unit tests (VestireCore 353, VestireServices 150, DesignSystem 13), 71 UI tests. **PR open.**
-   - #153 The wardrobe comes first: next.
+   - #153 The wardrobe comes first (`feature/153-kleiderschrank-zuerst`): the empty Kleiderschrank says that suggestions start at 3 items, and "Aus Fotos wählen" takes up to 20 photos that go through the add flow one after the other (`PhotoSeries`). 520 unit tests (VestireCore 357, VestireServices 150, DesignSystem 13), 74 UI tests. **PR open.**
 4. **Kann:** #30 done (Outfit teilen); #31 (widget) won't be built, see "Nicht-Ziele in v1" in `docs/anforderungen.md`.
 
 New screens need an entry in `AccessibilityUITests`.
@@ -149,6 +149,7 @@ Vision does not run in the Simulator, so these can only be checked on a real iPh
 - [ ] "Weiter" → name → "Speichern" → tile shows the cut-out on the card background (no grey rectangle around it).
 - [ ] "Foto aufnehmen": camera opens, garment on a plain surface → cut-out works; the photo is upright (portrait and landscape).
 - [ ] "Aus Mediathek wählen" with a real iPhone photo (HEIC) → cut-out works.
+- [ ] "Aus Fotos wählen" with several photos, one of them only in iCloud and the iPhone offline → "Das Foto lässt sich nicht laden." (#153; the simulator has no iCloud photos).
 - [ ] Photo of a busy scene (or fabric filling the whole frame) → K-02 screen; "Ohne Freistellen speichern" saves the original.
 - [ ] "Abbrechen" during "Wird freigestellt …" returns to the source screen without a crash.
 - [ ] Rough timing: how long "Wird freigestellt …" stays visible.
