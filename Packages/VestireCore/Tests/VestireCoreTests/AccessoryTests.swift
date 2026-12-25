@@ -18,9 +18,10 @@ private let allYear = Set(Season.allCases)
 private let grey = "#808080", red = "#B8352B", blue = "#2F5FB0", green = "#2E7D4F", yellow = "#E3B73B"
 
 private func item(
-    _ name: String, _ category: ClothingCategory, _ hex: String = grey, _ seasons: Set<Season> = allYear, kind: ClothingKind? = nil
+    _ name: String, _ category: ClothingCategory, _ hex: String = grey, _ seasons: Set<Season> = allYear,
+    kind: ClothingKind? = nil, neckline: Neckline? = nil
 ) -> EngineItem {
-    EngineItem(name: name, category: category, seasons: seasons, colorHex: hex, traits: GarmentTraits(kind: kind))
+    EngineItem(name: name, category: category, seasons: seasons, colorHex: hex, traits: GarmentTraits(kind: kind, neckline: neckline))
 }
 
 private func accessory(_ kind: ClothingKind?, _ hex: String = grey, _ seasons: Set<Season> = allYear) -> EngineItem {
@@ -41,7 +42,9 @@ private func request(
 
 @Suite("Accessories in outfits (H-01, #152)")
 struct AccessoryRulesTests {
-    private let clothes = [item("Hemd", .oberteil), item("Jeans", .hose), item("Sneaker", .schuhe), item("Jacke", .jacke)]
+    private let clothes = [
+        item("Hemd", .oberteil, kind: .hemd), item("Jeans", .hose), item("Sneaker", .schuhe), item("Jacke", .jacke),
+    ]
 
     private func suggested(_ accessories: [EngineItem], _ request: OutfitRequest) -> EngineItem? {
         OutfitEngine.suggest(from: clothes + accessories, request: request)?.accessory
@@ -60,7 +63,7 @@ struct AccessoryRulesTests {
         #expect((suggested([accessory(kind, grey, [.sommer])], request(temperature, on: day(15, month: 1))) != nil) == isSuggested)
     }
 
-    @Test("In any weather", arguments: [ClothingKind.tasche, .guertel, .schmuck, .uhr, .tuch, .krawatte], [-5.0, 16, 30])
+    @Test("In any weather, if it goes with the clothes", arguments: [ClothingKind.tasche, .guertel, .schmuck, .uhr, .tuch, .krawatte], [-5.0, 16, 30])
     func anyWeather(kind: ClothingKind, temperature: Double) {
         #expect(suggested([accessory(kind)], request(temperature, isRaining: true)) != nil)
     }
@@ -97,22 +100,73 @@ struct AccessoryRulesTests {
         #expect(outfit.sentence.contains(try #require(outfit.accessory).name))
     }
 
-    @Test("Never three accent colours because of it; the next one that fits is taken")
-    func colours() {
-        let two = [item("Hemd", .oberteil, red), item("Rock", .rock, green), item("Sneaker", .schuhe)]
-        func added(_ accessories: EngineItem..., to clothes: [EngineItem]) -> EngineItem? {
-            OutfitEngine.complete(clothes, from: clothes + accessories, request: request()).accessory
-        }
-        let blueBag = accessory(.tasche, blue), redBelt = accessory(.guertel, red), greyWatch = accessory(.uhr)
-        #expect(added(blueBag, to: two) == nil)
-        #expect(added(redBelt, to: two) == redBelt)
-        #expect(added(blueBag, greyWatch, to: two) == greyWatch)
-        #expect(added(blueBag, to: [item("Hemd", .oberteil, red), item("Hose", .hose)]) == blueBag)
+    /// What `clothes` get from these accessories; `worn` were worn in the last 28 days.
+    private func added(
+        _ accessories: [EngineItem], to clothes: [EngineItem], worn: [EngineItem] = [], keep: EngineItem? = nil
+    ) -> EngineItem? {
+        let request = request(accessory: keep.map { .keep($0.id) } ?? .open, wornLately: Set(worn.map(\.id)))
+        return OutfitEngine.complete([clothes], from: clothes + accessories, request: request)[0].accessory
+    }
+
+    private let blueBag = accessory(.tasche, blue), redBelt = accessory(.guertel, red), greyWatch = accessory(.uhr)
+    private let neutral = [item("Hemd", .oberteil), item("Hose", .hose)]
+    private let redOnly = [item("Hemd", .oberteil, red), item("Hose", .hose)]
+    private let redAndGreen = [item("Hemd", .oberteil, red), item("Rock", .rock, green)]
+
+    @Test("It keeps the outfit at one accent colour or repeats one that is there; otherwise none is better")
+    func calmColours() {
+        #expect(added([blueBag], to: neutral) == blueBag)
+        #expect(added([blueBag], to: redOnly) == nil)
+        #expect(added([blueBag, greyWatch], to: redOnly) == greyWatch)
+        #expect(added([redBelt], to: redOnly) == redBelt)
+        #expect(added([redBelt], to: redAndGreen) == redBelt)
+        #expect(added([blueBag], to: redAndGreen) == nil)
         // Three already: a neutral one or one of the three doesn't make it louder.
-        let three = two + [item("Jacke", .jacke, blue)]
-        #expect(added(blueBag, to: three) == blueBag)
-        #expect(added(greyWatch, to: three) == greyWatch)
-        #expect(added(accessory(.tuch, yellow), to: three) == nil)
+        let three = redAndGreen + [item("Jacke", .jacke, blue)]
+        #expect(added([blueBag], to: three) == blueBag)
+        #expect(added([greyWatch], to: three) == greyWatch)
+        #expect(added([accessory(.tuch, yellow)], to: three) == nil)
+    }
+
+    @Test("A second accent colour only from one that wasn't worn for 28 days, while no calmer one is due")
+    func secondAccent() {
+        // The watch was worn: the bag is due and nothing calmer is.
+        #expect(added([blueBag, greyWatch], to: redOnly, worn: [greyWatch]) == blueBag)
+        // Both are due: the calmer one.
+        #expect(added([blueBag, greyWatch], to: redOnly, worn: [redOnly[0]]) == greyWatch)
+        // The bag was worn, too: nothing is due, so the calm one again, or none.
+        #expect(added([blueBag, greyWatch], to: redOnly, worn: [blueBag, greyWatch]) == greyWatch)
+        #expect(added([blueBag], to: redOnly, worn: [blueBag]) == nil)
+        // Never a third.
+        #expect(added([blueBag], to: redAndGreen, worn: [redAndGreen[0]]) == nil)
+    }
+
+    @Test("Of those that are due, the ones that go with few outfits come first")
+    func rarelyPossibleFirst() {
+        let tie = accessory(.krawatte), shirt = [item("Hemd", .oberteil, kind: .hemd), item("Hose", .hose)]
+        let accessories = [greyWatch, accessory(.tasche), blueBag, tie]
+        for offset in 0..<10 {
+            func first(_ accessories: [EngineItem], _ clothes: [EngineItem]) -> EngineItem? {
+                let request = request(on: day(1 + offset), wornLately: [clothes[0].id])
+                return OutfitEngine.complete([clothes], from: clothes + accessories, request: request)[0].accessory
+            }
+            // A tie needs a shirt, and a blue bag clothes without another accent colour.
+            #expect(first(accessories, shirt) == tie)
+            #expect(first(accessories, neutral) == blueBag)
+            #expect(first(accessories, redOnly) != blueBag)
+        }
+    }
+
+    @Test("The accessory of the day may keep its second accent colour, but only with the outfit of the day")
+    func staysWithSecondAccent() {
+        // In the morning the bag was due and nothing calmer was. Then a new watch is added, which is due as well.
+        let request = request(accessory: .keep(blueBag.id), wornLately: [redOnly[0].id])
+        let wardrobe = redOnly + [item("Bluse", .oberteil, green), blueBag, greyWatch]
+        #expect(OutfitEngine.complete(redOnly, from: wardrobe, request: request).accessory == blueBag)
+        #expect(OutfitEngine.suggestion(keeping: redOnly.map(\.id), from: wardrobe, request: request)?.accessory == blueBag)
+        #expect(added([blueBag, greyWatch], to: redOnly, worn: [redOnly[0]], keep: blueBag) == greyWatch, "Another outfit")
+        // Not due: then the colours count here, too, e.g. when a red jacket is added because of rain.
+        #expect(added([blueBag, greyWatch], to: redOnly, worn: [blueBag], keep: blueBag) == greyWatch)
     }
 
     @Test("Not worn for a long time first, then not worn in the last days")
@@ -167,6 +221,110 @@ struct AccessoryRulesTests {
         #expect(OutfitEngine.suggestions(from: wardrobe, request: request, limit: 10).allSatisfy { $0.accessory == nil })
         #expect(OutfitEngine.complete(clothes, from: wardrobe, request: request).items == clothes)
         #expect(OutfitEngine.newOutfits(from: wardrobe, worn: [], request: request).allSatisfy { $0.accessory == nil })
+    }
+}
+
+// MARK: - Going with the clothes
+
+@Suite("Ties and belts go with the clothes (H-01, H-02, E-01, K-07, #152)")
+struct AccessoryClothesTests {
+    private let trousers = item("Hose", .hose), shirt = item("Hemd", .oberteil, kind: .hemd)
+    private let tie = accessory(.krawatte), belt = accessory(.guertel)
+
+    private func isAdded(_ accessory: EngineItem, to clothes: [EngineItem]) -> Bool {
+        OutfitEngine.complete(clothes, from: clothes + [accessory], request: request()).accessory != nil
+    }
+
+    @Test("A tie only with a Hemd or a Hemdkragen")
+    func tieWithShirt() {
+        #expect(isAdded(tie, to: [shirt, trousers]))
+        #expect(isAdded(tie, to: [item("Bluse", .oberteil, kind: .bluse, neckline: .hemdkragen), trousers]))
+        #expect(isAdded(tie, to: [item("Oberteil", .oberteil, neckline: .hemdkragen), trousers]))
+        for (kind, neckline) in [(ClothingKind?.none, Neckline?.none), (.pullover, .rollkragen), (.bluse, .stehkragen), (.poloshirt, nil), (nil, .v)] {
+            #expect(!isAdded(tie, to: [item("Hemd ohne Angaben", .oberteil, kind: kind, neckline: neckline), trousers]))
+        }
+    }
+
+    @Test("Never a tie with a dress", arguments: [ClothingKind?.none, .blusenkleid, .jumpsuit])
+    func tieWithDress(kind: ClothingKind?) {
+        #expect(!isAdded(tie, to: [item("Kleid", .kleid, kind: kind, neckline: .hemdkragen)]))
+    }
+
+    @Test("Never a belt with Leggings, Jogginghose or Jumpsuit")
+    func beltWithTrousers() {
+        for kind in [ClothingKind.leggings, .jogginghose] { #expect(!isAdded(belt, to: [shirt, item("Hose", .hose, kind: kind)])) }
+        #expect(!isAdded(belt, to: [item("Overall", .kleid, kind: .jumpsuit)]))
+        #expect(isAdded(belt, to: [shirt, trousers]))
+        #expect(isAdded(belt, to: [shirt, item("Jeans", .hose, kind: .jeans)]))
+        #expect(isAdded(belt, to: [item("Kleid", .kleid)]))
+        #expect(isAdded(belt, to: [shirt, item("Rock", .rock)]))
+    }
+
+    /// Whether a tie or a belt is where it doesn't belong.
+    private func isWrong(_ outfit: [EngineItem]) -> Bool {
+        let kinds = Set(outfit.compactMap(\.traits.kind))
+        return kinds.contains(.krawatte) && !kinds.contains(.hemd)
+            || kinds.contains(.guertel) && !kinds.isDisjoint(with: [.leggings, .jogginghose, .jumpsuit])
+    }
+
+    @Test("On every screen, also when it is the accessory of the day", arguments: [ClothingKind.krawatte, .guertel])
+    func everywhere(kind: ClothingKind) throws {
+        let clothes = [
+            shirt, item("T-Shirt", .oberteil, kind: .tshirt), item("Pulli", .oberteil), trousers, item("Leggings", .hose, kind: .leggings),
+            item("Jogginghose", .hose, kind: .jogginghose), item("Kleid", .kleid), item("Overall", .kleid, kind: .jumpsuit),
+        ]
+        let accessory = accessory(kind), wardrobe = clothes + [accessory]
+        for today in [AccessoryToday.open, .keep(accessory.id)] {
+            let request = request(accessory: today)
+            // Heute and Andere Outfits
+            let outfits = OutfitEngine.suggestions(from: wardrobe, request: request, limit: .max)
+            #expect(outfits.count == 11)
+            #expect(outfits.contains { $0.accessory == accessory } && outfits.contains { $0.accessory == nil })
+            #expect(!outfits.contains { isWrong($0.items) })
+            for outfit in outfits {
+                let options = OutfitEngine.options(alternativesTo: outfit.items.map(\.id), from: wardrobe, records: [], request: request)
+                #expect(!options.contains { isWrong($0.outfit.items) })
+                // The outfit that was chosen, and "Mit Accessoire"
+                #expect(!isWrong(OutfitEngine.complete(outfit.clothes, from: wardrobe, request: request).items))
+                // An outfit that stays for the day
+                let kept = OutfitEngine.suggestion(keeping: outfit.clothes.map(\.id), from: wardrobe, request: request)
+                #expect(!isWrong(try #require(kept).items))
+                // Kleidungsdetail, with today's outfit first
+                let ofItem = OutfitEngine.suggestions(containing: accessory.id, from: wardrobe, request: request, chosenToday: outfit.clothes)
+                #expect(!ofItem.isEmpty && ofItem.allSatisfy { $0.accessory == accessory && !isWrong($0.items) })
+            }
+            // "Neu kombinieren" on Statistik and "Neu kombiniert" on Entdecken
+            for item in wardrobe {
+                #expect(!OutfitEngine.options(with: item.id, from: wardrobe, records: [], request: request).contains { isWrong($0.outfit.items) })
+            }
+            #expect(!OutfitEngine.newOutfits(from: wardrobe, worn: [], request: request, limit: .max).contains { isWrong($0.items) })
+        }
+    }
+
+    @Test("Colour ideas on Entdecken: no tie with a T-Shirt, and no accessory that adds a second accent colour")
+    func colourIdeas() throws {
+        // Two colours of the winter palette, one neutral: the only item in the first one is the accessory.
+        let palette = ColorType.winter.palette
+        let neutral = try #require(palette.first { OutfitEngine.neutralFamilies.contains($0.family) })
+        let accents = palette.filter { !OutfitEngine.neutralFamilies.contains($0.family) }
+        let accent = try #require(accents.first), other = try #require(accents.first { $0.family != accent.family })
+        func ideas(_ top: EngineItem, _ accessory: EngineItem) -> [ColorIdea] {
+            // Trousers in a colour outside the palette, which makes no idea of their own.
+            let wardrobe = [top, item("Hose", .hose, neutral.family == .grau ? "#C19A6B" : grey), accessory]
+            return ColorIdea.ideas(from: wardrobe, type: .winter, request: request())
+                .filter { $0.matching.contains(accessory) }
+        }
+        #expect(!ideas(item("Hemd", .oberteil, neutral.hex, kind: .hemd), accessory(.krawatte, accent.hex)).isEmpty)
+        #expect(ideas(item("T-Shirt", .oberteil, neutral.hex, kind: .tshirt), accessory(.krawatte, accent.hex)).isEmpty)
+        #expect(ideas(item("Hemd", .oberteil, other.hex, kind: .hemd), accessory(.krawatte, accent.hex)).isEmpty)
+    }
+
+    @Test("Kleidungsdetail says why a tie has no outfit")
+    func hint() {
+        let wardrobe = [item("T-Shirt", .oberteil, kind: .tshirt), trousers, tie]
+        #expect(OutfitEngine.suggestions(containing: tie.id, from: wardrobe, request: request()).isEmpty)
+        #expect(OutfitEngine.noOutfitHint(for: tie, request: request()) == "Krawatten schlägt Vestire zu Hemden vor.")
+        #expect(OutfitEngine.noOutfitHint(for: belt, request: request()) == "Dafür fehlen noch passende Teile in deinem Kleiderschrank.")
     }
 }
 
@@ -241,16 +399,24 @@ struct AccessoryComparisonTests {
 struct MatchingAccessoryTests {
     private let clothes = [item("Hemd", .oberteil), item("Pulli", .oberteil, red), item("Jeans", .hose), item("Rock", .rock, green)]
 
-    @Test("Every outfit of the day that it goes with, also when another one is today's or none")
+    @Test("Every outfit of the day with calm colours that it goes with, also when another one is today's or none")
     func matching() {
         let scarf = accessory(.schal, blue), bag = accessory(.tasche)
         let wardrobe = clothes + [scarf, bag]
         for today in [AccessoryToday.open, .keep(bag.id), .without] {
             let outfits = OutfitEngine.suggestions(containing: scarf.id, from: wardrobe, request: request(5, accessory: today))
-            // Red and green with a blue scarf would be three.
-            #expect(outfits.count == 3)
+            // Red or green with a blue scarf would be two accent colours.
+            #expect(outfits.map(\.clothes) == [[clothes[0], clothes[2]]])
             #expect(outfits.allSatisfy { $0.accessory == scarf })
         }
+    }
+
+    /// The user looks at this very item. "Dafür fehlen noch passende Teile" would sound as if something was wrong with it.
+    @Test("Two accent colours only when there is nothing calmer, and never three")
+    func nothingCalmer() {
+        let scarf = accessory(.schal, blue)
+        let outfits = OutfitEngine.suggestions(containing: scarf.id, from: Array(clothes.dropFirst()) + [scarf], request: request(5))
+        #expect(outfits.map(\.clothes) == [[clothes[1], clothes[2]]])
     }
 
     @Test("None when it doesn't suit the weather")

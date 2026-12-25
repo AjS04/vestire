@@ -93,6 +93,16 @@ struct NameReadingTests {
         #expect(read("Pullover ohne Rollkragen").traits == GarmentTraits(kind: .pullover))
     }
 
+    /// It is worn over something, so "Ärmellos" would wrongly keep it out of the cold (V8).
+    @Test("A Pullunder has no sleeve length, whatever the name says", arguments: [
+        "Pullunder", "Grauer Strickpullunder", "Ärmelloser Pullunder", "Pullunder ohne Ärmel",
+    ])
+    func pullunder(name: String) {
+        #expect(read(name).category == .oberteil)
+        #expect(read(name).traits == GarmentTraits(kind: .pullover))
+        #expect(!read(name).traits.isAiry)
+    }
+
     @Test("Unclear names suggest nothing", arguments: [
         "", "Lieblingsteil", "Blau", "Rockkonzert", "Barock", "Rock am Ring T-Shirt", "Jeans Nike Pullover",
         "Socken", "Strumpfhose", "Badehose", "Hosenanzug", "Minimalistisch",

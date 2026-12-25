@@ -109,7 +109,7 @@ Als Nutzerin möchte ich morgens ein Outfit aus meinem eigenen Schrank sehen, da
 - [ ] Kein LLM in v1 – Regeln/Templates, deterministisch testbar
 - [ ] Jedes Kleidungsstück kommt dran: Bei täglichem „Anziehen“ ist jedes, das zum Wetter passt, in 28 Tagen mindestens einmal Teil des Vorschlags, in der Palette oder nicht
 - [ ] Angegebene Details zählen mit: Unter 12 °C sind luftige Teile seltener dabei, über 20 °C Rollkragen. Ausgeschlossen wird nichts, und Teile ohne Details werden bewertet wie bisher
-- [ ] Höchstens ein Accessoire kommt dazu, passend zum Wetter und ohne eine dritte Akzentfarbe. Es ändert nie, welche Kleidungsstücke vorgeschlagen werden, bleibt den ganzen Tag dasselbe, und auch jedes passende Accessoire kommt in 28 Tagen dran
+- [ ] Höchstens ein Accessoire kommt dazu, passend zum Wetter, zu den Kleidungsstücken (Krawatte nur zu Hemd oder Hemdkragen, Gürtel nie zu Leggings, Jogginghose oder Jumpsuit) und zu den Farben: Es bleibt bei einer Akzentfarbe, eine zweite gibt es nur für ein lange nicht getragenes. Passt keins, gibt es keins. Es ändert nie, welche Kleidungsstücke vorgeschlagen werden, bleibt den ganzen Tag dasselbe, und auch jedes passende Accessoire kommt in 28 Tagen dran
 
 **Priorität:** Muss  
 **Modul:** Heute  
@@ -269,7 +269,7 @@ Als Nutzerin möchte ich zu jedem Teil sehen, wie oft und womit ich es trage.
 - [ ] Zeigt die angegebenen Details, z. B. „Pullover · Rollkragen · Langarm“
 - [ ] Teil außerhalb der Palette: „So kombinierst du <Farbe>“ mit zwei passenden Farben aus der Palette, keine Wertung
 - [ ] Keine Preise oder Kosten pro Tragen
-- [ ] Auch ein Accessoire hat passende Outfits; passt es heute nicht zum Wetter, steht da, wann Vestire es vorschlägt
+- [ ] Auch ein Accessoire hat passende Outfits; passt es heute nicht zum Wetter oder fehlt zur Krawatte ein Hemd, steht da, wann Vestire es vorschlägt
 - [ ] „Als getragen markieren“
 
 **Priorität:** Muss  
@@ -625,6 +625,7 @@ Diese Punkte sind bewusst nicht Teil der Abgabe.
 
 | Datum | Anforderung | Änderung | Grund |
 |---|---|---|---|
+| 25.12.2026 | H-01, K-07 (#152) | Kriterium zum Accessoire genauer: Es passt auch zu den Kleidungsstücken, und zwei Akzentfarben sind die Ausnahme. Gemessen in `docs/beleg/engine-analyse.md`: 70 statt 239 von 420 Tagen | Review von PR #156 |
 | 25.12.2026 | K-01 (#153) | Zwei neue Kriterien: bis zu 20 Fotos auf einmal und eine Meldung, wenn sich ein Foto nicht laden lässt. Der Punkt steht nicht mehr unter „Nicht-Ziele“ | Interview P1, 24.12.2026 |
 | 25.12.2026 | K-06 (#153) | Kriterium unverändert, aber erst jetzt ganz erfüllt: Der Hinweis auf 3 Teile fehlte im leeren Kleiderschrank | Beim Umsetzen von #153 gefunden |
 | 25.12.2026 | A-01 (#153) | Neues Kriterium: Die App öffnet mit dem Kleiderschrank, er ist der erste Tab, Heute der zweite (D1) | Interview P1, 24.12.2026 |

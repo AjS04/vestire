@@ -7,8 +7,8 @@ import Foundation
 /// - An item has a palette colour when its `ColorFamily` is the explicit family of that colour. If the palette
 ///   has two colours of one family, the nearer one counts.
 /// - The two colours have different families, because the family can't tell two browns apart reliably.
-/// - There must be an outfit with both items. One of them can be an accessory that suits today; no other
-///   accessory is added.
+/// - There must be an outfit with both items. One of them can be an accessory that suits today and doesn't add a
+///   second accent colour; no other accessory is added.
 public struct ColorIdea: Hashable, Sendable, Identifiable {
     public let type: ColorType
     public let first: PaletteColor
@@ -91,7 +91,9 @@ public struct ColorIdea: Hashable, Sendable, Identifiable {
     ) -> [EngineItem]? {
         let wardrobe = [a, b] + fillers.filter { $0 != a && $0 != b }
         // The season is only a preference for the engine; an idea is completed with items of the season if possible.
-        let outfits = OutfitEngine.suggestions(containingAll: [a.id, b.id], from: wardrobe, request: request).map(\.items)
+        let outfits = OutfitEngine.suggestions(containingAll: [a.id, b.id], from: wardrobe, request: request)
+            .filter { outfit in outfit.accessory.map { OutfitEngine.isCalm($0, with: OutfitEngine.accentFamilies(of: outfit.clothes)) } ?? true }
+            .map(\.items)
         return outfits.first { OutfitEngine.isInSeason($0, request.season) } ?? outfits.first
     }
 

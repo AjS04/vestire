@@ -309,8 +309,7 @@ public enum OutfitEngine {
         if ranked.isEmpty { ranked = rank(candidates, request: request, containing: required) }
 
         guard let accessory = accessories.first else { return complete(ranked, from: wardrobe, request: request) }
-        return ranked.filter { isCalm(accessory, with: accentFamilies(of: $0)) }
-            .map { explain($0 + [accessory], request: request) }
+        return outfits(ranked, with: accessory).map { explain($0, request: request) }
     }
 
     /// Outfits for "Neu kombiniert" on Entdecken (E-01): the best ones whose clothes were never worn together.

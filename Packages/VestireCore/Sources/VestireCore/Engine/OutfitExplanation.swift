@@ -80,6 +80,7 @@ extension OutfitEngine {
             default: return "Vestire schlägt es in den Jahreszeiten vor, für die du es markiert hast."
             }
         }
+        if item.traits.kind == .krawatte { return "Krawatten schlägt Vestire zu Hemden vor." }
         if item.category == .jacke, !request.needsJacket { return "Jacken schlägt Vestire bei Kälte oder Regen vor." }
         return "Dafür fehlen noch passende Teile in deinem Kleiderschrank."
     }
