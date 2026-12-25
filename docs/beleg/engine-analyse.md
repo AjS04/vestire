@@ -162,6 +162,11 @@ Stand: 24.12.2026. Quelle: Interview P1, 24.12.2026. Accessoires ließen sich ei
 - **Die Kleidungsstücke sind an allen 420 Tagen dieselben** wie ohne Accessoires.
 - **Zwei Akzentfarben gibt es öfter,** an 239 statt 50 von 420 Tagen, denn ein buntes Accessoire ist oft der zweite Akzent. Ausgeschlossen ist erst der dritte; diese Zahl bleibt gleich (1 → 1).
 
+**Rechenzeit** mit 300 Teilen wie bei V7 (je 6 Messungen im Wechsel, Median), Stand #150 → #151 → #152. Gemessen am 25.12.2026 im Akkubetrieb, deshalb sind die Werte etwa doppelt so hoch wie dort:
+
+- Ein Vorschlag: 6 °C mit Regen 748 → 760 → 742 ms, 15 °C 1012 → 1012 → 974 ms. V8 und das Accessoire kosten also keine spürbare Zeit.
+- „Passende Outfits“ eines Accessoires: 2932 → 2938 → 748 ms und 1952 → 1917 → 1006 ms. Bisher wurden dafür alle Outfits zweimal durchsucht, ohne eins zu finden.
+
 | Wetterlage | Profil | Passende Accessoires | Nie vorgeschlagen | Seltenstes | Häufigstes | Tage mit Accessoire | ≥ 3 Akzentfarben | 2 Akzentfarben | Andere Kleidungsstücke |
 |---|---|---|---|---|---|---|---|---|---|
 | Kalt + Regen (6 °C) | ohne | 12 | 0 | Blaue Mütze (1×) | Braune Tasche (4×) | 28 | 0 → 0 | 5 → 18 | 0 |
