@@ -91,3 +91,18 @@ struct CutoutFailureView: View {
     }
     .preferredColorScheme(.dark)
 }
+
+#Preview("Light · mehrere Fotos") {
+    NavigationStack {
+        CutoutFailureView(model: .previewSeries(.failure(.noInstance), position: 2, of: 8))
+            .background(VColor.background)
+    }
+}
+
+#Preview("Dark · mehrere Fotos") {
+    NavigationStack {
+        CutoutFailureView(model: .previewSeries(.failure(.noInstance), position: 2, of: 8))
+            .background(VColor.background)
+    }
+    .preferredColorScheme(.dark)
+}
