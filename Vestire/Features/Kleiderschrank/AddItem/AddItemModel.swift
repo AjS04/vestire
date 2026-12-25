@@ -56,7 +56,9 @@ final class AddItemModel {
 
     // Details (K-03). Pre-filled from `suggestion`; every field stays editable.
     private(set) var name = ""
-    private(set) var category: ClothingCategory?
+    /// Category and the optional details (Art, Ausschnitt, Ärmel, Länge): the user's choice before suggestions (#151).
+    private(set) var garment = GarmentChoices()
+    var category: ClothingCategory? { garment.category }
     /// Selected main colour as "#RRGGBB": the detected colour or a family swatch.
     private(set) var colorHex = ColorFamily.grau.swatchHex
     private(set) var seasons: Set<Season> = Set(Season.allCases)
@@ -113,7 +115,7 @@ final class AddItemModel {
         onPhoto = nil
         editedItem = item
         name = item.name
-        category = item.category
+        garment = GarmentChoices(category: item.category, traits: item.traits)
         colorHex = item.colorHex
         seasons = item.seasons
         brand = item.brand ?? ""
@@ -243,9 +245,7 @@ final class AddItemModel {
 
     func apply(_ suggestion: ItemSuggestion) {
         self.suggestion = suggestion
-        if !editedFields.contains(.category), let category = suggestion.category {
-            self.category = category
-        }
+        garment.recognised(category: suggestion.category, kind: suggestion.kind)
         if !editedFields.contains(.color), let hex = suggestion.colorHex {
             colorHex = hex
         }
@@ -260,7 +260,7 @@ final class AddItemModel {
         guard !editedFields.contains(field) else { return false }
         switch field {
         case .name: return !name.isEmpty
-        case .category: return suggestion.category != nil && category == suggestion.category
+        case .category: return garment.isSuggested(.category)
         case .color: return suggestion.colorHex != nil && colorHex == suggestion.colorHex
         case .seasons: return suggestion.seasons != nil && seasons == suggestion.seasons
         }
@@ -277,13 +277,20 @@ final class AddItemModel {
         guard newValue != name else { return }
         name = newValue
         editedFields.insert(.name)
+        garment.read(name: newValue)
     }
 
     func select(_ category: ClothingCategory) {
-        self.category = category
+        garment.select(category)
         editedFields.insert(.category)
         updateSuggestedName()
     }
+
+    // Tapping the selected chip clears the detail.
+    func toggle(_ kind: ClothingKind) { garment.toggle(kind) }
+    func toggle(_ neckline: Neckline) { garment.toggle(neckline) }
+    func toggle(_ sleeve: SleeveLength) { garment.toggle(sleeve) }
+    func toggle(_ length: GarmentLength) { garment.toggle(length) }
 
     /// Picks a colour: a family swatch or the detected colour (`hex`).
     func selectColor(hex: String) {
@@ -313,7 +320,7 @@ final class AddItemModel {
         analysis = nil
         isAnalyzing = false
         name = ""
-        category = nil
+        garment = GarmentChoices()
         colorHex = ColorFamily.grau.swatchHex
         seasons = Set(Season.allCases)
         brand = ""
@@ -363,7 +370,8 @@ final class AddItemModel {
                 colorHex: colorHex,
                 seasons: seasons.isEmpty ? Set(Season.allCases) : seasons,
                 brand: Self.optional(brand),
-                size: Self.optional(size)
+                size: Self.optional(size),
+                traits: garment.traits
             )
         }
     }
@@ -554,6 +562,14 @@ final class AddItemModel {
     static func previewDetails(_ suggestion: ItemSuggestion) -> AddItemModel {
         let model = preview(.result)
         model.apply(suggestion)
+        return model
+    }
+
+    /// Preview helper: the typed name filled in some details, the user added one (#151).
+    static var previewGarment: AddItemModel {
+        let model = preview(.result)
+        model.setName("Rollkragenpullover")
+        model.toggle(SleeveLength.langarm)
         return model
     }
 

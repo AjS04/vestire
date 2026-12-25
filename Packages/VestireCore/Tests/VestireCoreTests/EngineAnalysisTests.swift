@@ -9,6 +9,7 @@ import Testing
 /// - #117, #129: the twelve sample items for 14 days, with and without a colour profile: enough variety?
 /// - #150: 28 days, without a profile and with all four colour types, also with a wardrobe of 30 garments:
 ///   does every garment get its turn?
+/// - #151: the same 30 garments with details: do sleeveless tops stay out of the cold and turtlenecks out of the heat?
 ///
 /// Run `ENGINE_ANALYSIS_OUT=<file> swift test --filter EngineAnalysis` to write the raw tables as Markdown
 /// (`docs/beleg/engine-analyse.md` quotes them).
@@ -18,12 +19,13 @@ struct EngineAnalysisTests {
         let name: String
         let start: DateComponents
         let weather: WeatherContext
-        /// A garment suits the weather when it is marked for one of these.
+        /// A garment suits the weather when it is marked for one of these and its details don't say otherwise.
         let seasons: Set<Season>
         let needsJacket: Bool
 
         func suits(_ item: EngineItem) -> Bool {
             !item.seasons.isDisjoint(with: seasons) && item.category != .accessoire && (needsJacket || item.category != .jacke)
+                && !item.isWrong(for: weather.temperatureC)
         }
     }
 
@@ -74,6 +76,27 @@ struct EngineAnalysisTests {
         return rows.enumerated().map { index, row in
             EngineItem(id: UUID(uuidString: String(format: "00000000-0000-0000-0001-%012d", index + 1))!,
                        name: row.0, category: row.1, seasons: row.3, colorHex: row.2)
+        }
+    }()
+
+    /// `largeWardrobe` with details, same IDs. Three tops are marked for all seasons although they are not made
+    /// for every weather: two for the warm days, one for the cold ones.
+    static let detailedWardrobe: [EngineItem] = {
+        let traits: [String: GarmentTraits] = [
+            "Rosa Bluse": GarmentTraits(kind: .bluse, sleeve: .aermellos),
+            "Weißes T-Shirt": GarmentTraits(kind: .tshirt, sleeve: .kurzarm, length: .cropped),
+            "Blaue Bluse": GarmentTraits(kind: .bluse, neckline: .rollkragen),
+            "Schwarzer Rollkragen": GarmentTraits(kind: .pullover, neckline: .rollkragen, sleeve: .langarm),
+            "Rotes Top": GarmentTraits(kind: .top, neckline: .neckholder, sleeve: .aermellos),
+            "Weißes Leinenhemd": GarmentTraits(kind: .hemd, neckline: .hemdkragen, sleeve: .langarm, length: .normal),
+            "Dunkle Jeans": GarmentTraits(kind: .jeans, length: .lang),
+            "Grüner Midirock": GarmentTraits(length: .midi),
+            "Gelbes Sommerkleid": GarmentTraits(kind: .sommerkleid, sleeve: .traeger, length: .mini),
+            "Strickkleid": GarmentTraits(kind: .strickkleid, neckline: .rundhals, sleeve: .langarm, length: .knielang),
+        ]
+        return largeWardrobe.map { item in
+            EngineItem(id: item.id, name: item.name, category: item.category, seasons: item.seasons, colorHex: item.colorHex,
+                       traits: traits[item.name] ?? GarmentTraits())
         }
     }()
 
@@ -208,6 +231,12 @@ struct EngineAnalysisTests {
         return summary
     }
 
+    /// Days with a piece that is too airy or too warm, going by the details, in or outside the wardrobe of this run.
+    static func wrongDays(_ run: Run) -> Int {
+        let wrong = Set(detailedWardrobe.filter { $0.isWrong(for: run.scenario.weather.temperatureC) }.map(\.id))
+        return run.days.count { !wrong.isDisjoint(with: ids($0.top)) }
+    }
+
     // MARK: - Tests
 
     @Test("Every day of every scenario gets an outfit, and the run is reproducible")
@@ -233,7 +262,7 @@ struct EngineAnalysisTests {
     @Test("Worn daily, every garment that suits the weather is suggested at least once in 28 days, in or outside the palette",
           arguments: scenarios, profiles)
     func everyGarmentGetsItsTurn(scenario: Scenario, type: ColorType?) {
-        for wardrobe in [Self.wardrobe, Self.largeWardrobe] {
+        for wardrobe in [Self.wardrobe, Self.largeWardrobe, Self.detailedWardrobe] {
             let run = Self.simulate(scenario, type: type, wardrobe: wardrobe, days: Self.longDays)
             #expect(run.never(\.top) == [], "\(run.name)")
         }
@@ -248,6 +277,18 @@ struct EngineAnalysisTests {
         #expect(total(\.clashing, after) <= total(\.clashing, before))
         #expect(total(\.twoAccents, after) <= total(\.twoAccents, before))
         #expect(total(\.lightShoes, after) <= total(\.lightShoes, before))
+    }
+
+    /// V8 is a score, so a day with such a piece stays possible: when everything else speaks for the outfit.
+    @Test("Details: at most a quarter of the days with sleeveless tops in the cold and turtlenecks in the heat (#151)")
+    func detailsSuitTheWeather() {
+        for scenario in [Self.scenarios[0], Self.scenarios[2]] {
+            let days = [Self.largeWardrobe, Self.detailedWardrobe].map { wardrobe in
+                Self.longRuns(wardrobe).filter { $0.scenario.name == scenario.name }.map(Self.wrongDays).reduce(0, +)
+            }
+            #expect(days[0] > 0, "\(scenario.name): nothing to improve")
+            #expect(days[1] * 4 <= days[0], "\(scenario.name): \(days[0]) → \(days[1])")
+        }
     }
 
     @Test("Writes the raw tables when ENGINE_ANALYSIS_OUT is set")
@@ -266,7 +307,7 @@ struct EngineAnalysisTests {
         format.dateFormat = "EE dd.MM."
         func names(_ outfit: OutfitSuggestion) -> String { outfit.items.map(\.name).joined(separator: ", ") }
 
-        var lines = turnsReport()
+        var lines = turnsReport() + detailsReport()
         lines += ["", "## Übersicht (14 Tage)", "",
                   "| Szenario | Profil | Verschiedene Outfits (von 14) | Häufigstes Outfit | Verschiedene ohne „Anziehen“ | Tage mit Teil vom Vortag (von 13) | Wiederholte Teile insgesamt | Wechsel der Top-Empfehlung mit „Anziehen“ / ohne (von 13) | ≥ 3 Akzentfarben | 2 Akzentfarben | Ohne Palettenfarbe | Nie vorgeschlagen |",
                   "|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -283,6 +324,19 @@ struct EngineAnalysisTests {
             }
         }
         return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// 28 days (#151): the same garments without and with details, before and after V8.
+    private static func detailsReport() -> [String] {
+        var lines = ["", "## Details (V8): 28 Tage, 30 Teile ohne und mit Angaben, täglich „Anziehen“", "",
+                     "| Wetterlage | Profil | Tage mit zu luftigem oder zu warmem Teil | Passende Teile, nie vorgeschlagen | Verschiedene Outfits | ≥ 3 Akzentfarben | 2 Akzentfarben | Kälte: ohne Herbst-/Winterschuhe |",
+                     "|---|---|---|---|---|---|---|---|"]
+        for (before, after) in zip(longRuns(largeWardrobe), longRuns(detailedWardrobe)) {
+            let (old, new) = (summarize(before), summarize(after))
+            let shoes = after.scenario.needsJacket ? "\(old.lightShoes) → \(new.lightShoes)" : "–"
+            lines.append("| \(after.scenario.name.components(separatedBy: ",")[0]) | \(after.profile) | \(wrongDays(before)) → \(wrongDays(after)) | \(after.never(\.top).count) | \(old.distinctOutfits) → \(new.distinctOutfits) | \(old.clashing) → \(new.clashing) | \(old.twoAccents) → \(new.twoAccents) | \(shoes) |")
+        }
+        return lines
     }
 
     /// 28 days (#150), before and after V7.

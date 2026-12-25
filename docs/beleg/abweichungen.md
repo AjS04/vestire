@@ -2,7 +2,7 @@
 
 Stand: 24.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel.
 
-- **Entscheidungs-ID:** D1–D7, O1–O17, R1–R13 und I1–I2 (nach Interview P1) stehen in `docs/design-specs.md`. „neu“ heißt: hier zum ersten Mal festgehalten.
+- **Entscheidungs-ID:** D1–D7, O1–O17, R1–R13 und I1 ff. (nach Interview P1) stehen in `docs/design-specs.md`. „neu“ heißt: hier zum ersten Mal festgehalten.
 - **Dunkel:** Exporte gibt es nur in Hell. Für Dunkel gelten die Farb-Tokens aus Figma (jeder Token hat einen hellen und einen dunklen Wert). Layout, Texte und Navigation sind in beiden Darstellungen gleich.
 - Namen, Termine, Wetter und Fotos in Figma sind Beispielinhalte und keine Abweichung.
 
@@ -131,6 +131,10 @@ Alle Änderungen nutzen vorhandene Tokens und Komponenten.
 | 06 Farbprofil | Hinweis endet mit „Alle deine Teile bleiben in den Vorschlägen.“ statt „Dein Stil bleibt frei.“ | I2 | #150 · **Figma folgt** |
 | 16 Detail | Teil außerhalb der Palette: Überschrift „So kombinierst du Braun“ und ein Satz mit zwei Farben aus der Palette. Teile in der Palette behalten „Passt zu deinen Farben“ | I1 | #150 · **Figma folgt** |
 | 17 Outfitdetail | Ohne Palettenfarbe heißt die Farbharmonie „Dein eigener Mix“; der Satz über die Palette fällt weg | I1 | #150 · **Figma folgt** |
+| 14 Angaben | Neue Zeile „Details“ unter „Kategorie“ mit „Optional“ oder z. B. „Pullover · Rollkragen“ | I3 | #151 · **Figma folgt** |
+| 14 Angaben, neues Sheet „Details“ | Chip-Gruppen Art, Ausschnitt, Ärmel und Länge, nur was zur Kategorie passt; „Vorgeschlagen“ neben der Überschrift, wenn der Wert aus dem Namen oder Foto kommt | I3, I4 | #151 · **Figma folgt** |
+| 10 Kleiderschrank | Filter „Art“ vor „Farbe“ und „Saison“, solange eine Kategorie gewählt ist | I3 | #151 · **Figma folgt** |
+| 16 Detail | Zeile mit den angegebenen Details unter Marke, Größe und Kategorie | I3 | #151 · **Figma folgt** |
 
 ## Beim Vergleich behoben
 

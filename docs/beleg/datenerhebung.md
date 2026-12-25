@@ -40,7 +40,7 @@ Stand: 17.12.2026. Jeder Satz ist am Code geprüft; Dateien in Klammern. Vestire
 | Ersatzverhalten | „Aus Fotos wählen“ oder „Manuell hinzufügen“ (ohne Foto) |
 | Fehlertest | `CameraAccessTests` (Entscheidung öffnen / fragen / erklären). Der Simulator hat keine Kamera, daher gibt es keinen UI-Test; der Ablauf steht in den Gerätetests |
 | Welche Daten | Ein Foto des Kleidungsstücks |
-| Warum | Freistellen, Vorschläge für Kategorie, Farbe und Saison, Bild im Kleiderschrank |
+| Warum | Freistellen, Vorschläge für Kategorie, Art, Farbe und Saison, Bild im Kleiderschrank |
 | Wo gespeichert | Genau ein Bild pro Teil (freigestelltes PNG oder das Original als JPEG), höchstens 1600 px lang, als Datei in `Application Support/Images` mit Dateischutz `completeFileProtection` (`ImageStore.swift`); SwiftData speichert nur den Dateinamen. Das Bild wird aus den Pixeln neu erzeugt und enthält keine Metadaten des Originals, auch keinen Aufnahmeort (`CutoutService.encode`, getestet in `CutoutServiceTests.dropsLocation`) |
 | Gelernte Kategorien (K-03) | Wählt man eine andere Kategorie als die vorgeschlagene, zählt die App das zum sichersten Vision-Label des Fotos, z. B. „clothing → Rock: 2“ (`CategoryLearningStore`, Schlüssel `category.learning` in den `UserDefaults`). Gespeichert werden nur Label- und Kategorienamen, kein Bild und kein Bezug zum Teil. Gelöscht bei „Alle App-Daten löschen“; „Rückgängig“ direkt nach dem Speichern nimmt die Zählung zurück |
 | Wann gelöscht | Beim endgültigen Löschen des Teils (`WardrobeStore.delete`), beim Ersetzen des Fotos (das alte wird nach dem Speichern gelöscht), bei „Alle App-Daten löschen“ |

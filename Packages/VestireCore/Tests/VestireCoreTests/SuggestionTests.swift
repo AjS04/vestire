@@ -215,6 +215,25 @@ struct ItemSuggestionTests {
         #expect(suggestion.name == "Blaue Jacke")
     }
 
+    @Test("\"Art\" only from labels that clearly name one (#151)", arguments: [
+        ("scarf", ClothingKind.schal), ("jeans", .jeans), ("sneaker", .sneaker), ("sunglasses", .sonnenbrille), ("hoodie", .hoodie),
+        ("hat", nil), ("jacket", nil), ("shoes", nil), ("suit", nil), ("textile", nil),
+    ] as [(String, ClothingKind?)])
+    func kind(label: String, kind: ClothingKind?) {
+        func suggest(_ labels: [ClassificationLabel]) -> ClothingKind? {
+            ItemSuggestion.make(labels: labels, rgba: nil, width: 0, height: 0, isCutout: true).kind
+        }
+        #expect(suggest([ClassificationLabel(label, confidence: 0.8)]) == kind)
+        #expect(suggest([ClassificationLabel(label, confidence: 0.2)]) == nil)
+        // The most confident label that names a kind.
+        #expect(suggest([ClassificationLabel("boot", confidence: 0.4), ClassificationLabel(label, confidence: 0.8)]) == kind ?? .stiefel)
+    }
+
+    @Test("Every kind from a label belongs to the category of the same label")
+    func kindFitsCategory() {
+        for (label, kind) in KindSuggester.table { #expect(CategorySuggester.table[label] == kind.category, "\(label)") }
+    }
+
     @Test("Vision failed: colour only, no category or season guess")
     func noLabels() {
         let suggestion = ItemSuggestion.make(labels: nil, rgba: blueSquare, width: 16, height: 16, isCutout: false)

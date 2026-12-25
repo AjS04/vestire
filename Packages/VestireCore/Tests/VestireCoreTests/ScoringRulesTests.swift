@@ -22,7 +22,8 @@ private func dry(_ temperature: Double) -> WeatherContext { WeatherContext(tempe
 
 private func ids(_ items: [EngineItem]) -> Set<UUID> { Set(items.map(\.id)) }
 
-/// The scoring rules V1–V6 of #129, one test per rule. Season is winter unless the test says otherwise.
+/// The scoring rules V1–V6 of #129, V7 of #150 and V8 of #151, one test per rule. Season is winter unless the test
+/// says otherwise.
 @Suite("OutfitEngine · scoring rules (H-01)")
 struct ScoringRulesTests {
     private let samples = EngineAnalysisTests.wardrobe
@@ -302,6 +303,88 @@ struct ScoringRulesTests {
         #expect(WearTracker.recentlyWorn(
             before: date(12, 29, hour: 18), days: OutfitRequest.longUnwornDays, in: records, calendar: berlin
         ) == b)
+    }
+
+    // MARK: V8
+
+    private func piece(_ name: String, _ category: ClothingCategory, _ traits: GarmentTraits = GarmentTraits()) -> EngineItem {
+        EngineItem(name: name, category: category, seasons: Set(Season.allCases), colorHex: "#8A8C90", traits: traits)
+    }
+
+    /// What the details change, compared to the same piece without any.
+    private func points(_ category: ClothingCategory, _ traits: GarmentTraits, _ weather: WeatherContext?) -> Int {
+        OutfitEngine.score([piece("Teil", category, traits)], request: request(weather))
+            - OutfitEngine.score([piece("Teil", category)], request: request(weather))
+    }
+
+    @Test("V8: −3 below 12 °C for airy pieces", arguments: [
+        (ClothingCategory.oberteil, GarmentTraits(sleeve: .aermellos)), (.kleid, GarmentTraits(sleeve: .traeger)),
+        (.oberteil, GarmentTraits(neckline: .neckholder)), (.oberteil, GarmentTraits(neckline: .schulterfrei)),
+        (.kleid, GarmentTraits(neckline: .traegerlos)), (.oberteil, GarmentTraits(length: .cropped)),
+        (.hose, GarmentTraits(kind: .shorts)), (.hose, GarmentTraits(length: .kurz)),
+        (.rock, GarmentTraits(length: .mini)), (.kleid, GarmentTraits(length: .mini)),
+    ])
+    func airyInTheCold(category: ClothingCategory, traits: GarmentTraits) {
+        #expect(points(category, traits, dry(11.9)) == -3)
+        #expect(points(category, traits, dry(12)) == 0)
+        #expect(points(category, traits, dry(25)) == 0)
+        #expect(points(category, traits, nil) == 0)
+    }
+
+    @Test("V8: −3 above 20 °C for a turtleneck")
+    func turtleneckInTheHeat() {
+        let traits = GarmentTraits(kind: .pullover, neckline: .rollkragen, sleeve: .langarm)
+        #expect(points(.oberteil, traits, dry(20.1)) == -3)
+        #expect(points(.oberteil, traits, dry(20)) == 0)
+        #expect(points(.oberteil, traits, dry(0)) == 0)
+        #expect(points(.oberteil, traits, nil) == 0)
+    }
+
+    @Test("V8: once per piece, but for every such piece")
+    func oncePerPiece() {
+        let top = GarmentTraits(kind: .top, neckline: .neckholder, sleeve: .aermellos, length: .cropped)
+        let shorts = GarmentTraits(kind: .shorts, length: .kurz)
+        #expect(points(.oberteil, top, dry(5)) == -3)
+        #expect(OutfitEngine.score([piece("Top", .oberteil, top), piece("Shorts", .hose, shorts)], request: request(dry(5)))
+            == OutfitEngine.score([piece("Top", .oberteil), piece("Shorts", .hose)], request: request(dry(5))) - 6)
+    }
+
+    @Test("V8: no other detail costs anything", arguments: [0.0, 16.0, 30.0])
+    func otherDetails(temperature: Double) {
+        let kinds = ClothingKind.allCases.filter { $0 != .shorts }.map { ($0.category, GarmentTraits(kind: $0)) }
+        let necklines: [Neckline] = [.rundhals, .v, .u, .karree, .stehkragen, .hemdkragen]
+        let sleeves: [SleeveLength] = [.kurzarm, .dreiviertelarm, .langarm]
+        let lengths: [(ClothingCategory, GarmentLength)] = [
+            (.oberteil, .normal), (.oberteil, .lang), (.hose, .siebenAchtel), (.hose, .lang), (.rock, .knielang), (.rock, .midi), (.kleid, .maxi),
+        ]
+        let all = kinds + necklines.map { (.oberteil, GarmentTraits(neckline: $0)) } + sleeves.map { (.kleid, GarmentTraits(sleeve: $0)) }
+            + lengths.map { ($0.0, GarmentTraits(length: $0.1)) }
+        for (category, traits) in all { #expect(points(category, traits, dry(temperature)) == 0, "\(category) \(traits.summary ?? "")") }
+    }
+
+    @Test("V8: a score, never a filter: the warm piece comes first every day, the airy one stays in the list")
+    func onlyAScore() {
+        let warm = piece("Pullover", .oberteil), airy = piece("Top", .oberteil, GarmentTraits(sleeve: .aermellos))
+        let trousers = piece("Hose", .hose), shoes = piece("Schuhe", .schuhe)
+        for day in 1...28 {
+            let outfits = OutfitEngine.suggestions(from: [airy, warm, trousers, shoes], request: request(dry(3), on: date(12, day)), limit: .max)
+            #expect(outfits.map(\.items[0].name) == ["Pullover", "Top"])
+        }
+        #expect(names([airy, piece("Shorts", .hose, GarmentTraits(kind: .shorts)), shoes], request(dry(3))) == ["Top", "Shorts", "Schuhe"])
+    }
+
+    @Test("V8 and V7: a piece gets its turn in weather it is made for")
+    func turnInTheRightWeather() {
+        let warm = (1...3).map { piece("Pullover \($0)", .oberteil) }, airy = piece("Top", .oberteil, GarmentTraits(sleeve: .aermellos))
+        let trousers = piece("Hose", .hose), wardrobe = warm + [airy, trousers]
+        // Everything but the top was worn in the last 28 days.
+        func first(_ temperature: Double, _ day: Int) -> String? {
+            OutfitEngine.suggest(from: wardrobe, request: request(dry(temperature), on: date(12, day), wornLately: ids(warm + [trousers])))?.items[0].name
+        }
+        for day in 1...14 {
+            #expect(first(5, day) != "Top")
+            #expect(first(16, day) == "Top")
+        }
     }
 
     /// Shoes and jackets: only the best ones of the day are listed, so they are covered by `EngineAnalysisTests`.

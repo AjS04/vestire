@@ -2,6 +2,7 @@ import SwiftUI
 
 /// List row (Flow-13a tips, Flow-14 details): leading icon or label, value, chevron.
 /// 48 high, padding 12/16, on `surface/card`. Put rows in a `VListGroup` for separators.
+/// A long value uses the space that the label leaves; if that is not enough, it wraps instead of being cut off.
 /// States: Standard, Laden (spinner after the value), Fehler (ⓘ icon before the value, which says what is
 /// wrong), Deaktiviert (`.disabled`: secondary text, no chevron).
 public struct VListRow: View {
@@ -56,26 +57,10 @@ public struct VListRow: View {
                     .frame(width: 20, height: 20)
                     .accessibilityHidden(true)
             }
-            VAdaptiveStack(spacing: VSpacing.sm) {
-                Text(label)
-                    // "Erscheinungsbild" fills the line at this size. Any larger and iOS breaks it without a hyphen.
-                    .vFont(VFont.body.limited(to: 36))
-                    .foregroundStyle(isEnabled ? VColor.textPrimary : VColor.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if let value {
-                    HStack(spacing: VSpacing.xs) {
-                        if hasError {
-                            Image(systemName: "exclamationmark.circle")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(VColor.textPrimary)
-                                .accessibilityHidden(true)
-                        }
-                        Text(value)
-                            .vFont(VFont.footnote)
-                            .foregroundStyle(hasError ? VColor.textPrimary : VColor.textSecondary)
-                            .lineLimit(dynamicTypeSize > .large ? nil : 1)
-                    }
-                }
+            // SwiftUI gives the value at most half of the row, unless it comes first.
+            ViewThatFits(in: .horizontal) {
+                labelAndValue(valueFirst: true)
+                labelAndValue(valueFirst: false)
             }
             if isLoading {
                 ProgressView()
@@ -93,6 +78,31 @@ public struct VListRow: View {
         .padding(.vertical, VSpacing.sm)
         .frame(minHeight: VSize.rowHeight)
         .contentShape(Rectangle())
+    }
+
+    private func labelAndValue(valueFirst: Bool) -> some View {
+        VAdaptiveStack(spacing: VSpacing.sm) {
+            Text(label)
+                // "Erscheinungsbild" fills the line at this size. Any larger and iOS breaks it without a hyphen.
+                .vFont(VFont.body.limited(to: 36))
+                .foregroundStyle(isEnabled ? VColor.textPrimary : VColor.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let value {
+                HStack(spacing: VSpacing.xs) {
+                    if hasError {
+                        Image(systemName: "exclamationmark.circle")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(VColor.textPrimary)
+                            .accessibilityHidden(true)
+                    }
+                    Text(value)
+                        .vFont(VFont.footnote)
+                        .foregroundStyle(hasError ? VColor.textPrimary : VColor.textSecondary)
+                        .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
+                }
+                .layoutPriority(valueFirst ? 1 : 0)
+            }
+        }
     }
 }
 
@@ -142,6 +152,8 @@ private struct VListGroupGallery: View {
         VStack(spacing: VSpacing.m) {
             VListGroup {
                 VListRow("Kategorie", value: "Hose") {}
+                VListRow("Details", value: "Pullover · Rollkragen · Langarm") {}
+                VListRow("Details", value: "Strickjacke · V-Ausschnitt · Dreiviertelarm · Normale Länge") {}
                 VListRow("Hauptfarbe", value: "Blau") {}
                 VListRow("Marke", value: "Optional") {}
             }
@@ -162,3 +174,4 @@ private struct VListGroupGallery: View {
 
 #Preview("Light") { VListGroupGallery() }
 #Preview("Dark") { VListGroupGallery().preferredColorScheme(.dark) }
+#Preview("Light · große Schrift") { VListGroupGallery().dynamicTypeSize(.xxxLarge) }

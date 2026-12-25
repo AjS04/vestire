@@ -107,6 +107,7 @@ Als Nutzerin möchte ich morgens ein Outfit aus meinem eigenen Schrank sehen, da
 - [ ] Ab 3 Teilen im Schrank; darunter Hinweis mit Link zum Hinzufügen
 - [ ] Kein LLM in v1 – Regeln/Templates, deterministisch testbar
 - [ ] Jedes Kleidungsstück kommt dran: Bei täglichem „Anziehen“ ist jedes, das zum Wetter passt, in 28 Tagen mindestens einmal Teil des Vorschlags, in der Palette oder nicht
+- [ ] Angegebene Details zählen mit: Unter 12 °C sind luftige Teile seltener dabei, über 20 °C Rollkragen. Ausgeschlossen wird nichts, und Teile ohne Details werden bewertet wie bisher
 
 **Priorität:** Muss  
 **Modul:** Heute  
@@ -208,6 +209,8 @@ Als Nutzerin möchte ich, dass Kategorie, Farbe und Saison vorgeschlagen werden,
 
 - [ ] Kategorie, Hauptfarbe und Saison sind vorausgefüllt und änderbar
 - [ ] Name ist Pflicht; Marke und Größe optional
+- [ ] Eine Zeile „Details“ für Art, Ausschnitt, Ärmel und Länge: nur was zur Kategorie passt, alles freiwillig, Speichern geht immer ohne
+- [ ] Details und eine fehlende Kategorie werden aus dem Namen vorgeschlagen, die Art auch aus dem Foto; sie sind als „Vorgeschlagen“ markiert und überschreiben nie eine eigene Wahl
 - [ ] Kein Preisfeld (keine Preise in v1)
 
 **Priorität:** Muss  
@@ -224,6 +227,7 @@ Als Nutzerin möchte ich Teile schnell finden.
 **Akzeptanzkriterien**
 
 - [ ] Suchfeld, Kategorie-Chips, Filter Farbe und Saison
+- [ ] Die Suche findet auch die Details („Rollkragen“); bei gewählter Kategorie gibt es den Filter „Art“
 - [ ] Trefferzahl wird angezeigt
 - [ ] Bei 0 Treffern: Screen „Keine Teile gefunden“ mit „Filter zurücksetzen“
 
@@ -257,6 +261,7 @@ Als Nutzerin möchte ich zu jedem Teil sehen, wie oft und womit ich es trage.
 **Akzeptanzkriterien**
 
 - [ ] Trageanzahl, Anzahl passender Outfits, passende Farben, letzte Tragedaten
+- [ ] Zeigt die angegebenen Details, z. B. „Pullover · Rollkragen · Langarm“
 - [ ] Teil außerhalb der Palette: „So kombinierst du <Farbe>“ mit zwei passenden Farben aus der Palette, keine Wertung
 - [ ] Keine Preise oder Kosten pro Tragen
 - [ ] „Als getragen markieren“
@@ -275,6 +280,7 @@ Als Nutzerin möchte ich Angaben zu einem Teil nachträglich ändern.
 **Akzeptanzkriterien**
 
 - [ ] „Bearbeiten“ im Kleidungsdetail öffnet die Angaben mit aktuellen Werten
+- [ ] Eine andere Kategorie entfernt nur die Details, die es dort nicht gibt
 - [ ] Änderungen sind sofort in Schrank und Vorschlägen sichtbar
 
 **Priorität:** Muss  
@@ -612,6 +618,8 @@ Diese Punkte sind bewusst nicht Teil der Abgabe.
 
 | Datum | Anforderung | Änderung | Grund |
 |---|---|---|---|
+| 24.12.2026 | K-03, K-05, K-07, K-08 (#151) | Vier freiwillige Details je Teil: Art, Ausschnitt, Ärmel und Länge. Vorgeschlagen aus dem Namen und dem Foto, zu sehen auf Kleidungsdetail, zu finden über Suche und Filter „Art“ | Interview P1, 24.12.2026 |
+| 24.12.2026 | H-01 (#151) | Neues Kriterium: Die Details zählen beim Wetter mit. Dafür eine neue Regel in der Bewertung (V8), gemessen in `docs/beleg/engine-analyse.md` | Interview P1, 24.12.2026 |
 | 24.12.2026 | A-06, K-07, H-05 (#150) | Je ein Kriterium: Texte über Farben sagen, womit man etwas kombiniert, und werten nichts ab. Geprüft von `NoJudgingTests` | Interview P1, 24.12.2026 |
 | 24.12.2026 | H-01 (#150) | Neues Kriterium: Jedes Kleidungsstück kommt dran, auch außerhalb der Palette. Dafür eine neue Regel in der Bewertung (V7), gemessen in `docs/beleg/engine-analyse.md` | Interview P1, 24.12.2026 |
 | 17.12.2026 | P-07 (#31) | Gestrichen („Won't“), siehe Nicht-Ziele | Aufwand und Risiko kurz vor der Abgabe |
