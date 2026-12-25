@@ -2,12 +2,27 @@
 
 | | |
 |---|---|
-| Nächster Stand | `v1.0.0-rc5`, noch ohne Tag. Er entsteht, sobald ein nächtlicher Lauf auf `main` grün ist: alle vier Teile der UI-Tests und fünfmal hintereinander `testFullItemCycle`, alles auf GitHub und auf demselben Commit |
-| Letzter veröffentlichter Stand | [`v1.0.0-rc3`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc3) vom 23.12.2026; davor [`rc2`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc2) und [`rc1`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc1) |
+| Tag | [`v1.0.0-rc5`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc5) (Vorabversion, veröffentlicht am 25.12.2026); davor [`rc3`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc3), [`rc2`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc2) und [`rc1`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc1). Einen rc4 gibt es nicht, siehe unten |
+| Commit | `3275975` auf `main` (Merge von PR #149) |
 | Version | 1.0.0 |
-| Starten | [README → App starten](../../README.md#app-starten): `./scripts/bootstrap.sh`, dann in Xcode das Schema **Vestire**, ein iPhone-17-Simulator und ⌘R |
+| Starten | [README → App starten](../../README.md#app-starten): `./scripts/bootstrap.sh`, dann in Xcode das Schema **Vestire**, ein iPhone-17-Simulator und ⌘R. Für genau diesen Stand vorher `git checkout v1.0.0-rc5` |
 
 Seit dem 24.12.2026 gilt der **Feature-Freeze**: Es kommen nur noch Fehlerbehebungen und Befunde aus dem Usability-Test. Einzige Ausnahme war der Datenzugriff über ein Repository (P4, #141), ohne sichtbare Änderung.
+
+## Läufe auf diesem Commit
+
+| Lauf | Ergebnis | Tests | Dauer |
+|---|---|---|---|
+| [CI 51661418691](https://github.com/AjS04/vestire/actions/runs/51661418691) (Push auf `main`): Debug- und Release-Build, Unit-Tests | bestanden | 433 (VestireCore 274, VestireServices 146, DesignSystem 13) | 7 min |
+| [UI-Tests, nächtlicher Lauf 51755539974](https://github.com/AjS04/vestire/actions/runs/51755539974), Teil `features-1` | bestanden | 19 | 53 min |
+| derselbe Lauf, Teil `features-2` | bestanden | 37, dazu 2 übersprungen | 54 min |
+| Teil `audit` (Bedienungshilfen Hell und Dunkel) | bestanden | 10 | 57 min |
+| Teil `audit-contrast` (erhöhter Kontrast) | bestanden | 10 | 53 min |
+| Teil `item-cycle` (`testFullItemCycle` fünfmal hintereinander, P2) | bestanden | 5 von 5 | 38 min |
+
+**Versuche:** Vier Teile waren im ersten Versuch grün. Für den Teil mit erhöhtem Kontrast hatte GitHub 15 Minuten lang keinen Rechner, es startete kein Test. Nur dieser Teil wurde danach auf demselben Commit wiederholt und bestand sofort. Kein Test ist gescheitert, und keine Prüfung musste wegen Apples Zeitlimit wiederholt werden.
+
+**Zweite Tipps** (höchstens einer je Tipp, protokolliert, nie in Tests, die einen Tipp selbst prüfen): keine.
 
 ## rc4 wurde übersprungen
 
