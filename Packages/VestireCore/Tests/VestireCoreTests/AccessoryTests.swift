@@ -183,7 +183,14 @@ struct AccessoryRulesTests {
 
     @Test("Otherwise the day decides: the same all day, for every outfit, but not every day")
     func perDay() {
-        let accessories = [accessory(.tasche), accessory(.guertel), accessory(.uhr), accessory(.schmuck)]
+        // Fixed IDs, because they decide the order of a day: with random ones, one of the four was missing in 7 % of the runs (#161).
+        let kinds: [ClothingKind] = [.tasche, .guertel, .uhr, .schmuck]
+        let accessories = kinds.enumerated().map { index, kind in
+            EngineItem(
+                id: UUID(uuidString: String(format: "00000000-0000-0000-0003-%012d", index + 1))!,
+                name: kind.label, category: .accessoire, seasons: allYear, colorHex: grey, traits: GarmentTraits(kind: kind)
+            )
+        }
         let wardrobe = clothes + [item("Rock", .rock), item("Kleid", .kleid), item("Stiefel", .schuhe)] + accessories
         var perDay: Set<UUID> = []
         for offset in 0..<14 {
