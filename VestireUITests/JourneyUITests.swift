@@ -23,6 +23,8 @@ final class JourneyUITests: XCTestCase {
         vestire.tap("Meinen Kleiderschrank entdecken")
         vestire.see("Passt das zu dir?")
         vestire.tap("Bestätigen")
+        vestire.see("Hier beginnt dein Kleiderschrank")
+        vestire.tap("Heute")
         vestire.see("Farbprofil: Klarer Winter")
 
         // 2. Three items by hand (K-01 without a photo, K-03, Q-02).
@@ -51,7 +53,7 @@ final class JourneyUITests: XCTestCase {
         vestire.tap("Alles löschen")
         vestire.see("Weniger Grübeln")
         vestire.skipOnboarding()
-        vestire.see("Dein erstes Outfit")
+        vestire.see("Hier beginnt dein Kleiderschrank")
     }
 
     /// From the add sheet: "Manuell hinzufügen" → name → category → save → `next`.

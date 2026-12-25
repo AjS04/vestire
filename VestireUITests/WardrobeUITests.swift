@@ -343,7 +343,7 @@ final class WardrobeUITests: XCTestCase {
     /// The details of an item are open on Heute while it is deleted in the Archiv.
     func testDeleteItemThatIsOpenOnHeute() {
         vestire.launch(.reset, .samples)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         vestire.openOutfit()
         let item = vestire.app.buttons.matching(NSPredicate(format: "label ENDSWITH ', Schuhe'")).firstMatch
         XCTAssertTrue(item.waitForExistence(timeout: VestireApp.timeout))
@@ -374,7 +374,7 @@ final class WardrobeUITests: XCTestCase {
     /// Q-03: with only archived items Heute starts at zero, and the Archiv stays reachable.
     func testOnlyArchivedItems() {
         vestire.launch(.reset, .samples, .archived)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         vestire.see("Dein erstes Outfit ist 3 Teile entfernt.")
         vestire.see("0 von 3")
         XCTAssertFalse(vestire.app.buttons["Anziehen"].exists)

@@ -140,6 +140,7 @@ Alle Änderungen nutzen vorhandene Tokens und Komponenten.
 | 10a Leer | Zusätzlicher Satz „Ab 3 Teilen schlägt Vestire dir Outfits vor.“ (K-06) | – | #153 · **Figma folgt** |
 | 13–15 | Bei mehreren Fotos zählt der Titel mit („Freistellen · 2 von 8“); „Überspringen“ als letzte Taste, „Nächstes Foto (2 von 8)“ auf 15, vor dem Schließen „Noch 5 Fotos offen“ | I9 | #153 · **Figma folgt** |
 | Neuer Screen „Das Foto lässt sich nicht laden.“ | Aufbau wie 13a, mit „Nächstes Foto“ und „Erneut versuchen“ | I10 | #153 · **Figma folgt** |
+| Tab-Leiste | Reihenfolge Kleiderschrank · Heute · Entdecken · Profil statt Heute · Kleiderschrank · …; die App öffnet mit dem Kleiderschrank, auch nach dem Onboarding | I11 | #153 · **Figma folgt** |
 
 ## Beim Vergleich behoben
 

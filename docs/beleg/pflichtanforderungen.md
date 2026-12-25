@@ -74,8 +74,8 @@ flowchart TB
     O1 -. ✕ .-> Tabs
 
     subgraph Tabs
-        H[Heute]
         K[Kleiderschrank]
+        H[Heute]
         E[Entdecken]
         P[Profil]
     end

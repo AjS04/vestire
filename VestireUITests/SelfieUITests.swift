@@ -30,6 +30,7 @@ final class SelfieUITests: XCTestCase {
         vestire.see("Klarer Winter")
         vestire.tap("Meinen Kleiderschrank entdecken")
         vestire.tap("Bestätigen")
+        vestire.tap("Heute")
         vestire.see("Farbprofil: Klarer Winter")
 
         // From Profil. The consent was already given; the selfie itself is gone.
@@ -67,10 +68,11 @@ final class SelfieUITests: XCTestCase {
         vestire.tap("Fragebogen nutzen")
         vestire.see("Venen")
         vestire.tap("Einführung schließen")
+        vestire.tap("Heute")
         vestire.see("Farbprofil erstellen")
 
         vestire.launch()
-        vestire.see("Dein erstes Outfit")
+        vestire.see("Hier beginnt dein Kleiderschrank")
         vestire.dontSee("Analyse unterbrochen.")
     }
 

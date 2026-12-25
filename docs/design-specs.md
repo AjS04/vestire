@@ -9,7 +9,7 @@ All sizes are in points. Figma frames are 402 × 874 (iPhone 17 Pro). Colour nam
 
 | # | Question | Figma | Default for the code |
 |---|---|---|---|
-| D1 | Number of tabs | **4** tabs: Heute · Kleiderschrank · Entdecken · Profil. Statistik lives inside Entdecken (section "03 · Entdecken & Statistik") | **Follow Figma: 4 tabs.** Move the Statistik placeholder into Entdecken |
+| D1 | Number of tabs | **4** tabs: Heute · Kleiderschrank · Entdecken · Profil. Statistik lives inside Entdecken (section "03 · Entdecken & Statistik") | **Follow Figma: 4 tabs.** Move the Statistik placeholder into Entdecken. **Since #153 in another order (I11):** Kleiderschrank · Heute · Entdecken · Profil |
 | D2 | Tab bar style | Custom floating card (r24, `surface/card`, border, active item on `surface/brand-subtle` pill) | **Keep the native iOS 26 `TabView`** (Liquid Glass, accessibility, less code). Use Figma's labels and icons: `sun.max`, `tshirt`, `safari`, `person` |
 | D3 | Page header | Custom: wordmark "vestire" (25 SB) + context line (13 R secondary, e.g. "MONTAG, 2. NOVEMBER") + `…` button; the real page title is a large text inside the content (32–34 SB) | **Build a reusable `VPageHeader`** in DesignSystem (title, subtitle, optional trailing button) inside the scroll content; hide the system large title (`.navigationBarTitleDisplayMode(.inline)` with an empty or wordmark principal item) |
 | D4 | Details form (Flow-14) | List rows (Kategorie, Hauptfarbe, Marke, Größe, Saison) with value + chevron that open pickers | **Follow Figma.** Rows push or sheet-present pickers; the pickers can reuse the existing chip and swatch grids |
@@ -33,6 +33,7 @@ Source: Interview P1, 24.12.2026. Four issues, #150 to #153. Figma follows (`doc
 | I8 | Is the same outfit with another scarf a new one? (#152) | **No.** Outfits are compared by their clothes: one entry a day, "Eine frische Kombination.", "Neu kombiniert" and Andere Outfits |
 | I9 | How to log a whole wardrobe quickly? (#153) | **"Aus Fotos wählen" takes up to 20 photos.** They go through Flow-13, 14 and 15 one after the other, loaded one at a time. The title counts ("Freistellen · 2 von 8"), Flow-15 leads on with "Nächstes Foto (2 von 8)", and "Überspringen" leaves one out. Closing early asks: "Noch 5 Fotos offen". No batch screen. "Foto ändern" still takes one photo |
 | I10 | What if a photo can't be loaded? (#153) | **A screen says so** and offers the next photo or to try again; before, nothing happened. For a single photo: try again or choose another one |
+| I11 | Which screen comes first? (#153) | **Kleiderschrank**, as the first tab and on every start, also after the onboarding: logging what you own matters more than the suggestions. Heute is second and otherwise unchanged. Changes D1; its own commit, so it is easy to undo |
 
 ## 1. Global layout rules
 
@@ -251,7 +252,7 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
 ### 5.1 Shared onboarding chrome
 - **Navigation row** (48 high, padding 0/24): back chevron 24 (hidden on step 1) · centered context label 13 R `text/secondary`, uppercase: "DEIN START · n / 6" (questionnaire: "FARBEN · FRAGE n / 3") · close `x` 20 on the right.
 - **Steps**: 1 Willkommen · 2 Dein Alltag · 3 Deine Farben · 4 Selfie (or Fragebogen) · 5 Analyse · 6 Farbprofil / Passt das zu dir?
-- **Close (x)** at any step → leave onboarding; the app opens with Heute "ohne Farbprofil" (Flow-07a). The colour analysis stays reachable from Profil → Farbprofil.
+- **Close (x)** at any step → leave onboarding; the app opens with the Kleiderschrank (I11), and Heute shows "ohne Farbprofil" (Flow-07a). The colour analysis stays reachable from Profil → Farbprofil.
 - Content padding, typography and action bar exactly as section 1 (34 SB titles, 16 R intro, sticky action bar with Primary + Tertiary/Secondary).
 - **Privacy line** component (used on 03, 04, 05): `shield-check` 18 + 13 R `text/secondary`, "Deine Selfies bleiben auf deinem iPhone. Die Farbanalyse erfolgt direkt auf deinem Gerät."
 - **Hint card** (04a, 05a): `surface/brand-subtle`, r16, padding 16, gap 12, `shield-check` 20 + 13 R `text/primary`.

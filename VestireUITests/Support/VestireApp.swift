@@ -278,10 +278,16 @@ extension VestireApp {
         tap("Ergebnis ansehen")
     }
 
-    /// Leaves the onboarding at the first step.
+    /// Leaves the onboarding at the first step. The app then shows the Kleiderschrank, as after every start (#153).
     func skipOnboarding() {
         tap("Einführung schließen")
         see("Heute")
+    }
+
+    /// For tests that start on Heute, the second tab.
+    func skipOnboardingToHeute() {
+        skipOnboarding()
+        tap("Heute")
     }
 
     /// The name field of Angaben and Teil bearbeiten. It wraps onto several lines, so iOS reports it

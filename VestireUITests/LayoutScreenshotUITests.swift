@@ -15,7 +15,7 @@ final class LayoutScreenshotUITests: XCTestCase {
 
     func testEveryScreen() {
         vestire.launch([.reset, .samples, .history, .profile])
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         vestire.see("Darum passt es heute")
         shoot("01-heute")
         vestire.app.swipeUp(velocity: .slow)

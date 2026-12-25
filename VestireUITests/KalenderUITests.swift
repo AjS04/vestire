@@ -20,7 +20,7 @@ final class KalenderUITests: XCTestCase {
     /// Profil → Kalender → connect → the next events on Heute and the appointment in the reasons. Smoke test.
     func testConnectShowsEventsOnHeute() {
         vestire.launch(.reset, .samples)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         vestire.see("Darum passt es heute")
         vestire.dontSee("Team-Meeting")
         vestire.openCalendar()

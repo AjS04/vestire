@@ -65,12 +65,12 @@ class AccessibilityUITests: XCTestCase {
     func testHeuteAndOutfits() throws {
         try inLightAndDark { mode in
             launch(.reset, mode)
-            vestire.skipOnboarding()
+            vestire.skipOnboardingToHeute()
             vestire.see("Dein erstes Outfit")
             try audit("Heute ohne Teile")
 
             launch(.reset, .samples, .history, mode)
-            vestire.skipOnboarding()
+            vestire.skipOnboardingToHeute()
             vestire.see("Darum passt es heute")
             try audit("Heute")
             vestire.tap("Alle Gründe anzeigen", inContent: true)
