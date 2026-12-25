@@ -332,6 +332,18 @@ extension VestireApp {
         see("Archiviert", file: file, line: line)
     }
 
+    /// Opens "Mehr" right after `archiveOpenItem`, puts a finger on the row and lifts it when the toast is gone.
+    /// So the toast always goes during the touch, on a slow machine, too. `false`: the toast went before that.
+    func touchMenuRowWhileToastGoes(_ row: String) -> Bool {
+        let start = Date.now
+        tap("Mehr")
+        let button = app.buttons[row].firstMatch
+        guard button.waitForExistence(timeout: Self.timeout), element("Archiviert").exists else { return false }
+        // The toast stays for 10 s and takes a moment to fade.
+        button.press(forDuration: max(1, 11.5 - Date.now.timeIntervalSince(start)))
+        return true
+    }
+
     /// The outfit on Heute. Its label ends with the item names: "…, 3 Teile: Pullover, Jeans, Sneaker".
     var outfitCard: XCUIElement {
         app.buttons.matching(NSPredicate(format: "label CONTAINS ' Teile: '")).firstMatch

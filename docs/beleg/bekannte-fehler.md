@@ -2,6 +2,12 @@
 
 Stand: 24.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
 
+## Behoben nach rc5
+
+| Fehler | Behoben durch |
+|---|---|
+| Im offenen Menü „Mehr“ ging ein Tipp verloren, wenn im selben Moment die Meldung „Archiviert“ verschwand (10 s nach dem Archivieren, in Kleiderschrank und Heute). Das Menü blieb offen, ein zweiter Tipp half | #159 / PR #160: Nur noch die Meldung selbst hängt am zuletzt archivierten Teil, das Menü wird nicht mehr neu aufgebaut (`testMenuKeepsTapWhileToastGoes` in `WardrobeUITests` und `HeuteUITests`) |
+
 ## Behoben in rc5
 
 rc4 wurde übersprungen, die Gründe stehen in [release-kandidat.md](release-kandidat.md#rc4-wurde-übersprungen).

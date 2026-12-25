@@ -18,7 +18,7 @@ final class HeuteModel {
 
     var path: [DetailRoute] = []
     /// Offers "Rückgängig" after archiving an item from its detail page.
-    var justArchived: ClothingItem?
+    let justArchived = JustArchived()
     /// Shows "Gut angezogen." right after "Anziehen" (or via "Angezogen ✓").
     var showsWorn = false
     var wearFailure: WearFailure?
@@ -174,7 +174,7 @@ final class HeuteModel {
         guard dependencies.wardrobe.archiveAndAnnounce(item) else { return }
         haptic = VHapticEvent(.archived)
         path = []
-        withVAnimation { justArchived = item }
+        withVAnimation { justArchived.item = item }
     }
 
     func undoArchive(_ item: ClothingItem) {

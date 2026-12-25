@@ -27,7 +27,7 @@ final class EntdeckenModel {
     /// Holds the routes of Entdecken and `DetailRoute`s.
     var path = NavigationPath()
     /// Offers "Rückgängig" right after archiving.
-    var justArchived: ClothingItem?
+    let justArchived = JustArchived()
     /// Haptic feedback for archiving (#116).
     private(set) var haptic: VHapticEvent?
 
@@ -77,7 +77,7 @@ final class EntdeckenModel {
         guard wardrobe.archiveAndAnnounce(item) else { return }
         haptic = VHapticEvent(.archived)
         path = NavigationPath()
-        withVAnimation { justArchived = item }
+        withVAnimation { justArchived.item = item }
     }
 
     func undoArchive(_ item: ClothingItem) {
