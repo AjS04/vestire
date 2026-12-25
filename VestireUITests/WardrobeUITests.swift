@@ -160,6 +160,19 @@ final class WardrobeUITests: XCTestCase {
         vestire.see("12 Teile")
     }
 
+    /// K-09: the open menu keeps a tap while the toast disappears (#159).
+    func testMenuKeepsTapWhileToastGoes() {
+        vestire.forbidSecondTap()
+        for _ in 1...3 {
+            openWardrobe()
+            vestire.openItem("Weißes Leinenhemd, Oberteil")
+            vestire.archiveOpenItem()
+            guard vestire.touchMenuRowWhileToastGoes("Archiv (1)") else { continue }
+            return vestire.see("1 Teil · erscheint nicht in Vorschlägen")
+        }
+        XCTFail("The menu was never open before the toast went")
+    }
+
     /// K-09: Archiv → restore.
     func testRestoreFromArchive() {
         openWardrobe()

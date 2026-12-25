@@ -28,10 +28,21 @@ extension WardrobeRepository {
     }
 }
 
+/// The item that was just archived; `nil` hides the toast. An object of its own, so only the toast depends on it.
+/// If the screen did, SwiftUI would rebuild it when the toast goes, and with it an open menu, which then loses a tap (#159).
+@MainActor
+@Observable
+final class JustArchived {
+    var item: ClothingItem?
+
+    init(_ item: ClothingItem? = nil) {
+        self.item = item
+    }
+}
+
 /// "Archiviert · Rückgängig" right after archiving. Use as a bottom safe area inset.
 struct ArchivedToast: View {
-    /// The item that was just archived; `nil` hides the toast.
-    @Binding var item: ClothingItem?
+    let justArchived: JustArchived
     let onUndo: (ClothingItem) -> Void
     /// Haptic feedback for "Rückgängig" (#116).
     @State private var haptic: VHapticEvent?
@@ -45,11 +56,11 @@ struct ArchivedToast: View {
     @ViewBuilder
     private var toast: some View {
         // Deleted in the Archiv in the meantime: nothing to undo.
-        if let item, !item.isGone {
+        if let item = justArchived.item, !item.isGone {
             VToast("Archiviert", kind: .undo {
                 withVAnimation {
                     onUndo(item)
-                    self.item = nil
+                    justArchived.item = nil
                 }
                 haptic = VHapticEvent(.undone)
             })
@@ -61,7 +72,7 @@ struct ArchivedToast: View {
                 guard !UIAccessibility.isVoiceOverRunning else { return }
                 try? await Task.sleep(for: .seconds(10))
                 guard !Task.isCancelled else { return }
-                withVAnimation { self.item = nil }
+                withVAnimation { justArchived.item = nil }
             }
         }
     }
@@ -69,13 +80,13 @@ struct ArchivedToast: View {
 
 #Preview("Light") {
     DependenciesPreview { dependencies in
-        ArchivedToast(item: .constant(dependencies.wardrobe.activeItems[0])) { _ in }.background(VColor.background)
+        ArchivedToast(justArchived: JustArchived(dependencies.wardrobe.activeItems[0])) { _ in }.background(VColor.background)
     }
 }
 
 #Preview("Dark") {
     DependenciesPreview { dependencies in
-        ArchivedToast(item: .constant(dependencies.wardrobe.activeItems[0])) { _ in }.background(VColor.background)
+        ArchivedToast(justArchived: JustArchived(dependencies.wardrobe.activeItems[0])) { _ in }.background(VColor.background)
     }
     .preferredColorScheme(.dark)
 }

@@ -68,7 +68,7 @@ struct HeuteView: View {
             .background(VColor.background)
             .vHidesNavigationBar()
             .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(mode) }
-            .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $model.justArchived, onUndo: model.undoArchive) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(justArchived: model.justArchived, onUndo: model.undoArchive) }
             .vHaptic(model.haptic)
             .detailDestinations(model.dependencies, onArchive: model.archive, onShowToday: model.showToday)
             .wearFailureAlert($model.wearFailure)

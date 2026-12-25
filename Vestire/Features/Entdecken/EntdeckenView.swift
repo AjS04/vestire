@@ -46,7 +46,7 @@ struct EntdeckenView: View {
             }
             .background(VColor.background)
             .vHidesNavigationBar()
-            .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $model.justArchived, onUndo: model.undoArchive) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(justArchived: model.justArchived, onUndo: model.undoArchive) }
             .vHaptic(model.haptic)
             .navigationDestination(for: Route.self) { route in
                 switch route {

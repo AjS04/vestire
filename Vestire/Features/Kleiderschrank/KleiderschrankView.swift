@@ -53,7 +53,7 @@ struct KleiderschrankView: View {
             .scrollDismissesKeyboard(.immediately)
             .background(VColor.background)
             .vHidesNavigationBar()
-            .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(item: $model.justArchived, onUndo: model.undoArchive) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { ArchivedToast(justArchived: model.justArchived, onUndo: model.undoArchive) }
             .vHaptic(model.haptic)
             .sheet(item: $addStart) { start in
                 AddItemFlowView(wardrobe: model.dependencies.wardrobe, start: start)

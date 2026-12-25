@@ -11,7 +11,7 @@ final class KleiderschrankModel {
     var path: [DetailRoute] = []
     var filter = WardrobeFilter()
     /// Offers "Rückgängig" right after archiving.
-    var justArchived: ClothingItem?
+    let justArchived = JustArchived()
     /// Haptic feedback for archiving (#116).
     private(set) var haptic: VHapticEvent?
 
@@ -58,7 +58,7 @@ final class KleiderschrankModel {
     }
 
     func openArchive() {
-        justArchived = nil
+        justArchived.item = nil
         path = [.archive]
     }
 
@@ -66,7 +66,7 @@ final class KleiderschrankModel {
         guard wardrobe.archiveAndAnnounce(item) else { return }
         haptic = VHapticEvent(.archived)
         path = []
-        withVAnimation { justArchived = item }
+        withVAnimation { justArchived.item = item }
     }
 
     func undoArchive(_ item: ClothingItem) {
@@ -85,7 +85,7 @@ final class KleiderschrankModel {
 
     /// Deletes every item and its photo file.
     func deleteAll() async {
-        justArchived = nil
+        justArchived.item = nil
         for item in wardrobe.allItems { try? await wardrobe.delete(item) }
         ThumbnailCache.shared.removeAll()
     }

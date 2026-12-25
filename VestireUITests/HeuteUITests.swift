@@ -29,6 +29,23 @@ final class HeuteUITests: XCTestCase {
         vestire.dontSee("Outfit heute angezogen")
     }
 
+    /// H-05, K-09: archiving an item of the outfit. The open menu keeps a tap while the toast disappears (#159).
+    func testMenuKeepsTapWhileToastGoes() {
+        vestire.forbidSecondTap()
+        for _ in 1...3 {
+            vestire.launch(.reset, .samples)
+            vestire.skipOnboardingToHeute()
+            vestire.openOutfit()
+            let item = vestire.app.buttons.matching(NSPredicate(format: "label ENDSWITH ', Schuhe'")).firstMatch
+            vestire.tap(item, name: "shoes", inContent: true)
+            vestire.see("Kleidungsdetail")
+            vestire.archiveOpenItem()
+            guard vestire.touchMenuRowWhileToastGoes("Warum dieses Outfit?") else { continue }
+            return vestire.see("Verstanden")
+        }
+        XCTFail("The menu was never open before the toast went")
+    }
+
     /// Beleg D3: an old reading stays visible with its time and "veraltet", the outfit still works,
     /// and without any reading the card explains why and offers to try again.
     func testStaleAndMissingWeather() {
