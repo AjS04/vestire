@@ -35,7 +35,7 @@ Alle Seiten lesen dieselben Listen aus einem `WardrobeRepository`. Es liest sie 
 |---|---|---|---|---|---|
 | Angelegt | neue Kachel, Anzahl | öffnet sich | kann vorgeschlagen werden | – | Gesamtzahl |
 | Bearbeitet | Name, Kategorie, Bild | alle Felder | Name in der Outfit-Karte | Name, Kategorie | Name und Bild |
-| Archiviert | verschwindet | schließt sich | nicht mehr in neuen Vorschlägen | bleibt in getragenen Outfits | zählt nicht mehr zur Garderobe |
+| Archiviert | verschwindet | schließt sich | nicht mehr in neuen Vorschlägen; war es nur das Accessoire, bleibt das Outfit des Tages | bleibt in getragenen Outfits | zählt nicht mehr zur Garderobe |
 | Wiederhergestellt | wieder da | wieder da | wieder in Vorschlägen | – | zählt wieder |
 | Gelöscht | verschwindet | „Dieses Teil gibt es nicht mehr.“ | fehlt auch im heute getragenen Outfit | fehlt | zählt nicht mehr; Trageeinträge bleiben |
 

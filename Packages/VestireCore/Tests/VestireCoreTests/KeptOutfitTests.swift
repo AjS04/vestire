@@ -26,7 +26,7 @@ struct KeptOutfitTests {
     }
 
     private func withoutJacket(_ outfit: OutfitSuggestion?) -> [UUID]? {
-        outfit?.items.filter { $0.category != .jacke }.map(\.id)
+        outfit?.clothes.filter { $0.category != .jacke }.map(\.id)
     }
 
     private func hasJacket(_ outfit: OutfitSuggestion?) -> Bool {
@@ -43,7 +43,7 @@ struct KeptOutfitTests {
             ))
             for new in [weather(change.to), weather(change.to, rain: true), weather(change.from, rain: true), nil] {
                 let later = request(new, on: date(change.month, day, hour: 15), palette: palette)
-                let kept = OutfitEngine.suggestion(keeping: morning.items.map(\.id), from: samples, request: later)
+                let kept = OutfitEngine.suggestion(keeping: morning.clothes.map(\.id), from: samples, request: later)
                 #expect(withoutJacket(kept) == withoutJacket(morning), "\(change), day \(day)")
                 #expect(hasJacket(kept) == later.needsJacket, "\(change), day \(day)")
             }
@@ -55,7 +55,7 @@ struct KeptOutfitTests {
         for day in 1...28 {
             let request = request(temperature.map { weather($0) }, on: date(month, day), palette: ColorType.winter.colorFamilies)
             let morning = try #require(OutfitEngine.suggest(from: samples, request: request))
-            #expect(OutfitEngine.suggestion(keeping: morning.items.map(\.id), from: samples, request: request) == morning)
+            #expect(OutfitEngine.suggestion(keeping: morning.clothes.map(\.id), from: samples, request: request) == morning)
         }
     }
 
@@ -64,7 +64,7 @@ struct KeptOutfitTests {
         for day in 1...28 {
             let morning = try #require(OutfitEngine.suggest(from: samples, request: request(weather(9), on: date(4, day))))
             let rain = request(weather(15, rain: true), on: date(4, day, hour: 17))
-            let kept = OutfitEngine.suggestion(keeping: morning.items.map(\.id), from: samples, request: rain)
+            let kept = OutfitEngine.suggestion(keeping: morning.clothes.map(\.id), from: samples, request: rain)
             #expect(kept?.items == morning.items)
         }
     }
@@ -73,7 +73,7 @@ struct KeptOutfitTests {
     func currentReasons() throws {
         let morning = try #require(OutfitEngine.suggest(from: samples, request: request(weather(9), on: date(4, 14))))
         let kept = try #require(OutfitEngine.suggestion(
-            keeping: morning.items.map(\.id), from: samples, request: request(weather(22), on: date(4, 14, hour: 15))
+            keeping: morning.clothes.map(\.id), from: samples, request: request(weather(22), on: date(4, 14, hour: 15))
         ))
         #expect(kept.reasons.first == "22 °C")
         #expect(kept.title == "Leicht durch deinen Tag")
@@ -85,17 +85,23 @@ struct KeptOutfitTests {
         let outfit = [samples[1], samples[3]]
         let kept = OutfitEngine.suggestion(keeping: outfit.map(\.id), from: samples, request: request(weather(15), on: date(4, 14)))
         #expect(kept?.items.prefix(2).map(\.id) == outfit.map(\.id))
-        #expect(kept?.items.map(\.category) == [.oberteil, .hose, .schuhe])
+        #expect(kept?.clothes.map(\.category) == [.oberteil, .hose, .schuhe])
     }
 
-    @Test("Nothing is kept once an item is gone or the rest is no outfit")
+    @Test("Nothing is kept once one of the clothes is gone or the rest is no outfit")
     func gone() throws {
         let request = request(weather(15), on: date(4, 14))
         let morning = try #require(OutfitEngine.suggest(from: samples, request: request))
-        for item in morning.items {
+        for item in morning.clothes {
             let rest = samples.filter { $0.id != item.id }
-            #expect(OutfitEngine.suggestion(keeping: morning.items.map(\.id), from: rest, request: request) == nil)
+            #expect(OutfitEngine.suggestion(keeping: morning.clothes.map(\.id), from: rest, request: request) == nil)
         }
+        // Without its accessory it is still the same outfit (#152).
+        let bag = EngineItem(name: "Tasche", category: .accessoire, seasons: [], colorHex: "#1A1A1A", traits: GarmentTraits(kind: .tasche))
+        let clothes = samples.filter { $0.category != .accessoire }
+        let withBag = OutfitEngine.suggestion(keeping: morning.clothes.map(\.id), from: clothes + [bag], request: request)
+        #expect(withBag?.items == morning.clothes + [bag])
+        #expect(OutfitEngine.suggestion(keeping: morning.clothes.map(\.id), from: clothes, request: request)?.items == morning.clothes)
         #expect(OutfitEngine.suggestion(keeping: [samples[1].id], from: samples, request: request) == nil)
         #expect(OutfitEngine.suggestion(keeping: [], from: samples, request: request) == nil)
     }

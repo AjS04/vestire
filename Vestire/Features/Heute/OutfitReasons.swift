@@ -25,7 +25,7 @@ enum OutfitReasons {
                 id: "saison",
                 title: seasonChip,
                 systemImage: "leaf",
-                explanation: "Alle Teile hast du für den \(request.season.label) markiert."
+                explanation: "Alle Kleidungsstücke hast du für den \(request.season.label) markiert."
             ))
         }
 
@@ -133,6 +133,6 @@ extension OutfitReason {
         OutfitReason(id: "wetter", title: "9° · Regen", systemImage: "cloud.rain",
                      explanation: "Bei 9° soll es regnen – die Jacke hält dich trocken."),
         OutfitReason(id: "saison", title: "Passt zum Winter", systemImage: "leaf",
-                     explanation: "Alle Teile hast du für den Winter markiert."),
+                     explanation: "Alle Kleidungsstücke hast du für den Winter markiert."),
     ]
 }

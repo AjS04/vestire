@@ -37,9 +37,12 @@ final class ItemDetailModel {
         let items = wardrobe.activeItems.map(\.engineItem)
         let request = dependencies.request
         let today = dependencies.today
-        let outfitToday = today.chosenItems(in: items) ?? today.keptSuggestion(in: items, request: request)?.items
+        let outfitToday = today.chosenItems(in: items) ?? today.keptSuggestion(in: items, request: request)?.clothes
         return OutfitEngine.suggestions(containing: item.id, from: items, request: request, chosenToday: outfitToday)
     }
+
+    /// Why there is no outfit with this item today.
+    var noOutfitHint: String { OutfitEngine.noOutfitHint(for: item.engineItem, request: dependencies.request) }
 
     /// The items of an outfit as they are in the wardrobe.
     func clothing(of outfit: OutfitSuggestion) -> [ClothingItem] {

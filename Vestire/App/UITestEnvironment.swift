@@ -17,6 +17,8 @@ struct UITestEnvironment {
         static let reset = "-uitest-reset"
         /// Start with the twelve sample items. Use together with `reset`.
         static let samples = "-uitest-samples"
+        /// Also a neutral belt, which goes with every outfit in any weather (#152). Use together with `samples`.
+        static let accessory = "-uitest-accessory"
         /// Archive all sample items (K-09). Use together with `samples`.
         static let archived = "-uitest-archived"
         /// Every item was worn 12 days ago, whatever is suggested today. Use together with `samples`.
@@ -70,7 +72,12 @@ struct UITestEnvironment {
             } else {
                 let container = try AppData.makeContainer()
                 if Self.arguments.contains(Argument.samples) {
-                    let samples = ClothingItem.makeSamples()
+                    var samples = ClothingItem.makeSamples()
+                    if Self.arguments.contains(Argument.accessory) {
+                        samples.append(ClothingItem(
+                            name: "Ledergürtel", category: .accessoire, colorHex: "#6B4E3D", traits: GarmentTraits(kind: .guertel)
+                        ))
+                    }
                     // The outfit of the day depends on the IDs: fixed ones suggest the same on every start of a day.
                     for (index, item) in samples.enumerated() {
                         item.id = UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", index + 1))!

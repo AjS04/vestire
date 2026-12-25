@@ -135,6 +135,8 @@ Alle Änderungen nutzen vorhandene Tokens und Komponenten.
 | 14 Angaben, neues Sheet „Details“ | Chip-Gruppen Art, Ausschnitt, Ärmel und Länge, nur was zur Kategorie passt; „Vorgeschlagen“ neben der Überschrift, wenn der Wert aus dem Namen oder Foto kommt | I3, I4 | #151 · **Figma folgt** |
 | 10 Kleiderschrank | Filter „Art“ vor „Farbe“ und „Saison“, solange eine Kategorie gewählt ist | I3 | #151 · **Figma folgt** |
 | 16 Detail | Zeile mit den angegebenen Details unter Marke, Größe und Kategorie | I3 | #151 · **Figma folgt** |
+| 07 Heute, 08, 09, 17, 18, 19 | Zum Outfit gehört höchstens ein Accessoire. Im Flat-Lay liegt es unter den Schuhen, mit Jacke und Oberteil unter der Jacke | I6 | #152 · **Figma folgt** |
+| 17 Outfitdetail | Neue Textaktion „Ohne Accessoire“ unter den Teilen, danach „Mit Accessoire“ | I7 | #152 · **Figma folgt** |
 
 ## Beim Vergleich behoben
 

@@ -317,6 +317,18 @@ struct ColorHarmonyTests {
         #expect(ColorHarmony(items: [creme], type: nil).paletteReason == nil)
     }
 
+    /// Otherwise an outfit with a scarf could say "Lebendige Kombination mit 3 Akzentfarben", which the engine rules out (#152).
+    @Test("Accent colours are counted like in the engine: dark jeans are calm")
+    func jeans() {
+        let jeans = item("Jeans", .hose, "#2E3A59"), shirt = item("Hemd", .oberteil, "#5B84B1")
+        let outfit = ColorHarmony(items: [green, jeans, red], type: nil)
+        #expect(outfit.title == "Ruhige Kombination mit 2 Akzentfarben")
+        #expect(outfit.text == "Blau sorgt für Ruhe. Grün und Rot setzen Akzente.")
+        #expect(ColorHarmony(items: [creme, jeans], type: nil).title == "Ruhige Kombination ohne Akzentfarbe")
+        // A blue shirt is an accent, also with jeans.
+        #expect(ColorHarmony(items: [shirt, jeans], type: nil).accents == [.blau])
+    }
+
     @Test("Title agrees with the engine's reason 'In deinen Farben'", arguments: ColorType.allCases)
     func matchesEngine(type: ColorType) {
         let request = OutfitRequest(date: day(14), palette: type.colorFamilies, calendar: berlin)

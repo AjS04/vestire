@@ -27,7 +27,8 @@ extension OutfitEngine {
 
         let currentSet = Set(current.items.map(\.id))
         let others = alternatives(to: currentSet, from: wardrobe, request: request)
-        let titles = alternativeTitles(for: others.map(\.items), comparedTo: currentSet)
+        // Named by their clothes: the accessory is the same for all of them.
+        let titles = alternativeTitles(for: others.map(\.clothes), comparedTo: currentSet)
         // A piece that is also in the current outfit says nothing about the alternative.
         return [option(current, title: current.title, ignoring: [], records: records, request: request)]
             + zip(others, titles).map { option($0, title: $1, ignoring: currentSet, records: records, request: request) }
@@ -42,7 +43,7 @@ extension OutfitEngine {
         limit: Int = 4
     ) -> [OutfitOption] {
         let outfits = suggestions(containing: itemID, from: wardrobe, request: request).prefix(limit)
-        let titles = alternativeTitles(for: outfits.map(\.items), comparedTo: [itemID])
+        let titles = alternativeTitles(for: outfits.map(\.clothes), comparedTo: [itemID])
         return zip(outfits, titles).map { option($0, title: $1, ignoring: [itemID], records: records, request: request) }
     }
 

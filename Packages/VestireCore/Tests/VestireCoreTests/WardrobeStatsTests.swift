@@ -183,8 +183,15 @@ struct WardrobeStatsTests {
             worn(summerDress, on: date(1, month: 1)), worn(scarf, on: date(2, month: 1)),
             worn(pullover, jeans, boots, on: date(10)), worn(pullover, jeans, boots, on: date(11)), worn(shirt, on: date(12)),
         ]
-        let suggestion = stats(records, items: wardrobe).rediscovery(in: wardrobe, request: request)
-        #expect(suggestion == .init(id: shirt.id, count: 1))
+        // An accessory can be part of an outfit, too (#152).
+        #expect(stats(records, items: wardrobe).rediscovery(in: wardrobe, request: request) == .init(id: scarf.id, count: 0))
+        // But not a scarf on a warm day.
+        var warm = request
+        warm.weather = WeatherContext(temperatureC: 18, isRaining: false)
+        let woolScarf = EngineItem(id: scarf.id, name: "Wollschal", category: .accessoire, seasons: Set(Season.allCases),
+                                   colorHex: scarf.colorHex, traits: GarmentTraits(kind: .schal))
+        let withWool = wardrobe.map { $0.id == scarf.id ? woolScarf : $0 }
+        #expect(stats(records, items: withWool).rediscovery(in: withWool, request: warm) == .init(id: shirt.id, count: 1))
         // Without trousers there is nothing to combine.
         let tops = [pullover, shirt, boots]
         #expect(stats(records, items: tops).rediscovery(in: tops, request: request) == nil)

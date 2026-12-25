@@ -94,6 +94,7 @@ UI = {
     "OutfitUITests.testWhySheet": ["H-02"],
     "OutfitUITests.testShareOutfit": ["P-06"],
     "OutfitUITests.testOutfitStaysWhenTheWeatherChanges": ["H-01", "P-03"],
+    "OutfitUITests.testOutfitWithoutAccessory": ["H-01", "H-03", "H-05"],
     "PrivacyUITests.testDeleteColorProfile": ["P-01"],
     "PrivacyUITests.testDeleteAllData": ["P-01"],
     "PrivacyUITests.testSameStatusEverywhere": ["P-02", "P-03"],

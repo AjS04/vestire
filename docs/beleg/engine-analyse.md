@@ -1,12 +1,12 @@
 # Analyse der Outfit-Vorschläge (#117)
 
-Stand: 20.12.2026, `OutfitEngine` wie in `v1.0.0-rc2`. Anlass ist die Rückmeldung aus dem Gerätetest ([geraetetest.md](geraetetest.md)), die Vorschläge überzeugten nicht ganz. Bei der Analyse wurde die Bewertung nicht geändert. **Seit dem 22.12.2026 sind V1 bis V5 und zusätzlich V6 umgesetzt**, siehe „Umsetzung“; seit dem 24.12.2026 kommen V7 dazu, siehe „Jedes Teil kommt dran“, und V8, siehe „Details zählen beim Wetter mit“. Ausgeliefert werden V1 bis V6 mit `v1.0.0-rc5` (rc4 wurde übersprungen), V7 und V8 erst danach. Die Abschnitte „Aufbau“ bis „Rohdaten“ beschreiben den Stand davor.
+Stand: 20.12.2026, `OutfitEngine` wie in `v1.0.0-rc2`. Anlass ist die Rückmeldung aus dem Gerätetest ([geraetetest.md](geraetetest.md)), die Vorschläge überzeugten nicht ganz. Bei der Analyse wurde die Bewertung nicht geändert. **Seit dem 22.12.2026 sind V1 bis V5 und zusätzlich V6 umgesetzt**, siehe „Umsetzung“; seit dem 24.12.2026 kommen V7 dazu, siehe „Jedes Teil kommt dran“, V8, siehe „Details zählen beim Wetter mit“, und Accessoires, siehe „Ein Accessoire kommt dazu“. Ausgeliefert werden V1 bis V6 mit `v1.0.0-rc5` (rc4 wurde übersprungen), alles vom 24.12.2026 erst danach. Die Abschnitte „Aufbau“ bis „Rohdaten“ beschreiben den Stand davor.
 
 ## Jedes Teil kommt dran (H-01, #150)
 
 Stand: 24.12.2026. Quelle: Interview P1, 24.12.2026. Unter jedem Farbtext steht jetzt „Alle deine Teile bleiben in den Vorschlägen.“ Dieser Satz muss stimmen, deshalb misst `EngineAnalysisTests` ihn.
 
-**Aufbau:** wie unten (drei Wetterlagen, gleiche Starttage), aber 28 Tage, ohne Profil und mit allen vier Farbtypen, einmal mit täglichem „Anziehen“ und einmal ganz ohne. Dazu ein zweiter Schrank mit 30 Teilen in vielen Farben. „Passend“ heißt: Das Teil ist für das Wetter markiert (unter 12 °C Herbst oder Winter, über 20 °C Frühling oder Sommer, dazwischen alles); Jacken zählen nur, wenn eine nötig ist. Accessoires schlägt die Engine noch nicht vor (#152).
+**Aufbau:** wie unten (drei Wetterlagen, gleiche Starttage), aber 28 Tage, ohne Profil und mit allen vier Farbtypen, einmal mit täglichem „Anziehen“ und einmal ganz ohne. Dazu ein zweiter Schrank mit 30 Teilen in vielen Farben. „Passend“ heißt: Das Teil ist für das Wetter markiert (unter 12 °C Herbst oder Winter, über 20 °C Frühling oder Sommer, dazwischen alles); Jacken zählen nur, wenn eine nötig ist. Accessoires: siehe „Ein Accessoire kommt dazu“ (#152).
 
 **Ziel:** Bei täglichem „Anziehen“ ist jedes passende Teil in 28 Tagen mindestens einmal in der Top-Empfehlung.
 
@@ -131,6 +131,77 @@ Insgesamt werden Wetter und Farbharmonie dafür nicht schlechter: 2 Akzentfarben
 | Warm (25 °C) | Warmer Herbst | 4 → 0 | 0 | 24 → 26 | 0 → 0 | 6 → 3 | – |
 | Warm (25 °C) | Klarer Winter | 4 → 0 | 0 | 26 → 26 | 0 → 0 | 8 → 6 | – |
 
+## Ein Accessoire kommt dazu (H-01, #152)
+
+Stand: 25.12.2026. Quelle: Interview P1, 24.12.2026. Accessoires ließen sich eintragen, kamen aber in keinem Outfit vor.
+
+### Regeln
+
+- **Erst die Kleidungsstücke, dann höchstens ein Accessoire.** Es bekommt keine Punkte und ändert deshalb nie, welche Kleidungsstücke gewinnen.
+- **Wetter:**
+  - unter 12 °C: Schal, Mütze, Handschuhe
+  - über 20 °C, wenn es heute nicht regnet: Sonnenbrille, Hut
+  - bei jedem Wetter: Tasche, Gürtel, Schmuck, Uhr, Tuch, Krawatte
+  - Ohne Art entscheiden die markierten Jahreszeiten, ohne Wetterdaten auch bei den ersten beiden Gruppen.
+- **Kleidungsstücke (seit 25.12.2026):**
+  - Krawatte nur zu einem Oberteil mit der Art Hemd oder dem Ausschnitt Hemdkragen, nie zu einem Kleid
+  - Gürtel nie zu Leggings, Jogginghose oder Jumpsuit
+- **Farben (seit 25.12.2026):** Mit dem Accessoire bleibt es bei einer Akzentfarbe, oder es wiederholt eine, die schon da ist. Eine zweite bringt es nur mit, wenn es 28 Tage nicht getragen wurde und kein ruhigeres so lange liegt. Eine dritte nie.
+- **Lieber keins als eins, das nicht passt.**
+- **Reihenfolge:** zuerst was 28 Tage nicht getragen wurde, davon zuerst was nur zu wenigen Outfits passt (Krawatten, dann Accessoires in einer Akzentfarbe, dann neutrale). Danach was in den letzten 3 Tagen nicht getragen wurde, sonst entscheidet der Hash des Tages.
+- **Den ganzen Tag dasselbe,** solange es zum Wetter, zu den Kleidungsstücken und zu den Farben passt. „Ohne Accessoire“ gilt für den ganzen Tag.
+- **Verglichen werden nur die Kleidungsstücke.** Mit einem anderen Schal ist es dasselbe Outfit: für V4, „Neu kombiniert“, „Andere Outfits“ und den einen Eintrag pro Tag.
+
+### Gemessen
+
+**Aufbau:** wie bei V8 (28 Tage, täglich „Anziehen“, 30 Teile mit Details, ohne Profil und mit allen vier Farbtypen), dazu 14 Accessoires: jede Art, zwei Schals, zwei Taschen und ein Haarband ohne Art, die Hälfte in einer Akzentfarbe. Zusammen 420 Tage.
+
+**Ziele vom 25.12.2026:** höchstens 120 von 420 Tagen mit zwei Akzentfarben, jedes passende Accessoire mindestens einmal in 28 Tagen, die Kleidungsstücke an keinem Tag anders.
+
+| | Ohne Accessoires | Erste Fassung (24.12.) | **Jetzt (25.12.)** |
+|---|---|---|---|
+| Tage mit zwei Akzentfarben | 50 | 239 | **70** |
+| Tage mit drei oder mehr | 1 | 1 | **1** |
+| Passende Accessoires, die nie kamen | – | 0 | **0** |
+| Tage mit anderen Kleidungsstücken | – | 0 | **0** |
+| Tage mit einem Accessoire | – | 420 | **420** |
+
+Beide Ziele sind erreicht. Je Wetterlage (je 5 Läufe, zusammen 140 Tage), ohne Accessoires → jetzt:
+
+| Wetterlage | Passende Accessoires | Davon nie vorgeschlagen | Seltenstes in 28 Tagen | Tage mit anderen Kleidungsstücken | 3 oder mehr Akzentfarben | 2 Akzentfarben |
+|---|---|---|---|---|---|---|
+| Kalt + Regen (6 °C) | 11 | 0 | 1-mal | 0 | 1 → 1 | 21 → 29 |
+| Mild + trocken (15 °C) | 8 | 0 | 1-mal | 0 | 0 → 0 | 7 → 17 |
+| Warm (25 °C) | 10 | 0 | 1-mal | 0 | 0 → 0 | 22 → 24 |
+
+- **Die Krawatte zählt bei 6 °C nicht als passend:** Das einzige Hemd in diesem Schrank ist für Frühling und Sommer. In der ersten Fassung kam sie dort trotzdem dran, zu Pullovern und Kleidern.
+- **Die Reihenfolge ist nötig.** Ohne „zuerst was nur zu wenigen Outfits passt“ kam die Krawatte in einem Lauf nie dran, und zwei Akzentfarben gab es an 86 statt 70 Tagen.
+- **Andere Farben im Schrank** (einmalig gemessen, nicht Teil der Tests): dieselben Teile mit achtmal zufällig vertauschten Farben. Accessoires brachten dort im Schnitt 13 von 420 Tagen mit zwei Akzentfarben dazu, höchstens 23, und nie eine dritte. Nur die Krawatte kam in 13 von 120 Läufen nicht dran: Zu einem Hemd in einer anderen Akzentfarbe hat ein ruhigeres Accessoire Vorrang.
+- **Auf Kleidungsdetail** eines Accessoires stehen die Outfits mit ruhigen Farben. Nur wenn es keins davon gibt, kommen die mit zwei Akzentfarben. Sonst stünde dort, es fehlten passende Teile.
+
+**Rechenzeit** mit 300 Teilen wie bei V7 (je 6 Messungen im Wechsel, Median), Stand #150 → #151 → #152. Gemessen am 25.12.2026 im Akkubetrieb, deshalb sind die Werte etwa doppelt so hoch wie dort:
+
+- Ein Vorschlag: 6 °C mit Regen 748 → 760 → 742 ms, 15 °C 1012 → 1012 → 974 ms. V8 und das Accessoire kosten also keine spürbare Zeit.
+- „Passende Outfits“ eines Accessoires: 2932 → 2938 → 748 ms und 1952 → 1917 → 1006 ms. Bisher wurden dafür alle Outfits zweimal durchsucht, ohne eins zu finden.
+
+| Wetterlage | Profil | Passende Accessoires | Nie vorgeschlagen | Seltenstes | Häufigstes | Tage mit Accessoire | ≥ 3 Akzentfarben | 2 Akzentfarben | Andere Kleidungsstücke |
+|---|---|---|---|---|---|---|---|---|---|
+| Kalt + Regen (6 °C) | ohne | 11 | 0 | Grüne Tasche (1×) | Uhr (5×) | 28 | 0 → 0 | 5 → 7 | 0 |
+| Kalt + Regen (6 °C) | Warmer Frühling | 11 | 0 | Roter Schal (1×) | Uhr (5×) | 28 | 0 → 0 | 1 → 2 | 0 |
+| Kalt + Regen (6 °C) | Kühler Sommer | 11 | 0 | Goldkette (1×) | Uhr (6×) | 28 | 0 → 0 | 5 → 7 | 0 |
+| Kalt + Regen (6 °C) | Warmer Herbst | 11 | 0 | Blaue Mütze (1×) | Uhr (5×) | 28 | 1 → 1 | 5 → 6 | 0 |
+| Kalt + Regen (6 °C) | Klarer Winter | 11 | 0 | Grüne Tasche (1×) | Uhr (6×) | 28 | 0 → 0 | 5 → 7 | 0 |
+| Mild + trocken (15 °C) | ohne | 8 | 0 | Krawatte (1×) | Gürtel (6×) | 28 | 0 → 0 | 1 → 2 | 0 |
+| Mild + trocken (15 °C) | Warmer Frühling | 8 | 0 | Rosa Haarband (1×) | Gürtel (6×) | 28 | 0 → 0 | 1 → 3 | 0 |
+| Mild + trocken (15 °C) | Kühler Sommer | 8 | 0 | Rosa Haarband (1×) | Braune Tasche (6×) | 28 | 0 → 0 | 0 → 2 | 0 |
+| Mild + trocken (15 °C) | Warmer Herbst | 8 | 0 | Rosa Haarband (1×) | Braune Tasche (7×) | 28 | 0 → 0 | 2 → 4 | 0 |
+| Mild + trocken (15 °C) | Klarer Winter | 8 | 0 | Krawatte (1×) | Braune Tasche (7×) | 28 | 0 → 0 | 3 → 6 | 0 |
+| Warm (25 °C) | ohne | 10 | 0 | Lila Tuch (1×) | Sonnenbrille (4×) | 28 | 0 → 0 | 6 → 6 | 0 |
+| Warm (25 °C) | Warmer Frühling | 10 | 0 | Lila Tuch (1×) | Gürtel (5×) | 28 | 0 → 0 | 2 → 3 | 0 |
+| Warm (25 °C) | Kühler Sommer | 10 | 0 | Lila Tuch (1×) | Uhr (5×) | 28 | 0 → 0 | 5 → 6 | 0 |
+| Warm (25 °C) | Warmer Herbst | 10 | 0 | Lila Tuch (1×) | Uhr (5×) | 28 | 0 → 0 | 3 → 3 | 0 |
+| Warm (25 °C) | Klarer Winter | 10 | 0 | Krawatte (1×) | Sonnenbrille (4×) | 28 | 0 → 0 | 6 → 6 | 0 |
+
 ## Umsetzung (H-01, #129)
 
 Entschieden am 22.12.2026, auf Grundlage der Vorschläge unten.
@@ -206,7 +277,7 @@ Zum Sommer mit Profil: Dort liegen genau 5 Outfits höchstens 2 Punkte unter dem
    - Die Regenjacke kommt nie: Sie ist nur für Frühling und Herbst markiert, und die Jahreszeit ist ein harter Filter.
 2. **Schuhe ohne Wetter.** Mit Profil schlägt die Engine bei 6 °C und Regen an 10 von 14 Tagen die Weißen Sneaker vor, weil Weiß zur Palette „Klarer Winter“ gehört und die braunen Lederstiefel nicht. Ob ein Schuh zu Regen passt, weiß die Engine nicht.
 3. **Teile, die nie vorkommen:**
-   - Seidenschal (Accessoires schlägt die Engine nie vor, so geplant).
+   - Seidenschal (Accessoires schlug die Engine damals nie vor, so geplant).
    - Regenjacke (siehe 1).
    - Im Sommer ohne Profil das Salbeigrüne T-Shirt, obwohl es ein Sommerteil ist. Mit Dunkle Jeans (Blau) hat es 2 nicht-neutrale Farben und bekommt 0 statt +2. Es verliert deshalb gegen jede andere Möglichkeit, auch nach dem Abzug fürs Tragen.
 4. **Dieselben Schuhe jeden Tag.** Im Frühling und Sommer sind die Weißen Sneaker das einzige passende Paar und an 14 von 14 Tagen dabei. Das liegt am Beispielschrank, nicht an der Bewertung; die Punkte sinken dadurch aber jeden Tag um 3.
@@ -231,7 +302,7 @@ Jeder Vorschlag wäre eine Änderung der Bewertung und braucht eine Entscheidung
 | V4 | **Ganzes Outfit nicht wiederholen.** −4, wenn genau diese Kombination in den letzten 7 Tagen getragen wurde, zusätzlich zum Abzug je Teil. | „Häufigstes Outfit“ sinkt überall dort, wo es Alternativen gibt (Frühling, Sommer), z. B. von 10× auf höchstens 4–5× im Sommer. Im Winter hilft es erst zusammen mit V1. |
 | V5 | **Palettenpunkte deckeln.** Statt +2 je Teil höchstens +4 pro Outfit, oder +2, wenn mindestens die Hälfte der Teile in der Palette liegt. | Mit Profil, ohne „Anziehen“: Der Gleichstand-Hash wirkt wieder, die Top-Empfehlung wechselt von Tag zu Tag (heute 0 von 13). Das Profil bleibt sichtbar, dominiert aber nicht mehr. |
 
-Nicht vorgeschlagen: Accessoires in Outfits aufnehmen. Der Seidenschal fehlt bewusst, weil die Engine keine Regel kennt, wann ein Accessoire passt.
+Nicht vorgeschlagen: Accessoires in Outfits aufnehmen. Der Seidenschal fehlt bewusst, weil die Engine keine Regel kennt, wann ein Accessoire passt. (Seit dem 24.12.2026 gibt es sie, siehe „Ein Accessoire kommt dazu“.)
 
 **Grenze dieser Analyse:** 12 Beispielteile sind wenig, und im Winter gibt es darunter nur ein Oberteil. Ein Teil der Wiederholung kommt vom Beispielschrank. V1 bis V5 helfen aber auch bei größeren Schränken, weil sie Regeln betreffen und keine einzelnen Teile.
 

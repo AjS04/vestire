@@ -33,6 +33,7 @@ struct OutfitDetailView: View {
                 }
                 section(items.count == 1 ? "Dieses Teil ist dabei" : "Diese \(items.count) Teile sind dabei") {
                     thumbnails(items)
+                    accessoryButton(content.accessoryChange)
                 }
                 harmony(content.harmony)
                 suitability(content.facts)
@@ -114,6 +115,20 @@ struct OutfitDetailView: View {
                 .accessibilityLabel("\(item.name), \(item.category.label)")
                 .accessibilityHint("Öffnet die Details")
             }
+        }
+    }
+
+    /// The accessory is only an offer: taken off, it stays off for today.
+    @ViewBuilder
+    private func accessoryButton(_ change: OutfitDetailModel.AccessoryChange?) -> some View {
+        switch change {
+        case .takeOff(let accessory):
+            VTextButton("Ohne Accessoire") { model.change(.takeOff(accessory)) }
+                .accessibilityHint("Lässt \(accessory.name) für heute weg.")
+        case .putBack(let accessory):
+            VTextButton("Mit Accessoire") { model.change(.putBack(accessory)) }
+                .accessibilityHint("Nimmt \(accessory.name) wieder dazu.")
+        case nil: EmptyView()
         }
     }
 

@@ -27,9 +27,9 @@ final class FarbkombinationModel {
         return idea.outfit.compactMap { item in allItems.first { $0.id == item.id } }
     }
 
-    /// Today's wear entry for exactly these items.
+    /// Today's wear entry for these clothes.
     var entry: WearLog? {
-        dependencies.wardrobe.wearLogs.todaysEntry(for: Set(idea.outfit.map(\.id)))
+        dependencies.wardrobe.wearLogs.todaysEntry(for: idea.combination)
     }
 
     /// `false` if an item was deleted or archived meanwhile.

@@ -21,6 +21,26 @@ public struct TodayChoice: Codable, Hashable, Sendable {
     }
 }
 
+/// The accessory of one day (#152): the first one that was shown, and whether the user took it off.
+public struct DayAccessory: Codable, Hashable, Sendable {
+    public let date: Date
+    public let itemID: UUID
+    /// "Ohne Accessoire" on Outfitdetail. "Mit Accessoire" brings back the same one.
+    public let isTakenOff: Bool
+
+    public init(date: Date, itemID: UUID, isTakenOff: Bool = false) {
+        self.date = date
+        self.itemID = itemID
+        self.isTakenOff = isTakenOff
+    }
+
+    /// What the engine has to know on `date`; nothing if it is from another day.
+    public func today(on date: Date, calendar: Calendar = .current) -> AccessoryToday {
+        guard calendar.isDate(self.date, inSameDayAs: date) else { return .open }
+        return isTakenOff ? .without : .keep(itemID)
+    }
+}
+
 /// Answer to "Passt das zu dir?" for one outfit (Flow-07.1). Only stored in v1; no rule uses it.
 public struct OutfitFeedback: Codable, Hashable, Sendable {
     public enum Answer: String, Codable, CaseIterable, Sendable {
@@ -35,6 +55,7 @@ public struct OutfitFeedback: Codable, Hashable, Sendable {
     }
 
     public let date: Date
+    /// The clothes: with another accessory, or without, the answer still counts (`OutfitSuggestion.combination`).
     public let itemIDs: Set<UUID>
     public let answer: Answer
 

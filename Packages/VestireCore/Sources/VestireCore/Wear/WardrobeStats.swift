@@ -123,7 +123,7 @@ public struct WardrobeStats: Hashable, Sendable {
     public func wasWornBefore(_ id: UUID) -> Bool { lastWorn[id] != nil }
 
     /// The item for "Lust auf ein Wiedersehen?": the first rarely worn one that fits the season and that
-    /// the engine can build an outfit with. So no scarf, no summer dress in winter, and no jacket on a warm day.
+    /// the engine can build an outfit with. So no summer dress in winter, and no jacket or scarf on a warm day.
     /// Nothing that was already worn today either: its only outfit may be the one just worn.
     public func rediscovery(in wardrobe: [EngineItem], request: OutfitRequest) -> ItemWear? {
         rarelyWorn.first { wear in

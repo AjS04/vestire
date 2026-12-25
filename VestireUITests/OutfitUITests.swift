@@ -111,18 +111,58 @@ final class OutfitUITests: XCTestCase {
         XCTAssertFalse(vestire.app.buttons["Ja, passt"].isSelected)
     }
 
+    /// The outfit has an accessory (#152). Taken off, it is off on every screen, and only what was worn counts.
+    func testOutfitWithoutAccessory() {
+        vestire.launch(.reset, .samples, .accessory)
+        vestire.skipOnboarding()
+        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        let outfit = itemNames(vestire.outfitCard).components(separatedBy: ", ")
+        // Which one it is depends on the day.
+        let accessory = outfit.last ?? ""
+        XCTAssertTrue(["Seidenschal", "Ledergürtel"].contains(accessory), "\(outfit)")
+        let piece = vestire.app.buttons["\(accessory), Accessoire"]
+
+        vestire.openOutfit()
+        XCTAssertTrue(piece.exists)
+        vestire.tap("Ohne Accessoire", inContent: true)
+        vestire.see("Mit Accessoire")
+        XCTAssertFalse(piece.exists)
+        vestire.tap("Mit Accessoire", inContent: true)
+        XCTAssertTrue(piece.waitForExistence(timeout: VestireApp.timeout))
+        vestire.tap("Ohne Accessoire", inContent: true)
+        vestire.see("Mit Accessoire")
+
+        vestire.launch()
+        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        XCTAssertEqual(itemNames(vestire.outfitCard).components(separatedBy: ", "), outfit.dropLast())
+        vestire.tap("Anziehen")
+        vestire.see("Gut angezogen.")
+        vestire.see("\(outfit.count - 1) Teile getragen")
+
+        vestire.launch()
+        vestire.see("Outfit heute angezogen")
+        vestire.tap("Kleiderschrank")
+        vestire.openItem("\(outfit[0]), Oberteil")
+        vestire.see("Heute getragen")
+        vestire.goBack()
+        vestire.openItem("\(accessory), Accessoire")
+        vestire.see("Noch nie getragen")
+    }
+
     /// New weather during the day only adds or removes the jacket, also after a restart (#129).
     func testOutfitStaysWhenTheWeatherChanges() {
         vestire.launch(.reset, .samples, .profile)
         vestire.skipOnboarding()
         XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
         let morning = itemNames(vestire.outfitCard).components(separatedBy: ", ")
+        // The jacket can be the second accent colour. Then the scarf stays at home, so there is no third one (#152).
+        let clothes = morning.filter { $0 != "Seidenschal" }
 
         simulateWeather("5 °C, trocken")
         vestire.see("5°")
-        let cold = itemNames(vestire.outfitCard).components(separatedBy: ", ")
-        XCTAssertEqual(cold.count, morning.count + 1, "\(cold)")
-        XCTAssertTrue(Set(morning).isSubset(of: cold), "\(morning) → \(cold)")
+        let cold = itemNames(vestire.outfitCard).components(separatedBy: ", ").filter { $0 != "Seidenschal" }
+        XCTAssertEqual(cold.count, clothes.count + 1, "\(cold)")
+        XCTAssertTrue(Set(clothes).isSubset(of: cold), "\(morning) → \(cold)")
 
         simulateWeather("26 °C, trocken")
         vestire.see("26°")

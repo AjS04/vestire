@@ -10,6 +10,7 @@ import Testing
 /// - #150: 28 days, without a profile and with all four colour types, also with a wardrobe of 30 garments:
 ///   does every garment get its turn?
 /// - #151: the same 30 garments with details: do sleeveless tops stay out of the cold and turtlenecks out of the heat?
+/// - #152: the same with 14 accessories: do they get their turn, and do the clothes stay the same?
 ///
 /// Run `ENGINE_ANALYSIS_OUT=<file> swift test --filter EngineAnalysis` to write the raw tables as Markdown
 /// (`docs/beleg/engine-analyse.md` quotes them).
@@ -19,12 +20,22 @@ struct EngineAnalysisTests {
         let name: String
         let start: DateComponents
         let weather: WeatherContext
-        /// A garment suits the weather when it is marked for one of these and its details don't say otherwise.
+        /// A garment suits the weather when it is marked for one of these and its details don't say otherwise,
+        /// an accessory by its own rules: the weather (`OutfitEngine.isAccessory(_:suitableFor:)`), and a top or a
+        /// dress for this weather that it goes with (`OutfitEngine.goes(_:with:)`).
         let seasons: Set<Season>
         let needsJacket: Bool
 
-        func suits(_ item: EngineItem) -> Bool {
-            !item.seasons.isDisjoint(with: seasons) && item.category != .accessoire && (needsJacket || item.category != .jacke)
+        func suits(_ item: EngineItem, in wardrobe: [EngineItem]) -> Bool {
+            if item.category == .accessoire {
+                let date = EngineAnalysisTests.calendar.date(from: start)!
+                return OutfitEngine.isAccessory(
+                    item, suitableFor: OutfitRequest(date: date, weather: weather, calendar: EngineAnalysisTests.calendar)
+                ) && wardrobe.contains {
+                    [.oberteil, .kleid].contains($0.category) && suits($0, in: wardrobe) && OutfitEngine.goes(item, with: [$0])
+                }
+            }
+            return !item.seasons.isDisjoint(with: seasons) && (needsJacket || item.category != .jacke)
                 && !item.isWrong(for: weather.temperatureC)
         }
     }
@@ -100,6 +111,24 @@ struct EngineAnalysisTests {
         }
     }()
 
+    /// Every Art once, two scarves and a hair band without an Art; half of them in accent colours.
+    static let accessories: [EngineItem] = {
+        let all = Set(Season.allCases)
+        let rows: [(String, ClothingKind?, String, Set<Season>)] = [
+            ("Roter Schal", .schal, "#B3261E", all), ("Grauer Schal", .schal, "#8A8C90", all), ("Blaue Mütze", .muetze, "#5B84B1", all),
+            ("Schwarze Handschuhe", .handschuhe, "#1A1A1A", all), ("Sonnenbrille", .sonnenbrille, "#1A1A1A", all),
+            ("Strohhut", .hut, "#E8DECA", all), ("Braune Tasche", .tasche, "#6B4E3D", all), ("Grüne Tasche", .tasche, "#4F7A4A", all),
+            ("Gürtel", .guertel, "#1A1A1A", all), ("Goldkette", .schmuck, "#E3B23C", all), ("Uhr", .uhr, "#8A8C90", all),
+            ("Lila Tuch", .tuch, "#7D5BA6", all), ("Krawatte", .krawatte, "#1F2A44", all), ("Rosa Haarband", nil, "#D98BA3", all),
+        ]
+        return rows.enumerated().map { index, row in
+            EngineItem(id: UUID(uuidString: String(format: "00000000-0000-0000-0002-%012d", index + 1))!,
+                       name: row.0, category: .accessoire, seasons: row.3, colorHex: row.2, traits: GarmentTraits(kind: row.1))
+        }
+    }()
+
+    static let fullWardrobe = detailedWardrobe + accessories
+
     static let recentDays = 3
     static let recentOutfitDays = 7
     static let days = 14
@@ -125,7 +154,7 @@ struct EngineAnalysisTests {
         /// How often each garment that suits the weather is part of the suggestion.
         func turns(_ outfit: KeyPath<Day, OutfitSuggestion>) -> [(name: String, count: Int)] {
             let counts = Dictionary(grouping: days.flatMap { $0[keyPath: outfit].items }, by: \.id).mapValues(\.count)
-            return wardrobe.filter(scenario.suits).map { ($0.name, counts[$0.id] ?? 0) }
+            return wardrobe.filter { scenario.suits($0, in: wardrobe) }.map { ($0.name, counts[$0.id] ?? 0) }
         }
 
         func never(_ outfit: KeyPath<Day, OutfitSuggestion>) -> [String] { turns(outfit).filter { $0.count == 0 }.map(\.name) }
@@ -157,7 +186,7 @@ struct EngineAnalysisTests {
             let ranked = OutfitEngine.suggestions(from: wardrobe, request: wearing, limit: .max)
             guard let top = ranked.first, let withoutWearing = OutfitEngine.suggest(from: wardrobe, request: fresh) else { continue }
             days.append(Day(date: date, top: top, withoutWearing: withoutWearing, candidates: ranked.count))
-            worn.append(WearRecord(date: date, itemIDs: ids(top)))
+            worn.append(WearRecord(date: date, itemIDs: Set(top.items.map(\.id)), combination: top.combination))
         }
         return Run(scenario: scenario, type: type, wardrobe: wardrobe, days: days)
     }
@@ -166,11 +195,27 @@ struct EngineAnalysisTests {
         scenarios.flatMap { scenario in [nil, .winter].map { simulate(scenario, type: $0) } }
     }
 
-    static func longRuns(_ wardrobe: [EngineItem], takesTurns: Bool = true) -> [Run] {
-        scenarios.flatMap { scenario in
-            profiles.map { simulate(scenario, type: $0, wardrobe: wardrobe, days: longDays, takesTurns: takesTurns) }
+    /// 28 days for every weather and profile, computed side by side.
+    private static func longRuns(_ wardrobe: [EngineItem], takesTurns: Bool = true) -> Task<[Run], Never> {
+        let runs = scenarios.flatMap { scenario in
+            profiles.map { type in
+                Task { simulate(scenario, type: type, wardrobe: wardrobe, days: longDays, takesTurns: takesTurns) }
+            }
+        }
+        return Task {
+            var result: [Run] = []
+            for run in runs { result.append(await run.value) }
+            return result
         }
     }
+
+    // Several tests look at the same runs, so each is computed only once.
+    static let sampleRuns = longRuns(wardrobe)
+    static let sampleRunsWithoutTurns = longRuns(wardrobe, takesTurns: false)
+    static let largeRuns = longRuns(largeWardrobe)
+    static let largeRunsWithoutTurns = longRuns(largeWardrobe, takesTurns: false)
+    static let detailedRuns = longRuns(detailedWardrobe)
+    static let fullRuns = longRuns(fullWardrobe)
 
     // MARK: - Measures
 
@@ -196,7 +241,8 @@ struct EngineAnalysisTests {
         var distinctWithoutWearing = 0
     }
 
-    static func ids(_ outfit: OutfitSuggestion) -> Set<UUID> { Set(outfit.items.map(\.id)) }
+    /// The clothes: the same ones with another accessory are no new outfit.
+    static func ids(_ outfit: OutfitSuggestion) -> Set<UUID> { outfit.combination }
 
     static func accents(_ outfit: OutfitSuggestion) -> Int {
         OutfitEngine.accentFamilies(of: outfit.items).count
@@ -215,7 +261,7 @@ struct EngineAnalysisTests {
             if ids(previous.withoutWearing) != ids(day.withoutWearing) { summary.changesWithoutWearing += 1 }
         }
         summary.distinctWithoutWearing = Set(run.days.map { ids($0.withoutWearing) }).count
-        let used = Set(outfits.flatMap { $0 })
+        let used = Set(run.days.flatMap { $0.top.items.map(\.id) })
         summary.neverSuggested = run.wardrobe.filter { !used.contains($0.id) }.map(\.name)
         for day in run.days {
             switch accents(day.top) {
@@ -258,20 +304,18 @@ struct EngineAnalysisTests {
         }
     }
 
-    /// What the note on the colour profile promises: "Alle deine Teile bleiben in den Vorschlägen." (#150)
-    @Test("Worn daily, every garment that suits the weather is suggested at least once in 28 days, in or outside the palette",
-          arguments: scenarios, profiles)
-    func everyGarmentGetsItsTurn(scenario: Scenario, type: ColorType?) {
-        for wardrobe in [Self.wardrobe, Self.largeWardrobe, Self.detailedWardrobe] {
-            let run = Self.simulate(scenario, type: type, wardrobe: wardrobe, days: Self.longDays)
-            #expect(run.never(\.top) == [], "\(run.name)")
+    /// What the note on the colour profile promises: "Alle deine Teile bleiben in den Vorschlägen." (#150, #152)
+    @Test("Worn daily, everything that suits the weather is suggested at least once in 28 days, in or outside the palette")
+    func everythingGetsItsTurn() async {
+        for runs in [Self.sampleRuns, Self.largeRuns, Self.detailedRuns, Self.fullRuns] {
+            for run in await runs.value { #expect(run.never(\.top) == [], "\(run.name)") }
         }
     }
 
     @Test("Taking turns costs neither calm colours nor shoes for the weather")
-    func turnsKeepColoursAndWeather() {
+    func turnsKeepColoursAndWeather() async {
         func total(_ measure: KeyPath<Summary, Int>, _ runs: [Run]) -> Int { runs.map { Self.summarize($0)[keyPath: measure] }.reduce(0, +) }
-        let before = Self.longRuns(Self.largeWardrobe, takesTurns: false), after = Self.longRuns(Self.largeWardrobe)
+        let before = await Self.largeRunsWithoutTurns.value, after = await Self.largeRuns.value
         // The rule is needed: without it some garments never come.
         #expect(!before.flatMap { $0.never(\.top) }.isEmpty)
         #expect(total(\.clashing, after) <= total(\.clashing, before))
@@ -281,25 +325,37 @@ struct EngineAnalysisTests {
 
     /// V8 is a score, so a day with such a piece stays possible: when everything else speaks for the outfit.
     @Test("Details: at most a quarter of the days with sleeveless tops in the cold and turtlenecks in the heat (#151)")
-    func detailsSuitTheWeather() {
+    func detailsSuitTheWeather() async {
+        let runs = [await Self.largeRuns.value, await Self.detailedRuns.value]
         for scenario in [Self.scenarios[0], Self.scenarios[2]] {
-            let days = [Self.largeWardrobe, Self.detailedWardrobe].map { wardrobe in
-                Self.longRuns(wardrobe).filter { $0.scenario.name == scenario.name }.map(Self.wrongDays).reduce(0, +)
-            }
+            let days = runs.map { $0.filter { $0.scenario.name == scenario.name }.map(Self.wrongDays).reduce(0, +) }
             #expect(days[0] > 0, "\(scenario.name): nothing to improve")
             #expect(days[1] * 4 <= days[0], "\(scenario.name): \(days[0]) → \(days[1])")
         }
     }
 
+    /// The accessory comes last, so 28 days with accessories have the same clothes as without (#152). The limit for
+    /// two accent colours was decided on 25.12.2026; that each accessory gets its turn is part of `everythingGetsItsTurn`.
+    @Test("Accessories change no clothes, bring no third accent colour, and two on at most 120 of 420 days")
+    func accessoriesComeLast() async {
+        let without = await Self.detailedRuns.value, with = await Self.fullRuns.value
+        for (without, with) in zip(without, with) {
+            #expect(with.days.map(\.top.clothes) == without.days.map(\.top.items), "\(with.name)")
+            #expect(Self.summarize(with).clashing == Self.summarize(without).clashing, "\(with.name)")
+        }
+        #expect(with.map(\.days.count).reduce(0, +) == 420)
+        #expect(with.map { Self.summarize($0).twoAccents }.reduce(0, +) <= 120)
+    }
+
     @Test("Writes the raw tables when ENGINE_ANALYSIS_OUT is set")
-    func writeReport() throws {
+    func writeReport() async throws {
         guard let path = ProcessInfo.processInfo.environment["ENGINE_ANALYSIS_OUT"] else { return }
-        try Self.report().write(toFile: path, atomically: true, encoding: .utf8)
+        try await Self.report().write(toFile: path, atomically: true, encoding: .utf8)
     }
 
     // MARK: - Report
 
-    static func report() -> String {
+    static func report() async -> String {
         let format = DateFormatter()
         format.calendar = calendar
         format.timeZone = calendar.timeZone
@@ -307,7 +363,7 @@ struct EngineAnalysisTests {
         format.dateFormat = "EE dd.MM."
         func names(_ outfit: OutfitSuggestion) -> String { outfit.items.map(\.name).joined(separator: ", ") }
 
-        var lines = turnsReport() + detailsReport()
+        var lines = await turnsReport() + detailsReport() + accessoriesReport()
         lines += ["", "## Übersicht (14 Tage)", "",
                   "| Szenario | Profil | Verschiedene Outfits (von 14) | Häufigstes Outfit | Verschiedene ohne „Anziehen“ | Tage mit Teil vom Vortag (von 13) | Wiederholte Teile insgesamt | Wechsel der Top-Empfehlung mit „Anziehen“ / ohne (von 13) | ≥ 3 Akzentfarben | 2 Akzentfarben | Ohne Palettenfarbe | Nie vorgeschlagen |",
                   "|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -326,12 +382,28 @@ struct EngineAnalysisTests {
         return lines.joined(separator: "\n") + "\n"
     }
 
+    /// 28 days (#152): which accessories come, and what they do to the colours.
+    private static func accessoriesReport() async -> [String] {
+        var lines = ["", "## Accessoires: 28 Tage, 30 Teile und 14 Accessoires, täglich „Anziehen“", "",
+                     "| Wetterlage | Profil | Passende Accessoires | Nie vorgeschlagen | Seltenstes | Häufigstes | Tage mit Accessoire | ≥ 3 Akzentfarben | 2 Akzentfarben | Andere Kleidungsstücke |",
+                     "|---|---|---|---|---|---|---|---|---|---|"]
+        let names = Set(accessories.map(\.name))
+        for (before, after) in zip(await detailedRuns.value, await fullRuns.value) {
+            let (old, new) = (summarize(before), summarize(after))
+            let turns = after.turns(\.top).filter { names.contains($0.name) }
+            func label(_ turn: (name: String, count: Int)?) -> String { turn.map { "\($0.name) (\($0.count)×)" } ?? "–" }
+            let changed = zip(before.days, after.days).count { $0.top.items != $1.top.clothes }
+            lines.append("| \(after.scenario.name.components(separatedBy: ",")[0]) | \(after.profile) | \(turns.count) | \(turns.count { $0.count == 0 }) | \(label(turns.min { $0.count < $1.count })) | \(label(turns.max { $0.count < $1.count })) | \(after.days.count { $0.top.accessory != nil }) | \(old.clashing) → \(new.clashing) | \(old.twoAccents) → \(new.twoAccents) | \(changed) |")
+        }
+        return lines
+    }
+
     /// 28 days (#151): the same garments without and with details, before and after V8.
-    private static func detailsReport() -> [String] {
+    private static func detailsReport() async -> [String] {
         var lines = ["", "## Details (V8): 28 Tage, 30 Teile ohne und mit Angaben, täglich „Anziehen“", "",
                      "| Wetterlage | Profil | Tage mit zu luftigem oder zu warmem Teil | Passende Teile, nie vorgeschlagen | Verschiedene Outfits | ≥ 3 Akzentfarben | 2 Akzentfarben | Kälte: ohne Herbst-/Winterschuhe |",
                      "|---|---|---|---|---|---|---|---|"]
-        for (before, after) in zip(longRuns(largeWardrobe), longRuns(detailedWardrobe)) {
+        for (before, after) in zip(await largeRuns.value, await detailedRuns.value) {
             let (old, new) = (summarize(before), summarize(after))
             let shoes = after.scenario.needsJacket ? "\(old.lightShoes) → \(new.lightShoes)" : "–"
             lines.append("| \(after.scenario.name.components(separatedBy: ",")[0]) | \(after.profile) | \(wrongDays(before)) → \(wrongDays(after)) | \(after.never(\.top).count) | \(old.distinctOutfits) → \(new.distinctOutfits) | \(old.clashing) → \(new.clashing) | \(old.twoAccents) → \(new.twoAccents) | \(shoes) |")
@@ -340,14 +412,15 @@ struct EngineAnalysisTests {
     }
 
     /// 28 days (#150), before and after V7.
-    private static func turnsReport() -> [String] {
+    private static func turnsReport() async -> [String] {
         func list(_ names: [String]) -> String { names.isEmpty ? "–" : "\(names.count): " + names.joined(separator: ", ") }
         var lines: [String] = []
-        for wardrobe in [wardrobe, largeWardrobe] {
-            lines += ["", "## Kommt jedes Teil dran? 28 Tage, Schrank mit \(wardrobe.count) Teilen", "",
+        for (withoutTurns, runs) in [(sampleRunsWithoutTurns, sampleRuns), (largeRunsWithoutTurns, largeRuns)] {
+            let (all, allBefore) = (await runs.value, await withoutTurns.value)
+            lines += ["", "## Kommt jedes Teil dran? 28 Tage, Schrank mit \(all[0].wardrobe.count) Teilen", "",
                       "| Wetterlage | Profil | Passende Kleidungsstücke | Täglich „Anziehen“, nie vorgeschlagen: vorher | nachher | Seltenstes Teil nachher | Verschiedene Outfits: vorher → nachher | ≥ 3 Akzentfarben | 2 Akzentfarben | Kälte: ohne Herbst-/Winterschuhe | Nie „Anziehen“, nie vorgeschlagen |",
                       "|---|---|---|---|---|---|---|---|---|---|---|"]
-            for (before, after) in zip(longRuns(wardrobe, takesTurns: false), longRuns(wardrobe)) {
+            for (before, after) in zip(allBefore, all) {
                 let (old, new) = (summarize(before), summarize(after))
                 let rarest = after.turns(\.top).min { $0.count < $1.count }
                 let shoes = after.scenario.needsJacket ? "\(old.lightShoes) → \(new.lightShoes)" : "–"

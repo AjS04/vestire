@@ -116,8 +116,8 @@ struct SingleItemWearTests {
 struct MatchingOutfitsTests {
     private let allYear = Set(Season.allCases)
 
-    private func item(_ name: String, _ category: ClothingCategory, seasons: Set<Season>? = nil) -> EngineItem {
-        EngineItem(name: name, category: category, seasons: seasons ?? allYear, colorHex: "#808080")
+    private func item(_ name: String, _ category: ClothingCategory, seasons: Set<Season>? = nil, kind: ClothingKind? = nil) -> EngineItem {
+        EngineItem(name: name, category: category, seasons: seasons ?? allYear, colorHex: "#808080", traits: GarmentTraits(kind: kind))
     }
 
     private func request(_ weather: WeatherContext? = nil, recentlyWorn: Set<UUID> = []) -> OutfitRequest {
@@ -145,13 +145,30 @@ struct MatchingOutfitsTests {
         #expect(shoes.map { count($0, in: wardrobe, request()) } == [7, 7])
     }
 
-    @Test("A jacket only in jacket weather, an accessory never")
+    @Test("A jacket and a scarf only in the weather for them, a bag always (#152)")
     func jacketAndAccessory() {
-        let jacket = item("Jacke", .jacke), scarf = item("Schal", .accessoire)
-        let wardrobe = [item("Hemd", .oberteil), item("Jeans", .hose), jacket, scarf]
-        #expect(count(jacket, in: wardrobe, request(WeatherContext(temperatureC: 5, isRaining: false))) == 1)
-        #expect(count(jacket, in: wardrobe, request(WeatherContext(temperatureC: 20, isRaining: false))) == 0)
-        #expect(count(scarf, in: wardrobe, request()) == 0)
+        let jacket = item("Jacke", .jacke)
+        let scarf = item("Schal", .accessoire, kind: .schal), bag = item("Tasche", .accessoire, kind: .tasche)
+        let wardrobe = [item("Hemd", .oberteil), item("Jeans", .hose), jacket, scarf, bag]
+        let cold = request(WeatherContext(temperatureC: 5, isRaining: false)), warm = request(WeatherContext(temperatureC: 20, isRaining: false))
+        #expect([jacket, scarf, bag].map { count($0, in: wardrobe, cold) } == [1, 1, 1])
+        #expect([jacket, scarf, bag].map { count($0, in: wardrobe, warm) } == [0, 0, 1])
+    }
+
+    @Test("Without an outfit, one sentence says why")
+    func noOutfitHint() {
+        let cold = request(WeatherContext(temperatureC: 5, isRaining: false)), warm = request(WeatherContext(temperatureC: 25, isRaining: false))
+        func hint(_ item: EngineItem, _ request: OutfitRequest) -> String { OutfitEngine.noOutfitHint(for: item, request: request) }
+        let missing = "Dafür fehlen noch passende Teile in deinem Kleiderschrank."
+        #expect(hint(item("Jacke", .jacke), warm) == "Jacken schlägt Vestire bei Kälte oder Regen vor.")
+        #expect(hint(item("Mütze", .accessoire, kind: .muetze), warm) == "Schals, Mützen und Handschuhe schlägt Vestire bei Kälte vor.")
+        #expect(hint(item("Hut", .accessoire, kind: .hut), cold) == "Sonnenbrillen und Hüte schlägt Vestire bei Wärme ohne Regen vor.")
+        #expect(hint(item("Etwas", .accessoire, seasons: [.sommer]), cold)
+            == "Vestire schlägt es in den Jahreszeiten vor, für die du es markiert hast.")
+        // It would suit today, so other pieces are missing.
+        for piece in [item("Jacke", .jacke), item("Mütze", .accessoire, kind: .muetze), item("Tasche", .accessoire, kind: .tasche), item("Hemd", .oberteil)] {
+            #expect(hint(piece, cold) == missing)
+        }
     }
 
     @Test("An item out of season is matched with all items and gets no season reason")
@@ -177,7 +194,7 @@ struct MatchingOutfitsTests {
             .map { ($0.id, $0.score) })
         for item in wardrobe {
             for outfit in OutfitEngine.suggestions(containing: item.id, from: wardrobe, request: request) {
-                #expect(outfit.score == OutfitEngine.score(outfit.items, request: request))
+                #expect(outfit.score == OutfitEngine.score(outfit.clothes, request: request))
                 if let score = normal[outfit.id] { #expect(outfit.score == score) }
             }
         }
