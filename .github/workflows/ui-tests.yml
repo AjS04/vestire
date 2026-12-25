@@ -2,7 +2,7 @@ name: UI tests
 
 # Slow, so not part of the pull request checks (ci.yml).
 # Push to main: smoke tests (scheme VestireSmokeTests). Every night and by default when started by hand: all.
-# Until v1.0.0-rc5 is tagged, the nightly run also runs the item cycle: it is the full run for rc5.
+# Until v1.0.0-rc6 is tagged, the nightly run also runs the item cycle: it is the full run for the release candidate.
 on:
   push:
     branches: [main]
