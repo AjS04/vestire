@@ -33,6 +33,7 @@ struct OutfitDetailView: View {
                 }
                 section(items.count == 1 ? "Dieses Teil ist dabei" : "Diese \(items.count) Teile sind dabei") {
                     thumbnails(items)
+                    accessoryButton(content.accessoryChange)
                 }
                 harmony(content.harmony)
                 suitability(content.facts)
@@ -117,12 +118,28 @@ struct OutfitDetailView: View {
         }
     }
 
+    /// The accessory is only an offer: taken off, it stays off for today.
+    @ViewBuilder
+    private func accessoryButton(_ change: OutfitDetailModel.AccessoryChange?) -> some View {
+        switch change {
+        case .takeOff(let accessory):
+            VTextButton("Ohne Accessoire") { model.change(.takeOff(accessory)) }
+                .accessibilityHint("Lässt \(accessory.name) für heute weg.")
+        case .putBack(let accessory):
+            VTextButton("Mit Accessoire") { model.change(.putBack(accessory)) }
+                .accessibilityHint("Nimmt \(accessory.name) wieder dazu.")
+        case nil: EmptyView()
+        }
+    }
+
     private func harmony(_ harmony: ColorHarmony) -> some View {
         VStack(alignment: .leading, spacing: VSpacing.s) {
             Text(harmony.title)
                 .vFont(VFont.bodyEmphasized)
-            Text(harmony.text)
-                .vFont(VFont.subheadline)
+            if !harmony.text.isEmpty {
+                Text(harmony.text)
+                    .vFont(VFont.subheadline)
+            }
         }
         .foregroundStyle(VColor.textPrimary)
         .padding(VSpacing.m)

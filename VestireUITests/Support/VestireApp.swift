@@ -9,6 +9,8 @@ struct VestireApp {
         case reset = "-uitest-reset"
         /// The twelve sample items (together with `reset`).
         case samples = "-uitest-samples"
+        /// Also "Ledergürtel", which goes with every outfit in any weather (together with `samples`).
+        case accessory = "-uitest-accessory"
         /// All sample items are archived (together with `samples`).
         case archived = "-uitest-archived"
         /// Every item was worn 12 days ago (together with `samples`).
@@ -276,10 +278,16 @@ extension VestireApp {
         tap("Ergebnis ansehen")
     }
 
-    /// Leaves the onboarding at the first step.
+    /// Leaves the onboarding at the first step. The app then shows the Kleiderschrank, as after every start (#153).
     func skipOnboarding() {
         tap("Einführung schließen")
         see("Heute")
+    }
+
+    /// For tests that start on Heute, the second tab.
+    func skipOnboardingToHeute() {
+        skipOnboarding()
+        tap("Heute")
     }
 
     /// The name field of Angaben and Teil bearbeiten. It wraps onto several lines, so iOS reports it
@@ -296,8 +304,24 @@ extension VestireApp {
 
     /// Kleiderschrank → Kleidungsdetail.
     func openItem(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
+        // The grid loads its tiles while scrolling. With the largest text only the first one or two are there.
+        if isLargestText, tile(label).waitForNonExistence(timeout: 1) {
+            for _ in 0..<15 where !tile(label).exists { app.swipeUp() }
+        }
         tap(label, inContent: true, file: file, line: line)
         see("Kleidungsdetail", file: file, line: line)
+    }
+
+    /// Back up a long page until the button in its header is on the screen. One swipe is not always enough.
+    func scrollUp(to label: String) {
+        let button = app.buttons[label].firstMatch
+        for _ in 0..<10 where !canTap(button) { app.swipeDown(velocity: .fast) }
+    }
+
+    /// Down a long page until the button is on the screen. Chips in a grid don't exist before that.
+    func scrollDown(to label: String) {
+        let button = app.buttons[label].firstMatch
+        for _ in 0..<10 where !button.exists || !canTap(button) { app.swipeUp(velocity: .slow) }
     }
 
     /// Kleidungsdetail → "…" → "Teil archivieren" → confirm. Ends in the Kleiderschrank with the toast.

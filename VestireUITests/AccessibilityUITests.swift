@@ -33,6 +33,9 @@ class AccessibilityUITests: XCTestCase {
             vestire.answer()
             vestire.see("Klarer Winter")
             try audit("06 Farbprofil")
+            vestire.tap("Andere Farben")
+            vestire.see("Trag es, wie du magst")
+            try audit("06 Farbprofil · Andere Farben")
             vestire.tap("Meinen Kleiderschrank entdecken")
             vestire.see("Passt das zu dir?")
             try audit("06a Passt das zu dir?")
@@ -62,12 +65,12 @@ class AccessibilityUITests: XCTestCase {
     func testHeuteAndOutfits() throws {
         try inLightAndDark { mode in
             launch(.reset, mode)
-            vestire.skipOnboarding()
+            vestire.skipOnboardingToHeute()
             vestire.see("Dein erstes Outfit")
             try audit("Heute ohne Teile")
 
             launch(.reset, .samples, .history, mode)
-            vestire.skipOnboarding()
+            vestire.skipOnboardingToHeute()
             vestire.see("Darum passt es heute")
             try audit("Heute")
             vestire.tap("Alle Gründe anzeigen", inContent: true)
@@ -112,20 +115,55 @@ class AccessibilityUITests: XCTestCase {
             vestire.see("Oberteile")
             try audit("Kategorie wählen", isSheet: true)
             vestire.tap("Oberteile")
+            vestire.tap("Details")
+            vestire.see("Alles freiwillig.")
+            try audit("Details wählen", isSheet: true)
+            vestire.tap("Fertig")
             vestire.tap("Teil speichern")
             vestire.see("Ein Liebling mehr.")
             try audit("Gespeichert", isSheet: true)
         }
     }
 
-    func testWardrobe() throws {
+    /// The add flow for several photos (#153). In the Simulator Vision finds nothing to cut out.
+    func testSeveralPhotos() throws {
         try inLightAndDark { mode in
             launch(.reset, .samples, mode)
             vestire.skipOnboarding()
             vestire.tap("Kleiderschrank")
+            vestire.tap("Teil hinzufügen")
+            vestire.tap(vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Drei Beispielfotos'")).firstMatch, name: "Drei Beispielfotos verwenden")
+            vestire.see("So klappt es meistens")
+            try audit("Freistellen fehlgeschlagen · mehrere Fotos", isSheet: true)
+            vestire.tap("Ohne Freistellen speichern")
+            vestire.tap(vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kategorie'")).firstMatch, name: "Kategorie")
+            vestire.tap("Oberteile")
+            vestire.see("Überspringen")
+            try audit("Angaben · mehrere Fotos", isSheet: true)
+            vestire.tap("Teil speichern")
+            vestire.see("Nächstes Foto (2 von 3)")
+            try audit("Gespeichert · mehrere Fotos", isSheet: true)
+            vestire.tap("Nächstes Foto (2 von 3)")
+            vestire.see("Das Foto lässt sich nicht laden.")
+            try audit("Foto lässt sich nicht laden", isSheet: true)
+            vestire.tap("Teil hinzufügen abbrechen")
+            vestire.see("Noch 1 Foto offen")
+            try audit("Noch Fotos offen", isSheet: true)
+            vestire.tap("Beenden")
+            vestire.see("13 Teile")
+        }
+    }
+
+    func testWardrobe() throws {
+        try inLightAndDark { mode in
+            launch(.reset, .samples, .profile, mode)
+            vestire.skipOnboarding()
+            vestire.tap("Kleiderschrank")
             vestire.see("12 Teile")
             try audit("Kleiderschrank")
-            vestire.openItem("Weißes Leinenhemd, Oberteil")
+            // Outside the palette of the profile, so with the sentence what goes with it.
+            vestire.openItem("Terracotta-Kleid, Kleid")
+            vestire.see("So kombinierst du Braun")
             try audit("Kleidungsdetail")
             vestire.tap("Mehr")
             vestire.tap("Bearbeiten")
@@ -133,6 +171,8 @@ class AccessibilityUITests: XCTestCase {
             try audit("Teil bearbeiten", isSheet: true)
             vestire.tap("Bearbeiten abbrechen")
             vestire.archiveOpenItem()
+            // The list is still scrolled down to the dress.
+            vestire.scrollUp(to: "Mehr")
             vestire.tap("Mehr")
             vestire.tap("Archiv (1)")
             vestire.see("1 Teil · erscheint nicht in Vorschlägen")

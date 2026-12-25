@@ -5,12 +5,17 @@ import SwiftData
 public struct WearRecord: Hashable, Sendable {
     public let id: UUID
     public let date: Date
+    /// Everything that was worn. This is what counts for "3× getragen" and the statistics.
     public let itemIDs: Set<UUID>
+    /// What makes it the same outfit as another one: the items without the accessory (#152).
+    public let combination: Set<UUID>
 
-    public init(id: UUID = UUID(), date: Date, itemIDs: Set<UUID>) {
+    /// - Parameter combination: `nil` if there is no accessory among the items.
+    public init(id: UUID = UUID(), date: Date, itemIDs: Set<UUID>, combination: Set<UUID>? = nil) {
         self.id = id
         self.date = date
         self.itemIDs = itemIDs
+        self.combination = combination ?? itemIDs
     }
 }
 
@@ -18,32 +23,32 @@ public struct WearRecord: Hashable, Sendable {
 /// from the wear logs, so deleting a log ("Rückgängig") restores every count exactly.
 ///
 /// Rules:
-/// - At most one log per outfit (= set of items) per calendar day.
+/// - At most one log per outfit (= its clothes, whatever the accessory) per calendar day.
 /// - A different outfit on the same day gets its own log.
 /// - Days are compared with the injected `Calendar` (its time zone decides where midnight is).
 public enum WearTracker {
 
     // MARK: - Pure logic
 
-    /// Today's log for exactly this item set, if one exists.
+    /// Today's log for this combination, if one exists.
     public static func record(
-        for itemIDs: Set<UUID>,
+        for combination: Set<UUID>,
         on date: Date,
         in records: [WearRecord],
         calendar: Calendar
     ) -> WearRecord? {
-        records.first { $0.itemIDs == itemIDs && calendar.isDate($0.date, inSameDayAs: date) }
+        records.first { $0.combination == combination && calendar.isDate($0.date, inSameDayAs: date) }
     }
 
     /// Whether exactly this combination was worn on an earlier day ("bewährt" vs. "frisch" on Outfitdetail).
     public static func wasWorn(
-        _ itemIDs: Set<UUID>,
+        _ combination: Set<UUID>,
         before date: Date,
         in records: [WearRecord],
         calendar: Calendar
     ) -> Bool {
         let startOfDay = calendar.startOfDay(for: date)
-        return records.contains { $0.itemIDs == itemIDs && $0.date < startOfDay }
+        return records.contains { $0.combination == combination && $0.date < startOfDay }
     }
 
     /// The most recent log on the given day — the outfit Heute shows as "Angezogen".
@@ -96,10 +101,10 @@ public enum WearTracker {
         in records: [WearRecord],
         calendar: Calendar
     ) -> Set<UUID> {
-        Set(recentOutfits(before: date, days: days, in: records, calendar: calendar).joined())
+        Set(recent(records, before: date, days: days, calendar: calendar).flatMap(\.itemIDs))
     }
 
-    /// The exact combinations worn in the `days` calendar days before `date`, for `OutfitRequest.recentOutfits`.
+    /// The combinations worn in the `days` calendar days before `date`, for `OutfitRequest.recentOutfits`.
     /// Leaves out `date`'s own day, like `recentlyWorn`.
     public static func recentOutfits(
         before date: Date,
@@ -107,15 +112,19 @@ public enum WearTracker {
         in records: [WearRecord],
         calendar: Calendar
     ) -> Set<Set<UUID>> {
+        Set(recent(records, before: date, days: days, calendar: calendar).map(\.combination))
+    }
+
+    private static func recent(_ records: [WearRecord], before date: Date, days: Int, calendar: Calendar) -> [WearRecord] {
         let startOfToday = calendar.startOfDay(for: date)
         guard let cutoff = calendar.date(byAdding: .day, value: -days, to: startOfToday) else { return [] }
-        return Set(records.filter { $0.date >= cutoff && $0.date < startOfToday }.map(\.itemIDs))
+        return records.filter { $0.date >= cutoff && $0.date < startOfToday }
     }
 
     // MARK: - SwiftData
 
-    /// Records the items as worn on `date`. Reuses an existing `Outfit` with the same item set,
-    /// and returns the existing log if this outfit was already worn that day (double tap).
+    /// Records the items as worn on `date`. Reuses an existing `Outfit` with exactly the same items,
+    /// and returns the existing log if these clothes were already worn together that day (double tap).
     @discardableResult
     public static func wear(
         _ items: [ClothingItem],
@@ -127,7 +136,7 @@ public enum WearTracker {
         let itemIDs = Set(items.map(\.id))
         let logs = try context.fetch(FetchDescriptor<WearLog>())
         if let existing = logs.first(where: {
-            $0.outfit.map { Set($0.items.map(\.id)) } == itemIDs && calendar.isDate($0.date, inSameDayAs: date)
+            calendar.isDate($0.date, inSameDayAs: date) && $0.outfit?.items.combination == items.combination
         }) {
             return existing
         }
@@ -172,6 +181,7 @@ public enum WearTracker {
 extension WearLog {
     /// Value copy for `WearTracker`.
     public var record: WearRecord {
-        WearRecord(id: id, date: date, itemIDs: Set(outfit?.items.map(\.id) ?? []))
+        let items = outfit?.items ?? []
+        return WearRecord(id: id, date: date, itemIDs: Set(items.map(\.id)), combination: items.combination)
     }
 }

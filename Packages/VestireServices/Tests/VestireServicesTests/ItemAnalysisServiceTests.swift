@@ -47,11 +47,11 @@ struct ItemAnalysisServiceTests {
         #expect(analysis.suggestion(isCutout: true) == ItemSuggestion())
     }
 
-    @Test("CategorySuggester only uses labels Vision can actually return")
+    @Test("The tables for category and Art only use labels Vision can actually return")
     func tableMatchesVision() throws {
         let supported = ItemAnalysisService.supportedIdentifiers()
         try #require(!supported.isEmpty, "Vision classifier not available on this machine")
-        let unknown = Set(CategorySuggester.table.keys).subtracting(supported)
+        let unknown = Set(CategorySuggester.table.keys).union(KindSuggester.table.keys).subtracting(supported)
         #expect(unknown.isEmpty, "Not in Vision's taxonomy: \(unknown.sorted())")
     }
 

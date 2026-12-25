@@ -69,6 +69,7 @@ struct CutoutFailureView: View {
                 model.continueWithoutCutout()
             }
             .accessibilityHint("Das Originalfoto verwenden und Angaben prüfen")
+            SkipPhotoButton(model: model)
         }
         .onAppear {
             AccessibilityNotification.Announcement("Freistellen hat nicht geklappt").post()
@@ -86,6 +87,21 @@ struct CutoutFailureView: View {
 #Preview("Dark") {
     NavigationStack {
         CutoutFailureView(model: .preview(.failure(.noInstance)))
+            .background(VColor.background)
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Light · mehrere Fotos") {
+    NavigationStack {
+        CutoutFailureView(model: .previewSeries(.failure(.noInstance), position: 2, of: 8))
+            .background(VColor.background)
+    }
+}
+
+#Preview("Dark · mehrere Fotos") {
+    NavigationStack {
+        CutoutFailureView(model: .previewSeries(.failure(.noInstance), position: 2, of: 8))
             .background(VColor.background)
     }
     .preferredColorScheme(.dark)

@@ -11,6 +11,7 @@ public struct VDialog: View {
     private let message: String
     private let note: String?
     private let confirmLabel: LocalizedStringKey
+    private let cancelLabel: LocalizedStringKey
     private let onConfirm: () -> Void
     private let onCancel: () -> Void
 
@@ -19,6 +20,7 @@ public struct VDialog: View {
         message: String,
         note: String? = nil,
         confirmLabel: LocalizedStringKey,
+        cancelLabel: LocalizedStringKey = "Abbrechen",
         onConfirm: @escaping () -> Void,
         onCancel: @escaping () -> Void
     ) {
@@ -26,6 +28,7 @@ public struct VDialog: View {
         self.message = message
         self.note = note
         self.confirmLabel = confirmLabel
+        self.cancelLabel = cancelLabel
         self.onConfirm = onConfirm
         self.onCancel = onCancel
     }
@@ -48,7 +51,7 @@ public struct VDialog: View {
                 ScrollView { text }
             }
             VButton(confirmLabel, action: onConfirm)
-            VButton("Abbrechen", kind: .tertiary, action: onCancel)
+            VButton(cancelLabel, kind: .tertiary, action: onCancel)
         }
         .padding(VSpacing.l)
         .frame(maxWidth: Self.maxWidth, alignment: .leading)

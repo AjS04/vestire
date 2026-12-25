@@ -188,12 +188,41 @@ struct ColorExplanationTests {
         #expect(ColorExplanation.inPalette(type.palette[index], type: type) == expected)
     }
 
-    @Test("Sentence for a comparison colour")
-    func comparison() {
-        #expect(ColorExplanation.comparison(.eisblau) == "Eisblau ist kühl und klar – an dir wirkt es eher härter.")
-        #expect(ColorExplanation.comparison(.silbergrau) == "Silbergrau ist kühl und gedeckt – an dir wirkt es eher blasser.")
-        #expect(ColorExplanation.comparison(.camel) == "Camel ist warm und gedeckt – an dir wirkt es eher blasser.")
-        #expect(ColorExplanation.comparison(.orange) == "Orange ist warm und klar – an dir wirkt es eher härter.")
+    @Test("A comparison colour invites to combine it with the palette colour that differs most in lightness", arguments: [
+        (ColorType.fruehling, PaletteColor.eisblau, "Eisblau ist kühl und klar. Trag es, wie du magst – besonders schön mit Waldgrün dazu."),
+        (.sommer, .orange, "Orange ist warm und klar. Trag es, wie du magst – besonders schön mit Schiefer dazu."),
+        (.herbst, .silbergrau, "Silbergrau ist kühl und gedeckt. Trag es, wie du magst – besonders schön mit Schokobraun dazu."),
+        (.winter, .camel, "Camel ist warm und gedeckt. Trag es, wie du magst – besonders schön mit Schwarz dazu."),
+    ])
+    func comparison(type: ColorType, color: PaletteColor, expected: String) {
+        #expect(ColorExplanation.comparison(color, type: type) == expected)
+    }
+
+    @Test("Every comparison colour gets a partner from the palette", arguments: ColorType.allCases)
+    func comparisonPartner(type: ColorType) {
+        for color in type.comparison {
+            let text = ColorExplanation.comparison(color, type: type)
+            #expect(type.palette.contains { text.hasSuffix("besonders schön mit \($0.name) dazu.") }, "\(text)")
+        }
+    }
+
+    @Test("Kleidungsdetail (K-07): a colour of the palette fits, any other one gets two palette colours to wear it with", arguments: [
+        ("#C19A6B", ColorType.fruehling, "Passt zu deinen Farben", nil),
+        ("#C4663B", .winter, "So kombinierst du Braun", "Besonders schön mit Reinweiß und Schwarz aus deiner Palette."),
+        ("#2E3A59", .fruehling, "So kombinierst du Blau", "Besonders schön mit Creme und Salbei aus deiner Palette."),
+        ("#F5F2EA", .herbst, "So kombinierst du Weiß", "Besonders schön mit Petrol und Schokobraun aus deiner Palette."),
+        ("kein Hex", .winter, "Deine Farben", nil),
+    ] as [(String, ColorType, String, String?)])
+    func itemColor(hex: String, type: ColorType, title: String, text: String?) {
+        let note = ColorExplanation.item(hex: hex, type: type)
+        #expect(note.title == title)
+        #expect(note.text == text)
+    }
+
+    @Test("The note under every sentence promises only what the engine keeps (EngineAnalysisTests)")
+    func disclaimer() {
+        #expect(ColorExplanation.disclaimer
+            == "Illustrative Einordnung, kein wissenschaftliches Ergebnis. Alle deine Teile bleiben in den Vorschlägen.")
     }
 }
 

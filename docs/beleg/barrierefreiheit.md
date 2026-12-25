@@ -47,7 +47,7 @@ Den Screenreader selbst gibt es im Simulator nicht. Geprüft wurde deshalb, was 
 | Schritt | Ergebnis |
 |---|---|
 | Onboarding 01–03a | Zuerst Leiste („Zurück“, „Dein Start, Schritt 2 von 6“, „Einführung schließen“), dann Titel, Text und Tasten. „Weiter“ ist inaktiv, bis eine Antwort gewählt ist |
-| Leerer Kleiderschrank, Teil hinzufügen, Angaben | Jede Zeile nennt Name und Wert („Hauptfarbe, Grau“). Unter den Angaben steht, was zum Speichern fehlt |
+| Leerer Kleiderschrank, Teil hinzufügen, Angaben | Jede Zeile nennt Name und Wert („Hauptfarbe, Grau“). Unter den Angaben steht, was zum Speichern fehlt. Bei mehreren Fotos sagt VoiceOver bei jedem an, welches dran ist („Foto 2 von 8“) |
 | Heute | Das Outfit ist ein Element mit allen Teilen („Leicht durch deinen Tag, 3 Teile: …“). Das Datum wird normal gelesen, nicht buchstabiert |
 | Warum dieses Outfit? | Jeder Grund ist ein Element mit einem ganzen Satz |
 | Angezogen | Titel, Text, Outfit, Trageverlauf, dann „Zurück zu Heute“ und „Eintrag rückgängig machen“ |

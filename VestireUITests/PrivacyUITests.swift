@@ -17,7 +17,7 @@ final class PrivacyUITests: XCTestCase {
         vestire.answer()
         vestire.tap("Meinen Kleiderschrank entdecken")
         vestire.tap("Bestätigen")
-        vestire.see("Anziehen")
+        vestire.see("12 Teile")
         vestire.tap("Profil")
         XCTAssertEqual(row("Farbprofil").value as? String, "Klarer Winter")
         openPrivacy()
@@ -36,9 +36,9 @@ final class PrivacyUITests: XCTestCase {
         XCTAssertEqual(row("Farbprofil").value as? String, "Noch keins")
 
         vestire.launch()
-        vestire.see("Farbprofil erstellen")
-        vestire.tap("Kleiderschrank")
         vestire.see("12 Teile")
+        vestire.tap("Heute")
+        vestire.see("Farbprofil erstellen")
     }
 
     /// Everything goes, and the app starts again without a relaunch. Smoke test.
@@ -53,13 +53,13 @@ final class PrivacyUITests: XCTestCase {
 
         vestire.see("Weniger Grübeln")
         vestire.skipOnboarding()
-        vestire.see("Dein erstes Outfit")
-        vestire.tap("Kleiderschrank")
         vestire.see("Hier beginnt dein Kleiderschrank")
+        vestire.tap("Heute")
+        vestire.see("Dein erstes Outfit")
 
         // The new, empty store works and is on disk.
         vestire.launch()
-        vestire.see("Dein erstes Outfit")
+        vestire.see("Hier beginnt dein Kleiderschrank")
     }
 
     /// A damaged database shows the recovery screen instead of stopping the app. "Erneut versuchen"
@@ -75,13 +75,13 @@ final class PrivacyUITests: XCTestCase {
         vestire.tap("Alles löschen")
         vestire.see("Weniger Grübeln")
         vestire.skipOnboarding()
-        vestire.see("Dein erstes Outfit")
+        vestire.see("Hier beginnt dein Kleiderschrank")
     }
 
     /// P-02: Heute, Profil and Datenschutz agree about the weather location.
     func testSameStatusEverywhere() {
         vestire.launch(.reset, .samples)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         vestire.see("Görlitz")
         vestire.tap("Profil")
         XCTAssertEqual(row("Wetter").value as? String, "Görlitz")

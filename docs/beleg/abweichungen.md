@@ -1,8 +1,8 @@
 # Abweichungen zwischen Design und App
 
-Stand: 21.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel.
+Stand: 24.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel.
 
-- **Entscheidungs-ID:** D1–D7, O1–O17 und R1–R13 stehen in `docs/design-specs.md`. „neu“ heißt: hier zum ersten Mal festgehalten.
+- **Entscheidungs-ID:** D1–D7, O1–O17, R1–R13 und I1 ff. (nach Interview P1) stehen in `docs/design-specs.md`. „neu“ heißt: hier zum ersten Mal festgehalten.
 - **Dunkel:** Exporte gibt es nur in Hell. Für Dunkel gelten die Farb-Tokens aus Figma (jeder Token hat einen hellen und einen dunklen Wert). Layout, Texte und Navigation sind in beiden Darstellungen gleich.
 - Namen, Termine, Wetter und Fotos in Figma sind Beispielinhalte und keine Abweichung.
 
@@ -65,7 +65,7 @@ Stand: 21.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `do
 | 10 Kleiderschrank | Symbole für Hosen und Röcke: gehende Figur, Dreieck | Layout | SF Symbols hat keine Hose und keinen Rock; Figma zeigt auf jedem Chip ein Shirt | neu |
 | 10 Kleiderschrank | Chips laufen bis zum Bildschirmrand | Layout | Zeigt, dass die Reihe scrollt | neu |
 | 10a Leer | „Vestire lädt deine Fotos nicht hoch.“ statt „Deine Fotos bleiben auf deinem iPhone.“ | Text | Fotos können im iCloud-Backup stecken; der Satz aus Figma wäre nicht immer richtig | R9a |
-| 12 Hinzufügen | „Mehrere Fotos auf einmal“ fehlt, dafür „Aus Fotos wählen“ | Navigation | Mehrfach-Import ist keine Muss- oder Soll-Anforderung | D5 |
+| 12 Hinzufügen | Kein eigener Bildschirm für „Mehrere Fotos auf einmal“; „Aus Fotos wählen“ nimmt bis zu 20 und führt sie nacheinander durch 13 bis 15 | Navigation | Jedes Teil bekommt dieselben Schritte und Prüfungen wie ein einzelnes | D5, I9 |
 | 13–15 | Großes Blatt statt ganzer Bildschirm | Navigation | Übliches iOS-Muster für eine Eingabe, die man abbrechen kann | neu |
 | 14 Angaben | Überschrift ist der Name, kein Satz wie „Dein cremefarbener Strick“ | Text | Sätze lassen sich aus Kategorie und Farbe nicht zuverlässig bilden | neu |
 | 14 Angaben | Zeilen in einer Gruppe statt einzelner Balken; „Automatisch erkannt“ nur, wenn es stimmt | Layout, Zustand | Figma v2, Komponentenregel; ehrliche Anzeige | D4 |
@@ -120,6 +120,27 @@ Stand: 21.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `do
 | 09 Outfitdetail | Teile-Vorschau quadratisch statt 88 pt hoch bei variabler Breite, Radius 12; Fotos füllen die Fläche wie in den Kacheln | `VRadius.input` | #116 · **Figma folgt** |
 | Statistik | Bilder der Teile einheitlich Radius 12 (vorher 16 bei 88 pt, 12 bei 64 pt) | `VRadius.input` | #116 · **Figma folgt** |
 | Anziehen, Teil speichern, Archivieren, Endgültig löschen, Rückgängig | Haptisches Feedback (Erfolg, weicher bzw. kräftiger Stoß, leichter Stoß). Nicht sichtbar, nur zur Vollständigkeit | `VHaptic` | #116 · Figma: Notiz im Prototyp |
+
+## Nach Interview P1 (24.12.2026) – Figma folgt
+
+Alle Änderungen nutzen vorhandene Tokens und Komponenten.
+
+| Screen | Was sich geändert hat | ID | Issue |
+|---|---|---|---|
+| 06 Farbprofil | Zweites Segment heißt „Andere Farben“ statt „Zum Vergleich“. Der Satz lädt zum Kombinieren ein („Eisblau ist kühl und klar. Trag es, wie du magst – besonders schön mit Waldgrün dazu.“) statt „an dir wirkt es eher härter“ | I1 | #150 · **Figma folgt** |
+| 06 Farbprofil | Hinweis endet mit „Alle deine Teile bleiben in den Vorschlägen.“ statt „Dein Stil bleibt frei.“ | I2 | #150 · **Figma folgt** |
+| 16 Detail | Teil außerhalb der Palette: Überschrift „So kombinierst du Braun“ und ein Satz mit zwei Farben aus der Palette. Teile in der Palette behalten „Passt zu deinen Farben“ | I1 | #150 · **Figma folgt** |
+| 17 Outfitdetail | Ohne Palettenfarbe heißt die Farbharmonie „Dein eigener Mix“; der Satz über die Palette fällt weg | I1 | #150 · **Figma folgt** |
+| 14 Angaben | Neue Zeile „Details“ unter „Kategorie“ mit „Optional“ oder z. B. „Pullover · Rollkragen“ | I3 | #151 · **Figma folgt** |
+| 14 Angaben, neues Sheet „Details“ | Chip-Gruppen Art, Ausschnitt, Ärmel und Länge, nur was zur Kategorie passt; „Vorgeschlagen“ neben der Überschrift, wenn der Wert aus dem Namen oder Foto kommt | I3, I4 | #151 · **Figma folgt** |
+| 10 Kleiderschrank | Filter „Art“ vor „Farbe“ und „Saison“, solange eine Kategorie gewählt ist | I3 | #151 · **Figma folgt** |
+| 16 Detail | Zeile mit den angegebenen Details unter Marke, Größe und Kategorie | I3 | #151 · **Figma folgt** |
+| 07 Heute, 08, 09, 17, 18, 19 | Zum Outfit gehört höchstens ein Accessoire. Im Flat-Lay liegt es unter den Schuhen, mit Jacke und Oberteil unter der Jacke | I6 | #152 · **Figma folgt** |
+| 17 Outfitdetail | Neue Textaktion „Ohne Accessoire“ unter den Teilen, danach „Mit Accessoire“ | I7 | #152 · **Figma folgt** |
+| 10a Leer | Zusätzlicher Satz „Ab 3 Teilen schlägt Vestire dir Outfits vor.“ (K-06) | – | #153 · **Figma folgt** |
+| 13–15 | Bei mehreren Fotos zählt der Titel mit („Freistellen · 2 von 8“); „Überspringen“ als letzte Taste, „Nächstes Foto (2 von 8)“ auf 15, vor dem Schließen „Noch 5 Fotos offen“ | I9 | #153 · **Figma folgt** |
+| Neuer Screen „Das Foto lässt sich nicht laden.“ | Aufbau wie 13a, mit „Nächstes Foto“ und „Erneut versuchen“ | I10 | #153 · **Figma folgt** |
+| Tab-Leiste | Reihenfolge Kleiderschrank · Heute · Entdecken · Profil statt Heute · Kleiderschrank · …; die App öffnet mit dem Kleiderschrank, auch nach dem Onboarding | I11 | #153 · **Figma folgt** |
 
 ## Beim Vergleich behoben
 

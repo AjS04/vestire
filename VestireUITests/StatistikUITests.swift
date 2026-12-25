@@ -65,7 +65,7 @@ final class StatistikUITests: XCTestCase {
     /// Heute keeps an outfit that was already worn, so "Neu kombinieren" offers to wear the new one.
     func testCombineAgainAfterWearing() {
         vestire.launch(.reset, .samples, .month)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         vestire.tap("Anziehen")
         vestire.see("Gut angezogen.")
         vestire.tap("Zurück zu Heute")
@@ -84,9 +84,12 @@ final class StatistikUITests: XCTestCase {
         vestire.launch(.reset, .samples, .month)
         vestire.skipOnboarding()
         openFromProfil()
+        // The card for "Lust auf ein Wiedersehen?" can show an accessory (#152). iOS calls its symbol
+        // "Einkaufstasche". Tests see this name, but VoiceOver reads the card as one element without it.
+        let isBagSymbol = "elementType == \(XCUIElement.ElementType.image.rawValue) AND identifier == 'bag'"
         for word in ["kauf", "€", "shop", "preis"] {
             let match = vestire.app.descendants(matching: .any)
-                .matching(NSPredicate(format: "label CONTAINS[c] %@", word)).firstMatch
+                .matching(NSPredicate(format: "label CONTAINS[c] %@ AND NOT (\(isBagSymbol))", word)).firstMatch
             XCTAssertFalse(match.exists, "\"\(word)\" on Statistik")
         }
     }

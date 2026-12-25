@@ -15,6 +15,7 @@ Als neue Nutzerin möchte ich beim ersten Start verstehen, was Vestire macht und
 - [ ] Wetter und Kalender sind optional und lassen sich überspringen
 - [ ] Vor dem ersten Selfie wird eine ausdrückliche Einwilligung eingeholt; ohne Zustimmung kein Kamerazugriff
 - [ ] Jeder Schritt hat einen Weg zurück oder zum Überspringen – keine Sackgasse
+- [ ] Danach und bei jedem weiteren Start öffnet die App mit dem Kleiderschrank
 
 **Priorität:** Muss  
 **Modul:** Einstieg & Farbanalyse  
@@ -86,6 +87,7 @@ Als Nutzerin möchte ich mein Farbprofil mit Beispielfarben sehen, damit ich die
 - [ ] Zeigt Farbtyp (z. B. „Warmer Frühling“), 5 Alltagsfarben und eine kurze Erklärung
 - [ ] Hinweis „illustrativ, nicht wissenschaftlich validiert“ ist sichtbar
 - [ ] Jederzeit über Profil → Farbprofil erreichbar
+- [ ] „Andere Farben“ zeigt, womit man sie kombiniert. Kein Text sagt, dass eine Farbe jemandem nicht steht
 
 **Priorität:** Muss  
 **Modul:** Einstieg & Farbanalyse  
@@ -105,6 +107,9 @@ Als Nutzerin möchte ich morgens ein Outfit aus meinem eigenen Schrank sehen, da
 - [ ] Ein Begründungssatz erklärt die Auswahl (z. B. „Für 17° und dein Meeting …“)
 - [ ] Ab 3 Teilen im Schrank; darunter Hinweis mit Link zum Hinzufügen
 - [ ] Kein LLM in v1 – Regeln/Templates, deterministisch testbar
+- [ ] Jedes Kleidungsstück kommt dran: Bei täglichem „Anziehen“ ist jedes, das zum Wetter passt, in 28 Tagen mindestens einmal Teil des Vorschlags, in der Palette oder nicht
+- [ ] Angegebene Details zählen mit: Unter 12 °C sind luftige Teile seltener dabei, über 20 °C Rollkragen. Ausgeschlossen wird nichts, und Teile ohne Details werden bewertet wie bisher
+- [ ] Höchstens ein Accessoire kommt dazu, passend zum Wetter, zu den Kleidungsstücken (Krawatte nur zu Hemd oder Hemdkragen, Gürtel nie zu Leggings, Jogginghose oder Jumpsuit) und zu den Farben: Es bleibt bei einer Akzentfarbe, eine zweite gibt es nur für ein lange nicht getragenes. Passt keins, gibt es keins. Es ändert nie, welche Kleidungsstücke vorgeschlagen werden, bleibt den ganzen Tag dasselbe, und auch jedes passende Accessoire kommt in 28 Tagen dran
 
 **Priorität:** Muss  
 **Modul:** Heute  
@@ -119,7 +124,7 @@ Als Nutzerin möchte ich Alternativen sehen, wenn mir der Vorschlag nicht gefäl
 
 **Akzeptanzkriterien**
 
-- [ ] Mindestens 2 alternative Outfits mit kurzer Begründung
+- [ ] Mindestens 2 alternative Outfits mit kurzer Begründung, die sich in den Kleidungsstücken unterscheiden, nicht nur im Accessoire
 - [ ] „Dieses Outfit wählen“ ersetzt den Vorschlag auf Heute
 - [ ] Erreichbar über „Anderes Outfit“ auf Heute und Outfitdetail
 
@@ -139,7 +144,8 @@ Als Nutzerin möchte ich festhalten, was ich trage, damit Statistik und Vorschl�
 - [ ] „Anziehen“/„Angezogen“ erhöht die Trageanzahl jedes Teils um 1 und speichert das Datum
 - [ ] Bestätigungsscreen „Gut angezogen.“
 - [ ] „Eintrag rückgängig machen“ stellt alle Zähler exakt wieder her
-- [ ] Pro Tag höchstens ein Eintrag je Outfit
+- [ ] Pro Tag höchstens ein Eintrag je Outfit; ein anderes Accessoire macht daraus kein neues
+- [ ] Gezählt wird nur, was wirklich getragen wird: nach „Ohne Accessoire“ also nur die Kleidungsstücke
 
 **Priorität:** Muss  
 **Modul:** Heute  
@@ -174,6 +180,8 @@ Als Nutzerin möchte ich ein Kleidungsstück fotografieren und automatisch freis
 - [ ] Kamera oder Mediathek als Quelle
 - [ ] Freistellung mit Vision (VNGenerateForegroundInstanceMaskRequest) auf dem Gerät
 - [ ] Vergleich Original / Freigestellt; „Erneut fotografieren“ möglich
+- [ ] Bis zu 20 Fotos auf einmal aus der Mediathek: nacheinander mit denselben Schritten, jedes lässt sich überspringen, und vor dem vorzeitigen Schließen fragt die App nach
+- [ ] Lässt sich ein Foto nicht laden, sagt die App das und bietet das nächste an
 
 **Priorität:** Muss  
 **Modul:** Kleiderschrank  
@@ -206,6 +214,8 @@ Als Nutzerin möchte ich, dass Kategorie, Farbe und Saison vorgeschlagen werden,
 
 - [ ] Kategorie, Hauptfarbe und Saison sind vorausgefüllt und änderbar
 - [ ] Name ist Pflicht; Marke und Größe optional
+- [ ] Eine Zeile „Details“ für Art, Ausschnitt, Ärmel und Länge: nur was zur Kategorie passt, alles freiwillig, Speichern geht immer ohne
+- [ ] Details und eine fehlende Kategorie werden aus dem Namen vorgeschlagen, die Art auch aus dem Foto; sie sind als „Vorgeschlagen“ markiert und überschreiben nie eine eigene Wahl
 - [ ] Kein Preisfeld (keine Preise in v1)
 
 **Priorität:** Muss  
@@ -222,6 +232,7 @@ Als Nutzerin möchte ich Teile schnell finden.
 **Akzeptanzkriterien**
 
 - [ ] Suchfeld, Kategorie-Chips, Filter Farbe und Saison
+- [ ] Die Suche findet auch die Details („Rollkragen“); bei gewählter Kategorie gibt es den Filter „Art“
 - [ ] Trefferzahl wird angezeigt
 - [ ] Bei 0 Treffern: Screen „Keine Teile gefunden“ mit „Filter zurücksetzen“
 
@@ -255,7 +266,10 @@ Als Nutzerin möchte ich zu jedem Teil sehen, wie oft und womit ich es trage.
 **Akzeptanzkriterien**
 
 - [ ] Trageanzahl, Anzahl passender Outfits, passende Farben, letzte Tragedaten
+- [ ] Zeigt die angegebenen Details, z. B. „Pullover · Rollkragen · Langarm“
+- [ ] Teil außerhalb der Palette: „So kombinierst du <Farbe>“ mit zwei passenden Farben aus der Palette, keine Wertung
 - [ ] Keine Preise oder Kosten pro Tragen
+- [ ] Auch ein Accessoire hat passende Outfits; passt es heute nicht zum Wetter oder fehlt zur Krawatte ein Hemd, steht da, wann Vestire es vorschlägt
 - [ ] „Als getragen markieren“
 
 **Priorität:** Muss  
@@ -272,6 +286,7 @@ Als Nutzerin möchte ich Angaben zu einem Teil nachträglich ändern.
 **Akzeptanzkriterien**
 
 - [ ] „Bearbeiten“ im Kleidungsdetail öffnet die Angaben mit aktuellen Werten
+- [ ] Eine andere Kategorie entfernt nur die Details, die es dort nicht gibt
 - [ ] Änderungen sind sofort in Schrank und Vorschlägen sichtbar
 
 **Priorität:** Muss  
@@ -412,8 +427,9 @@ Als Nutzerin möchte ich sehen, aus welchen Teilen ein Outfit besteht und warum 
 **Akzeptanzkriterien**
 
 - [ ] Liste aller Teile mit Bild
-- [ ] Erklärung der Farbharmonie bezogen auf den Farbtyp
+- [ ] Erklärung der Farbharmonie bezogen auf den Farbtyp, ohne Wertung („Dein eigener Mix“, wenn keine Palettenfarbe dabei ist)
 - [ ] Aktionen „Anderes Outfit“ und „Angezogen“
+- [ ] „Ohne Accessoire“ lässt es für heute weg, auf allen Seiten; „Mit Accessoire“ holt es zurück
 
 **Priorität:** Soll  
 **Modul:** Heute  
@@ -598,7 +614,7 @@ Diese Punkte sind bewusst nicht Teil der Abgabe.
 | Konto, Anmeldung, eigener Server, Abgleich zwischen Geräten | Alle Daten bleiben auf dem iPhone (O2) |
 | Analyse-Werkzeuge | Keine Daten an Dritte außer Wetter und Ortssuche (R10) |
 | Kaufpreis und Kosten pro Tragen | Absichtlich aus dem Design entfernt |
-| Mehrere Fotos auf einmal hinzufügen | Keine Muss- oder Soll-Anforderung (D5) |
+| Eigener Bildschirm für viele Fotos auf einmal (Figma 12.1 bis 12.3) | Mehrere Fotos laufen nacheinander durch den vorhandenen Ablauf (K-01, D5) |
 | Favoriten | Kein Teil der Anforderungen (R13) |
 | Farbkarte teilen | Nicht in A-01 bis A-07 (O4) |
 | Andere Sprachen als Deutsch | (R6) |
@@ -609,5 +625,14 @@ Diese Punkte sind bewusst nicht Teil der Abgabe.
 
 | Datum | Anforderung | Änderung | Grund |
 |---|---|---|---|
+| 25.12.2026 | H-01, K-07 (#152) | Kriterium zum Accessoire genauer: Es passt auch zu den Kleidungsstücken, und zwei Akzentfarben sind die Ausnahme. Gemessen in `docs/beleg/engine-analyse.md`: 70 statt 239 von 420 Tagen | Review von PR #156 |
+| 25.12.2026 | K-01 (#153) | Zwei neue Kriterien: bis zu 20 Fotos auf einmal und eine Meldung, wenn sich ein Foto nicht laden lässt. Der Punkt steht nicht mehr unter „Nicht-Ziele“ | Interview P1, 24.12.2026 |
+| 25.12.2026 | K-06 (#153) | Kriterium unverändert, aber erst jetzt ganz erfüllt: Der Hinweis auf 3 Teile fehlte im leeren Kleiderschrank | Beim Umsetzen von #153 gefunden |
+| 25.12.2026 | A-01 (#153) | Neues Kriterium: Die App öffnet mit dem Kleiderschrank, er ist der erste Tab, Heute der zweite (D1) | Interview P1, 24.12.2026 |
+| 24.12.2026 | H-01, H-02, H-03, H-05, K-07 (#152) | Je ein Kriterium: Accessoires gehören zum Outfit, höchstens eins, für heute abwählbar. Verglichen werden Outfits ohne sie. Regeln und Messung in `docs/beleg/engine-analyse.md` | Interview P1, 24.12.2026 |
+| 24.12.2026 | K-03, K-05, K-07, K-08 (#151) | Vier freiwillige Details je Teil: Art, Ausschnitt, Ärmel und Länge. Vorgeschlagen aus dem Namen und dem Foto, zu sehen auf Kleidungsdetail, zu finden über Suche und Filter „Art“ | Interview P1, 24.12.2026 |
+| 24.12.2026 | H-01 (#151) | Neues Kriterium: Die Details zählen beim Wetter mit. Dafür eine neue Regel in der Bewertung (V8), gemessen in `docs/beleg/engine-analyse.md` | Interview P1, 24.12.2026 |
+| 24.12.2026 | A-06, K-07, H-05 (#150) | Je ein Kriterium: Texte über Farben sagen, womit man etwas kombiniert, und werten nichts ab. Geprüft von `NoJudgingTests` | Interview P1, 24.12.2026 |
+| 24.12.2026 | H-01 (#150) | Neues Kriterium: Jedes Kleidungsstück kommt dran, auch außerhalb der Palette. Dafür eine neue Regel in der Bewertung (V7), gemessen in `docs/beleg/engine-analyse.md` | Interview P1, 24.12.2026 |
 | 17.12.2026 | P-07 (#31) | Gestrichen („Won't“), siehe Nicht-Ziele | Aufwand und Risiko kurz vor der Abgabe |
 | 14.12.2026 | P-02 (#26) | Drittes Kriterium: statt „nur Stadt“ stehen dort der auf ca. 10 km gerundete Standort an Bright Sky und der Suchtext der Ortssuche an Apple. Neuer Hinweis zum iCloud-Backup | Die Prüfung in #59 zeigte, dass die Ortssuche Apple nutzt und dass Kleiderschrank, Fotos und Farbprofil im iOS-Backup liegen. Beides bleibt so und wird in der App genannt (R9, R9a in `docs/design-specs.md`) |

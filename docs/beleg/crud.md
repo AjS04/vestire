@@ -4,7 +4,7 @@ Stand: 24.12.2026. Datenobjekt: Kleidungsstück (`ClothingItem`).
 
 | Schritt | Wo in der App | Code |
 |---|---|---|
-| Anlegen | Kleiderschrank → „Teil hinzufügen“: per Foto oder „Manuell hinzufügen“; rückgängig über „Rückgängig“ direkt danach | `AddItemModel.save` → `WardrobeRepository.add` |
+| Anlegen | Kleiderschrank → „Teil hinzufügen“: per Foto (bis zu 20 auf einmal, nacheinander, #153) oder „Manuell hinzufügen“; rückgängig über „Rückgängig“ direkt danach | `AddItemModel.save` → `WardrobeRepository.add` |
 | Anzeigen | Kleiderschrank (Suche, Filter), Kleidungsdetail, Outfitdetail, Heute, Entdecken, Statistik | `WardrobeRepository` (`activeItems`, `archivedItems`, `wearLogs`), ein View-Model je Seite |
 | Bearbeiten | Kleidungsdetail → „Bearbeiten“ | `WardrobeRepository.update` |
 | Archivieren | Kleidungsdetail → „Teil archivieren“, mit Rückfrage und „Rückgängig“ (Entscheidung R1) | `WardrobeRepository.archive` |
@@ -20,6 +20,7 @@ Gelöscht wird nur aus dem Archiv. So braucht es immer zwei Schritte, bis ein Te
 | Name | ja | Pflicht, Länge |
 | Kategorie | ja | Pflicht |
 | Hauptfarbe | ja | Auswahl aus Farbfamilien |
+| Details: Art, Ausschnitt, Ärmel, Länge | ja | optional, Auswahl passend zur Kategorie; nochmal antippen entfernt die Angabe |
 | Marke, Größe | ja | optional, Länge |
 | Saison | ja | mindestens eine |
 | Foto | hinzufügen, ersetzen und entfernen („Foto entfernen“ mit Rückfrage; danach zeigt das Teil seine Farbfläche) | – |
@@ -34,7 +35,7 @@ Alle Seiten lesen dieselben Listen aus einem `WardrobeRepository`. Es liest sie 
 |---|---|---|---|---|---|
 | Angelegt | neue Kachel, Anzahl | öffnet sich | kann vorgeschlagen werden | – | Gesamtzahl |
 | Bearbeitet | Name, Kategorie, Bild | alle Felder | Name in der Outfit-Karte | Name, Kategorie | Name und Bild |
-| Archiviert | verschwindet | schließt sich | nicht mehr in neuen Vorschlägen | bleibt in getragenen Outfits | zählt nicht mehr zur Garderobe |
+| Archiviert | verschwindet | schließt sich | nicht mehr in neuen Vorschlägen; war es nur das Accessoire, bleibt das Outfit des Tages | bleibt in getragenen Outfits | zählt nicht mehr zur Garderobe |
 | Wiederhergestellt | wieder da | wieder da | wieder in Vorschlägen | – | zählt wieder |
 | Gelöscht | verschwindet | „Dieses Teil gibt es nicht mehr.“ | fehlt auch im heute getragenen Outfit | fehlt | zählt nicht mehr; Trageeinträge bleiben |
 

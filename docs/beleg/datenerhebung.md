@@ -40,7 +40,7 @@ Stand: 17.12.2026. Jeder Satz ist am Code geprüft; Dateien in Klammern. Vestire
 | Ersatzverhalten | „Aus Fotos wählen“ oder „Manuell hinzufügen“ (ohne Foto) |
 | Fehlertest | `CameraAccessTests` (Entscheidung öffnen / fragen / erklären). Der Simulator hat keine Kamera, daher gibt es keinen UI-Test; der Ablauf steht in den Gerätetests |
 | Welche Daten | Ein Foto des Kleidungsstücks |
-| Warum | Freistellen, Vorschläge für Kategorie, Farbe und Saison, Bild im Kleiderschrank |
+| Warum | Freistellen, Vorschläge für Kategorie, Art, Farbe und Saison, Bild im Kleiderschrank |
 | Wo gespeichert | Genau ein Bild pro Teil (freigestelltes PNG oder das Original als JPEG), höchstens 1600 px lang, als Datei in `Application Support/Images` mit Dateischutz `completeFileProtection` (`ImageStore.swift`); SwiftData speichert nur den Dateinamen. Das Bild wird aus den Pixeln neu erzeugt und enthält keine Metadaten des Originals, auch keinen Aufnahmeort (`CutoutService.encode`, getestet in `CutoutServiceTests.dropsLocation`) |
 | Gelernte Kategorien (K-03) | Wählt man eine andere Kategorie als die vorgeschlagene, zählt die App das zum sichersten Vision-Label des Fotos, z. B. „clothing → Rock: 2“ (`CategoryLearningStore`, Schlüssel `category.learning` in den `UserDefaults`). Gespeichert werden nur Label- und Kategorienamen, kein Bild und kein Bezug zum Teil. Gelöscht bei „Alle App-Daten löschen“; „Rückgängig“ direkt nach dem Speichern nimmt die Zählung zurück |
 | Wann gelöscht | Beim endgültigen Löschen des Teils (`WardrobeStore.delete`), beim Ersetzen des Fotos (das alte wird nach dem Speichern gelöscht), bei „Alle App-Daten löschen“ |
@@ -50,9 +50,9 @@ Stand: 17.12.2026. Jeder Satz ist am Code geprüft; Dateien in Klammern. Vestire
 | | |
 |---|---|
 | Erklärung vor dem Systemdialog | Hinweis „Vestire liest nur die Fotos, die du auswählst.“ unter den Optionen (`AddItemFlowView.swift`) |
-| Ablehnung | Es gibt keinen Systemdialog: Die Auswahl läuft über `PhotosPicker` außerhalb der App, Vestire bekommt nur das gewählte Foto und keinen Zugriff auf die Mediathek |
+| Ablehnung | Es gibt keinen Systemdialog: Die Auswahl läuft über `PhotosPicker` außerhalb der App, Vestire bekommt nur die gewählten Fotos (beim Hinzufügen bis zu 20, sonst eins) und keinen Zugriff auf die Mediathek. Geladen wird immer nur das Foto, das gerade dran ist (`AddItemModel.loadPhoto`) |
 | Ersatzverhalten | Abbrechen der Auswahl führt zurück; „Foto aufnehmen“ oder „Manuell hinzufügen“ |
-| Fehlertest | Kein Ablehnungsfall möglich. Ein unlesbares Bild: `CutoutServiceTests.unreadable`; Freistellen gescheitert: Screen „Das hat nicht geklappt.“ (K-02) |
+| Fehlertest | Kein Ablehnungsfall möglich. Ein Foto, das sich nicht laden lässt: `WardrobeUITests.testAddSeveralPhotos`; ein unlesbares Bild: `CutoutServiceTests.unreadable`; Freistellen gescheitert: Screen „Das hat nicht geklappt.“ (K-02) |
 | Welche Daten, warum, wo, wann gelöscht | Wie bei „Kamera – Teil hinzufügen“; für das Selfie wie bei „Kamera – Selfie“ |
 
 ## Outfit teilen

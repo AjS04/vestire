@@ -137,7 +137,7 @@ struct KomponentenView: View {
         }
         component("ReasonChipGroup") { state("Standard · Ausgewählt") { VCard { ReasonChipGroup(Self.reasons) } } }
         component("VSegmentedControl") {
-            state("Standard") { VSegmentedControl(selection: $segment, options: [(0, "Deine Farben"), (1, "Zum Vergleich")]) }
+            state("Standard") { VSegmentedControl(selection: $segment, options: [(0, "Deine Farben"), (1, "Andere Farben")]) }
         }
         component("VChoiceList") {
             state("Ausgewählt · Standard") { VChoiceList(selection: $choice, options: [(0, "Eher grünlich"), (1, "Eher bläulich")]) }

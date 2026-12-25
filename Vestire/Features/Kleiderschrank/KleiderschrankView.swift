@@ -105,6 +105,9 @@ struct KleiderschrankView: View {
                 Text("Fotografiere ein Teil. Vestire stellt es frei und erkennt Kategorie und Farbe – du prüfst nur noch.")
                     .vFont(VFont.callout)
                     .foregroundStyle(VColor.textSecondary)
+                Text("Ab \(OutfitEngine.minimumWardrobeCount) Teilen schlägt Vestire dir Outfits vor.")
+                    .vFont(VFont.callout)
+                    .foregroundStyle(VColor.textSecondary)
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
@@ -246,10 +249,21 @@ struct KleiderschrankView: View {
         .padding(.horizontal, -VSpacing.page)
     }
 
-    /// Scrolls sideways when both filters are set or the text is large.
+    /// "Art" only for a selected category, whose kinds it offers (#151).
+    /// Scrolls sideways when several filters are set or the text is large.
     private var filterChips: some View {
         ScrollView(.horizontal) {
             HStack(spacing: VSpacing.s) {
+                if let category = model.filter.category {
+                    FilterChip("Art", value: model.filter.kind?.label, onClear: { model.filter.kind = nil }) {
+                        Picker("Art", selection: $model.filter.kind) {
+                            Text("Alle Arten").tag(ClothingKind?.none)
+                            ForEach(ClothingKind.options(for: category), id: \.self) { kind in
+                                Text(kind.label).tag(Optional(kind))
+                            }
+                        }
+                    }
+                }
                 FilterChip("Farbe", value: model.filter.colorFamily?.label, onClear: { model.filter.colorFamily = nil }) {
                     Picker("Farbe", selection: $model.filter.colorFamily) {
                         Text("Alle Farben").tag(ColorFamily?.none)

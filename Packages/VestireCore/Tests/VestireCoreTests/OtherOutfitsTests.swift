@@ -301,8 +301,8 @@ struct ColorHarmonyTests {
     @Test("No item in the palette")
     func outside() {
         let harmony = ColorHarmony(items: [creme, red], type: .winter)
-        #expect(harmony.title == "Mal etwas anderes")
-        #expect(harmony.text == "Diese Farben liegen außerhalb deiner Palette. Beige sorgt für Ruhe. Rot setzt einen Akzent.")
+        #expect(harmony.title == "Dein eigener Mix")
+        #expect(harmony.text == "Beige sorgt für Ruhe. Rot setzt einen Akzent.")
         #expect(harmony.paletteReason == nil)
     }
 
@@ -315,6 +315,18 @@ struct ColorHarmonyTests {
         #expect(title(green, red, blue) == "Lebendige Kombination mit 3 Akzentfarben")
         #expect(ColorHarmony(items: [creme, red, blue], type: nil).text == "Beige sorgt für Ruhe. Rot und Blau setzen Akzente.")
         #expect(ColorHarmony(items: [creme], type: nil).paletteReason == nil)
+    }
+
+    /// Otherwise an outfit with a scarf could say "Lebendige Kombination mit 3 Akzentfarben", which the engine rules out (#152).
+    @Test("Accent colours are counted like in the engine: dark jeans are calm")
+    func jeans() {
+        let jeans = item("Jeans", .hose, "#2E3A59"), shirt = item("Hemd", .oberteil, "#5B84B1")
+        let outfit = ColorHarmony(items: [green, jeans, red], type: nil)
+        #expect(outfit.title == "Ruhige Kombination mit 2 Akzentfarben")
+        #expect(outfit.text == "Blau sorgt für Ruhe. Grün und Rot setzen Akzente.")
+        #expect(ColorHarmony(items: [creme, jeans], type: nil).title == "Ruhige Kombination ohne Akzentfarbe")
+        // A blue shirt is an accent, also with jeans.
+        #expect(ColorHarmony(items: [shirt, jeans], type: nil).accents == [.blau])
     }
 
     @Test("Title agrees with the engine's reason 'In deinen Farben'", arguments: ColorType.allCases)

@@ -43,7 +43,7 @@ public enum ColorType: String, Codable, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Five colours outside the palette, shown under "Zum Vergleich".
+    /// Five colours outside the palette, shown under "Andere Farben".
     public var comparison: [PaletteColor] {
         switch self {
         case .fruehling: [.eisblau, .fuchsia, .reinweiss, .schwarz, .silbergrau]

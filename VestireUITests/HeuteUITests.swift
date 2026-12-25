@@ -13,7 +13,7 @@ final class HeuteUITests: XCTestCase {
     /// Heute → Anziehen → Angezogen → undo. `OnboardingUITests.testQuestionnairePath` covers the way to Heute.
     func testWearOutfitAndUndo() {
         vestire.launch(.reset, .samples)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
 
         vestire.tap("Anziehen")
         vestire.see("Gut angezogen.")
@@ -22,6 +22,7 @@ final class HeuteUITests: XCTestCase {
 
         // Still worn after a relaunch, then undone.
         vestire.launch()
+        vestire.tap("Heute")
         vestire.see("Outfit heute angezogen")
         vestire.tap("Eintrag rückgängig machen")
         XCTAssertTrue(vestire.app.buttons["Anziehen"].waitForExistence(timeout: VestireApp.timeout))
@@ -32,7 +33,7 @@ final class HeuteUITests: XCTestCase {
     /// and without any reading the card explains why and offers to try again.
     func testStaleAndMissingWeather() {
         vestire.launch(.reset, .samples, .staleWeather)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         let card = vestire.app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH 'Dein Tag:'")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: VestireApp.timeout))
@@ -43,7 +44,7 @@ final class HeuteUITests: XCTestCase {
         vestire.see("Darum passt es heute")
 
         vestire.launch(.reset, .samples, .noWeather)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         XCTAssertTrue(card.waitForExistence(timeout: VestireApp.timeout))
         XCTAssertTrue(card.label.contains("Wetter nicht verfügbar"), card.label)
         XCTAssertTrue(card.label.contains("Keine Verbindung"), card.label)
@@ -55,11 +56,11 @@ final class HeuteUITests: XCTestCase {
     /// The prompt is the first card in both states and leads into the colour analysis.
     func testColorProfilePrompt() {
         vestire.launch(.reset)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         checkPrompt(isAbove: "Dein erstes Outfit")
 
         vestire.launch(.reset, .samples)
-        vestire.skipOnboarding()
+        vestire.skipOnboardingToHeute()
         checkPrompt(isAbove: "Darum passt es heute")
         vestire.dontSee("In deinen Farben")
 

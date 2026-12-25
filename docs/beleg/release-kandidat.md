@@ -3,11 +3,12 @@
 | | |
 |---|---|
 | Tag | [`v1.0.0-rc5`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc5) (Vorabversion, veröffentlicht am 25.12.2026); davor [`rc3`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc3), [`rc2`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc2) und [`rc1`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc1). Einen rc4 gibt es nicht, siehe unten |
+| Nächster Stand | `v1.0.0-rc6`, noch ohne Tag. Der nächste nächtliche Lauf auf `main` nach dem Merge der vier PRs ist sein vollständiger Lauf |
 | Commit | `3275975` auf `main` (Merge von PR #149) |
 | Version | 1.0.0 |
 | Starten | [README → App starten](../../README.md#app-starten): `./scripts/bootstrap.sh`, dann in Xcode das Schema **Vestire**, ein iPhone-17-Simulator und ⌘R. Für genau diesen Stand vorher `git checkout v1.0.0-rc5` |
 
-Seit dem 24.12.2026 gilt der **Feature-Freeze**: Es kommen nur noch Fehlerbehebungen und Befunde aus dem Usability-Test. Einzige Ausnahme war der Datenzugriff über ein Repository (P4, #141), ohne sichtbare Änderung.
+Seit dem 24.12.2026 gilt der **Feature-Freeze**: Es kommen nur noch Fehlerbehebungen und Befunde aus dem Usability-Test. Ausnahmen gibt es zwei: den Datenzugriff über ein Repository (P4, #141), ohne sichtbare Änderung, und vier Änderungen nach dem ersten Interview (Interview P1, 24.12.2026): #150 Farben ohne Wertung, #151 mehr Angaben zu Teilen, #152 Accessoires in Outfits, #153 Kleiderschrank zuerst. Sie sind nicht Teil von rc5. Nach dem Review kamen sie am 25.12.2026 auf `main` (PRs #154 bis #157) und gehören zum nächsten Stand, `v1.0.0-rc6`.
 
 ## Läufe auf diesem Commit
 

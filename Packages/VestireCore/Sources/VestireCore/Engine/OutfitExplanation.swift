@@ -42,7 +42,7 @@ extension OutfitEngine {
     public static func shortReason(
         for items: [EngineItem], request: OutfitRequest, unworn: UnwornItem? = nil
     ) -> String {
-        guard items.allSatisfy({ $0.seasons.contains(request.season) }) else {
+        guard isInSeason(items, request.season) else {
             return "Nicht alles für den \(request.season.label) markiert"
         }
         if let unworn { return unworn.text }
@@ -69,6 +69,20 @@ extension OutfitEngine {
             used.insert(title)
             return title
         }
+    }
+
+    /// Why there is no outfit with this item today (K-07). One sentence for Kleidungsdetail.
+    public static func noOutfitHint(for item: EngineItem, request: OutfitRequest) -> String {
+        if item.category == .accessoire, !isAccessory(item, suitableFor: request) {
+            switch item.traits.kind {
+            case .schal, .muetze, .handschuhe: return "Schals, Mützen und Handschuhe schlägt Vestire bei Kälte vor."
+            case .sonnenbrille, .hut: return "Sonnenbrillen und Hüte schlägt Vestire bei Wärme ohne Regen vor."
+            default: return "Vestire schlägt es in den Jahreszeiten vor, für die du es markiert hast."
+            }
+        }
+        if item.traits.kind == .krawatte { return "Krawatten schlägt Vestire zu Hemden vor." }
+        if item.category == .jacke, !request.needsJacket { return "Jacken schlägt Vestire bei Kälte oder Regen vor." }
+        return "Dafür fehlen noch passende Teile in deinem Kleiderschrank."
     }
 
     /// Whether the outfit fits today's weather, i.e. has a jacket exactly when one is needed.

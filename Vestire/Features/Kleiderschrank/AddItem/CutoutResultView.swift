@@ -45,6 +45,7 @@ struct CutoutResultView: View {
             VButton("Sieht gut aus · Weiter") { model.continueWithCutout() }
                 .accessibilityHint("Freigestelltes Bild verwenden und Angaben prüfen")
             VButton("Erneut fotografieren", kind: .tertiary) { model.retake() }
+            SkipPhotoButton(model: model)
         }
         .onAppear {
             AccessibilityNotification.Announcement("Freigestellt").post()

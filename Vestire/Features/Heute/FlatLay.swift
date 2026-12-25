@@ -3,7 +3,8 @@ import DesignSystem
 import VestireCore
 
 /// Outfit "flat-lay" (Flow-07, Flow-09): the item photos as a small collage on `surface/background`,
-/// no labels. Jacket left, top above shoes in the middle, trousers/skirt/dress right.
+/// no labels. Jacket left, top above shoes in the middle, trousers/skirt/dress right. An accessory goes below
+/// the shoes, or below the jacket when the middle is already taken (#152).
 /// Figma at 150 pt: columns 92 / 112 / 72 wide, 126 high, gap 12.
 struct FlatLay: View {
     let items: [ClothingItem]
@@ -44,9 +45,11 @@ struct FlatLay: View {
     /// Without a jacket the top takes the tall left column.
     static func columns(for items: [ClothingItem]) -> [Column] {
         func pick(_ categories: Set<ClothingCategory>) -> [ClothingItem] { items.filter { categories.contains($0.category) } }
-        let jackets = pick([.jacke])
-        let left = jackets.isEmpty ? pick([.oberteil]) : jackets
-        let middle = jackets.isEmpty ? pick([.schuhe, .accessoire]) : pick([.oberteil]) + pick([.schuhe, .accessoire])
+        let jackets = pick([.jacke]), tops = pick([.oberteil]), shoes = pick([.schuhe]), accessories = pick([.accessoire])
+        // Two pieces above each other at most, so none gets too small.
+        let isMiddleTaken = !jackets.isEmpty && !tops.isEmpty && !shoes.isEmpty
+        let left = jackets.isEmpty ? tops : jackets + (isMiddleTaken ? accessories : [])
+        let middle = (jackets.isEmpty ? [] : tops) + shoes + (isMiddleTaken ? [] : accessories)
         return [
             Column(id: 0, width: 92, items: left),
             Column(id: 1, width: 112, items: middle),
@@ -99,19 +102,22 @@ struct FlatLay: View {
     }
 }
 
-/// Jacket, top, trousers and shoes.
-@MainActor private var previewOutfit: [ClothingItem] {
+/// Jacket, top, trousers and shoes; the same with a scarf; top, trousers, shoes and a scarf.
+@MainActor private var previewOutfits: [[ClothingItem]] {
     let samples = ClothingItem.makeSamples()
-    return [samples[7], samples[0], samples[3], samples[9]]
+    let clothes = [samples[7], samples[0], samples[3], samples[9]]
+    return [clothes, clothes + [samples[11]], clothes.dropFirst() + [samples[11]]]
 }
 
-#Preview("Light") {
-    FlatLay(items: previewOutfit)
-        .padding(VSpacing.page).background(VColor.card)
+private struct FlatLayPreview: View {
+    var body: some View {
+        VStack(spacing: VSpacing.m) {
+            ForEach(previewOutfits.indices, id: \.self) { FlatLay(items: previewOutfits[$0]) }
+        }
+        .padding(VSpacing.page)
+        .background(VColor.card)
+    }
 }
 
-#Preview("Dark") {
-    FlatLay(items: previewOutfit, height: 184, cornerRadius: VRadius.card)
-        .padding(VSpacing.page).background(VColor.card)
-        .preferredColorScheme(.dark)
-}
+#Preview("Light") { FlatLayPreview() }
+#Preview("Dark") { FlatLayPreview().preferredColorScheme(.dark) }

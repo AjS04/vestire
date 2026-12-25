@@ -9,13 +9,31 @@ All sizes are in points. Figma frames are 402 × 874 (iPhone 17 Pro). Colour nam
 
 | # | Question | Figma | Default for the code |
 |---|---|---|---|
-| D1 | Number of tabs | **4** tabs: Heute · Kleiderschrank · Entdecken · Profil. Statistik lives inside Entdecken (section "03 · Entdecken & Statistik") | **Follow Figma: 4 tabs.** Move the Statistik placeholder into Entdecken |
+| D1 | Number of tabs | **4** tabs: Heute · Kleiderschrank · Entdecken · Profil. Statistik lives inside Entdecken (section "03 · Entdecken & Statistik") | **Follow Figma: 4 tabs.** Move the Statistik placeholder into Entdecken. **Since #153 in another order (I11):** Kleiderschrank · Heute · Entdecken · Profil |
 | D2 | Tab bar style | Custom floating card (r24, `surface/card`, border, active item on `surface/brand-subtle` pill) | **Keep the native iOS 26 `TabView`** (Liquid Glass, accessibility, less code). Use Figma's labels and icons: `sun.max`, `tshirt`, `safari`, `person` |
 | D3 | Page header | Custom: wordmark "vestire" (25 SB) + context line (13 R secondary, e.g. "MONTAG, 2. NOVEMBER") + `…` button; the real page title is a large text inside the content (32–34 SB) | **Build a reusable `VPageHeader`** in DesignSystem (title, subtitle, optional trailing button) inside the scroll content; hide the system large title (`.navigationBarTitleDisplayMode(.inline)` with an empty or wordmark principal item) |
 | D4 | Details form (Flow-14) | List rows (Kategorie, Hauptfarbe, Marke, Größe, Saison) with value + chevron that open pickers | **Follow Figma.** Rows push or sheet-present pickers; the pickers can reuse the existing chip and swatch grids |
-| D5 | Add sheet (Flow-12) | "Mehrere Fotos auf einmal" (batch, Flow-12.1/12.2), "Foto aufnehmen", "Manuell hinzufügen" | **Foto aufnehmen · Aus Fotos wählen · Manuell hinzufügen.** Batch import is not in the Muss/Soll issues → leave it out of v1 |
+| D5 | Add sheet (Flow-12) | "Mehrere Fotos auf einmal" (batch, Flow-12.1/12.2), "Foto aufnehmen", "Manuell hinzufügen" | **Foto aufnehmen · Aus Fotos wählen · Manuell hinzufügen.** Batch import is not in the Muss/Soll issues → leave it out of v1. **Since #153 "Aus Fotos wählen" takes up to 20 photos (I9),** still without a batch screen |
 | D6 | Primary button, pressed state | Label switches to `text/primary` on `action/primary-pressed` (#223B68) — contrast ≈ 1.6 : 1 | **Design bug — keep `text/on-primary` when pressed** |
 | D7 | Greeting with name ("Guten Morgen, Lea") | Name comes from onboarding | "Guten Morgen" / "Guten Tag" / "Guten Abend" by time of day, no name and no name field (O14) |
+
+### 0.1 Decisions after interview P1 (24 Dec 2026)
+
+Source: Interview P1, 24.12.2026. Four issues, #150 to #153. Figma follows (`docs/beleg/abweichungen.md`).
+
+| # | Question | Decision |
+|---|---|---|
+| I1 | How to talk about colours outside the palette (#150) | **Combine, never judge.** A comparison colour comes with the palette colour that differs most from it in lightness (CIELAB); an item outside the palette gets the two that do. The segment is called "Andere Farben". `NoJudgingTests` reads every text of the app |
+| I2 | Does every garment get its turn? (#150) | **Yes, and the note under the colour texts promises it:** "Alle deine Teile bleiben in den Vorschlägen." Outfits with a garment not worn in the last 28 days get +3 once and come first among equally good ones (rule V7, `docs/beleg/engine-analyse.md`). The palette keeps its weight |
+| I3 | How to log many types of clothes without a longer form? (#151) | **One new row, "Details"**, under "Kategorie" in Flow-14, "Optional" or e.g. "Pullover · Rollkragen". It opens one sheet with chip groups for Art, Ausschnitt, Ärmel and Länge, only what the category has. Tapping a selected chip clears it. Nothing is required, and every option is there for everyone |
+| I4 | Who fills in the details? (#151) | **The typed name first**, then the photo (only the Art). In a German compound the last part decides ("Jeansjacke" is a Jacke). Suggestions carry "Vorgeschlagen" and never replace a choice; a detail that the user cleared stays empty. Unclear names suggest nothing. A "Pullunder" never gets "Ärmellos": it is worn over something, so the points against airy pieces in the cold (V8) would be wrong |
+| I5 | What do the details change in the suggestions? (#151) | **−3 for a piece that is too airy below 12 °C or a turtleneck above 20 °C**, once per piece (rule V8). A score, never a filter |
+| I6 | Which accessory belongs to an outfit? (#152) | **At most one, added after the clothes are chosen,** so it never changes which clothes win. Below 12 °C Schal, Mütze, Handschuhe; above 20 °C without rain Sonnenbrille, Hut; Tasche, Gürtel, Schmuck, Uhr, Tuch, Krawatte in any weather; without an Art by its seasons. A tie only with a top that is a Hemd or has a Hemdkragen, never with a dress; a belt never with Leggings, Jogginghose or Jumpsuit. **Calm colours:** the outfit stays at one accent colour, or the accessory repeats one that is there. A second one only from an accessory not worn for 28 days while no calmer one is due, never a third. **No accessory is better than one that doesn't fit.** Those not worn for a long time come first, of these the ones that go with few outfits, and it stays the same all day. The page of an accessory shows its calm outfits, and those with two accent colours only if there are no others (decided on 25 Dec 2026, measured in `docs/beleg/engine-analyse.md`) |
+| I7 | What if the user doesn't want it? (#152) | **"Ohne Accessoire"** on Flow-17, below the items. It counts for today and on every screen, and "Mit Accessoire" brings the same one back. "Anziehen" records only what is worn |
+| I8 | Is the same outfit with another scarf a new one? (#152) | **No.** Outfits are compared by their clothes: one entry a day, "Eine frische Kombination.", "Neu kombiniert" and Andere Outfits |
+| I9 | How to log a whole wardrobe quickly? (#153) | **"Aus Fotos wählen" takes up to 20 photos.** They go through Flow-13, 14 and 15 one after the other, loaded one at a time. The title counts ("Freistellen · 2 von 8"), Flow-15 leads on with "Nächstes Foto (2 von 8)", and "Überspringen" leaves one out. Closing early asks: "Noch 5 Fotos offen". No batch screen. "Foto ändern" still takes one photo |
+| I10 | What if a photo can't be loaded? (#153) | **A screen says so** and offers the next photo or to try again; before, nothing happened. For a single photo: try again or choose another one |
+| I11 | Which screen comes first? (#153) | **Kleiderschrank**, as the first tab and on every start, also after the onboarding: logging what you own matters more than the suggestions. Heute is second and otherwise unchanged. Changes D1; its own commit, so it is easy to undo |
 
 ## 1. Global layout rules
 
@@ -103,7 +121,7 @@ Current `VButton`: height 52 → 48, radius 14 → 12, Secondary is card + borde
    - Current `WeatherCard` is r24, 48 pt icon, padding 16 → align. Show the place name from the weather service.
 3. **Outfit card** "Outfit des Tages": `surface/card`, r24, padding 16, gap 12, no border.
    - Title row: outfit title (20 SB, e.g. "Leicht durch deinen Tag") + "4 Teile" (13 R secondary).
-   - **Flat-lay**: 150 high area, `surface/background`, r16, item cut-outs arranged freely (heights ~48–126, r12), no tiles/labels. Replaces the current tile grid inside the card.
+   - **Flat-lay**: 150 high area, `surface/background`, r16, item cut-outs arranged freely (heights ~48–126, r12), no tiles/labels. Replaces the current tile grid inside the card. An accessory (I6) lies below the shoes, or below the jacket when the middle column already has two pieces.
    - Row "Darum passt es heute" (13 SB secondary) + link "Alle Gründe ›" (14 SB `action/primary`) → opens Flow-07.1 "Warum dieses Outfit?" sheet (`86:610`) — can be a simple sheet listing all reasons for now.
    - Interactive reason chips + explanation (component above).
 4. **Action bar** (sticky): "Anderes Outfit" (Secondary) | "Anziehen" (Primary), side by side.
@@ -129,7 +147,7 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 1. **Page header row** (gap 8): title "Kleiderschrank" 32 SB + subtitle "48 Teile · viele Möglichkeiten" 14 R secondary (filtered: "0 von 48 Teilen") · IconButton **Add** on the right.
 2. **Search field** (custom, not `.searchable`): 48 high, r12, `surface/card`, padding 16, gap 12, 20 pt magnifier + placeholder "Deine Kleidung suchen" 16 R secondary.
 3. **Category chips** (horizontal scroll, gap 8): Oberteile, Hosen, Schuhe, Jacken, Accessoires (+ Röcke, Kleider from our model).
-4. **Filter chips**: "Farbe", "Saison" (FilterChip).
+4. **Filter chips**: "Farbe", "Saison" (FilterChip). "Art" comes first while a category is selected and lists its kinds (I3).
 5. Section header "Zuletzt hinzugefügt" 18 SB.
 6. **Grid**: 2 columns, gap 16 (both axes). Tile = vertical stack gap 8:
    - image 169 × 168, **r24** (cut-out on `surface/card` with padding, or photo filling the frame),
@@ -141,7 +159,7 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 ### Flow-10a · Leerer Kleiderschrank (`88:1069`)
 - Header as above with subtitle "Noch keine Teile" (Add button stays).
 - Illustration area 220 × 136 (empty rail — use an SF Symbol composition or a simple drawing; no external assets needed).
-- "Hier beginnt dein Kleiderschrank" 24 SB · "Fotografiere ein Teil. Vestire stellt es frei und erkennt Kategorie und Farbe – du prüfst nur noch." 15 R secondary.
+- "Hier beginnt dein Kleiderschrank" 24 SB · "Fotografiere ein Teil. Vestire stellt es frei und erkennt Kategorie und Farbe – du prüfst nur noch." 15 R secondary · "Ab 3 Teilen schlägt Vestire dir Outfits vor." 15 R secondary (K-06, #153).
 - Buttons (gap 10): "Erstes Teil hinzufügen" (Primary) · "Aus Fotos wählen" (Secondary).
 - Privacy line: lock 14 + "Vestire lädt deine Fotos nicht hoch." 13 R secondary (R9a).
 - Tip card: `surface/card` r16 p14, 1 pt border, gap 12 · 36 pt square r10 `surface/warm` with sun 18 · "So wird dein Foto richtig gut" 14 SB + "Teil flach hinlegen, ruhiger Untergrund, Tageslicht." 13 R secondary.
@@ -155,7 +173,7 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 - Header: "Teile hinzufügen" 24 SB + "Ein Foto pro Teil reicht." 14 R secondary · close button 44 circle `surface/background` with x 18.
 - Option group (r20, 1 pt border, rows 64 high, padding 12/16, gap 14, separator 1 pt): each row = 40 pt square r12 `surface/background` with 20 pt icon + title 15 SB + subtitle 13 R secondary. Rows (D5):
   - `camera` "Foto aufnehmen" — "Ein Teil, direkt mit der Kamera"
-  - `photo` "Aus Fotos wählen" — "Ein Foto aus deiner Mediathek"
+  - `photo` "Aus Fotos wählen" — "Bis zu 20 aus deiner Mediathek" (I9; for "Foto ändern" "Ein Foto aus deiner Mediathek")
   - `pencil` "Manuell hinzufügen" — "Ohne Foto, nur Name und Kategorie" (skips straight to the details form; tile shows colour + symbol)
 - Privacy line: lock 14 + "Vestire liest nur die Fotos, die du auswählst." 13 R secondary.
 - Present as a sheet with `.presentationDetents([.height(…)])`, not a full navigation screen.
@@ -166,6 +184,12 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 - **Side by side** (gap 16): two images 169 × 176 r24 with captions "Original" (13 R secondary) and "Freigestellt ✓" (13 SB primary). Replaces the segmented control.
 - Card `surface/brand-subtle` r24 p16 gap 8: check-circle 20 + "Automatisch erkannt" 16 SB · "<Kategorie> · <Farbe>" 14 R · "Du kannst die Angaben im nächsten Schritt ändern." 13 R. (If no category was recognised: show only the colour.)
 - Action bar: "Sieht gut aus · Weiter" (Primary) · "Erneut fotografieren" (Tertiary).
+- With several photos (I9), here and on 13a and 14: "Überspringen" (Tertiary) last in the action bar and no back chevron, only the x, which asks first. "Erneut fotografieren" then replaces this one photo.
+- While the photo loads: "Foto wird geladen …", then "Wird freigestellt …".
+
+### Photo can't be loaded (not in Figma, I10)
+- Same layout as 13a: 64 pt circle `surface/brand-subtle` with `photo.badge.exclamationmark` · "Das Foto lässt sich nicht laden." 34 SB · "Vielleicht liegt es nur in iCloud und dein iPhone ist gerade offline. In deiner Mediathek ändert sich nichts." 16 R secondary.
+- Action bar with several photos: "Nächstes Foto (3 von 8)" (Primary) · "Erneut versuchen" (Secondary); at the last one "Erneut versuchen" · "Zum Kleiderschrank"; for a single photo "Erneut versuchen" · "Anderes Foto wählen".
 
 ### Flow-13a · Freistellen fehlgeschlagen (`61:642`)
 - "Das hat nicht geklappt." 34 SB · "Der Hintergrund ließ sich nicht sauber vom Teil trennen. …" 16 R secondary.
@@ -178,7 +202,8 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 - "Fast im Schrank." 34 SB.
 - Identity row (gap 16): image 96 × 104 r16 · suggested name as a sentence 20 SB (e.g. "Dein cremefarbener Strick" — keep our `NameSuggester` output) + pill "Automatisch erkannt" (12 SB, `surface/brand-subtle`, padding 8/12, r full; only when something was suggested).
 - FormInput "Name des Kleidungsstücks" (required).
-- Rows (D4): **Kategorie** · **Hauptfarbe** · **Marke** · **Größe** · **Saison** — label 16 R left, value 13 R secondary right, chevron 18. Each opens a picker (chips for category/season, swatches for colour, text field for brand/size).
+- Rows (D4): **Kategorie** · **Details** (I3) · **Hauptfarbe** · **Marke** · **Größe** · **Saison** — label 16 R left, value 13 R secondary right, chevron 18. Each opens a picker (chips for category/details/season, swatches for colour, text field for brand/size).
+- Sheet "Details" (I3, full height): note "Alles freiwillig. Was du angibst, hilft beim Suchen und bei passenden Vorschlägen." 14 R secondary · groups with gap 24, each with a heading 18 SB ("Art", "Ausschnitt", "Ärmel", "Länge"), the pill "Vorgeschlagen" next to it when the value is a suggestion, and CategoryChips in columns of at least 140, gap 8. Without a category: "Wähle zuerst eine Kategorie." and the category chips.
 - Footnote "Alle Angaben sind später jederzeit änderbar." 13 R secondary.
 - Action bar: "Teil speichern" (Primary; disabled until name and category are set).
 
@@ -187,7 +212,8 @@ Outfit title: needs a short title per outfit (e.g. from weather/occasion templat
 - Image 184 × 184 r24 (left-aligned).
 - Name 20 SB + "<Marke> · <Größe> · <Saisons>" 13 R secondary (omit empty parts).
 - **Undo toast** (Toast/Undo): "Dein Teil ist im Kleiderschrank" + "Rückgängig".
-- Action bar: "Noch ein Teil hinzufügen" (Primary) · "Zum Kleiderschrank" (Tertiary).
+- Action bar: "Noch ein Teil hinzufügen" (Primary) · "Zum Kleiderschrank" (Tertiary). While photos are open (I9) the first is "Nächstes Foto (2 von 8)".
+- Closing with open photos (I9): dialog "Noch 5 Fotos offen" · "Die Fotos bleiben in deiner Mediathek." · "Beenden" (Primary) · "Weitermachen" (Tertiary).
 
 ## 4. Out of scope for the first design pass
 Flows 01–06 are covered in section 5. Still out of scope: 07.1 full "Warum"-sheet details, 08 Andere Outfits, 09a Teilen, 12.1–12.3 batch import, 16 Kleidungsdetail, 16a/b Archiv, 17 Outfitdetail, 18–24 — they belong to their own issues.
@@ -226,7 +252,7 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
 ### 5.1 Shared onboarding chrome
 - **Navigation row** (48 high, padding 0/24): back chevron 24 (hidden on step 1) · centered context label 13 R `text/secondary`, uppercase: "DEIN START · n / 6" (questionnaire: "FARBEN · FRAGE n / 3") · close `x` 20 on the right.
 - **Steps**: 1 Willkommen · 2 Dein Alltag · 3 Deine Farben · 4 Selfie (or Fragebogen) · 5 Analyse · 6 Farbprofil / Passt das zu dir?
-- **Close (x)** at any step → leave onboarding; the app opens with Heute "ohne Farbprofil" (Flow-07a). The colour analysis stays reachable from Profil → Farbprofil.
+- **Close (x)** at any step → leave onboarding; the app opens with the Kleiderschrank (I11), and Heute shows "ohne Farbprofil" (Flow-07a). The colour analysis stays reachable from Profil → Farbprofil.
 - Content padding, typography and action bar exactly as section 1 (34 SB titles, 16 R intro, sticky action bar with Primary + Tertiary/Secondary).
 - **Privacy line** component (used on 03, 04, 05): `shield-check` 18 + 13 R `text/secondary`, "Deine Selfies bleiben auf deinem iPhone. Die Farbanalyse erfolgt direkt auf deinem Gerät."
 - **Hint card** (04a, 05a): `surface/brand-subtle`, r16, padding 16, gap 12, `shield-check` 20 + 13 R `text/primary`.
@@ -292,9 +318,9 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
 - Title = profile name, e.g. "Warmer Frühling" 32 SB · "Deine illustrative Farbrichtung. Probier sie an." 15 R secondary.
 - **Draping component** (`97:423`, 354 wide, gap 12):
   - Portrait 354 × 236, r24: the user's selfie if it is still in memory right after the analysis, otherwise a neutral silhouette illustration (never a stored photo). Lower part overlaid with a fabric shape in the selected colour (the "drape"). Pills on the image (`surface/card`, r full, padding 6/10): lock 12 + "Beispielfoto · dein Selfie bleibt auf dem iPhone" 12 M; selected colour name 13 SB.
-  - Segmented control 52 high, r14, track `border/default`, padding 4: "Deine Farben" | "Zum Vergleich".
+  - Segmented control 52 high, r14, track `border/default`, padding 4: "Deine Farben" | "Andere Farben" (I1; Figma: "Zum Vergleich").
   - 5 colour circles 56 (48 swatch + 4 pt ring), selected: 2.5 pt `text/primary` ring + check 18; unselected swatches with 1 pt `border/default`.
-  - Explanation card `surface/card`, r16, padding 14, 1 pt border: sentence 14 R `text/primary` (e.g. "Camel gehört zu deiner Palette. Warme, klare Töne harmonieren mit deinem warmen Unterton." / comparison: "Eisblau ist kühl und klar – an dir wirkt es eher härter.") + 12 R secondary "Illustrative Einordnung, kein wissenschaftliches Ergebnis. Dein Stil bleibt frei."
+  - Explanation card `surface/card`, r16, padding 14, 1 pt border: sentence 14 R `text/primary` (e.g. "Camel gehört zu deiner Palette. Warme, klare Töne harmonieren mit deinem warmen Unterton." / comparison (I1): "Eisblau ist kühl und klar. Trag es, wie du magst – besonders schön mit Waldgrün dazu.") + 12 R secondary "Illustrative Einordnung, kein wissenschaftliches Ergebnis. Alle deine Teile bleiben in den Vorschlägen."
 - **Label (A-02, EU AI Act Art. 50; O9):** a visible pill under the title (12 SB, `surface/brand-subtle`): "KI-generiert · illustrativ" for a selfie result, "Illustrativ · aus deinen Antworten" for a questionnaire result.
 - Action bar: "Meinen Kleiderschrank entdecken" (Primary → 06a during onboarding; from Profil → closes) · O4: no share button.
 
@@ -320,7 +346,7 @@ Scoring: undertone = majority of Q1 + Q2; a neutral answer does not vote, so war
 
 ### 5.5 Colour types and palettes (O5, accepted for v1: O8)
 
-| Type | Display name | Undertone | 5 Alltagsfarben (name · hex) | 5 "Zum Vergleich" colours |
+| Type | Display name | Undertone | 5 Alltagsfarben (name · hex) | 5 "Andere Farben" |
 |---|---|---|---|---|
 | Frühling | Warmer Frühling | warm | Creme `#E8DECA` · Camel `#BE9972` · Salbei `#A4AF96` · Terrakotta `#BC8068` · Waldgrün `#3D4944` (from Figma) | Eisblau `#CFE3F0` · Fuchsia `#B0306A` · Reinweiß `#FFFFFF` · Schwarz `#111111` · Silbergrau `#B8BCC2` |
 | Sommer | Kühler Sommer | kühl | Taubenblau `#8DA2B8` · Rosenholz `#C4A0A6` · Lavendel `#A9A1C4` · Salbeigrau `#9DAAA2` · Schiefer `#4B5568` | Orange `#E07B2E` · Camel `#BE9972` · Senf `#C99A2E` · Schwarz `#111111` · Rost `#A0522D` |
@@ -333,7 +359,7 @@ Scoring: undertone = majority of Q1 + Q2; a neutral answer does not vote, so war
   - Herbst: Grün · Orange · Gelb · Blau · Braun
   - Winter: Weiß · Schwarz · Blau · Grün · Rosa
   - Only for comparison: Eisblau → Blau, Fuchsia and Pink → Rosa, Reinweiß → Weiß, Schwarz → Schwarz, Silbergrau → Grau, Orange → Orange
-- Explanation sentences per colour: template "<Farbe> gehört zu deiner Palette. <Eigenschaft> Töne harmonieren mit deinem <warm/kühl>en Unterton." / comparison "<Farbe> ist <kühl/warm> und <klar/gedeckt> – an dir wirkt es eher <härter/blasser>." Keep them in VestireCore, tested.
+- Explanation sentences per colour: template "<Farbe> gehört zu deiner Palette. <Eigenschaft> Töne harmonieren mit deinem <warm/kühl>en Unterton." / comparison (I1) "<Farbe> ist <kühl/warm> und <klar/gedeckt>. Trag es, wie du magst – besonders schön mit <Palettenfarbe> dazu." The palette colour is the one with the largest difference in CIELAB lightness; if two are equal, the first in the order of the table. Keep them in VestireCore, tested.
 
 ### 5.6 Feedback "Passt das zu dir?" (A-07) — how it changes the rules
 | Answer | Effect |
@@ -379,9 +405,9 @@ _Added 13 Dec 2026. Reference PNGs (2x): `docs/figma-reference/remaining/`. Shar
 ### 6.1 Flow-16 · Kleidungsdetail (`50:744`) — K-07 #19
 Nav: back · "Kleidungsdetail" · `…` (menu: "Bearbeiten", "Teil archivieren"). Content gap 16:
 - Image 240 × 240, r24 (cut-out on `surface/card`, else photo; no image → colour swatch + symbol).
-- Name 28 SB · "<Marke> · <Größe> · <Kategorie plural>" 14 R secondary · "<Farbe> · <Saisons>" 13 R secondary (omit empty parts).
+- Name 28 SB · "<Marke> · <Größe> · <Kategorie plural>" 14 R secondary · details "<Art> · <Ausschnitt> · <Ärmel> · <Länge>" 14 R secondary (I3; no line without details) · "<Farbe> · <Saisons>" 13 R secondary (omit empty parts).
 - Two stat cards side by side (gap 16, `surface/card`, r24, p16): big number 28 SB ("12×" / "3") + 13 R secondary label ("getragen" / "passende Outfits").
-- "Passt zu deinen Farben" 20 SB + palette swatches 64 × 48 r12 with 11 R name below (hidden without a colour profile).
+- "Passt zu deinen Farben" 20 SB + palette swatches 64 × 48 r12 with 11 R name below (hidden without a colour profile). Item outside the palette (I1): heading "So kombinierst du <Farbfamilie>", sentence "Besonders schön mit <A> und <B> aus deiner Palette." 14 R `text/primary`, then the same swatches.
 - "Zuletzt getragen" 20 SB + up to 3 dates 14 R secondary, "·"-separated ("Noch nie getragen" if none).
 - "So passt alles zusammen" 20 SB + flat-lay of the best outfit 354 × 200 r24 + link "<Outfittitel> →" 16 SB → Outfitdetail (17).
 - "Teil verwalten" 20 SB · "Bearbeiten" (Secondary) · "Teil archivieren" (Tertiary) · note 14 R secondary: "Archivierte Teile verschwinden aus Vorschlägen und lassen sich unter Kleiderschrank → Archiv wiederherstellen."
@@ -418,6 +444,7 @@ Nav: back · "Andere Outfits".
 Nav: back · "Outfitdetail".
 - Flat-lay 354 × 224 r24 · title 28 SB · "<n> vertraute Teile. Eine frische Kombination." 14 R secondary.
 - "Diese <n> Teile sind dabei" 20 SB + row of item thumbnails 83 × 88 r12 with 12 R name (tap → Kleidungsdetail).
+- Text button "Ohne Accessoire" / "Mit Accessoire" below the thumbnails (I7), only while the outfit isn't worn yet and there is one to take off or put back.
 - Harmony card `surface/brand-subtle`, r24, p16: "Harmonisch für deinen <Farbtyp>" 16 SB + explanation 14 R (template from palette families; without profile: "Ruhige Kombination mit <n> Akzentfarbe(n)").
 - Suitability row: "✓ <Wetter>" · "✓ <Termine>" 13 R (only what is known).
 - Weather card (as on Heute) and, with P-04, the next event card.

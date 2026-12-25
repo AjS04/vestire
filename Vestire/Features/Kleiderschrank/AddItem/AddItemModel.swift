@@ -5,7 +5,7 @@ import VestireServices
 
 /// State of the "Teil hinzufügen" sheet.
 /// Photo → cut-out → result or failure (K-01, K-02) → details with suggestions (K-03)
-/// → "Ein Liebling mehr." with undo (K-04).
+/// → "Ein Liebling mehr." with undo (K-04). Several photos go through this one after the other (`PhotoSeries`, #153).
 ///
 /// Also used to edit a stored item (K-08): `init(editing:)` fills the same form with its values,
 /// and `init(onPhoto:)` runs only the photo steps and hands over the result ("Foto ändern").
@@ -16,9 +16,12 @@ final class AddItemModel {
 
     enum Phase: Equatable {
         case source
+        /// Loads the photo while there is no `original` yet, then cuts it out.
         case processing
         case result
         case failure(CutoutFailureReason)
+        /// The chosen photo can't be loaded, e.g. because it is only in iCloud (#153).
+        case unreadable
         case saved
     }
 
@@ -39,6 +42,17 @@ final class AddItemModel {
         let isCutout: Bool
     }
 
+    /// A photo chosen in the library. It is loaded when it is its turn, so only one is in memory at a time.
+    struct PhotoFile {
+        let load: @MainActor () async -> Data?
+    }
+
+    /// The photos chosen in the library and whose turn it is; `nil` for the camera and without a photo.
+    private(set) var series: PhotoSeries?
+    private var files: [PhotoFile] = []
+    /// The last photo of a series was skipped: the flow closes.
+    private(set) var isFinished = false
+
     /// The item whose values the form changes; `nil` when adding a new one.
     let editedItem: ClothingItem?
     /// Replaces the photo of `editedItem` once the changes are saved.
@@ -56,7 +70,9 @@ final class AddItemModel {
 
     // Details (K-03). Pre-filled from `suggestion`; every field stays editable.
     private(set) var name = ""
-    private(set) var category: ClothingCategory?
+    /// Category and the optional details (Art, Ausschnitt, Ärmel, Länge): the user's choice before suggestions (#151).
+    private(set) var garment = GarmentChoices()
+    var category: ClothingCategory? { garment.category }
     /// Selected main colour as "#RRGGBB": the detected colour or a family swatch.
     private(set) var colorHex = ColorFamily.grau.swatchHex
     private(set) var seasons: Set<Season> = Set(Season.allCases)
@@ -113,7 +129,7 @@ final class AddItemModel {
         onPhoto = nil
         editedItem = item
         name = item.name
-        category = item.category
+        garment = GarmentChoices(category: item.category, traits: item.traits)
         colorHex = item.colorHex
         seasons = item.seasons
         brand = item.brand ?? ""
@@ -152,7 +168,12 @@ final class AddItemModel {
     }
 
     /// "Erneut fotografieren": back to the start and straight into the last source.
+    /// In a series only this photo is chosen again, and the others stay.
     func retake() {
+        guard !isInSeries else {
+            isLibraryPresented = true
+            return
+        }
         reset()
         switch lastSource {
         case .camera where isCameraAvailable: Task { await openCamera() }
@@ -160,38 +181,104 @@ final class AddItemModel {
         }
     }
 
+    // MARK: - Several photos (#153)
+
+    /// More than one photo was chosen: the screens show the position and "Überspringen".
+    var isInSeries: Bool { series?.progress != nil }
+
+    /// "Foto ändern" and "Erneut fotografieren" in a series take exactly one photo.
+    var photoLimit: Int { isPhotoOnly || isInSeries ? 1 : PhotoSeries.limit }
+
+    /// "Freistellen · 2 von 8" in a series, otherwise just the title.
+    func barTitle(_ title: String) -> String {
+        [title, series?.progress].compactMap(\.self).joined(separator: " · ")
+    }
+
+    /// Photos chosen in the library. In a series the new one takes the place of the current one.
+    func choose(_ chosen: [PhotoFile]) {
+        guard let first = chosen.first else { return }
+        if let series, isInSeries {
+            files[series.position - 1] = first
+        } else {
+            files = chosen
+            series = PhotoSeries(count: chosen.count)
+        }
+        loadPhoto()
+    }
+
+    /// Loads the photo whose turn it is and cuts it out.
+    func loadPhoto() {
+        guard let series else { return }
+        let file = files[series.position - 1]
+        processing?.cancel()
+        reset()
+        self.series?.isCurrentDone = false
+        phase = .processing
+        processing = Task {
+            let data = await file.load()
+            guard !Task.isCancelled else { return }
+            guard let data, let image = UIImage(data: data) else {
+                self.series?.isCurrentDone = true
+                phase = .unreadable
+                return
+            }
+            originalData = data
+            original = image
+            await cutOut(data)
+        }
+    }
+
+    /// "Nächstes Foto (2 von 8)". The item saved before stays; "Rückgängig" is over for it.
+    func nextPhoto() {
+        savedItem = nil
+        countedCorrection = nil
+        series?.next()
+        loadPhoto()
+    }
+
+    /// "Überspringen": on to the next photo, or the end after the last one.
+    func skipPhoto() {
+        if series?.hasNext == true { nextPhoto() } else { isFinished = true }
+    }
+
     // MARK: - Cut-out
 
+    /// A photo from the camera.
     func process(_ data: Data) {
         processing?.cancel()
         reset()
+        series = nil
+        files = []
         originalData = data
         original = UIImage(data: data)
         phase = .processing
+        processing = Task { await cutOut(data) }
+    }
 
-        processing = Task { [service] in
-            do {
-                let result = try await service.cutout(from: data)
-                guard !Task.isCancelled else { return }
-                switch result {
-                case .success(let png):
-                    cutoutData = png
-                    cutout = UIImage(data: png)
-                    phase = .result
-                    // Flow-13 already shows "Automatisch erkannt", so analyse right away.
-                    if !isPhotoOnly { startAnalysis(of: png, isCutout: true) }
-                case .failure(let reason):
-                    phase = .failure(reason)
-                }
-            } catch {
-                // Cancelled: cancel() already reset the state.
+    private func cutOut(_ data: Data) async {
+        do {
+            let result = try await service.cutout(from: data)
+            guard !Task.isCancelled else { return }
+            switch result {
+            case .success(let png):
+                cutoutData = png
+                cutout = UIImage(data: png)
+                phase = .result
+                // Flow-13 already shows "Automatisch erkannt", so analyse right away.
+                if !isPhotoOnly { startAnalysis(of: png, isCutout: true) }
+            case .failure(let reason):
+                phase = .failure(reason)
             }
+        } catch {
+            // Cancelled: cancel() already reset the state.
         }
     }
 
     func cancelProcessing() {
         processing?.cancel()
         processing = nil
+        series = nil
+        files = []
         reset()
     }
 
@@ -243,9 +330,7 @@ final class AddItemModel {
 
     func apply(_ suggestion: ItemSuggestion) {
         self.suggestion = suggestion
-        if !editedFields.contains(.category), let category = suggestion.category {
-            self.category = category
-        }
+        garment.recognised(category: suggestion.category, kind: suggestion.kind)
         if !editedFields.contains(.color), let hex = suggestion.colorHex {
             colorHex = hex
         }
@@ -260,7 +345,7 @@ final class AddItemModel {
         guard !editedFields.contains(field) else { return false }
         switch field {
         case .name: return !name.isEmpty
-        case .category: return suggestion.category != nil && category == suggestion.category
+        case .category: return garment.isSuggested(.category)
         case .color: return suggestion.colorHex != nil && colorHex == suggestion.colorHex
         case .seasons: return suggestion.seasons != nil && seasons == suggestion.seasons
         }
@@ -277,13 +362,20 @@ final class AddItemModel {
         guard newValue != name else { return }
         name = newValue
         editedFields.insert(.name)
+        garment.read(name: newValue)
     }
 
     func select(_ category: ClothingCategory) {
-        self.category = category
+        garment.select(category)
         editedFields.insert(.category)
         updateSuggestedName()
     }
+
+    // Tapping the selected chip clears the detail.
+    func toggle(_ kind: ClothingKind) { garment.toggle(kind) }
+    func toggle(_ neckline: Neckline) { garment.toggle(neckline) }
+    func toggle(_ sleeve: SleeveLength) { garment.toggle(sleeve) }
+    func toggle(_ length: GarmentLength) { garment.toggle(length) }
 
     /// Picks a colour: a family swatch or the detected colour (`hex`).
     func selectColor(hex: String) {
@@ -313,7 +405,7 @@ final class AddItemModel {
         analysis = nil
         isAnalyzing = false
         name = ""
-        category = nil
+        garment = GarmentChoices()
         colorHex = ColorFamily.grau.swatchHex
         seasons = Set(Season.allCases)
         brand = ""
@@ -363,7 +455,8 @@ final class AddItemModel {
                 colorHex: colorHex,
                 seasons: seasons.isEmpty ? Set(Season.allCases) : seasons,
                 brand: Self.optional(brand),
-                size: Self.optional(size)
+                size: Self.optional(size),
+                traits: garment.traits
             )
         }
     }
@@ -407,6 +500,7 @@ final class AddItemModel {
             return false
         }
         savedItem = item
+        series?.isCurrentDone = true
         learnCategory(item.category)
         phaseBeforeSave = phase
         phase = .saved
@@ -476,6 +570,7 @@ final class AddItemModel {
             return
         }
         savedItem = nil
+        series?.isCurrentDone = false
         if let counted = countedCorrection {
             learningStore.learning.forget(chosen: counted.category, labels: counted.labels)
             countedCorrection = nil
@@ -490,6 +585,8 @@ final class AddItemModel {
     func addAnother() {
         savedItem = nil
         countedCorrection = nil
+        series = nil
+        files = []
         reset()
     }
 
@@ -528,12 +625,20 @@ final class AddItemModel {
     }
 
     #if DEBUG
+    private static let sampleFile = PhotoFile {
+        Bundle.main.url(forResource: "sample-garment", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+    }
+
     /// DEBUG: runs the flow with the bundled sample photo (Release excludes the file).
     func processSamplePhoto() {
-        guard let url = Bundle.main.url(forResource: "sample-garment", withExtension: "jpg"),
-              let data = try? Data(contentsOf: url) else { return }
         lastSource = .library
-        process(data)
+        choose([Self.sampleFile])
+    }
+
+    /// DEBUG: three photos at once; the second can't be loaded.
+    func processSamplePhotos() {
+        lastSource = .library
+        choose([Self.sampleFile, PhotoFile { nil }, Self.sampleFile])
     }
     #endif
 
@@ -550,10 +655,28 @@ final class AddItemModel {
         return model
     }
 
+    /// Preview helper: the same screen in the middle of a series of photos.
+    static func previewSeries(_ phase: Phase, position: Int, of count: Int) -> AddItemModel {
+        let model = phase == .saved ? previewSaved() : preview(phase)
+        var series = PhotoSeries(count: count)
+        for _ in 1..<position { series.next() }
+        series.isCurrentDone = phase == .saved || phase == .unreadable
+        model.series = series
+        return model
+    }
+
     /// Preview helper: the details form as it looks after a successful analysis.
     static func previewDetails(_ suggestion: ItemSuggestion) -> AddItemModel {
         let model = preview(.result)
         model.apply(suggestion)
+        return model
+    }
+
+    /// Preview helper: the typed name filled in some details, the user added one (#151).
+    static var previewGarment: AddItemModel {
+        let model = preview(.result)
+        model.setName("Rollkragenpullover")
+        model.toggle(SleeveLength.langarm)
         return model
     }
 

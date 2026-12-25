@@ -74,8 +74,8 @@ flowchart TB
     O1 -. ✕ .-> Tabs
 
     subgraph Tabs
-        H[Heute]
         K[Kleiderschrank]
+        H[Heute]
         E[Entdecken]
         P[Profil]
     end
@@ -103,8 +103,11 @@ flowchart TB
         SRC[Quelle wählen] -.-> CAM[Kamera]
         SRC --> PROC[Wird freigestellt] --> RES[Ergebnis] --> FORM[Fast im Schrank.]
         PROC --> FAIL[Das hat nicht geklappt.] --> FORM
+        PROC --> UNR[Foto lässt sich nicht laden]
+        UNR -- nächstes Foto --> PROC
         SRC --> FORM
         FORM --> SAVED[Ein Liebling mehr.]
+        SAVED -- nächstes Foto --> PROC
     end
 
     E --> FP[Farbprofil]

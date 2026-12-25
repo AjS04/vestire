@@ -74,7 +74,7 @@ final class OtherOutfitsModel {
 
     /// "Dieses Outfit wählen": Heute shows it for the rest of the day.
     func choose(_ option: OutfitOption) {
-        dependencies.today.choose(option.outfit.items.map(\.id))
+        dependencies.today.choose(option.outfit)
     }
 
     /// "Anziehen". Returns `false` and shows the alert if it could not be saved.

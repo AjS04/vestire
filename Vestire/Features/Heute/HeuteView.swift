@@ -99,6 +99,9 @@ struct HeuteView: View {
             .onChange(of: model.suggestionToKeep, initial: true) { _, itemIDs in
                 if let itemIDs { model.keep(itemIDs) }
             }
+            .onChange(of: model.accessoryToKeep(in: mode), initial: true) { _, id in
+                if let id { model.keepAccessory(id) }
+            }
             .onReceive(
                 NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)
             ) { _ in model.dayChanged() }

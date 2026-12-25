@@ -117,6 +117,11 @@ struct ItemDetailView: View {
             Text(Self.joined([item.brand, item.size, item.category.pluralLabel]))
                 .vFont(VFont.subheadline)
                 .foregroundStyle(VColor.textSecondary)
+            if let details = item.traits.summary {
+                Text(details)
+                    .vFont(VFont.subheadline)
+                    .foregroundStyle(VColor.textSecondary)
+            }
             Text(Self.joined([ColorFamily(hex: item.colorHex)?.label, item.seasons.label]))
                 .vFont(VFont.footnote)
                 .foregroundStyle(VColor.textSecondary)
@@ -125,9 +130,15 @@ struct ItemDetailView: View {
 
     // MARK: - Colours and outfits
 
-    /// The heading promises a match only if the item's colour is in the palette.
+    /// An item outside the palette gets an idea what to wear it with, never a judgement (#150).
     private func colors(_ profile: ColorProfile) -> some View {
-        section(profile.includes(hex: item.colorHex) ? "Passt zu deinen Farben" : "Deine Farben") {
+        let note = ColorExplanation.item(hex: item.colorHex, type: profile.type)
+        return section(note.title) {
+            if let text = note.text {
+                Text(text)
+                    .vFont(VFont.subheadline)
+                    .foregroundStyle(VColor.textPrimary)
+            }
             NamedPaletteRow(colors: profile.type.palette)
         }
     }
@@ -154,18 +165,9 @@ struct ItemDetailView: View {
             .accessibilityLabel("\(outfit.title): \(items.map(\.name).joined(separator: ", "))")
             .accessibilityHint("Öffnet das Outfitdetail")
         } else {
-            Text(noOutfitHint)
+            Text(model.noOutfitHint)
                 .vFont(VFont.subheadline)
                 .foregroundStyle(VColor.textSecondary)
-        }
-    }
-
-    /// Why the engine has no outfit with this item today.
-    private var noOutfitHint: String {
-        switch item.category {
-        case .accessoire: "Accessoires kombinierst du selbst. Vestire schlägt sie noch nicht vor."
-        case .jacke: "Jacken schlägt Vestire bei Kälte oder Regen vor."
-        default: "Dafür fehlen noch passende Teile in deinem Kleiderschrank."
         }
     }
 
@@ -245,12 +247,15 @@ struct ItemDetailView: View {
 private struct ItemDetailPreview: View {
     var type: ColorType?
     let index: Int
+    var traits = GarmentTraits()
 
     var body: some View {
         DependenciesPreview(.preview(type, wardrobe: .init(samples: true, wornToday: true))) { dependencies in
+            let item = dependencies.wardrobe.activeItems[index]
             NavigationStack {
-                ItemDetailView(item: dependencies.wardrobe.activeItems[index], dependencies: dependencies) {}
+                ItemDetailView(item: item, dependencies: dependencies) {}
             }
+            .onAppear { item.traits = traits }
         }
     }
 }
@@ -264,7 +269,12 @@ private struct DeletedItemPreview: View {
     }
 }
 
-#Preview("Light") { ItemDetailPreview(type: .fruehling, index: 1) }
+private let previewTraits = GarmentTraits(kind: .pullover, neckline: .rollkragen, sleeve: .langarm)
+
+#Preview("Light · Details") { ItemDetailPreview(type: .fruehling, index: 1, traits: previewTraits) }
+#Preview("Dark · Details") { ItemDetailPreview(type: .fruehling, index: 1, traits: previewTraits).preferredColorScheme(.dark) }
+#Preview("Light · andere Farbe") { ItemDetailPreview(type: .winter, index: 6) }
+#Preview("Dark · andere Farbe") { ItemDetailPreview(type: .winter, index: 6).preferredColorScheme(.dark) }
 #Preview("Light · gelöscht") { DeletedItemPreview() }
 #Preview("Dark · gelöscht") { DeletedItemPreview().preferredColorScheme(.dark) }
 #Preview("Dark · heute getragen") { ItemDetailPreview(type: .winter, index: 0).preferredColorScheme(.dark) }

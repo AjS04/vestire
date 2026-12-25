@@ -13,7 +13,7 @@ extension OutfitRequest {
     /// so the engine's choice stays the same with or without a calendar.
     @MainActor
     static func today(
-        weather: WeatherModel, colorProfile: ColorProfileModel, calendar: CalendarModel, wearLogs: [WearLog]
+        weather: WeatherModel, colorProfile: ColorProfileModel, calendar: CalendarModel, today: TodayModel, wearLogs: [WearLog]
     ) -> OutfitRequest {
         let records = wearLogs.map(\.record)
         return OutfitRequest(
@@ -27,7 +27,9 @@ extension OutfitRequest {
             ),
             recentOutfits: WearTracker.recentOutfits(
                 before: .now, days: recentOutfitDays, in: records, calendar: .current
-            )
+            ),
+            wornLately: WearTracker.recentlyWorn(before: .now, days: longUnwornDays, in: records, calendar: .current),
+            accessory: today.accessory
         )
     }
 }

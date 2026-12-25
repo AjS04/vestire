@@ -9,9 +9,9 @@ private let berlin: Calendar = {
 }()
 
 private func item(
-    _ name: String, _ category: ClothingCategory, _ hex: String, _ seasons: Set<Season> = Set(Season.allCases)
+    _ name: String, _ category: ClothingCategory, _ hex: String, _ seasons: Set<Season> = Set(Season.allCases), kind: ClothingKind? = nil
 ) -> EngineItem {
-    EngineItem(name: name, category: category, seasons: seasons, colorHex: hex)
+    EngineItem(name: name, category: category, seasons: seasons, colorHex: hex, traits: GarmentTraits(kind: kind))
 }
 
 /// Colour ideas on Entdecken (E-01). The palette of Frühling: Creme, Camel, Salbei, Terrakotta, Waldgrün.
@@ -82,6 +82,29 @@ struct ColorIdeaTests {
         cold.weather = WeatherContext(temperatureC: 4, isRaining: false)
         let ideas = ColorIdea.ideas(from: [cremePullover, jeans, sneakers, coat], type: .fruehling, request: cold)
         #expect(ideas.first?.matching == [cremePullover, coat])
+    }
+
+    @Test("An accessory in one of the colours only if it suits today, and never another one (#152)")
+    func accessoryForToday() throws {
+        // 18 °C: no weather for a scarf. The bag comes with the idea, whatever the accessory of the day is.
+        let scarf = item("Camel-Schal", .accessoire, "#BE9972", kind: .schal), bag = item("Camel-Tasche", .accessoire, "#BE9972", kind: .tasche)
+        #expect(ideas(cremePullover, jeans, sneakers, scarf).isEmpty)
+        for today in [AccessoryToday.open, .keep(scarf.id), .without] {
+            var request = request
+            request.accessory = today
+            let idea = try #require(ColorIdea.ideas(from: [cremePullover, jeans, sneakers, scarf, bag], type: .fruehling, request: request).first)
+            #expect(idea.outfit == [cremePullover, jeans, sneakers, bag])
+            #expect(idea.combination == Set([cremePullover, jeans, sneakers].map(\.id)))
+            // Two garments in the colours need no accessory.
+            let pair = try #require(ColorIdea.ideas(from: [cremePullover, camelChino, sneakers, bag], type: .fruehling, request: request).first)
+            #expect(pair.outfit == [cremePullover, camelChino, sneakers])
+        }
+    }
+
+    @Test("A bag for the summer needs no season note in winter")
+    func accessorySeason() throws {
+        let bag = item("Camel-Tasche", .accessoire, "#BE9972", [.sommer], kind: .tasche)
+        #expect(try #require(ideas(cremePullover, jeans, sneakers, bag).first).seasonNote == nil)
     }
 
     @Test("An accessory is added to an outfit of the engine")
