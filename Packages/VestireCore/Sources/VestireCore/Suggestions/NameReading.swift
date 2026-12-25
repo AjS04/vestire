@@ -159,9 +159,11 @@ public struct NameReading: Equatable, Sendable {
     }
 
     private static func sleeve(in words: [String]) -> SleeveLength? {
+        // Worn over something with sleeves, so it isn't airy (`GarmentTraits.isAiry`).
+        if words.contains(where: { $0.contains("pullunder") }) { return nil }
         let parts: [(String, SleeveLength)] = [
-            ("armellos", .aermellos), ("sleeveless", .aermellos), ("pullunder", .aermellos), ("kurzarm", .kurzarm),
-            ("dreiviertelarm", .dreiviertelarm), ("langarm", .langarm), ("longsleeve", .langarm),
+            ("armellos", .aermellos), ("sleeveless", .aermellos), ("kurzarm", .kurzarm), ("dreiviertelarm", .dreiviertelarm),
+            ("langarm", .langarm), ("longsleeve", .langarm),
         ]
         if let found = parts.first(where: { part in words.contains { $0.contains(part.0) } }) { return found.1 }
         // "Trägertop", but not "trägerlos", "Nackenträger" or "Hosenträger".
