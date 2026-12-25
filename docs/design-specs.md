@@ -17,6 +17,15 @@ All sizes are in points. Figma frames are 402 × 874 (iPhone 17 Pro). Colour nam
 | D6 | Primary button, pressed state | Label switches to `text/primary` on `action/primary-pressed` (#223B68) — contrast ≈ 1.6 : 1 | **Design bug — keep `text/on-primary` when pressed** |
 | D7 | Greeting with name ("Guten Morgen, Lea") | Name comes from onboarding | "Guten Morgen" / "Guten Tag" / "Guten Abend" by time of day, no name and no name field (O14) |
 
+### 0.1 Decisions after interview P1 (24 Dec 2026)
+
+Source: Interview P1, 24.12.2026. Four issues, #150 to #153. Figma follows (`docs/beleg/abweichungen.md`).
+
+| # | Question | Decision |
+|---|---|---|
+| I1 | How to talk about colours outside the palette (#150) | **Combine, never judge.** A comparison colour comes with the palette colour that differs most from it in lightness (CIELAB); an item outside the palette gets the two that do. The segment is called "Andere Farben". `NoJudgingTests` reads every text of the app |
+| I2 | Does every garment get its turn? (#150) | **Yes, and the note under the colour texts promises it:** "Alle deine Teile bleiben in den Vorschlägen." Outfits with a garment not worn in the last 28 days get +3 once and come first among equally good ones (rule V7, `docs/beleg/engine-analyse.md`). The palette keeps its weight |
+
 ## 1. Global layout rules
 
 | Rule | Value | Current code → change |
@@ -292,9 +301,9 @@ _Added 12 Dec 2026. Reference PNGs (2x): `docs/figma-reference/onboarding/`._
 - Title = profile name, e.g. "Warmer Frühling" 32 SB · "Deine illustrative Farbrichtung. Probier sie an." 15 R secondary.
 - **Draping component** (`97:423`, 354 wide, gap 12):
   - Portrait 354 × 236, r24: the user's selfie if it is still in memory right after the analysis, otherwise a neutral silhouette illustration (never a stored photo). Lower part overlaid with a fabric shape in the selected colour (the "drape"). Pills on the image (`surface/card`, r full, padding 6/10): lock 12 + "Beispielfoto · dein Selfie bleibt auf dem iPhone" 12 M; selected colour name 13 SB.
-  - Segmented control 52 high, r14, track `border/default`, padding 4: "Deine Farben" | "Zum Vergleich".
+  - Segmented control 52 high, r14, track `border/default`, padding 4: "Deine Farben" | "Andere Farben" (I1; Figma: "Zum Vergleich").
   - 5 colour circles 56 (48 swatch + 4 pt ring), selected: 2.5 pt `text/primary` ring + check 18; unselected swatches with 1 pt `border/default`.
-  - Explanation card `surface/card`, r16, padding 14, 1 pt border: sentence 14 R `text/primary` (e.g. "Camel gehört zu deiner Palette. Warme, klare Töne harmonieren mit deinem warmen Unterton." / comparison: "Eisblau ist kühl und klar – an dir wirkt es eher härter.") + 12 R secondary "Illustrative Einordnung, kein wissenschaftliches Ergebnis. Dein Stil bleibt frei."
+  - Explanation card `surface/card`, r16, padding 14, 1 pt border: sentence 14 R `text/primary` (e.g. "Camel gehört zu deiner Palette. Warme, klare Töne harmonieren mit deinem warmen Unterton." / comparison (I1): "Eisblau ist kühl und klar. Trag es, wie du magst – besonders schön mit Waldgrün dazu.") + 12 R secondary "Illustrative Einordnung, kein wissenschaftliches Ergebnis. Alle deine Teile bleiben in den Vorschlägen."
 - **Label (A-02, EU AI Act Art. 50; O9):** a visible pill under the title (12 SB, `surface/brand-subtle`): "KI-generiert · illustrativ" for a selfie result, "Illustrativ · aus deinen Antworten" for a questionnaire result.
 - Action bar: "Meinen Kleiderschrank entdecken" (Primary → 06a during onboarding; from Profil → closes) · O4: no share button.
 
@@ -320,7 +329,7 @@ Scoring: undertone = majority of Q1 + Q2; a neutral answer does not vote, so war
 
 ### 5.5 Colour types and palettes (O5, accepted for v1: O8)
 
-| Type | Display name | Undertone | 5 Alltagsfarben (name · hex) | 5 "Zum Vergleich" colours |
+| Type | Display name | Undertone | 5 Alltagsfarben (name · hex) | 5 "Andere Farben" |
 |---|---|---|---|---|
 | Frühling | Warmer Frühling | warm | Creme `#E8DECA` · Camel `#BE9972` · Salbei `#A4AF96` · Terrakotta `#BC8068` · Waldgrün `#3D4944` (from Figma) | Eisblau `#CFE3F0` · Fuchsia `#B0306A` · Reinweiß `#FFFFFF` · Schwarz `#111111` · Silbergrau `#B8BCC2` |
 | Sommer | Kühler Sommer | kühl | Taubenblau `#8DA2B8` · Rosenholz `#C4A0A6` · Lavendel `#A9A1C4` · Salbeigrau `#9DAAA2` · Schiefer `#4B5568` | Orange `#E07B2E` · Camel `#BE9972` · Senf `#C99A2E` · Schwarz `#111111` · Rost `#A0522D` |
@@ -333,7 +342,7 @@ Scoring: undertone = majority of Q1 + Q2; a neutral answer does not vote, so war
   - Herbst: Grün · Orange · Gelb · Blau · Braun
   - Winter: Weiß · Schwarz · Blau · Grün · Rosa
   - Only for comparison: Eisblau → Blau, Fuchsia and Pink → Rosa, Reinweiß → Weiß, Schwarz → Schwarz, Silbergrau → Grau, Orange → Orange
-- Explanation sentences per colour: template "<Farbe> gehört zu deiner Palette. <Eigenschaft> Töne harmonieren mit deinem <warm/kühl>en Unterton." / comparison "<Farbe> ist <kühl/warm> und <klar/gedeckt> – an dir wirkt es eher <härter/blasser>." Keep them in VestireCore, tested.
+- Explanation sentences per colour: template "<Farbe> gehört zu deiner Palette. <Eigenschaft> Töne harmonieren mit deinem <warm/kühl>en Unterton." / comparison (I1) "<Farbe> ist <kühl/warm> und <klar/gedeckt>. Trag es, wie du magst – besonders schön mit <Palettenfarbe> dazu." The palette colour is the one with the largest difference in CIELAB lightness; if two are equal, the first in the order of the table. Keep them in VestireCore, tested.
 
 ### 5.6 Feedback "Passt das zu dir?" (A-07) — how it changes the rules
 | Answer | Effect |
@@ -381,7 +390,7 @@ Nav: back · "Kleidungsdetail" · `…` (menu: "Bearbeiten", "Teil archivieren")
 - Image 240 × 240, r24 (cut-out on `surface/card`, else photo; no image → colour swatch + symbol).
 - Name 28 SB · "<Marke> · <Größe> · <Kategorie plural>" 14 R secondary · "<Farbe> · <Saisons>" 13 R secondary (omit empty parts).
 - Two stat cards side by side (gap 16, `surface/card`, r24, p16): big number 28 SB ("12×" / "3") + 13 R secondary label ("getragen" / "passende Outfits").
-- "Passt zu deinen Farben" 20 SB + palette swatches 64 × 48 r12 with 11 R name below (hidden without a colour profile).
+- "Passt zu deinen Farben" 20 SB + palette swatches 64 × 48 r12 with 11 R name below (hidden without a colour profile). Item outside the palette (I1): heading "So kombinierst du <Farbfamilie>", sentence "Besonders schön mit <A> und <B> aus deiner Palette." 14 R `text/primary`, then the same swatches.
 - "Zuletzt getragen" 20 SB + up to 3 dates 14 R secondary, "·"-separated ("Noch nie getragen" if none).
 - "So passt alles zusammen" 20 SB + flat-lay of the best outfit 354 × 200 r24 + link "<Outfittitel> →" 16 SB → Outfitdetail (17).
 - "Teil verwalten" 20 SB · "Bearbeiten" (Secondary) · "Teil archivieren" (Tertiary) · note 14 R secondary: "Archivierte Teile verschwinden aus Vorschlägen und lassen sich unter Kleiderschrank → Archiv wiederherstellen."

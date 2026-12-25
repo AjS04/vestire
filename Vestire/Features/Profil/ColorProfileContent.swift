@@ -57,13 +57,13 @@ struct DrapingView: View {
     private var selected: PaletteColor { colors[selectedIndex] }
 
     private var explanation: String {
-        segment == .own ? ColorExplanation.inPalette(selected, type: type) : ColorExplanation.comparison(selected)
+        segment == .own ? ColorExplanation.inPalette(selected, type: type) : ColorExplanation.comparison(selected, type: type)
     }
 
     var body: some View {
         VStack(spacing: VSpacing.sm) {
             portrait
-            VSegmentedControl(selection: $segment, options: [(.own, "Deine Farben"), (.comparison, "Zum Vergleich")])
+            VSegmentedControl(selection: $segment, options: [(.own, "Deine Farben"), (.comparison, "Andere Farben")])
             swatches
             explanationCard
         }

@@ -72,11 +72,5 @@ public struct ColorProfile: Codable, Hashable, Sendable {
     }
 
     public var palette: Set<ColorFamily> { type.colorFamilies }
-
-    /// Whether an item colour belongs to the palette (Kleidungsdetail: "Passt zu deinen Farben").
-    /// A colour that can't be classified never matches.
-    public func includes(hex: String) -> Bool {
-        ColorFamily(hex: hex).map(palette.contains) ?? false
-    }
     public var paletteWeight: Int { feedback.paletteWeight }
 }

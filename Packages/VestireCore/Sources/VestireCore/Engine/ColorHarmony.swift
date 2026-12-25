@@ -10,7 +10,7 @@ public struct ColorHarmony: Hashable, Sendable {
     /// Other families outside the palette. Without a profile: all that are not neutral.
     public let accents: [ColorFamily]
     public let title: String
-    /// One or two full sentences for Outfitdetail.
+    /// One or two full sentences for Outfitdetail. Never that a colour is outside the palette (#150).
     public let text: String
     /// Short version for "Warum dieses Outfit?". `nil` without a profile or without a palette colour.
     public let paletteReason: String?
@@ -39,8 +39,8 @@ public struct ColorHarmony: Hashable, Sendable {
         }
 
         guard !inPalette.isEmpty else {
-            title = "Mal etwas anderes"
-            text = "Diese Farben liegen außerhalb deiner Palette. " + Self.others(calm: calm, accents: accents)
+            title = "Dein eigener Mix"
+            text = Self.others(calm: calm, accents: accents)
             paletteReason = nil
             return
         }

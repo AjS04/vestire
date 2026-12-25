@@ -12,6 +12,9 @@ enum SourceCode {
     /// Only the screens and their view models.
     static let features = read(["Vestire/Features"])
 
+    /// Every text in quotes, outside of comment lines.
+    static var texts: [String] { files.values.flatMap { $0.matches(of: /"[^"\n]*"/).map { String($0.output) } } }
+
     private static func read(_ folders: [String]) -> [String: String] {
         var result: [String: String] = [:]
         for folder in folders {

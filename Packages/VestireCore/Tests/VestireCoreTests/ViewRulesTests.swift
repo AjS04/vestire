@@ -68,18 +68,3 @@ struct ChosenTodayFirstTests {
         #expect(other == plain)
     }
 }
-
-@Suite("Kleidungsdetail: colour in the palette")
-struct PaletteMatchTests {
-    @Test("A palette colour matches, others and unreadable hex don't")
-    func includes() throws {
-        let profile = ColorProfile(result: .winter, feedback: .fits, source: .questionnaire)
-        let inPalette = try #require(profile.type.palette.first)
-        #expect(profile.includes(hex: inPalette.hex))
-        let outside = try #require(
-            ["#C8B48A", "#E07A3F", "#F5F2EA", "#8A8C90", "#B5485D"].first { ColorFamily(hex: $0).map { !profile.palette.contains($0) } ?? false }
-        )
-        #expect(!profile.includes(hex: outside))
-        #expect(!profile.includes(hex: "kein Hex"))
-    }
-}

@@ -121,8 +121,10 @@ struct OutfitDetailView: View {
         VStack(alignment: .leading, spacing: VSpacing.s) {
             Text(harmony.title)
                 .vFont(VFont.bodyEmphasized)
-            Text(harmony.text)
-                .vFont(VFont.subheadline)
+            if !harmony.text.isEmpty {
+                Text(harmony.text)
+                    .vFont(VFont.subheadline)
+            }
         }
         .foregroundStyle(VColor.textPrimary)
         .padding(VSpacing.m)

@@ -21,8 +21,10 @@ final class OnboardingUITests: XCTestCase {
         vestire.see("Warmer Frühling")
         vestire.see("Illustrativ · aus deinen Antworten")
         vestire.see("Camel gehört zu deiner Palette.")
-        vestire.tap("Zum Vergleich")
-        vestire.see("Eisblau ist kühl und klar")
+        // No colour is wrong: the others come with an idea what goes with them (#150).
+        vestire.tap("Andere Farben")
+        vestire.see("Eisblau ist kühl und klar. Trag es, wie du magst")
+        vestire.see("Alle deine Teile bleiben in den Vorschlägen.")
 
         vestire.tap("Meinen Kleiderschrank entdecken")
         vestire.see("Passt das zu dir?")

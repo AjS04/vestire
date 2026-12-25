@@ -1,8 +1,8 @@
 # Abweichungen zwischen Design und App
 
-Stand: 21.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel.
+Stand: 24.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel.
 
-- **Entscheidungs-ID:** D1–D7, O1–O17 und R1–R13 stehen in `docs/design-specs.md`. „neu“ heißt: hier zum ersten Mal festgehalten.
+- **Entscheidungs-ID:** D1–D7, O1–O17, R1–R13 und I1–I2 (nach Interview P1) stehen in `docs/design-specs.md`. „neu“ heißt: hier zum ersten Mal festgehalten.
 - **Dunkel:** Exporte gibt es nur in Hell. Für Dunkel gelten die Farb-Tokens aus Figma (jeder Token hat einen hellen und einen dunklen Wert). Layout, Texte und Navigation sind in beiden Darstellungen gleich.
 - Namen, Termine, Wetter und Fotos in Figma sind Beispielinhalte und keine Abweichung.
 
@@ -120,6 +120,17 @@ Stand: 21.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `do
 | 09 Outfitdetail | Teile-Vorschau quadratisch statt 88 pt hoch bei variabler Breite, Radius 12; Fotos füllen die Fläche wie in den Kacheln | `VRadius.input` | #116 · **Figma folgt** |
 | Statistik | Bilder der Teile einheitlich Radius 12 (vorher 16 bei 88 pt, 12 bei 64 pt) | `VRadius.input` | #116 · **Figma folgt** |
 | Anziehen, Teil speichern, Archivieren, Endgültig löschen, Rückgängig | Haptisches Feedback (Erfolg, weicher bzw. kräftiger Stoß, leichter Stoß). Nicht sichtbar, nur zur Vollständigkeit | `VHaptic` | #116 · Figma: Notiz im Prototyp |
+
+## Nach Interview P1 (24.12.2026) – Figma folgt
+
+Alle Änderungen nutzen vorhandene Tokens und Komponenten.
+
+| Screen | Was sich geändert hat | ID | Issue |
+|---|---|---|---|
+| 06 Farbprofil | Zweites Segment heißt „Andere Farben“ statt „Zum Vergleich“. Der Satz lädt zum Kombinieren ein („Eisblau ist kühl und klar. Trag es, wie du magst – besonders schön mit Waldgrün dazu.“) statt „an dir wirkt es eher härter“ | I1 | #150 · **Figma folgt** |
+| 06 Farbprofil | Hinweis endet mit „Alle deine Teile bleiben in den Vorschlägen.“ statt „Dein Stil bleibt frei.“ | I2 | #150 · **Figma folgt** |
+| 16 Detail | Teil außerhalb der Palette: Überschrift „So kombinierst du Braun“ und ein Satz mit zwei Farben aus der Palette. Teile in der Palette behalten „Passt zu deinen Farben“ | I1 | #150 · **Figma folgt** |
+| 17 Outfitdetail | Ohne Palettenfarbe heißt die Farbharmonie „Dein eigener Mix“; der Satz über die Palette fällt weg | I1 | #150 · **Figma folgt** |
 
 ## Beim Vergleich behoben
 

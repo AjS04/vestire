@@ -7,7 +7,7 @@
 | Version | 1.0.0 |
 | Starten | [README → App starten](../../README.md#app-starten): `./scripts/bootstrap.sh`, dann in Xcode das Schema **Vestire**, ein iPhone-17-Simulator und ⌘R |
 
-Seit dem 24.12.2026 gilt der **Feature-Freeze**: Es kommen nur noch Fehlerbehebungen und Befunde aus dem Usability-Test. Einzige Ausnahme war der Datenzugriff über ein Repository (P4, #141), ohne sichtbare Änderung.
+Seit dem 24.12.2026 gilt der **Feature-Freeze**: Es kommen nur noch Fehlerbehebungen und Befunde aus dem Usability-Test. Ausnahmen gibt es zwei: den Datenzugriff über ein Repository (P4, #141), ohne sichtbare Änderung, und vier Änderungen nach dem ersten Interview (Interview P1, 24.12.2026): #150 Farben ohne Wertung, #151 mehr Angaben zu Teilen, #152 Accessoires in Outfits, #153 Kleiderschrank zuerst. Sie sind nicht Teil von rc5 und kommen erst nach einem eigenen Review auf `main`.
 
 ## rc4 wurde übersprungen
 

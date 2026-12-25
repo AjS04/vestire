@@ -101,8 +101,11 @@ The modules "Einstieg & Farbanalyse" (#1–#7) and "Heute" (#8–#12) are comple
 **All Muss and Soll requirements are built** (the last one was #28 P-04, the calendar). The device test T1–T11 passed on 20 Dec 2026 (`docs/beleg/geraetetest.md`); what it did not cover stays in the list below.
 
 1. **`v1.0.0-rc5`:** rc4 was skipped. The nightly run on `main` is the full run for rc5: all four parts green on GitHub plus `testFullItemCycle` five times in a row (part `item-cycle`), all on the same commit. **Nothing else goes to `main` until rc5 is tagged.** A part that got no Mac is restarted alone or waits for the next night; a failed test stops the release. If a part gets no Mac two nights in a row, `item-cycle` runs on `macos-26-intel`; if all five pass, that runner may also do parts that got no Mac (Actions → "UI tests" → Run workflow, choose part and runner). After the tag, take `item-cycle` out of the nightly run again.
-2. **Feature freeze since 24 Dec 2026:** only bug fixes and findings from the usability test (G2). The outfit weights stay as they are. The one exception, `WardrobeRepository` (P4, #141), is merged.
-3. **Kann:** #30 done (Outfit teilen); #31 (widget) won't be built, see "Nicht-Ziele in v1" in `docs/anforderungen.md`.
+2. **Feature freeze since 24 Dec 2026:** only bug fixes and findings from the usability test (G2). Two exceptions: `WardrobeRepository` (P4, #141, merged) and the four changes after interview P1 (24 Dec 2026), see 3.
+3. **After interview P1 (24 Dec 2026):** four issues, four PRs, each on the branch of the one before. **None of them is merged before it was reviewed, and none before rc5 is tagged.**
+   - #150 Colour trust (`feature/150-farbvertrauen`): no text judges clothes the user owns (`NoJudgingTests`), every garment gets its turn (rule V7, measured in `docs/beleg/engine-analyse.md`). 446 unit tests (VestireCore 285, VestireServices 148, DesignSystem 13), 69 UI tests. **PR open.**
+   - #151 Clothing details, #152 Accessories in outfits, #153 The wardrobe comes first: next, in this order.
+4. **Kann:** #30 done (Outfit teilen); #31 (widget) won't be built, see "Nicht-Ziele in v1" in `docs/anforderungen.md`.
 
 New screens need an entry in `AccessibilityUITests`.
 
@@ -114,7 +117,7 @@ New screens need an entry in `AccessibilityUITests`.
 |---|---|---|
 | Unit tests | `Packages/DesignSystem` (contrast, text sizes, motion), `Packages/VestireCore`, `Packages/VestireServices` | ⌘U in the `Vestire` scheme, or `swift test --package-path Packages/VestireCore` |
 | UI tests, smoke (9, about 9 minutes) | `VestireUITests/` | ⌘U in the `VestireSmokeTests` scheme, or the command below |
-| UI tests, all (60; on GitHub in three parallel parts: features with the largest text, accessibility, accessibility with increased contrast) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
+| UI tests, all (69; on GitHub in three parallel parts: features with the largest text, accessibility, accessibility with increased contrast) | `VestireUITests/` | ⌘U in the `VestireUITests` scheme, or the command below with that scheme |
 
 ```bash
 xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO

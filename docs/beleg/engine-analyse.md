@@ -1,6 +1,92 @@
 # Analyse der Outfit-Vorschläge (#117)
 
-Stand: 20.12.2026, `OutfitEngine` wie in `v1.0.0-rc2`. Anlass ist die Rückmeldung aus dem Gerätetest ([geraetetest.md](geraetetest.md)), die Vorschläge überzeugten nicht ganz. Bei der Analyse wurde die Bewertung nicht geändert. **Seit dem 22.12.2026 sind V1 bis V5 und zusätzlich V6 umgesetzt**, siehe „Umsetzung“; ausgeliefert werden sie mit `v1.0.0-rc5` (rc4 wurde übersprungen). Die Abschnitte „Aufbau“ bis „Rohdaten“ beschreiben den Stand davor.
+Stand: 20.12.2026, `OutfitEngine` wie in `v1.0.0-rc2`. Anlass ist die Rückmeldung aus dem Gerätetest ([geraetetest.md](geraetetest.md)), die Vorschläge überzeugten nicht ganz. Bei der Analyse wurde die Bewertung nicht geändert. **Seit dem 22.12.2026 sind V1 bis V5 und zusätzlich V6 umgesetzt**, siehe „Umsetzung“; seit dem 24.12.2026 kommt V7 dazu, siehe „Jedes Teil kommt dran“. Ausgeliefert werden V1 bis V6 mit `v1.0.0-rc5` (rc4 wurde übersprungen), V7 erst danach. Die Abschnitte „Aufbau“ bis „Rohdaten“ beschreiben den Stand davor.
+
+## Jedes Teil kommt dran (H-01, #150)
+
+Stand: 24.12.2026. Quelle: Interview P1, 24.12.2026. Unter jedem Farbtext steht jetzt „Alle deine Teile bleiben in den Vorschlägen.“ Dieser Satz muss stimmen, deshalb misst `EngineAnalysisTests` ihn.
+
+**Aufbau:** wie unten (drei Wetterlagen, gleiche Starttage), aber 28 Tage, ohne Profil und mit allen vier Farbtypen, einmal mit täglichem „Anziehen“ und einmal ganz ohne. Dazu ein zweiter Schrank mit 30 Teilen in vielen Farben. „Passend“ heißt: Das Teil ist für das Wetter markiert (unter 12 °C Herbst oder Winter, über 20 °C Frühling oder Sommer, dazwischen alles); Jacken zählen nur, wenn eine nötig ist. Accessoires schlägt die Engine noch nicht vor (#152).
+
+**Ziel:** Bei täglichem „Anziehen“ ist jedes passende Teil in 28 Tagen mindestens einmal in der Top-Empfehlung.
+
+| Schrank | Vorher | Nachher |
+|---|---|---|
+| 12 Beispielteile | erreicht, jedes Teil mindestens 3-mal | erreicht, jedes Teil mindestens 4-mal |
+| 30 Teile | **verfehlt:** 36 Lücken in 13 von 15 Läufen, meist Kleider und Teile außerhalb der Palette | **erreicht, 0 Lücken** |
+| 6 zufällig erzeugte Schränke mit 20 bis 40 Teilen (einmalig gemessen, nicht Teil der Tests) | **verfehlt:** 316 Lücken in 84 von 90 Läufen | **erreicht, 0 Lücken** |
+
+Mit den Beispielteilen allein hätte die Bewertung bleiben können: 12 Teile sind so wenige, dass der Abzug für die letzten 3 Tage schon jedes nach vorn bringt. In einem echten Schrank gibt es genug gleich gute Teile in der Palette, und die anderen kämen nie dran.
+
+### Regel V7
+
+- **+3, einmal je Outfit,** wenn ein Teil darin 28 Tage nicht getragen wurde. Nicht bei drei oder mehr Akzentfarben. Ohne Trageeinträge gibt es den Bonus nicht.
+- **Reihenfolge bei fast gleich guten Outfits (V6):** zuerst die mit einem solchen Teil, davon zuerst die mit Schuhen für das Wetter, dann die mit höchstens einer Akzentfarbe. Erst danach entscheidet der Hash des Tages.
+- Das Gewicht der Palette bleibt gleich.
+
+Kleinere Varianten reichten nicht: Mit +2 oder ohne die Reihenfolge blieben Lücken. Zählte der Bonus nur bei höchstens einer Akzentfarbe, blieben Teile übrig, für die es im Schrank nichts Ruhiges gibt.
+
+### Nebenwirkungen
+
+Wetter und Farbharmonie sollen dafür nicht schlechter werden. Summe über alle Läufe, vorher → **nachher**:
+
+| Schrank | Tage | 3 oder mehr Akzentfarben | 2 Akzentfarben | Kälte ohne Herbst- oder Winterschuhe |
+|---|---|---|---|---|
+| 12 Beispielteile | 420, davon 140 kalt | 0 → **0** | 52 → **60** | 53 → **54** |
+| 30 Teile | 420, davon 140 kalt | 3 → **2** | 77 → **54** | 68 → **66** |
+| 6 zufällige | 2520, davon 840 kalt | 124 → **54** | 984 → **853** | 442 → **435** |
+
+Zwei Akzentfarben sind erlaubt (0 Punkte). Die Ziele aus #129 gelten weiter: mindestens 6 verschiedene Outfits in 14 Tagen, keines öfter als 4-mal.
+
+**Rechenzeit** für einen Vorschlag mit 300 Teilen (optimierter Build, Mac, je 6 Messungen im Wechsel, Median): 6 °C mit Regen 384 → 396 ms, 15 °C 510 → 519 ms.
+
+### Wer nie „Anziehen“ tippt
+
+Dann weiß die App nicht, was lange nicht getragen wurde, und V7 wirkt nicht. Die Top-Empfehlung wechselt trotzdem von Tag zu Tag, aber manche Teile stehen in 28 Tagen nie darin (letzte Spalte unten): bei 12 Teilen 0 bis 3, bei 30 Teilen 2 bis 10. Aus den Vorschlägen fallen sie nicht: Das Farbprofil filtert nichts, es ordnet nur. Jedes Oberteil, Kleid, jede Hose und jeder Rock bleibt in der Liste aller Outfits des Tages (`ScoringRulesTests`, „The colour profile only orders …“).
+
+### Alle Läufe
+
+Vorher = ohne V7. „Seltenstes Teil“ nennt, wie oft das am seltensten vorgeschlagene passende Teil in 28 Tagen drankam.
+
+**12 Beispielteile**
+
+| Wetterlage | Profil | Passende Kleidungsstücke | Täglich „Anziehen“, nie vorgeschlagen: vorher | nachher | Seltenstes Teil nachher | Verschiedene Outfits: vorher → nachher | ≥ 3 Akzentfarben | 2 Akzentfarben | Kälte: ohne Herbst-/Winterschuhe | Nie „Anziehen“, nie vorgeschlagen |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Kalt + Regen (6 °C) | ohne | 8 | – | – | Plisseerock (7×) | 10 → 10 | 0 → 0 | 6 → 7 | 12 → 12 | 3: Plisseerock, Regenjacke, Weiße Sneaker |
+| Kalt + Regen (6 °C) | Warmer Frühling | 8 | – | – | Plisseerock (5×) | 10 → 9 | 0 → 0 | 5 → 5 | 8 → 8 | 3: Plisseerock, Regenjacke, Weiße Sneaker |
+| Kalt + Regen (6 °C) | Kühler Sommer | 8 | – | – | Plisseerock (7×) | 9 → 7 | 0 → 0 | 7 → 7 | 10 → 10 | 2: Plisseerock, Weiße Sneaker |
+| Kalt + Regen (6 °C) | Warmer Herbst | 8 | – | – | Plisseerock (7×) | 10 → 10 | 0 → 0 | 6 → 7 | 12 → 12 | 3: Plisseerock, Regenjacke, Weiße Sneaker |
+| Kalt + Regen (6 °C) | Klarer Winter | 8 | – | – | Plisseerock (6×) | 6 → 8 | 0 → 0 | 6 → 6 | 11 → 12 | 2: Plisseerock, Weiße Sneaker |
+| Mild + trocken (15 °C) | ohne | 9 | – | – | Marine Strickpullover (6×) | 15 → 15 | 0 → 0 | 3 → 3 | – | 1: Lederstiefel |
+| Mild + trocken (15 °C) | Warmer Frühling | 9 | – | – | Plisseerock (4×) | 15 → 17 | 0 → 0 | 2 → 2 | – | 1: Plisseerock |
+| Mild + trocken (15 °C) | Kühler Sommer | 9 | – | – | Terracotta-Kleid (5×) | 16 → 15 | 0 → 0 | 2 → 4 | – | 2: Terracotta-Kleid, Lederstiefel |
+| Mild + trocken (15 °C) | Warmer Herbst | 9 | – | – | Plisseerock (5×) | 16 → 15 | 0 → 0 | 2 → 2 | – | 1: Plisseerock |
+| Mild + trocken (15 °C) | Klarer Winter | 9 | – | – | Plisseerock (5×) | 15 → 15 | 0 → 0 | 2 → 2 | – | 2: Terracotta-Kleid, Lederstiefel |
+| Warm (25 °C) | ohne | 7 | – | – | Plisseerock (6×) | 7 → 7 | 0 → 0 | 3 → 3 | – | – |
+| Warm (25 °C) | Warmer Frühling | 7 | – | – | Plisseerock (6×) | 7 → 7 | 0 → 0 | 2 → 3 | – | 1: Plisseerock |
+| Warm (25 °C) | Kühler Sommer | 7 | – | – | Plisseerock (6×) | 7 → 7 | 0 → 0 | 2 → 3 | – | 2: Camel Chino, Terracotta-Kleid |
+| Warm (25 °C) | Warmer Herbst | 7 | – | – | Plisseerock (5×) | 7 → 7 | 0 → 0 | 2 → 3 | – | 2: Plisseerock, Terracotta-Kleid |
+| Warm (25 °C) | Klarer Winter | 7 | – | – | Terracotta-Kleid (6×) | 7 → 7 | 0 → 0 | 2 → 3 | – | 1: Terracotta-Kleid |
+
+**30 Teile**
+
+| Wetterlage | Profil | Passende Kleidungsstücke | Täglich „Anziehen“, nie vorgeschlagen: vorher | nachher | Seltenstes Teil nachher | Verschiedene Outfits: vorher → nachher | ≥ 3 Akzentfarben | 2 Akzentfarben | Kälte: ohne Herbst-/Winterschuhe | Nie „Anziehen“, nie vorgeschlagen |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Kalt + Regen (6 °C) | ohne | 22 | – | – | Lila Cardigan (1×) | 28 → 27 | 0 → 0 | 6 → 3 | 17 → 15 | 6: Rosa Bluse, Strickkleid, Regenjacke, Weiße Sneaker, Schwarze Ballerinas, Rote Pumps |
+| Kalt + Regen (6 °C) | Warmer Frühling | 22 | 1: Rote Pumps | – | Rote Pumps (1×) | 27 → 25 | 0 → 0 | 3 → 3 | 6 → 6 | 5: Regenjacke, Rote Daunenjacke, Weiße Sneaker, Schwarze Ballerinas, Rote Pumps |
+| Kalt + Regen (6 °C) | Kühler Sommer | 22 | 1: Strickkleid | – | Plisseerock (1×) | 23 → 27 | 1 → 0 | 6 → 5 | 15 → 15 | 5: Schwarzer Rollkragen, Strickkleid, Weiße Sneaker, Schwarze Ballerinas, Rote Pumps |
+| Kalt + Regen (6 °C) | Warmer Herbst | 22 | – | – | Rosa Bluse (1×) | 28 → 28 | 0 → 1 | 4 → 4 | 11 → 12 | 5: Regenjacke, Rote Daunenjacke, Weiße Sneaker, Schwarze Ballerinas, Rote Pumps |
+| Kalt + Regen (6 °C) | Klarer Winter | 22 | 1: Plisseerock | – | Orange Pullover (1×) | 27 → 26 | 0 → 1 | 7 → 4 | 19 → 18 | 4: Plisseerock, Strickkleid, Schwarze Ballerinas, Rote Pumps |
+| Mild + trocken (15 °C) | ohne | 27 | 2: Terracotta-Kleid, Gelbes Sommerkleid | – | Marine Strickpullover (1×) | 28 → 26 | 0 → 0 | 6 → 1 | – | 4: Rote Cordhose, Terracotta-Kleid, Strickkleid, Lederstiefel |
+| Mild + trocken (15 °C) | Warmer Frühling | 27 | 5: Marine Strickpullover, Orange Pullover, Terracotta-Kleid, Gelbes Sommerkleid, Strickkleid | – | Schwarzer Rollkragen (1×) | 26 → 27 | 0 → 0 | 1 → 1 | – | 10: Schwarze Stoffhose, Rote Cordhose, Plisseerock, Jeansrock, Terracotta-Kleid, Gelbes Sommerkleid, Strickkleid, Weiße Sneaker, Schwarze Ballerinas, Rote Pumps |
+| Mild + trocken (15 °C) | Kühler Sommer | 27 | 6: Gelbe Bluse, Orange Pullover, Rote Cordhose, Terracotta-Kleid, Gelbes Sommerkleid, Strickkleid | – | Schwarzer Rollkragen (1×) | 27 → 27 | 0 → 0 | 3 → 0 | – | 9: Schwarzer Rollkragen, Gelbe Bluse, Orange Pullover, Rote Cordhose, Grüner Midirock, Terracotta-Kleid, Gelbes Sommerkleid, Strickkleid, Lederstiefel |
+| Mild + trocken (15 °C) | Warmer Herbst | 27 | 5: Graues Sweatshirt, Plisseerock, Terracotta-Kleid, Gelbes Sommerkleid, Strickkleid | – | Marine Strickpullover (1×) | 26 → 27 | 0 → 0 | 5 → 2 | – | 7: Rosa Bluse, Weißes T-Shirt, Rote Cordhose, Plisseerock, Terracotta-Kleid, Strickkleid, Rote Pumps |
+| Mild + trocken (15 °C) | Klarer Winter | 27 | 6: Lila Cardigan, Orange Pullover, Plisseerock, Terracotta-Kleid, Gelbes Sommerkleid, Strickkleid | – | Rotes Top (1×) | 26 → 28 | 0 → 0 | 7 → 3 | – | 5: Rote Cordhose, Terracotta-Kleid, Gelbes Sommerkleid, Strickkleid, Lederstiefel |
+| Warm (25 °C) | ohne | 19 | 1: Gelbes Sommerkleid | – | Plisseerock (1×) | 26 → 26 | 0 → 0 | 7 → 6 | – | 2: Plisseerock, Gelbes Sommerkleid |
+| Warm (25 °C) | Warmer Frühling | 19 | 2: Plisseerock, Gelbes Sommerkleid | – | Rosa Bluse (1×) | 28 → 25 | 0 → 0 | 5 → 1 | – | 9: Rotes Top, Gelbe Bluse, Rosa Bluse, Blaue Bluse, Plisseerock, Jeansrock, Terracotta-Kleid, Gelbes Sommerkleid, Rote Pumps |
+| Warm (25 °C) | Kühler Sommer | 19 | 1: Gelbes Sommerkleid | – | Camel Chino (1×) | 27 → 25 | 1 → 0 | 5 → 7 | – | 5: Camel Chino, Plisseerock, Grüner Midirock, Terracotta-Kleid, Gelbes Sommerkleid |
+| Warm (25 °C) | Warmer Herbst | 19 | 2: Plisseerock, Gelbes Sommerkleid | – | Plisseerock (1×) | 25 → 24 | 1 → 0 | 5 → 6 | – | 3: Plisseerock, Terracotta-Kleid, Gelbes Sommerkleid |
+| Warm (25 °C) | Klarer Winter | 19 | 3: Plisseerock, Terracotta-Kleid, Gelbes Sommerkleid | – | Terracotta-Kleid (1×) | 28 → 26 | 0 → 0 | 7 → 8 | – | 3: Plisseerock, Terracotta-Kleid, Gelbes Sommerkleid |
 
 ## Umsetzung (H-01, #129)
 
@@ -53,7 +139,7 @@ Zum Sommer mit Profil: Dort liegen genau 5 Outfits höchstens 2 Punkte unter dem
 - **Werkzeug:** `EngineAnalysisTests` in VestireCore (Swift Testing).
   - Es ruft `OutfitEngine.suggestions` genau so auf wie die App (`OutfitRequest.today`).
   - Mit `ENGINE_ANALYSIS_OUT=<Datei> swift test --package-path Packages/VestireCore --filter EngineAnalysis` schreibt es die Tabellen unten.
-  - Im normalen Testlauf prüft es nur, dass jeder Tag ein Outfit bekommt und dass der Lauf reproduzierbar ist.
+  - Im normalen Testlauf prüft es, dass jeder Tag ein Outfit bekommt, dass der Lauf reproduzierbar ist, und die Ziele aus #129 und #150.
 - **Kleiderschrank:** die 12 Beispielteile (`ClothingItem.makeSamples`), wie in den UI-Tests. Sie haben feste IDs, weil die Engine Gleichstände pro Tag über einen Hash der IDs entscheidet; mit anderen IDs ändert sich bei Gleichstand die Reihenfolge, nicht die Punkte.
 - **14 Tage in Folge, 3 Wetterlagen.** Die Jahreszeit kommt in der App aus dem Datum, deshalb hat jede Wetterlage einen passenden Starttag:
   - Kalt + Regen: 6 °C, Regen, Winter ab 21.12.2026.

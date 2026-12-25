@@ -27,7 +27,8 @@ extension OutfitRequest {
             ),
             recentOutfits: WearTracker.recentOutfits(
                 before: .now, days: recentOutfitDays, in: records, calendar: .current
-            )
+            ),
+            wornLately: WearTracker.recentlyWorn(before: .now, days: longUnwornDays, in: records, calendar: .current)
         )
     }
 }

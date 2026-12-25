@@ -99,6 +99,7 @@ public struct WeatherContext: Hashable, Sendable, Codable {
 /// no colour profile yet) are simply left out — the engine still returns an outfit.
 public struct OutfitRequest: Sendable {
     public static let defaultPaletteWeight = 2
+    public static let longUnwornDays = 28
 
     public var date: Date
     public var weather: WeatherContext?
@@ -112,6 +113,9 @@ public struct OutfitRequest: Sendable {
     public var recentlyWorn: Set<UUID>
     /// Exact combinations worn in the last 7 days (`WearTracker.recentOutfits`).
     public var recentOutfits: Set<Set<UUID>>
+    /// Items worn in the last `longUnwornDays` days. Every other one counts as not worn for a long time.
+    /// Empty without a wear history: then nothing stands out.
+    public var wornLately: Set<UUID>
     public var calendar: Calendar
 
     public init(
@@ -122,6 +126,7 @@ public struct OutfitRequest: Sendable {
         paletteWeight: Int = OutfitRequest.defaultPaletteWeight,
         recentlyWorn: Set<UUID> = [],
         recentOutfits: Set<Set<UUID>> = [],
+        wornLately: Set<UUID> = [],
         calendar: Calendar = .current
     ) {
         self.date = date
@@ -131,6 +136,7 @@ public struct OutfitRequest: Sendable {
         self.paletteWeight = paletteWeight
         self.recentlyWorn = recentlyWorn
         self.recentOutfits = recentOutfits
+        self.wornLately = wornLately
         self.calendar = calendar
     }
 
@@ -173,9 +179,12 @@ public struct OutfitSuggestion: Identifiable, Hashable, Sendable {
 ///    +2 per item in the colour profile (`paletteWeight`; +1 when unsure), for at most two items,
 ///    +2 for shoes for the cold season in jacket weather,
 ///    −3 per item worn recently, −4 more if exactly this outfit was worn in the last 7 days,
+///    +3 once if a garment was not worn in the last 28 days (`isDue`, #150),
 ///    colour harmony +2 (at most one non-neutral colour) / −2 (three or more); denim counts as neutral.
-/// 5. Outfits within `nearTie` points of the best take turns by a stable per-day hash, so the outfit
-///    varies day to day but not during a day. The rest follow by score.
+/// 5. Outfits within `nearTie` points of the best take turns: first those with a garment not worn in the last
+///    28 days, so every garment gets its turn, in or outside the colour profile, and of these the ones with
+///    shoes for the weather and calm colours (`turn`). Then a stable per-day hash decides, so the outfit varies
+///    day to day but not during a day. The rest follow by score.
 /// 6. New weather would still change the outfit, so Heute keeps the first one of the day: `suggestion(keeping:)`.
 public enum OutfitEngine {
     public static let minimumWardrobeCount = 3
@@ -186,6 +195,8 @@ public enum OutfitEngine {
     static let nearTie = 2
     /// So many items of the colour profile give points; more don't make an outfit better.
     static let maximumPaletteItems = 2
+    /// For an outfit that is due (`isDue`).
+    static let dueBonus = 3
     static let neutralFamilies: Set<ColorFamily> = [.schwarz, .weiss, .grau, .beige, .braun]
 
     public static func suggest(from wardrobe: [EngineItem], request: OutfitRequest) -> OutfitSuggestion? {
@@ -370,15 +381,19 @@ public enum OutfitEngine {
             }
         }
         let scored = outfits.filter { required.isSubset(of: $0.map(\.id)) }
-            .map { outfit in (outfit: outfit, score: score(outfit, request: request), tie: tieBreaker(outfit, seed: seed)) }
+            .map { outfit in
+                (outfit: outfit, score: score(outfit, request: request), turn: turn(outfit, request: request),
+                 tie: tieBreaker(outfit, seed: seed))
+            }
         guard let best = scored.map(\.score).max() else { return [] }
-        // All near-ties share the best score here, so only the hash orders them.
+        // All near-ties share the best score here, so only their turn and the hash order them.
         func rankingScore(_ score: Int) -> Int { score >= best - nearTie ? best : score }
 
         return scored
             .sorted {
                 let (first, second) = (rankingScore($0.score), rankingScore($1.score))
-                return first != second ? first > second : $0.tie < $1.tie
+                if first != second { return first > second }
+                return $0.turn != $1.turn ? $0.turn < $1.turn : $0.tie < $1.tie
             }
             .map { explain($0.outfit, request: request) }
     }
@@ -406,13 +421,30 @@ public enum OutfitEngine {
             if request.needsJacket, item.isColdSeasonShoe { total += 2 }
         }
         total += min(paletteItems, maximumPaletteItems) * request.paletteWeight
+        let accents = accentFamilies(of: outfit).count
+        if isDue(outfit, accents: accents, request: request) { total += dueBonus }
         if !request.recentOutfits.isEmpty, request.recentOutfits.contains(Set(outfit.map(\.id))) { total -= 4 }
-        switch accentFamilies(of: outfit).count {
+        switch accents {
         case 0, 1: total += 2
         case 2: break
         default: total -= 2
         }
         return total
+    }
+
+    /// The outfit has a garment that was not worn in the last 28 days (`OutfitRequest.wornLately`). Not with three
+    /// or more accent colours: a garment gets its turn in a calm outfit.
+    private static func isDue(_ outfit: [EngineItem], accents: Int, request: OutfitRequest) -> Bool {
+        !request.wornLately.isEmpty && accents < 3 && outfit.contains { !request.wornLately.contains($0.id) }
+    }
+
+    /// Order of equally good outfits, lowest first: 0 to 3 for one that is due (shoes for the weather before
+    /// light ones, then at most one accent colour before two), 4 for all others.
+    private static func turn(_ outfit: [EngineItem], request: OutfitRequest) -> Int {
+        let accents = accentFamilies(of: outfit).count
+        guard isDue(outfit, accents: accents, request: request) else { return 4 }
+        let hasLightShoes = request.needsJacket && !outfit.contains(where: \.isColdSeasonShoe)
+        return (hasLightShoes ? 2 : 0) + (accents > 1 ? 1 : 0)
     }
 
     /// The colours that count for the harmony rule: not neutral, and not denim.
