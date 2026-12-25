@@ -17,25 +17,36 @@ public enum AccessoryToday: Hashable, Sendable {
 /// 1. Weather: Schal, Mütze and Handschuhe below `coldLimitC`; Sonnenbrille and Hut above `warmLimitC` while no
 ///    rain is expected today; every other Art in any weather. Without an Art, the seasons of the item decide, and
 ///    without weather they also decide for the kinds that depend on it.
-/// 2. Colours: it doesn't bring the outfit to three or more accent colours.
-/// 3. The first one of the day stays. Otherwise those not worn in the last 28 days come first, then those not
-///    worn in the last 3, and a stable per-day hash decides. It leaves out the clothes, so all outfits of a day
-///    get the same accessory if their colours allow it.
+/// 2. Clothes: a Krawatte only with a top that is a Hemd or has a Hemdkragen, a Gürtel never with Leggings,
+///    Jogginghose or Jumpsuit.
+/// 3. Colours: it keeps the outfit at one accent colour or repeats one that is already there. Only one that was not
+///    worn in the last 28 days (`isDue`) may bring in a second, while no calmer one is due. Never a third.
+/// 4. The first one of the day stays. Otherwise those that are due come first, and of these the ones that go with
+///    few outfits (`choice`), so they don't miss their chance. Then those not worn in the last 3 days, and a stable
+///    per-day hash decides. It leaves out the clothes, so all outfits of a day get the same accessory if it goes with them.
+///
+/// If none fits, the outfit has no accessory.
 extension OutfitEngine {
-    /// The clothes with today's accessory, e.g. for the outfit chosen under "Andere Outfits".
+    /// The outfit of the day from these clothes, e.g. the one chosen under "Andere Outfits". It keeps the accessory
+    /// of the day also when a calmer one is due by now, because it was added to the wardrobe meanwhile.
     public static func complete(_ clothes: [EngineItem], from wardrobe: [EngineItem], request: OutfitRequest) -> OutfitSuggestion {
-        complete([clothes], from: wardrobe, request: request)[0]
+        let accessories = accessories(in: wardrobe, request: request)
+        if let kept = accessories.first, request.accessory == .keep(kept.id), goes(kept, with: clothes),
+           isDue(kept, request: request), isBelowThreeAccents(kept, with: accentFamilies(of: clothes)) {
+            return explain(clothes + [kept], request: request)
+        }
+        return complete([clothes], from: wardrobe, request: request)[0]
     }
 
     static func complete(_ outfits: [[EngineItem]], from wardrobe: [EngineItem], request: OutfitRequest) -> [OutfitSuggestion] {
         let accessories = accessories(in: wardrobe, request: request)
         return outfits.map { clothes in
-            let accessory = accessory(for: clothes, from: accessories)
+            let accessory = accessory(for: clothes, from: accessories, request: request)
             return explain(accessory.map { clothes + [$0] } ?? clothes, request: request)
         }
     }
 
-    /// All accessories that suit today, the best first.
+    /// All accessories that suit today's weather, in the order of rule 4.
     static func accessories(in wardrobe: [EngineItem], request: OutfitRequest) -> [EngineItem] {
         guard request.accessory != .without else { return [] }
         let seed = dayOrdinal(request)
@@ -46,16 +57,23 @@ extension OutfitEngine {
         return ranked.sorted { ($0.order, $0.tie) < ($1.order, $1.tie) }.map(\.item)
     }
 
-    /// The first one that goes with the colours of the clothes, or none.
-    static func accessory(for clothes: [EngineItem], from accessories: [EngineItem]) -> EngineItem? {
+    /// The first one that goes with the clothes and their colours, or none.
+    /// - Parameter accessories: in the order of rule 4.
+    static func accessory(for clothes: [EngineItem], from accessories: [EngineItem], request: OutfitRequest) -> EngineItem? {
         let accents = accentFamilies(of: clothes)
-        return accessories.first { isCalm($0, with: accents) }
+        let matching = accessories.filter { goes($0, with: clothes) }
+        let calm = matching.first { isCalm($0, with: accents) }
+        if let calm, isDue(calm, request: request) || request.accessory == .keep(calm.id) { return calm }
+        return matching.first { isDue($0, request: request) && isBelowThreeAccents($0, with: accents) } ?? calm
     }
 
-    /// Rule 2. An outfit that already has three accent colours may get one of these, or a neutral one.
-    static func isCalm(_ accessory: EngineItem, with accents: Set<ColorFamily>) -> Bool {
-        let all = accents.union(accentFamilies(of: [accessory]))
-        return all.count < 3 || all.count == accents.count
+    /// Outfits with exactly this accessory (Kleidungsdetail, Entdecken). The user looks at this item, so two accent
+    /// colours are better than nothing, but only if there is no calmer outfit with it.
+    static func outfits(_ clothes: [[EngineItem]], with accessory: EngineItem) -> [[EngineItem]] {
+        let matching = clothes.filter { goes(accessory, with: $0) }
+        let calm = matching.filter { isCalm(accessory, with: accentFamilies(of: $0)) }
+        let shown = calm.isEmpty ? matching.filter { isBelowThreeAccents(accessory, with: accentFamilies(of: $0)) } : calm
+        return shown.map { $0 + [accessory] }
     }
 
     /// Rule 1.
@@ -73,11 +91,43 @@ extension OutfitEngine {
         }
     }
 
-    /// Rule 3, lowest first.
+    /// Rule 2.
+    static func goes(_ accessory: EngineItem, with clothes: [EngineItem]) -> Bool {
+        switch accessory.traits.kind {
+        case .krawatte:
+            return clothes.contains { $0.category == .oberteil && ($0.traits.kind == .hemd || $0.traits.neckline == .hemdkragen) }
+        case .guertel:
+            return !clothes.contains { [.leggings, .jogginghose, .jumpsuit].contains($0.traits.kind) }
+        default:
+            return true
+        }
+    }
+
+    /// Rule 3: no accent colour, the only one, or one of those that the clothes have.
+    static func isCalm(_ accessory: EngineItem, with accents: Set<ColorFamily>) -> Bool {
+        let all = accents.union(accentFamilies(of: [accessory]))
+        return all.count < 2 || all.count == accents.count
+    }
+
+    private static func isBelowThreeAccents(_ accessory: EngineItem, with accents: Set<ColorFamily>) -> Bool {
+        accents.union(accentFamilies(of: [accessory])).count < 3
+    }
+
+    /// Not worn in the last 28 days. Without any wear history nothing stands out.
+    private static func isDue(_ accessory: EngineItem, request: OutfitRequest) -> Bool {
+        !request.wornLately.isEmpty && !request.wornLately.contains(accessory.id)
+    }
+
+    /// Rule 4, lowest first.
     private static func order(of item: EngineItem, request: OutfitRequest) -> Int {
         if request.accessory == .keep(item.id) { return 0 }
-        if !request.wornLately.isEmpty, !request.wornLately.contains(item.id) { return 1 }
-        return request.recentlyWorn.contains(item.id) ? 3 : 2
+        if isDue(item, request: request) { return 1 + choice(of: item) }
+        return request.recentlyWorn.contains(item.id) ? 5 : 4
+    }
+
+    /// With how many outfits it goes: 0 for a tie, 1 for an accent colour, 2 for a neutral one, which always fits.
+    private static func choice(of item: EngineItem) -> Int {
+        item.traits.kind == .krawatte ? 0 : accentFamilies(of: [item]).isEmpty ? 2 : 1
     }
 }
 

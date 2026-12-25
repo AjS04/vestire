@@ -97,9 +97,11 @@ struct KeptOutfitTests {
             #expect(OutfitEngine.suggestion(keeping: morning.clothes.map(\.id), from: rest, request: request) == nil)
         }
         // Without its accessory it is still the same outfit (#152).
-        let accessory = try #require(morning.accessory)
-        let without = samples.filter { $0 != accessory }
-        #expect(OutfitEngine.suggestion(keeping: morning.clothes.map(\.id), from: without, request: request)?.items == morning.clothes)
+        let bag = EngineItem(name: "Tasche", category: .accessoire, seasons: [], colorHex: "#1A1A1A", traits: GarmentTraits(kind: .tasche))
+        let clothes = samples.filter { $0.category != .accessoire }
+        let withBag = OutfitEngine.suggestion(keeping: morning.clothes.map(\.id), from: clothes + [bag], request: request)
+        #expect(withBag?.items == morning.clothes + [bag])
+        #expect(OutfitEngine.suggestion(keeping: morning.clothes.map(\.id), from: clothes, request: request)?.items == morning.clothes)
         #expect(OutfitEngine.suggestion(keeping: [samples[1].id], from: samples, request: request) == nil)
         #expect(OutfitEngine.suggestion(keeping: [], from: samples, request: request) == nil)
     }

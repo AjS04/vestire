@@ -133,7 +133,7 @@ Insgesamt werden Wetter und Farbharmonie dafür nicht schlechter: 2 Akzentfarben
 
 ## Ein Accessoire kommt dazu (H-01, #152)
 
-Stand: 24.12.2026. Quelle: Interview P1, 24.12.2026. Accessoires ließen sich eintragen, kamen aber in keinem Outfit vor.
+Stand: 25.12.2026. Quelle: Interview P1, 24.12.2026. Accessoires ließen sich eintragen, kamen aber in keinem Outfit vor.
 
 ### Regeln
 
@@ -143,24 +143,41 @@ Stand: 24.12.2026. Quelle: Interview P1, 24.12.2026. Accessoires ließen sich ei
   - über 20 °C, wenn es heute nicht regnet: Sonnenbrille, Hut
   - bei jedem Wetter: Tasche, Gürtel, Schmuck, Uhr, Tuch, Krawatte
   - Ohne Art entscheiden die markierten Jahreszeiten, ohne Wetterdaten auch bei den ersten beiden Gruppen.
-- **Farben:** Es bringt das Outfit nie auf drei oder mehr Akzentfarben. Passt eins nicht dazu, kommt das nächste.
-- **Reihenfolge:** zuerst was 28 Tage nicht getragen wurde, dann was in den letzten 3 Tagen nicht getragen wurde, danach entscheidet der Hash des Tages.
-- **Den ganzen Tag dasselbe,** solange es zum Wetter und zu den Farben passt. „Ohne Accessoire“ gilt für den ganzen Tag.
+- **Kleidungsstücke (seit 25.12.2026):**
+  - Krawatte nur zu einem Oberteil mit der Art Hemd oder dem Ausschnitt Hemdkragen, nie zu einem Kleid
+  - Gürtel nie zu Leggings, Jogginghose oder Jumpsuit
+- **Farben (seit 25.12.2026):** Mit dem Accessoire bleibt es bei einer Akzentfarbe, oder es wiederholt eine, die schon da ist. Eine zweite bringt es nur mit, wenn es 28 Tage nicht getragen wurde und kein ruhigeres so lange liegt. Eine dritte nie.
+- **Lieber keins als eins, das nicht passt.**
+- **Reihenfolge:** zuerst was 28 Tage nicht getragen wurde, davon zuerst was nur zu wenigen Outfits passt (Krawatten, dann Accessoires in einer Akzentfarbe, dann neutrale). Danach was in den letzten 3 Tagen nicht getragen wurde, sonst entscheidet der Hash des Tages.
+- **Den ganzen Tag dasselbe,** solange es zum Wetter, zu den Kleidungsstücken und zu den Farben passt. „Ohne Accessoire“ gilt für den ganzen Tag.
 - **Verglichen werden nur die Kleidungsstücke.** Mit einem anderen Schal ist es dasselbe Outfit: für V4, „Neu kombiniert“, „Andere Outfits“ und den einen Eintrag pro Tag.
 
 ### Gemessen
 
-**Aufbau:** wie bei V8 (28 Tage, täglich „Anziehen“, 30 Teile mit Details, ohne Profil und mit allen vier Farbtypen), dazu 14 Accessoires: jede Art, zwei Schals, zwei Taschen und ein Haarband ohne Art, die Hälfte in einer Akzentfarbe. Vorher = dieselben Tage ohne Accessoires. Summe über je 5 Läufe, zusammen 140 Tage je Wetterlage:
+**Aufbau:** wie bei V8 (28 Tage, täglich „Anziehen“, 30 Teile mit Details, ohne Profil und mit allen vier Farbtypen), dazu 14 Accessoires: jede Art, zwei Schals, zwei Taschen und ein Haarband ohne Art, die Hälfte in einer Akzentfarbe. Zusammen 420 Tage.
+
+**Ziele vom 25.12.2026:** höchstens 120 von 420 Tagen mit zwei Akzentfarben, jedes passende Accessoire mindestens einmal in 28 Tagen, die Kleidungsstücke an keinem Tag anders.
+
+| | Ohne Accessoires | Erste Fassung (24.12.) | **Jetzt (25.12.)** |
+|---|---|---|---|
+| Tage mit zwei Akzentfarben | 50 | 239 | **70** |
+| Tage mit drei oder mehr | 1 | 1 | **1** |
+| Passende Accessoires, die nie kamen | – | 0 | **0** |
+| Tage mit anderen Kleidungsstücken | – | 0 | **0** |
+| Tage mit einem Accessoire | – | 420 | **420** |
+
+Beide Ziele sind erreicht. Je Wetterlage (je 5 Läufe, zusammen 140 Tage), ohne Accessoires → jetzt:
 
 | Wetterlage | Passende Accessoires | Davon nie vorgeschlagen | Seltenstes in 28 Tagen | Tage mit anderen Kleidungsstücken | 3 oder mehr Akzentfarben | 2 Akzentfarben |
 |---|---|---|---|---|---|---|
-| Kalt + Regen (6 °C) | 12 | 0 | 1-mal | 0 | 1 → 1 | 21 → 84 |
-| Mild + trocken (15 °C) | 8 | 0 | 1-mal | 0 | 0 → 0 | 7 → 76 |
-| Warm (25 °C) | 10 | 0 | 1-mal | 0 | 0 → 0 | 22 → 79 |
+| Kalt + Regen (6 °C) | 11 | 0 | 1-mal | 0 | 1 → 1 | 21 → 29 |
+| Mild + trocken (15 °C) | 8 | 0 | 1-mal | 0 | 0 → 0 | 7 → 17 |
+| Warm (25 °C) | 10 | 0 | 1-mal | 0 | 0 → 0 | 22 → 24 |
 
-- **Ziel aus #150 auch für Accessoires erreicht:** Jedes passende kam in jedem Lauf mindestens einmal dran, und an jedem Tag gehörte eins zum Outfit.
-- **Die Kleidungsstücke sind an allen 420 Tagen dieselben** wie ohne Accessoires.
-- **Zwei Akzentfarben gibt es öfter,** an 239 statt 50 von 420 Tagen, denn ein buntes Accessoire ist oft der zweite Akzent. Ausgeschlossen ist erst der dritte; diese Zahl bleibt gleich (1 → 1).
+- **Die Krawatte zählt bei 6 °C nicht als passend:** Das einzige Hemd in diesem Schrank ist für Frühling und Sommer. In der ersten Fassung kam sie dort trotzdem dran, zu Pullovern und Kleidern.
+- **Die Reihenfolge ist nötig.** Ohne „zuerst was nur zu wenigen Outfits passt“ kam die Krawatte in einem Lauf nie dran, und zwei Akzentfarben gab es an 86 statt 70 Tagen.
+- **Andere Farben im Schrank** (einmalig gemessen, nicht Teil der Tests): dieselben Teile mit achtmal zufällig vertauschten Farben. Accessoires brachten dort im Schnitt 13 von 420 Tagen mit zwei Akzentfarben dazu, höchstens 23, und nie eine dritte. Nur die Krawatte kam in 13 von 120 Läufen nicht dran: Zu einem Hemd in einer anderen Akzentfarbe hat ein ruhigeres Accessoire Vorrang.
+- **Auf Kleidungsdetail** eines Accessoires stehen die Outfits mit ruhigen Farben. Nur wenn es keins davon gibt, kommen die mit zwei Akzentfarben. Sonst stünde dort, es fehlten passende Teile.
 
 **Rechenzeit** mit 300 Teilen wie bei V7 (je 6 Messungen im Wechsel, Median), Stand #150 → #151 → #152. Gemessen am 25.12.2026 im Akkubetrieb, deshalb sind die Werte etwa doppelt so hoch wie dort:
 
@@ -169,21 +186,21 @@ Stand: 24.12.2026. Quelle: Interview P1, 24.12.2026. Accessoires ließen sich ei
 
 | Wetterlage | Profil | Passende Accessoires | Nie vorgeschlagen | Seltenstes | Häufigstes | Tage mit Accessoire | ≥ 3 Akzentfarben | 2 Akzentfarben | Andere Kleidungsstücke |
 |---|---|---|---|---|---|---|---|---|---|
-| Kalt + Regen (6 °C) | ohne | 12 | 0 | Blaue Mütze (1×) | Braune Tasche (4×) | 28 | 0 → 0 | 5 → 18 | 0 |
-| Kalt + Regen (6 °C) | Warmer Frühling | 12 | 0 | Blaue Mütze (1×) | Braune Tasche (4×) | 28 | 0 → 0 | 1 → 14 | 0 |
-| Kalt + Regen (6 °C) | Kühler Sommer | 12 | 0 | Blaue Mütze (1×) | Braune Tasche (4×) | 28 | 0 → 0 | 5 → 17 | 0 |
-| Kalt + Regen (6 °C) | Warmer Herbst | 12 | 0 | Blaue Mütze (1×) | Braune Tasche (4×) | 28 | 1 → 1 | 5 → 17 | 0 |
-| Kalt + Regen (6 °C) | Klarer Winter | 12 | 0 | Blaue Mütze (1×) | Braune Tasche (4×) | 28 | 0 → 0 | 5 → 18 | 0 |
-| Mild + trocken (15 °C) | ohne | 8 | 0 | Krawatte (1×) | Braune Tasche (5×) | 28 | 0 → 0 | 1 → 11 | 0 |
-| Mild + trocken (15 °C) | Warmer Frühling | 8 | 0 | Krawatte (1×) | Braune Tasche (5×) | 28 | 0 → 0 | 1 → 15 | 0 |
-| Mild + trocken (15 °C) | Kühler Sommer | 8 | 0 | Krawatte (1×) | Braune Tasche (5×) | 28 | 0 → 0 | 0 → 15 | 0 |
-| Mild + trocken (15 °C) | Warmer Herbst | 8 | 0 | Krawatte (1×) | Braune Tasche (5×) | 28 | 0 → 0 | 2 → 18 | 0 |
-| Mild + trocken (15 °C) | Klarer Winter | 8 | 0 | Krawatte (1×) | Braune Tasche (5×) | 28 | 0 → 0 | 3 → 17 | 0 |
-| Warm (25 °C) | ohne | 10 | 0 | Braune Tasche (1×) | Grüne Tasche (4×) | 28 | 0 → 0 | 6 → 17 | 0 |
-| Warm (25 °C) | Warmer Frühling | 10 | 0 | Braune Tasche (1×) | Strohhut (4×) | 28 | 0 → 0 | 2 → 12 | 0 |
-| Warm (25 °C) | Kühler Sommer | 10 | 0 | Braune Tasche (1×) | Grüne Tasche (4×) | 28 | 0 → 0 | 5 → 16 | 0 |
-| Warm (25 °C) | Warmer Herbst | 10 | 0 | Braune Tasche (1×) | Strohhut (4×) | 28 | 0 → 0 | 3 → 16 | 0 |
-| Warm (25 °C) | Klarer Winter | 10 | 0 | Braune Tasche (1×) | Grüne Tasche (4×) | 28 | 0 → 0 | 6 → 18 | 0 |
+| Kalt + Regen (6 °C) | ohne | 11 | 0 | Grüne Tasche (1×) | Uhr (5×) | 28 | 0 → 0 | 5 → 7 | 0 |
+| Kalt + Regen (6 °C) | Warmer Frühling | 11 | 0 | Roter Schal (1×) | Uhr (5×) | 28 | 0 → 0 | 1 → 2 | 0 |
+| Kalt + Regen (6 °C) | Kühler Sommer | 11 | 0 | Goldkette (1×) | Uhr (6×) | 28 | 0 → 0 | 5 → 7 | 0 |
+| Kalt + Regen (6 °C) | Warmer Herbst | 11 | 0 | Blaue Mütze (1×) | Uhr (5×) | 28 | 1 → 1 | 5 → 6 | 0 |
+| Kalt + Regen (6 °C) | Klarer Winter | 11 | 0 | Grüne Tasche (1×) | Uhr (6×) | 28 | 0 → 0 | 5 → 7 | 0 |
+| Mild + trocken (15 °C) | ohne | 8 | 0 | Krawatte (1×) | Gürtel (6×) | 28 | 0 → 0 | 1 → 2 | 0 |
+| Mild + trocken (15 °C) | Warmer Frühling | 8 | 0 | Rosa Haarband (1×) | Gürtel (6×) | 28 | 0 → 0 | 1 → 3 | 0 |
+| Mild + trocken (15 °C) | Kühler Sommer | 8 | 0 | Rosa Haarband (1×) | Braune Tasche (6×) | 28 | 0 → 0 | 0 → 2 | 0 |
+| Mild + trocken (15 °C) | Warmer Herbst | 8 | 0 | Rosa Haarband (1×) | Braune Tasche (7×) | 28 | 0 → 0 | 2 → 4 | 0 |
+| Mild + trocken (15 °C) | Klarer Winter | 8 | 0 | Krawatte (1×) | Braune Tasche (7×) | 28 | 0 → 0 | 3 → 6 | 0 |
+| Warm (25 °C) | ohne | 10 | 0 | Lila Tuch (1×) | Sonnenbrille (4×) | 28 | 0 → 0 | 6 → 6 | 0 |
+| Warm (25 °C) | Warmer Frühling | 10 | 0 | Lila Tuch (1×) | Gürtel (5×) | 28 | 0 → 0 | 2 → 3 | 0 |
+| Warm (25 °C) | Kühler Sommer | 10 | 0 | Lila Tuch (1×) | Uhr (5×) | 28 | 0 → 0 | 5 → 6 | 0 |
+| Warm (25 °C) | Warmer Herbst | 10 | 0 | Lila Tuch (1×) | Uhr (5×) | 28 | 0 → 0 | 3 → 3 | 0 |
+| Warm (25 °C) | Klarer Winter | 10 | 0 | Krawatte (1×) | Sonnenbrille (4×) | 28 | 0 → 0 | 6 → 6 | 0 |
 
 ## Umsetzung (H-01, #129)
 
