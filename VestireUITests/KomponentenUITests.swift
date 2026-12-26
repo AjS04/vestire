@@ -5,7 +5,10 @@ import XCTest
 final class KomponentenUITests: XCTestCase {
     private let vestire = VestireApp()
 
-    override func setUp() async throws { continueAfterFailure = false }
+    override func setUp() async throws {
+        continueAfterFailure = false
+        vestire.allowSecondTap(in: name)
+    }
 
     /// Loading and disabled controls can't be used, and VoiceOver hears why.
     func testStatesAreSpokenAndBlockTaps() {
@@ -14,6 +17,8 @@ final class KomponentenUITests: XCTestCase {
         vestire.tap("Profil")
         vestire.tap("Komponenten", inContent: true)
         vestire.see("VButton")
+        // From here on the test checks what can be tapped.
+        vestire.forbidSecondTap()
 
         let loading = vestire.app.buttons["Wird verbunden …"].firstMatch
         XCTAssertFalse(loading.isEnabled)

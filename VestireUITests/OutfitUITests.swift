@@ -13,7 +13,7 @@ final class OutfitUITests: XCTestCase {
     /// H-02: choose an alternative; Heute keeps it after a relaunch, and it can be worn.
     func testChooseOtherOutfit() {
         openHeute()
-        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(vestire.outfitCard, "outfit card")
         let suggested = itemNames(vestire.outfitCard)
 
         vestire.tap("Anderes Outfit")
@@ -26,7 +26,7 @@ final class OutfitUITests: XCTestCase {
         XCTAssertNotEqual(chosen, suggested)
         vestire.tap(alternative, name: "alternative", inContent: true)
         let isSelected = NSPredicate(format: "label CONTAINS 'Ausgewählt' AND label ENDSWITH %@", chosen)
-        XCTAssertTrue(vestire.app.buttons.matching(isSelected).firstMatch.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(vestire.app.buttons.matching(isSelected).firstMatch, "chosen outfit")
         vestire.tap("Dieses Outfit wählen")
         vestire.see("Darum passt es heute")
         XCTAssertEqual(itemNames(vestire.outfitCard), chosen)
@@ -118,7 +118,7 @@ final class OutfitUITests: XCTestCase {
     func testOutfitWithoutAccessory() {
         vestire.launch(.reset, .samples, .accessory)
         vestire.skipOnboardingToHeute()
-        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(vestire.outfitCard, "outfit card")
         let outfit = itemNames(vestire.outfitCard).components(separatedBy: ", ")
         // Which one it is depends on the day.
         let accessory = outfit.last ?? ""
@@ -131,13 +131,13 @@ final class OutfitUITests: XCTestCase {
         vestire.see("Mit Accessoire")
         XCTAssertFalse(piece.exists)
         vestire.tap("Mit Accessoire", inContent: true)
-        XCTAssertTrue(piece.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(piece, "accessory")
         vestire.tap("Ohne Accessoire", inContent: true)
         vestire.see("Mit Accessoire")
 
         vestire.launch()
         vestire.tap("Heute")
-        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(vestire.outfitCard, "outfit card")
         XCTAssertEqual(itemNames(vestire.outfitCard).components(separatedBy: ", "), outfit.dropLast())
         vestire.tap("Anziehen")
         vestire.see("Gut angezogen.")
@@ -158,7 +158,7 @@ final class OutfitUITests: XCTestCase {
     func testOutfitStaysWhenTheWeatherChanges() {
         vestire.launch(.reset, .samples, .profile)
         vestire.skipOnboardingToHeute()
-        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(vestire.outfitCard, "outfit card")
         let morning = itemNames(vestire.outfitCard).components(separatedBy: ", ")
         // The jacket can be the second accent colour. Then the scarf stays at home, so there is no third one (#152).
         let clothes = morning.filter { $0 != "Seidenschal" }
@@ -175,7 +175,7 @@ final class OutfitUITests: XCTestCase {
 
         vestire.launch()
         vestire.tap("Heute")
-        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(vestire.outfitCard, "outfit card")
         XCTAssertEqual(itemNames(vestire.outfitCard).components(separatedBy: ", "), morning)
     }
 
@@ -188,13 +188,13 @@ final class OutfitUITests: XCTestCase {
     /// P-06: the picture has no names until they are switched on, and the share sheet of iOS opens.
     func testShareOutfit() {
         openHeute()
-        XCTAssertTrue(vestire.outfitCard.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(vestire.outfitCard, "outfit card")
         // At 18 °C the outfit changes from day to day.
         let item = itemNames(vestire.outfitCard).components(separatedBy: ", ")[0]
         vestire.openOutfit()
         vestire.tap("Outfit teilen")
         let picture = vestire.app.images.matching(NSPredicate(format: "label BEGINSWITH 'Bild zum Teilen'")).firstMatch
-        XCTAssertTrue(picture.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(picture, "Bild zum Teilen")
         XCTAssertEqual(picture.label, "Bild zum Teilen: Mein Outfit, vestire")
         vestire.see("Geteilt wird nur dieses Bild")
 
@@ -203,7 +203,7 @@ final class OutfitUITests: XCTestCase {
         XCTAssertTrue(named.waitForExistence(timeout: VestireApp.timeout))
 
         vestire.tap("Teilen …")
-        XCTAssertTrue(vestire.app.otherElements["ActivityListView"].waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(vestire.app.otherElements["ActivityListView"], "share sheet of iOS")
     }
 
     // MARK: - Helpers

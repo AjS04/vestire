@@ -46,7 +46,7 @@ final class WardrobeUITests: XCTestCase {
         vestire.tap("Teil hinzufügen")
         vestire.tap(row("Manuell hinzufügen"), name: "Manuell hinzufügen")
         let details = vestire.app.buttons["Details"]
-        XCTAssertTrue(details.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(details, "Details")
         XCTAssertEqual(details.value as? String, "Optional")
         let name = vestire.nameField
         name.tap()
@@ -368,7 +368,7 @@ final class WardrobeUITests: XCTestCase {
         vestire.tap("Kleiderschrank")
         // The grid only builds the tiles on the screen, so search for it.
         let search = vestire.app.textFields.firstMatch
-        XCTAssertTrue(search.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(search, "search field")
         search.tap()
         vestire.type("\(name)\n", into: search)
         vestire.openItem(label)
@@ -401,7 +401,7 @@ final class WardrobeUITests: XCTestCase {
     /// Appends `text` to the name, or to the field with this label.
     private func enter(_ text: String, into label: String? = nil) {
         let field = label.map { vestire.app.textFields[$0].firstMatch } ?? vestire.nameField
-        XCTAssertTrue(field.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(field, label ?? "name field")
         vestire.tapEnd(of: field)
         let focused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
         XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: VestireApp.timeout), .completed, "No keyboard focus")
@@ -454,7 +454,7 @@ final class WardrobeUITests: XCTestCase {
     func testAddItemWithPhoto() {
         openWardrobe()
         vestire.tap("Teil hinzufügen")
-        XCTAssertTrue(row("Aus Fotos wählen").waitForExistence(timeout: VestireApp.timeout), "Photo library as a source")
+        vestire.see(row("Aus Fotos wählen"), "Aus Fotos wählen")
         vestire.tap(row("Beispielfoto verwenden"), name: "Beispielfoto verwenden")
         savePhoto(as: "Fotohemd")
         XCTAssertTrue(vestire.app.buttons["Noch ein Teil hinzufügen"].exists)
@@ -512,7 +512,7 @@ final class WardrobeUITests: XCTestCase {
         vestire.tap(cutout.exists ? "Sieht gut aus · Weiter" : "Ohne Freistellen speichern")
 
         let name = vestire.nameField
-        XCTAssertTrue(name.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(name, "name field")
         vestire.tapEnd(of: name)
         let suggested = (name.value as? String) ?? ""
         name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: suggested.count))

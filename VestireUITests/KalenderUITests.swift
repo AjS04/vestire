@@ -87,7 +87,7 @@ final class KalenderUITests: XCTestCase {
     /// Waits for the row, so its value can be read.
     private func row(_ label: String) -> XCUIElement {
         let row = vestire.app.buttons[label].firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: VestireApp.timeout), "No row: \(label)")
+        vestire.see(row, label)
         return row
     }
 }

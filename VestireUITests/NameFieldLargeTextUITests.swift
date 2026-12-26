@@ -47,7 +47,7 @@ final class NameFieldLargeTextUITests: XCTestCase {
 
     private func enterLongName(tapFirst: Bool = true) {
         let name = vestire.nameField
-        XCTAssertTrue(name.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(name, "name field")
         if tapFirst { name.tap() }
         // Return ends the input; no line break is stored.
         vestire.type(longName + "\n", into: name, expecting: longName)
