@@ -1,6 +1,6 @@
 # Analyse der Outfit-Vorschläge (#117)
 
-Stand: 20.12.2026, `OutfitEngine` wie in `v1.0.0-rc2`. Anlass ist die Rückmeldung aus dem Gerätetest ([geraetetest.md](geraetetest.md)), die Vorschläge überzeugten nicht ganz. Bei der Analyse wurde die Bewertung nicht geändert. **Seit dem 22.12.2026 sind V1 bis V5 und zusätzlich V6 umgesetzt**, siehe „Umsetzung“; seit dem 24.12.2026 kommen V7 dazu, siehe „Jedes Teil kommt dran“, V8, siehe „Details zählen beim Wetter mit“, und Accessoires, siehe „Ein Accessoire kommt dazu“. Ausgeliefert werden V1 bis V6 mit `v1.0.0-rc5` (rc4 wurde übersprungen), alles vom 24.12.2026 erst danach. Die Abschnitte „Aufbau“ bis „Rohdaten“ beschreiben den Stand davor.
+Stand: 20.12.2026, `OutfitEngine` wie in `v1.0.0-rc2`. Anlass ist die Rückmeldung aus dem Gerätetest ([geraetetest.md](geraetetest.md)), die Vorschläge überzeugten nicht ganz. Bei der Analyse wurde die Bewertung nicht geändert. **Seit dem 22.12.2026 sind V1 bis V5 und zusätzlich V6 umgesetzt**, siehe „Umsetzung“; seit dem 24.12.2026 kommen V7 dazu, siehe „Jedes Teil kommt dran“, V8, siehe „Details zählen beim Wetter mit“, und Accessoires, siehe „Ein Accessoire kommt dazu“. Ausgeliefert werden V1 bis V6 mit `v1.0.0-rc5` (rc4 wurde übersprungen), alles vom 24.12.2026 mit `v1.0.0-rc6`. Die Abschnitte „Aufbau“ bis „Rohdaten“ beschreiben den Stand davor.
 
 ## Jedes Teil kommt dran (H-01, #150)
 

@@ -2,15 +2,42 @@
 
 | | |
 |---|---|
-| Tag | [`v1.0.0-rc5`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc5) (Vorabversion, veröffentlicht am 25.12.2026); davor [`rc3`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc3), [`rc2`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc2) und [`rc1`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc1). Einen rc4 gibt es nicht, siehe unten |
-| Nächster Stand | `v1.0.0-rc6`, noch ohne Tag. Der nächste nächtliche Lauf auf `main` nach dem Merge der vier PRs ist sein vollständiger Lauf |
-| Commit | `3275975` auf `main` (Merge von PR #149) |
+| Tag | [`v1.0.0-rc6`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc6) (Vorabversion, veröffentlicht am 26.12.2026); davor [`rc5`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc5), [`rc3`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc3), [`rc2`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc2) und [`rc1`](https://github.com/AjS04/vestire/releases/tag/v1.0.0-rc1). Einen rc4 gibt es nicht, siehe unten |
+| Commit | `2594948` auf `main` (Merge von PR #162) |
 | Version | 1.0.0 |
-| Starten | [README → App starten](../../README.md#app-starten): `./scripts/bootstrap.sh`, dann in Xcode das Schema **Vestire**, ein iPhone-17-Simulator und ⌘R. Für genau diesen Stand vorher `git checkout v1.0.0-rc5` |
+| Starten | [README → App starten](../../README.md#app-starten): `./scripts/bootstrap.sh`, dann in Xcode das Schema **Vestire**, ein iPhone-17-Simulator und ⌘R. Für genau diesen Stand vorher `git checkout v1.0.0-rc6` |
 
-Seit dem 24.12.2026 gilt der **Feature-Freeze**: Es kommen nur noch Fehlerbehebungen und Befunde aus dem Usability-Test. Ausnahmen gibt es zwei: den Datenzugriff über ein Repository (P4, #141), ohne sichtbare Änderung, und vier Änderungen nach dem ersten Interview (Interview P1, 24.12.2026): #150 Farben ohne Wertung, #151 mehr Angaben zu Teilen, #152 Accessoires in Outfits, #153 Kleiderschrank zuerst. Sie sind nicht Teil von rc5. Nach dem Review kamen sie am 25.12.2026 auf `main` (PRs #154 bis #157) und gehören zum nächsten Stand, `v1.0.0-rc6`.
+Seit dem 24.12.2026 gilt der **Feature-Freeze**: Es kommen nur noch Fehlerbehebungen und Befunde aus dem Usability-Test. Ausnahmen gibt es zwei: den Datenzugriff über ein Repository (P4, #141), ohne sichtbare Änderung, und vier Änderungen nach dem ersten Interview (Interview P1, 24.12.2026): #150 Farben ohne Wertung, #151 mehr Angaben zu Teilen, #152 Accessoires in Outfits, #153 Kleiderschrank zuerst. Nach dem Review kamen sie am 25.12.2026 auf `main` (PRs #154 bis #157); sie sind Teil von rc6, nicht von rc5.
 
 ## Läufe auf diesem Commit
+
+**Zwei der fünf Teile des nächtlichen Laufs waren erst in einer Wiederholung grün.**
+
+| Lauf | Ergebnis | Tests | Versuch | Dauer |
+|---|---|---|---|---|
+| [CI 51811631315](https://github.com/AjS04/vestire/actions/runs/51811631315) (Push auf `main`): Debug- und Release-Build, Unit-Tests | bestanden | 531 (VestireCore 368, VestireServices 150, DesignSystem 13) | 3 | 7 min |
+| [UI-Tests Smoke 51811631263](https://github.com/AjS04/vestire/actions/runs/51811631263) | bestanden | 8, dazu 1 übersprungen | 3 | 14 min |
+| [UI-Tests, nächtlicher Lauf 51919323707](https://github.com/AjS04/vestire/actions/runs/51919323707), Teil `features-1` | bestanden | 21 | 1 | 61 min |
+| derselbe Lauf, Teil `features-2` | bestanden | 42, dazu 2 übersprungen | **4** | 69 min |
+| Teil `audit` (Bedienungshilfen Hell und Dunkel) | bestanden | 11 | 1 | 66 min |
+| Teil `audit-contrast` (erhöhter Kontrast) | bestanden | 11 | **3** | 64 min |
+| Teil `item-cycle` (`testFullItemCycle` fünfmal hintereinander, P2) | bestanden | 5 von 5 | 1 | 40 min |
+
+Im ersten Versuch des nächtlichen Laufs sind drei Tests gescheitert:
+
+| Teil | Test | Ursache |
+|---|---|---|
+| `features-2` | `KomponentenUITests.testStatesAreSpokenAndBlockTaps` | Der Simulator verlor den Tipp auf „Einführung schließen“, die App blieb auf Willkommen |
+| `features-2` | `HeuteUITests.testColorProfilePrompt` | Der Simulator verlor den Tipp auf den Tab „Heute“, die App blieb im Kleiderschrank |
+| `audit-contrast` | `AccessibilityUITests.testProfil` | Apples Kontrastprüfung brach auf Entdecken (Dunkel, Seite 2) zweimal nach 15 s ab. Die Ursache ist nicht geklärt; ein Kontrastfehler wurde nicht gemeldet |
+
+**Verlorene Tipps:** Der Simulator meldet den Touchscreen des Tests manchmal doppelt an, verliert das Abheben des Fingers und bricht die Berührung ab. In seinem Systemprotokoll steht dann „unknown digitizer“: im Teil `features-2` genau zweimal, genau bei diesen beiden Tipps. Die Tests, die einen so verlorenen Tipp noch nicht wiederholen, werden mit #163 angepasst (nur Tests, nicht Teil von rc6).
+
+**Versuche:** Wiederholt wurden nur diese beiden Teile, auf demselben Commit. In Versuch 2 (beide Teile) und in Versuch 3 (`features-2`) hatte GitHub keinen Rechner, es startete kein Test.
+
+**Wiederholungen in den grünen Teilen:** eine Prüfung wegen Apples Zeitlimit (`testEmptyWardrobeAndAddItem`, „Teil hinzufügen“, beim zweiten Mal bestanden). **Zweite Tipps:** keine.
+
+## Läufe auf rc5 (`3275975`)
 
 | Lauf | Ergebnis | Tests | Dauer |
 |---|---|---|---|
@@ -46,15 +73,21 @@ Die Fehler in `features-2` und in der lokalen Kontrastprüfung:
 | Versuch | Test | Ursache |
 |---|---|---|
 | 1 | `testFullItemCycle` | Der Test fragte die Zeile „Marke“ ab, während sich das Fenster darüber noch schloss. Sie hatte in dem Moment keine gültige Position |
-| 1 | `AppearanceUITests.testChoiceAppliesAndPersists` | iOS wertete den Tipp auf „Dunkel“ als Systemgeste, die App bekam ihn nicht |
+| 1 | `AppearanceUITests.testChoiceAppliesAndPersists` | Der Simulator verlor den Tipp auf „Dunkel“, die App bekam ihn nicht (derselbe Fehler wie bei rc6, im Systemprotokoll nachgewiesen; hier stand zuerst fälschlich eine Systemgeste von iOS) |
 | 3 | `testFullItemCycle` | Der Test gab der App 5 s für „38“. Eine einzelne Abfrage dauerte 4,2 s. Der Text war danach vollständig |
 | 4 | `testFullItemCycle` | Dasselbe beim Namen „Testteil“ |
-| lokal, 1 | `AccessibilityUITests.testStatistik` | Der Tipp auf „Deine Statistik“ ging verloren wie in Versuch 1 der auf „Dunkel“ |
+| lokal, 1 | `AccessibilityUITests.testStatistik` | Der Tipp auf „Deine Statistik“ ging verloren. Vermutlich derselbe Fehler des Simulators, für diesen Lauf nicht nachgewiesen |
 
 ## Neu seit rc2
 
 | Stand | Änderung | Anforderung | Issue / PR |
 |---|---|---|---|
+| rc6 | Kein Text bewertet Kleidung, die man schon besitzt; jedes Teil kommt dran | A-06, E-01, H-01 | #150 / #154 |
+| rc6 | Art, Ausschnitt, Ärmel und Länge als freiwillige Angaben | K-03, K-05, K-08 | #151 / #155 |
+| rc6 | Höchstens ein Accessoire pro Outfit, die übrigen Teile bleiben gleich | H-01, H-02, H-05 | #152 / #156 |
+| rc6 | Kleiderschrank als erster Tab, mehrere Fotos auf einmal, Hinweis auf 3 Teile | K-01, K-06 | #153 / #157 |
+| rc6 | Im offenen Menü „Mehr“ ging ein Tipp verloren, wenn „Archiviert“ verschwand | K-09, H-05 | #159 / #160 |
+| rc6 | Nur Tests: feste IDs in einem Unit-Test, der durch Zufall scheiterte | Q-03 | #161 / #162 |
 | rc5 | Alle Bildschirme erreichen die Daten über `WardrobeRepository`; ein Test verhindert den direkten Zugriff | P3, P4 | #141 / #142, #143, #144 |
 | rc5 | Outfit-Vorschläge wiederholen sich weniger, der Vorschlag des Tages bleibt; Tageswechsel um Mitternacht statt um 1 Uhr | H-01 | #129 / #130 |
 | rc5 | Nur Tests: langsame Rechner, Uhrzeit Mittag, Kontrastprüfung, gleiche Outfits in jedem Lauf, je eine protokollierte Wiederholung bei Apples Zeitlimit und bei einem verlorenen Tipp | Q-01, Q-03 | #134, #136, #138, #140, #146 |
