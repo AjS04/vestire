@@ -2,6 +2,13 @@
 
 Stand: 24.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
 
+## Behoben nach rc6
+
+| Fehler | Behoben durch |
+|---|---|
+| Die App hatte kein Icon, auf dem Home-Bildschirm stand der leere Platzhalter | #165: Icon in Hell, Dunkel und Getönt, erzeugt aus den SVGs in `design/app-icon/` |
+| Der Startbildschirm hatte nicht die Hintergrundfarbe der App, beim Öffnen konnte sie kurz aufblitzen | #165: Farbe `LaunchBackground`, gleich wie `surface/background` (`LaunchScreenTests`). Der Startbildschirm richtet sich nach dem iPhone, nicht nach der Auswahl unter „Erscheinungsbild“ |
+
 ## Behoben nach rc5
 
 | Fehler | Behoben durch |

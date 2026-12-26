@@ -41,8 +41,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: de.hszg.vestire
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
+        # Launch screen colour; Xcode adds the INFOPLIST_KEY_ values below.
+        INFOPLIST_FILE: Config/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Vestire
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_NSCameraUsageDescription: "Vestire nutzt die Kamera, um deine Kleidung zu fotografieren und für die Farbanalyse."
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Vestire nutzt deine Fotos, um Kleidungsstücke hinzuzufügen."

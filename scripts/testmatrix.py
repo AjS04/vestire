@@ -63,6 +63,7 @@ UNIT = {
     "ContrastTests": ["Q-01", "P-05"],
     "TypographyTests": ["Q-01", "P-05"],
     "MotionAuditTests": ["Q-01", "P-05"],
+    "LaunchScreenTests": ["P-05"],
 }
 
 # Unit tests whose name contains this text (case-insensitive) count for these requirements too.

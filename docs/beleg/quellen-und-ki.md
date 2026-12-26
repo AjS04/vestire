@@ -25,9 +25,9 @@ Die drei Swift-Pakete hängen nur voneinander ab (`Package.swift`). Genutzt werd
 
 ## Icons, Schrift und Fremdcode
 
-- **Icons:** ausschließlich SF Symbols von Apple (`Image(systemName:)`, `systemImage:`, rund 120 Stellen); keine eigenen oder fremden Icon-Dateien. Apples Lizenz erlaubt SF Symbols in Apps für Apple-Plattformen.
+- **Icons in der App:** ausschließlich SF Symbols von Apple (`Image(systemName:)`, `systemImage:`, rund 120 Stellen), außer dem App-Icon keine eigenen oder fremden Icon-Dateien. Apples Lizenz erlaubt SF Symbols in Apps für Apple-Plattformen.
 - **Schrift:** Systemschrift von iOS (`Font.system`), keine Schriftdateien im Projekt.
-- **App-Icon:** noch keins hinterlegt (`AppIcon.appiconset` enthält keine Bilddatei).
+- **App-Icon:** eigener Entwurf, mit Claude entworfen, keine externe Quelle. Die SVGs und das Skript für die PNGs liegen in `design/app-icon/`.
 - **Fremdcode:** keine Pakete von Drittanbietern, und im Code ist keine übernommene Quelle vermerkt.
 
 ## Bilder
