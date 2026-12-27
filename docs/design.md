@@ -4,28 +4,33 @@
 
 | Seite | Inhalt |
 |---|---|
-| **Vestire v2** | 36 Screens im Hellmodus, klickbarer Prototyp |
-| **Vestire v2 · Dunkel** | dieselben 36 Screens im Dunkelmodus, klickbarer Prototyp |
-| **Components v2** | 20 Komponenten (`Vestire/Button` … `Vestire/MetricCard`) in der neuen Palette, Varianten Hell/Dunkel |
-| Light Mode, Dark Mode, Prototype Flows, Components | ursprüngliche Fassung (Archiv, nicht mehr bearbeiten) |
+| **Vestire v2** | 54 Screens im Hellmodus, klickbarer Prototyp, Anmerkungen zu Bewegung und Haptik |
+| **Vestire v2 · Dunkel** | dieselben 54 Screens im Dunkelmodus, klickbarer Prototyp |
+| **Components v2** | 35 Komponenten (`Vestire/Button` … `Vestire/AppIcon`) in der neuen Palette, die meisten mit Varianten Hell/Dunkel |
+| **G2 · Lo-Fi** | 8 Wireframes für den Usability-Test ([lofi-test.md](beleg/lofi-test.md)) |
+| Archiv · Design System (v1), Archiv · Components (v1), Archiv · Light Mode (v1), Archiv · Dark Mode (v1), Archiv · Prototype Flows (v1) | ursprüngliche Fassung (nicht mehr bearbeiten) |
+
+Von den 54 Screens sind 3 mit „(nicht in v1)“ markiert: 12.1 bis 12.3. Auch „Farbkarte teilen“ (06b und die Exportvorlage 06c) gibt es in der App nicht (O4). Figma wurde am 25.12.2026 an die App angeglichen, das App-Icon kam am 27.12.2026 dazu. Was noch abweicht, steht in [abweichungen.md](beleg/abweichungen.md).
+
+In „Components v2“ kamen dabei `HarmonyCard`, `ItemTile · Accessoire` und `AppIcon` (Hell, Dunkel, Getönt) dazu, außerdem der Zustand „Pressed“ für `ClothingCard` und `OutfitCard`.
 
 ## Prototyp
 
-Im Präsentationsmodus stehen je Seite 8 Flows zur Auswahl, passend zu den User Journeys des Testplans:
-1 Einstieg → Farbprofil → Tagesoutfit · 1a Kamera nicht erlaubt · 1c Analyse unterbrochen · 2 Kleiderschrank erweitern · 3 Farben & Garderobe entdecken · 3a Statistik leer · 3b Leerer Kleiderschrank · 4 Profil & Privatsphäre.
-Alle Buttons, Listenzeilen, Tab-Leiste und Zurück/Schließen sind verlinkt; die Analyse springt nach 2 s weiter.
+Im Präsentationsmodus stehen je Seite 10 Flows zur Auswahl, passend zu den User Journeys des Testplans. Flow 2 hat zwei Startpunkte mit demselben Namen, 10 und 10c:
+1 Einstieg → Farbprofil → Tagesoutfit · 1a Kamera nicht erlaubt · 1b Erststart (0 von 3 Teilen) · 1c Analyse unterbrochen · 1d Heute: Begründung & anderes Outfit · 2 Kleiderschrank erweitern (auch mehrere Teile) · 3 Farben & Garderobe entdecken · 3a Statistik leer · 3b Leerer Kleiderschrank · 4 Profil & Privatsphäre.
+Alle Buttons, Listenzeilen, Tab-Leiste und Zurück/Schließen sind verlinkt; die Analyse springt nach 2 s weiter. Nicht mit einem Klick erreichbar sind 14a (Foto entfernen) und 15.1 (Gespeichert in der Fotoserie).
 
 ## Aufbau der Seite „Vestire v2“
 
-Jeder Abschnitt hat zwei Reihen: **Hauptpfad** oben, **Sonderfälle & Fehlerzustände** unten.
+Jeder Abschnitt hat zwei Reihen: **Hauptpfad** oben, **Sonderfälle & Fehlerzustände** darunter. In 01 folgt noch die Exportvorlage, in 02 die Reihe **Erweiterungen nach Interview P1**.
 Sonderfälle tragen die Nummer ihres Haupt-Screens mit Buchstaben (z. B. `Flow-16a` gehört zu `Flow-16`).
 
-| Abschnitt | Hauptpfad | Sonderfälle |
-|---|---|---|
-| 01 · Einstieg & Heute | 01–09, 17 | 03a Fragebogen · 04a Kamera nicht erlaubt · 05a Analyse unterbrochen · 06a Passt das zu dir? · 07a Heute ohne Farbprofil · 09a Outfit teilen |
-| 02 · Kleiderschrank | 10, 12–16 | 10a Leerer Schrank · 10b Keine Filtertreffer · 13a Freistellen fehlgeschlagen · 16a Archivieren bestätigen · 16b Archiv |
-| 03 · Entdecken & Statistik | 18–20 | 20a Statistik leer |
-| 04 · Profil & Datenschutz | 21–24 | 24a Kalender nicht erlaubt |
+| Abschnitt | Hauptpfad | Sonderfälle | Weitere Reihe |
+|---|---|---|---|
+| 01 · Einstieg & Heute | 01–09, 17, dazu 06.1 Andere Farben und 07.1 Warum dieses Outfit? | 03a Fragebogen · 04a Kamera nicht erlaubt · 05a Analyse unterbrochen · 06a Passt das zu dir? · 06b Farbkarte teilen · 07a Heute ohne Farbprofil · 07b Erststart 0 von 3 · 07c Erststart 2 von 3 · 09a Outfit teilen · 17.1 Outfitdetail ohne Accessoire | 06c Farbkarte (Exportvorlage) |
+| 02 · Kleiderschrank | 10, 12–16, dazu 12.1–12.3 (nicht in v1) | 10a Leerer Schrank · 10b Keine Filtertreffer · 13a Freistellen fehlgeschlagen · 14a Foto entfernen · 16a Archivieren bestätigen · 16b Archiv | 10c Filter „Art“ · 13.1 Freistellen in der Fotoserie · 13b Foto lässt sich nicht laden · 13c Fotoserie beenden · 14.1 Details (Sheet) · 15.1 Gespeichert in der Fotoserie · 16c Teil außerhalb der Palette |
+| 03 · Entdecken & Statistik | 18–20 | 20a Statistik leer | – |
+| 04 · Profil & Datenschutz | 21–24 | 24a Kalender nicht erlaubt | – |
 
 ## Farbpalette (Figma-Variablen „Vestire v2 · Theme“)
 

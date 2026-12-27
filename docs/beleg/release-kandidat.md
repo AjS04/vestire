@@ -37,6 +37,20 @@ Im ersten Versuch des nächtlichen Laufs sind drei Tests gescheitert:
 
 **Wiederholungen in den grünen Teilen:** eine Prüfung wegen Apples Zeitlimit (`testEmptyWardrobeAndAddItem`, „Teil hinzufügen“, beim zweiten Mal bestanden). **Zweite Tipps:** keine.
 
+### Zweiter nächtlicher Lauf (27.12.2026)
+
+Der Lauf [52079031984](https://github.com/AjS04/vestire/actions/runs/52079031984) prüfte denselben Commit `2594948` noch einmal. **Alle fünf Teile sind grün, kein Test ist gescheitert.**
+
+| Teil | Tests | Versuch | Dauer |
+|---|---|---|---|
+| `features-1` | 21 | 1 | 67 min |
+| `features-2` | 42, dazu 2 übersprungen | 1 | 64 min |
+| `audit` | 11 | 1 | 66 min |
+| `audit-contrast` | 11 | 3 | 61 min |
+| `item-cycle` (`testFullItemCycle`) | 5 von 5 | 3 | 28 min |
+
+In den Versuchen 1 und 2 hatte GitHub für `audit-contrast` und `item-cycle` keinen Rechner, es startete kein Test. Apples Kontrastprüfung hing diesmal nicht. **Wiederholte Prüfungen und zweite Tipps:** keine.
+
 ## Läufe auf rc5 (`3275975`)
 
 | Lauf | Ergebnis | Tests | Dauer |

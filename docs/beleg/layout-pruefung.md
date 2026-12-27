@@ -17,7 +17,7 @@ Stand: 20.12.2026. Anlass ist eine Rückmeldung aus dem Gerätetest ([geraetetes
 
 Auf den Tab-Seiten zeigt iOS **keinen** Titel in der Navigationsleiste. Die Leiste ist dort ausgeblendet (`vHidesNavigationBar`). Der zentrierte Text kam aus der Kopfzeile selbst: „vestire“ links, der Seitenname als Kontextzeile in der Mitte, wie in D3 und Figma. Auf Kleiderschrank stand derselbe Name direkt darunter noch einmal als großer Titel.
 
-**Entscheidung (20.12.2026, Auftraggeber):** Kleiderschrank, Entdecken und Profil zeigen oben nur noch „vestire“ (und „…“). Der Seitenname steht einmal, als großer Titel. Heute behält das Datum in der Mitte. Das weicht von D3 ab und ist in `abweichungen.md` als „Figma folgt“ eingetragen (#118).
+**Entscheidung (20.12.2026, Auftraggeber):** Kleiderschrank, Entdecken und Profil zeigen oben nur noch „vestire“ (und „…“). Der Seitenname steht einmal, als großer Titel. Heute behält das Datum in der Mitte. Das weicht von D3 ab und ist in `abweichungen.md` eingetragen (#118); in Figma nachgezogen am 25.12.2026.
 
 Detailseiten behalten den kleinen grauen Titel in der Navigationsleiste (`vBarTitle`); das ist der Standard von iOS und Figma.
 
