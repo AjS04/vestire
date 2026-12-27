@@ -103,7 +103,7 @@ class AccessibilityUITests: XCTestCase {
             try audit("Kleiderschrank leer")
             vestire.tap("Teil hinzufügen")
             let manual = vestire.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Manuell hinzufügen'")).firstMatch
-            XCTAssertTrue(manual.waitForExistence(timeout: VestireApp.timeout))
+            vestire.see(manual, "Manuell hinzufügen")
             try audit("Teil hinzufügen", isSheet: true)
             vestire.tap(manual, name: "Manuell hinzufügen")
             vestire.see("Teil speichern")

@@ -79,7 +79,7 @@ final class AppearanceUITests: XCTestCase {
     private func openAppearance(current: String) {
         vestire.tap("Profil")
         let row = vestire.app.buttons["Erscheinungsbild"].firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(row, "Erscheinungsbild")
         XCTAssertEqual(row.value as? String, current)
         vestire.tap(row, name: "Erscheinungsbild")
         vestire.see("So fühlt sich Vestire an.")

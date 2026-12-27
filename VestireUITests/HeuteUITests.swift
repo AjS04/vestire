@@ -53,7 +53,7 @@ final class HeuteUITests: XCTestCase {
         vestire.skipOnboardingToHeute()
         let card = vestire.app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH 'Dein Tag:'")).firstMatch
-        XCTAssertTrue(card.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(card, "Dein Tag")
         XCTAssertTrue(card.label.contains("18° · Trocken"), card.label)
         XCTAssertTrue(card.label.contains("Stand: "), card.label)
         XCTAssertTrue(card.label.contains("veraltet"), card.label)
@@ -62,7 +62,7 @@ final class HeuteUITests: XCTestCase {
 
         vestire.launch(.reset, .samples, .noWeather)
         vestire.skipOnboardingToHeute()
-        XCTAssertTrue(card.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(card, "Dein Tag")
         XCTAssertTrue(card.label.contains("Wetter nicht verfügbar"), card.label)
         XCTAssertTrue(card.label.contains("Keine Verbindung"), card.label)
         XCTAssertFalse(card.label.contains("veraltet"), card.label)
@@ -89,7 +89,7 @@ final class HeuteUITests: XCTestCase {
 
     private func checkPrompt(isAbove text: String, file: StaticString = #filePath, line: UInt = #line) {
         let prompt = vestire.app.buttons["Farbprofil erstellen"]
-        XCTAssertTrue(prompt.waitForExistence(timeout: VestireApp.timeout), "No prompt", file: file, line: line)
+        vestire.see(prompt, "Farbprofil erstellen", file: file, line: line)
         vestire.see(text, file: file, line: line)
         XCTAssertLessThan(prompt.frame.maxY, vestire.element(text).frame.minY, "Not above \(text)", file: file, line: line)
     }

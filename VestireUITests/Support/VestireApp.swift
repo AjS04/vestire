@@ -87,7 +87,13 @@ struct VestireApp {
     }
 
     func see(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(appears(element(text)), "Not shown: \(text)", file: file, line: line)
+        see(element(text), text, file: file, line: line)
+    }
+
+    /// The same for an element that a text alone doesn't find. Use it instead of `waitForExistence` for what a tap
+    /// leads to: only here a lost tap is repeated.
+    func see(_ element: XCUIElement, _ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(appears(element), "Not shown: \(name)", file: file, line: line)
     }
 
     /// Call it after `see`, when the new screen is there.
@@ -141,10 +147,10 @@ struct VestireApp {
         XCTAssertTrue(appears(selected), "Not selected: \(label)", file: file, line: line)
     }
 
-    /// Waits for what the last tap leads to. iOS sometimes takes a touch for a system gesture, and the app
-    /// never gets the tap (run 51599557083). So if nothing has come after 10 s and the tapped button is still
-    /// there, unchanged, it is tapped once more. The same button needing this in two different runs counts as
-    /// a bug in the app.
+    /// Waits for what the last tap leads to. Sometimes the simulator registers its touchscreen twice and cancels
+    /// the touch, so the app never gets the tap (runs 51599557083 and 51919323707; "unknown digitizer" in the
+    /// simulator's log). So if nothing has come after 10 s and the tapped button is still there, unchanged, it is
+    /// tapped once more. The same button needing this in two different runs counts as a bug in the app.
     private func appears(_ element: XCUIElement) -> Bool {
         defer { lastTap.button = nil }
         guard let button = lastTap.button, lastTap.mayRepeat else { return element.waitForExistence(timeout: Self.timeout) }

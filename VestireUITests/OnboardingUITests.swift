@@ -56,12 +56,12 @@ final class OnboardingUITests: XCTestCase {
         vestire.skipOnboardingToHeute()
         let card = vestire.app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH 'Dein Tag:'")).firstMatch
-        XCTAssertTrue(card.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(card, "Dein Tag")
         XCTAssertTrue(card.label.contains("Wetter aus"), card.label)
 
         vestire.launch(.reset, .samples)
         vestire.skipOnboardingToHeute()
-        XCTAssertTrue(card.waitForExistence(timeout: VestireApp.timeout))
+        vestire.see(card, "Dein Tag")
         XCTAssertTrue(card.label.contains("18°"), card.label)
     }
 

@@ -63,7 +63,7 @@ final class JourneyUITests: XCTestCase {
             name: "Manuell hinzufügen", line: line
         )
         let field = vestire.nameField
-        XCTAssertTrue(field.waitForExistence(timeout: VestireApp.timeout), line: line)
+        vestire.see(field, "name field", line: line)
         field.tap()
         vestire.type("\(name)\n", into: field, line: line)
         vestire.tap(
