@@ -135,16 +135,16 @@ Belege: Tabs `RootTabView.swift:17–27`; Heute `HeuteView.swift:101–121`, `:1
 
 ## P8: Git-Workflow in Zahlen
 
-Gezählt am 18.12.2026 auf `origin/main` (`45afe62`):
+Gezählt am 27.12.2026 auf `origin/main` (`49253ba`):
 
 | Größe | Wert | Befehl |
 |---|---|---|
-| Zusammengeführte Pull Requests | 47 (keiner geschlossen ohne Merge, keiner offen) | `gh pr list --state merged` |
-| Merge-Commits auf `main` | 47 | `git log --first-parent --merges origin/main` |
-| Branches in diesen Merges | 47: 31 `feature/`, 7 `fix/`, 6 `docs/`, 1 `ci/`, 1 `refactor/`, 1 `setup/` | Branchnamen aus den Merge-Commits |
-| Commits auf `main` insgesamt | 141 | `git rev-list --count origin/main` |
+| Zusammengeführte Pull Requests | 88 (keiner geschlossen ohne Merge, keiner offen) | `gh pr list --state merged` |
+| Merge-Commits auf `main` | 88 | `git log --first-parent --merges origin/main` |
+| Branches in diesen Merges | 88: 36 `feature/`, 18 `docs/`, 18 `fix/`, 6 `test/`, 4 `feat/`, 3 `ci/`, 1 `chore/`, 1 `refactor/`, 1 `setup/` | Branchnamen aus den Merge-Commits |
+| Commits auf `main` insgesamt | 263 | `git rev-list --count origin/main` |
 | Commits direkt auf `main` | 3, alle am 23.11.2026 vor dem ersten PR (Projektgrundlage, Issue-Skript, Design-Doku) | `git log --first-parent --no-merges origin/main` |
-| Issues | 49, alle geschlossen; #31 als „nicht geplant“ | `gh issue list --state all` |
+| Issues | 79, alle geschlossen; #31 als „nicht geplant“ | `gh issue list --state all` |
 
 Beispiele für Commit-Nachrichten (Englisch, Imperativ, Begründung im Text, Issue-Verweis):
 

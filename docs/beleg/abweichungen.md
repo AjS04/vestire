@@ -1,6 +1,6 @@
 # Abweichungen zwischen Design und App
 
-Stand: 24.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel.
+Stand: 27.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel. Die Exporte zeigen Figma vor dem Abgleich vom 25.12.2026 (siehe [unten](#abgleich-von-figma-mit-der-app)).
 
 - **Entscheidungs-ID:** D1–D7, O1–O17, R1–R13 und I1 ff. (nach Interview P1) stehen in `docs/design-specs.md`. „neu“ heißt: hier zum ersten Mal festgehalten.
 - **Dunkel:** Exporte gibt es nur in Hell. Für Dunkel gelten die Farb-Tokens aus Figma (jeder Token hat einen hellen und einen dunklen Wert). Layout, Texte und Navigation sind in beiden Darstellungen gleich.
@@ -71,9 +71,9 @@ Stand: 24.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `do
 | 14 Angaben | Zeilen in einer Gruppe statt einzelner Balken; „Automatisch erkannt“ nur, wenn es stimmt | Layout, Zustand | Figma v2, Komponentenregel; ehrliche Anzeige | D4 |
 | 14 Angaben, Teil bearbeiten | Das Namensfeld wächst bei langen Namen auf bis zu 3 Zeilen; in Figma ist es einzeilig | Layout | Bei größter Schrift lief ein langer Name sonst aus dem Feld (Q-01, #110); bei Standardschrift und kurzen Namen sieht es aus wie in Figma | neu |
 | 15 Gespeichert | „‚Name‘ ist jetzt dabei.“; keine Tab-Leiste | Text, Navigation | „Dein …“ passt grammatisch nicht zu jedem Namen | neu |
-| 16 Detail | Abschnitt „Teil verwalten“ mit „Bearbeiten“ und „Teil archivieren“ | Navigation | In Figma nur hinter „…“; beides ist Kernfunktion (K-08, K-09) | neu |
+| 16 Detail | Abschnitt „Teil verwalten“ mit „Bearbeiten“ und „Teil archivieren“ | Navigation | Beides ist Kernfunktion (K-08, K-09) und war in den Exporten nur hinter „…“ zu sehen. Figma zeigt den Abschnitt inzwischen auch | neu |
 | 16 Detail | Namen unter den Farbfeldern | Layout | Farbe darf nicht die einzige Information sein (Q-01) | neu |
-| Teil bearbeiten | „Foto entfernen“ unter „Foto ändern“, mit Bestätigung „Foto entfernen?“ (`VDialog`); danach zeigt das Teil seine Farbfläche | Navigation, Zustand | Ein Foto ließ sich nur ersetzen, nicht entfernen (`bekannte-fehler.md`, K-08). **Neu, Figma folgt** | neu |
+| Teil bearbeiten | „Foto entfernen“ unter „Foto ändern“, mit Bestätigung „Foto entfernen?“ (`VDialog`); danach zeigt das Teil seine Farbfläche | Navigation, Zustand | Ein Foto ließ sich nur ersetzen, nicht entfernen (`bekannte-fehler.md`, K-08). **in Figma nachgezogen (25.12.2026):** Screen 14a | neu |
 | 16b Archiv | Menü je Zeile mit „Wiederherstellen“ und „Endgültig löschen“ | Navigation | Der Text in Figma nennt das Löschen, zeigt aber keine Taste | R2 |
 | 16b Archiv | „… bleiben gespeichert“ statt „… bleiben auf deinem iPhone“ | Text | Backup, wie bei 10a | R9a |
 
@@ -96,51 +96,68 @@ Stand: 24.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `do
 | 21, 23 | Zeile „Sprache“ fehlt | Navigation | Die App gibt es nur auf Deutsch | R6 |
 | 22, 23, 24 | Kein ✕ oben rechts | Navigation | Die Seiten werden vom Profil aus geöffnet; „Zurück“ führt dorthin, ein zweiter Weg hätte dasselbe Ziel | neu |
 | 22 Datenschutz | Texte zu Wetter, Backup und Ortssuche sind genauer | Text | Jeder Satz muss zum Code passen | R9, R9a |
-| 22 Datenschutz | Beide Löschtasten am Seitenende statt einer festen Taste unten; „Alle App-Daten löschen“ kommt dazu | Layout | Löschen soll nicht die auffälligste Aktion der Seite sein | neu |
+| 22 Datenschutz | Beide Löschtasten am Seitenende statt einer festen Taste unten; „Alle App-Daten löschen“ kommt dazu | Layout | Löschen soll nicht die auffälligste Aktion der Seite sein. „Alle App-Daten löschen“ steht inzwischen auch in Figma, die feste Taste unten ist geblieben | neu |
 | 23 Erscheinungsbild | Textgröße, Kontrast und Bewegung nur zum Ablesen, mit „iOS-Einstellungen öffnen“ | Zustand | Die App folgt den Einstellungen von iOS | R7 |
 | 24 Kalender | Vor der Freigabe steht statt der Kalenderliste ein Hinweis | Zustand | iOS gibt die Namen der Kalender erst nach der Freigabe heraus | neu |
 
-## Politur nach dem Gerätetest – Figma folgt
+## Abgleich von Figma mit der App
 
-Änderungen aus #115 (Layout, `layout-pruefung.md`) und #116 (Look and Feel), die in Figma noch nachgezogen werden müssen. Alle nutzen vorhandene Tokens; neue Tokens gibt es nicht.
+Am 25.12.2026 wurden die Änderungen aus den nächsten beiden Abschnitten in Figma nachgezogen, in Hell und Dunkel. Am 27.12.2026 kam das App-Icon dazu. Die Figma-Datei wurde am 27.12.2026 Punkt für Punkt gelesen und mit diesen Abschnitten verglichen.
+
+- **Neue Screens:** 10c, 13.1, 13b, 13c, 14a, 14.1, 15.1, 16c und 17.1.
+- **Neu in „Components v2“:** `HarmonyCard`, `ItemTile · Accessoire`, `AppIcon` (Hell, Dunkel, Getönt) und der Zustand „Pressed“ für `ClothingCard` und `OutfitCard`.
+- **Nicht in v1:** 12.1 bis 12.3 sind in Figma mit „(nicht in v1)“ markiert (D5). Auch 06b und 06c („Farbkarte teilen“) gibt es in der App nicht (O4); in Figma sind sie nicht markiert.
+
+**Was in Figma fehlt oder anders ist:**
+
+- Profil → Wetter und das Blatt zur Einwilligung vor dem Selfie haben keinen eigenen Screen.
+- „Dein eigener Mix“ gibt es nur als Komponente `HarmonyCard`, auf keinem Screen.
+- Das Accessoire ist auf 07, 09, 09a und 17 neu eingezeichnet, auf 08, 18 und 19 nicht.
+- Überblenden, Wettersymbol und Haptik stehen als Anmerkungen auf der hellen Seite. Der Prototyp zeigt sie nicht als Animation.
+- Im Prototyp sind 15.1 und 14a nicht mit einem Klick erreichbar. „Bearbeiten“ auf 16 führt zu 14.
+- Die Fotoserie hat keinen eigenen Screen für 14, und die erste Kachel auf 10, 10c und 12 hat noch die alte Form.
+
+## Politur nach dem Gerätetest – in Figma nachgezogen (25.12.2026)
+
+Änderungen aus #115 (Layout, `layout-pruefung.md`) und #116 (Look and Feel). Ausnahmen stehen in der letzten Spalte. Alle nutzen vorhandene Tokens; neue Tokens gibt es nicht.
 
 | Screen | Was sich geändert hat | Token oder Wert | Issue |
 |---|---|---|---|
-| Kleiderschrank, Entdecken, Profil | Kopfzeile zeigt nur noch „vestire“ (und „…“); die zentrierte Kontextzeile mit dem Seitennamen fällt weg, der Name steht einmal als großer Titel links. Heute behält das Datum in der Mitte. Abweichung von D3 | – | #115 · **Figma folgt** |
-| Profil → Wetter | Gruppen „Wetter berücksichtigen“ und „Ort“ am Seitenrand 24 statt 16 | `VSpacing.page` | #115 · **Figma folgt** |
-| 07 Heute | Wetterkarte: Innenabstand waagerecht 16 statt 14 (Symbol und Text auf einer Linie mit der Outfitkarte) | `VSpacing.m` | #115 · **Figma folgt** |
-| Farbprofil | Erklärungskarte unter den Farben: Innenabstand 16 statt 14 | `VSpacing.m` | #115 · **Figma folgt** |
-| Kleiderschrank leer | Karte „So wird dein Foto richtig gut“: Innenabstand 16 statt 14, Abstände im Stapel 16/12 statt 14/10 | `VSpacing.m`, `VSpacing.sm` | #115 · **Figma folgt** |
-| Warum dieses Outfit?, Outfit teilen, Teil hinzufügen, Einwilligung (Sheets) | Seitenrand 24 statt 20; Zeilenabstand im Warum-Sheet 12 statt 14, Abstände 16 bzw. 24 statt 14/20 | `VSpacing.page`, `VSpacing.sm`, `VSpacing.m`, `VSpacing.l` | #115 · **Figma folgt** |
-| Onboarding Analyse | Abstand zwischen den Schritten 24 statt 20 | `VSpacing.l` | #115 · **Figma folgt** |
-| 07 Heute | Neues Outfit (nach „Anderes Outfit“) blendet in der Karte über; Titel und Flat-Lay wechseln an derselben Stelle, nichts darunter springt. 0,3 s, ohne Bewegung bei „Bewegung reduzieren“ | `vAnimation` | #116 · **Figma folgt** (Prototyp: Smart Animate / Dissolve) |
-| 07 Heute | Wettersymbol hüpft einmal kurz, wenn die Karte erscheint und wenn neue Wetterdaten da sind; aus bei „Bewegung reduzieren“ | `vSymbolBounce` | #116 · **Figma folgt** (Prototyp) |
-| Heute, Kleiderschrank, Entdecken, Outfitdetail, Kleidungsdetail, Andere Outfits | Antippbare Karten und Kacheln haben einen gedrückten Zustand: 97 % Größe, 80 % Deckkraft; bei „Bewegung reduzieren“ nur die Deckkraft | `VPressableStyle` | #116 · **Figma folgt** (Variante „Pressed“ für Karte und Kachel in Components v2) |
-| 10 Kleiderschrank | Kacheln quadratisch (1 : 1 statt 169 : 168), Radius 24 | `VRadius.card` | #116 · **Figma folgt** |
-| 09 Outfitdetail | Teile-Vorschau quadratisch statt 88 pt hoch bei variabler Breite, Radius 12; Fotos füllen die Fläche wie in den Kacheln | `VRadius.input` | #116 · **Figma folgt** |
-| Statistik | Bilder der Teile einheitlich Radius 12 (vorher 16 bei 88 pt, 12 bei 64 pt) | `VRadius.input` | #116 · **Figma folgt** |
-| Anziehen, Teil speichern, Archivieren, Endgültig löschen, Rückgängig | Haptisches Feedback (Erfolg, weicher bzw. kräftiger Stoß, leichter Stoß). Nicht sichtbar, nur zur Vollständigkeit | `VHaptic` | #116 · Figma: Notiz im Prototyp |
+| Kleiderschrank, Entdecken, Profil | Kopfzeile zeigt nur noch „vestire“ (und „…“); die zentrierte Kontextzeile mit dem Seitennamen fällt weg, der Name steht einmal als großer Titel links. Heute behält das Datum in der Mitte. Abweichung von D3 | – | #115 · **in Figma nachgezogen (25.12.2026)** |
+| Profil → Wetter | Gruppen „Wetter berücksichtigen“ und „Ort“ am Seitenrand 24 statt 16 | `VSpacing.page` | #115 · **kein eigener Screen in Figma** |
+| 07 Heute | Wetterkarte: Innenabstand waagerecht 16 statt 14 (Symbol und Text auf einer Linie mit der Outfitkarte) | `VSpacing.m` | #115 · **in Figma nachgezogen (25.12.2026)** |
+| Farbprofil | Erklärungskarte unter den Farben: Innenabstand 16 statt 14 | `VSpacing.m` | #115 · **in Figma nachgezogen (25.12.2026)** |
+| Kleiderschrank leer | Karte „So wird dein Foto richtig gut“: Innenabstand 16 statt 14, Abstände im Stapel 16/12 statt 14/10 | `VSpacing.m`, `VSpacing.sm` | #115 · **in Figma nachgezogen (25.12.2026)** |
+| Warum dieses Outfit?, Outfit teilen, Teil hinzufügen, Einwilligung (Sheets) | Seitenrand 24 statt 20; Zeilenabstand im Warum-Sheet 12 statt 14, Abstände 16 bzw. 24 statt 14/20 | `VSpacing.page`, `VSpacing.sm`, `VSpacing.m`, `VSpacing.l` | #115 · **in Figma nachgezogen (25.12.2026)** auf 07.1, 09a und 12; für die Einwilligung gibt es **keinen eigenen Screen in Figma** |
+| Onboarding Analyse | Abstand zwischen den Schritten 24 statt 20 | `VSpacing.l` | #115 · **in Figma nachgezogen (25.12.2026)** |
+| 07 Heute | Neues Outfit (nach „Anderes Outfit“) blendet in der Karte über; Titel und Flat-Lay wechseln an derselben Stelle, nichts darunter springt. 0,3 s, ohne Bewegung bei „Bewegung reduzieren“ | `vAnimation` | #116 · **in Figma nachgezogen (25.12.2026)** als Anmerkung auf 07, nur auf der hellen Seite; keine Animation im Prototyp |
+| 07 Heute | Wettersymbol hüpft einmal kurz, wenn die Karte erscheint und wenn neue Wetterdaten da sind; aus bei „Bewegung reduzieren“ | `vSymbolBounce` | #116 · **in Figma nachgezogen (25.12.2026)** als Anmerkung auf 07, nur auf der hellen Seite; keine Animation im Prototyp |
+| Heute, Kleiderschrank, Entdecken, Outfitdetail, Kleidungsdetail, Andere Outfits | Antippbare Karten und Kacheln haben einen gedrückten Zustand: 97 % Größe, 80 % Deckkraft; bei „Bewegung reduzieren“ nur die Deckkraft | `VPressableStyle` | #116 · **in Figma nachgezogen (25.12.2026):** Variante „Pressed“ für `ClothingCard` und `OutfitCard`, dazu eine Anmerkung auf 10 |
+| 10 Kleiderschrank | Kacheln quadratisch (1 : 1 statt 169 : 168), Radius 24 | `VRadius.card` | #116 · **in Figma nachgezogen (25.12.2026)**, außer der ersten Kachel auf 10, 10c und 12: Dort liegt das Bild noch mit 153 × 153 und Radius 16 in einer Karte |
+| 17 Outfitdetail | Teile-Vorschau quadratisch statt 88 pt hoch bei variabler Breite, Radius 12; Fotos füllen die Fläche wie in den Kacheln | `VRadius.input` | #116 · **in Figma nachgezogen (25.12.2026)** |
+| Statistik | Bilder der Teile einheitlich Radius 12 (vorher 16 bei 88 pt, 12 bei 64 pt) | `VRadius.input` | #116 · **in Figma nachgezogen (25.12.2026)** |
+| Anziehen, Teil speichern, Archivieren, Endgültig löschen, Rückgängig | Haptisches Feedback (Erfolg, weicher bzw. kräftiger Stoß, leichter Stoß). Nicht sichtbar, nur zur Vollständigkeit | `VHaptic` | #116 · **in Figma nachgezogen (25.12.2026)** als Anmerkung auf 07, 14, 15 und 16a, nur auf der hellen Seite |
 
-## Nach Interview P1 (24.12.2026) – Figma folgt
+## Nach Interview P1 (24.12.2026) – in Figma nachgezogen (25.12.2026)
 
-Alle Änderungen nutzen vorhandene Tokens und Komponenten.
+Ausnahmen stehen in der letzten Spalte. Alle Änderungen nutzen vorhandene Tokens und Komponenten.
 
 | Screen | Was sich geändert hat | ID | Issue |
 |---|---|---|---|
-| 06 Farbprofil | Zweites Segment heißt „Andere Farben“ statt „Zum Vergleich“. Der Satz lädt zum Kombinieren ein („Eisblau ist kühl und klar. Trag es, wie du magst – besonders schön mit Waldgrün dazu.“) statt „an dir wirkt es eher härter“ | I1 | #150 · **Figma folgt** |
-| 06 Farbprofil | Hinweis endet mit „Alle deine Teile bleiben in den Vorschlägen.“ statt „Dein Stil bleibt frei.“ | I2 | #150 · **Figma folgt** |
-| 16 Detail | Teil außerhalb der Palette: Überschrift „So kombinierst du Braun“ und ein Satz mit zwei Farben aus der Palette. Teile in der Palette behalten „Passt zu deinen Farben“ | I1 | #150 · **Figma folgt** |
-| 17 Outfitdetail | Ohne Palettenfarbe heißt die Farbharmonie „Dein eigener Mix“; der Satz über die Palette fällt weg | I1 | #150 · **Figma folgt** |
-| 14 Angaben | Neue Zeile „Details“ unter „Kategorie“ mit „Optional“ oder z. B. „Pullover · Rollkragen“ | I3 | #151 · **Figma folgt** |
-| 14 Angaben, neues Sheet „Details“ | Chip-Gruppen Art, Ausschnitt, Ärmel und Länge, nur was zur Kategorie passt; „Vorgeschlagen“ neben der Überschrift, wenn der Wert aus dem Namen oder Foto kommt | I3, I4 | #151 · **Figma folgt** |
-| 10 Kleiderschrank | Filter „Art“ vor „Farbe“ und „Saison“, solange eine Kategorie gewählt ist | I3 | #151 · **Figma folgt** |
-| 16 Detail | Zeile mit den angegebenen Details unter Marke, Größe und Kategorie | I3 | #151 · **Figma folgt** |
-| 07 Heute, 08, 09, 17, 18, 19 | Zum Outfit gehört höchstens ein Accessoire. Im Flat-Lay liegt es unter den Schuhen, mit Jacke und Oberteil unter der Jacke | I6 | #152 · **Figma folgt** |
-| 17 Outfitdetail | Neue Textaktion „Ohne Accessoire“ unter den Teilen, danach „Mit Accessoire“ | I7 | #152 · **Figma folgt** |
-| 10a Leer | Zusätzlicher Satz „Ab 3 Teilen schlägt Vestire dir Outfits vor.“ (K-06) | – | #153 · **Figma folgt** |
-| 13–15 | Bei mehreren Fotos zählt der Titel mit („Freistellen · 2 von 8“); „Überspringen“ als letzte Taste, „Nächstes Foto (2 von 8)“ auf 15, vor dem Schließen „Noch 5 Fotos offen“ | I9 | #153 · **Figma folgt** |
-| Neuer Screen „Das Foto lässt sich nicht laden.“ | Aufbau wie 13a, mit „Nächstes Foto“ und „Erneut versuchen“ | I10 | #153 · **Figma folgt** |
-| Tab-Leiste | Reihenfolge Kleiderschrank · Heute · Entdecken · Profil statt Heute · Kleiderschrank · …; die App öffnet mit dem Kleiderschrank, auch nach dem Onboarding | I11 | #153 · **Figma folgt** |
+| 06 Farbprofil | Zweites Segment heißt „Andere Farben“ statt „Zum Vergleich“. Der Satz lädt zum Kombinieren ein („Eisblau ist kühl und klar. Trag es, wie du magst – besonders schön mit Waldgrün dazu.“) statt „an dir wirkt es eher härter“ | I1 | #150 · **in Figma nachgezogen (25.12.2026):** 06 und 06.1 |
+| 06 Farbprofil | Hinweis endet mit „Alle deine Teile bleiben in den Vorschlägen.“ statt „Dein Stil bleibt frei.“ | I2 | #150 · **in Figma nachgezogen (25.12.2026):** 06 und 06.1 |
+| 16 Detail | Teil außerhalb der Palette: Überschrift „So kombinierst du Braun“ und ein Satz mit zwei Farben aus der Palette. Teile in der Palette behalten „Passt zu deinen Farben“ | I1 | #150 · **in Figma nachgezogen (25.12.2026):** Screen 16c, am Beispiel „So kombinierst du Grau“ |
+| 17 Outfitdetail | Ohne Palettenfarbe heißt die Farbharmonie „Dein eigener Mix“; der Satz über die Palette fällt weg | I1 | #150 · **in Figma nachgezogen (25.12.2026), nur als Komponente** `HarmonyCard`, auf keinem Screen |
+| 14 Angaben | Neue Zeile „Details“ unter „Kategorie“ mit „Optional“ oder z. B. „Pullover · Rollkragen“ | I3 | #151 · **in Figma nachgezogen (25.12.2026)** |
+| 14 Angaben, neues Sheet „Details“ | Chip-Gruppen Art, Ausschnitt, Ärmel und Länge, nur was zur Kategorie passt; „Vorgeschlagen“ neben der Überschrift, wenn der Wert aus dem Namen oder Foto kommt | I3, I4 | #151 · **in Figma nachgezogen (25.12.2026):** Screen 14.1 |
+| 10 Kleiderschrank | Filter „Art“ vor „Farbe“ und „Saison“, solange eine Kategorie gewählt ist | I3 | #151 · **in Figma nachgezogen (25.12.2026):** Screen 10c; auf 10b (keine Treffer in Oberteile) fehlt der Filter |
+| 16 Detail | Zeile mit den angegebenen Details unter Marke, Größe und Kategorie | I3 | #151 · **in Figma nachgezogen (25.12.2026)** |
+| 07 Heute, 08, 09, 17, 18, 19 | Zum Outfit gehört höchstens ein Accessoire. Im Flat-Lay liegt es unter den Schuhen, mit Jacke und Oberteil unter der Jacke | I6 | #152 · **in Figma nachgezogen (25.12.2026)** auf 07, 09, 09a und 17 (braune Tasche). 08, 18 und 19 sind nicht geändert: Auf 08 und 19 ist im älteren Foto ein Schal zu sehen, auf 18 kein Accessoire |
+| 17 Outfitdetail | Neue Textaktion „Ohne Accessoire“ unter den Teilen, danach „Mit Accessoire“ | I7 | #152 · **in Figma nachgezogen (25.12.2026):** 17 und 17.1 |
+| 10a Leer | Zusätzlicher Satz „Ab 3 Teilen schlägt Vestire dir Outfits vor.“ (K-06) | – | #153 · **in Figma nachgezogen (25.12.2026)** |
+| 13–15 | Bei mehreren Fotos zählt der Titel mit („Freistellen · 2 von 8“); „Überspringen“ als letzte Taste, „Nächstes Foto (2 von 8)“ auf 15, vor dem Schließen „Noch 5 Fotos offen“ | I9 | #153 · **in Figma nachgezogen (25.12.2026):** Screens 13.1, 13c und 15.1. Für 14 gibt es keinen eigenen Screen in der Fotoserie, dort fehlen Zähler und „Überspringen“ |
+| Neuer Screen „Das Foto lässt sich nicht laden.“ | Aufbau wie 13a, mit „Nächstes Foto“ und „Erneut versuchen“ | I10 | #153 · **in Figma nachgezogen (25.12.2026):** Screen 13b |
+| Tab-Leiste | Reihenfolge Kleiderschrank · Heute · Entdecken · Profil statt Heute · Kleiderschrank · …; die App öffnet mit dem Kleiderschrank, auch nach dem Onboarding | I11 | #153 · **in Figma nachgezogen (25.12.2026)** |
 
 ## Beim Vergleich behoben
 
