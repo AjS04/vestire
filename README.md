@@ -117,7 +117,7 @@ Zusätzlich hat jedes Issue ein Modul-Label: `Einstieg & Farbanalyse`, `Heute`, 
 ## Design
 
 - Figma: [Vestire – Seite „Vestire v2“](https://www.figma.com/design/z1eEpZCqt8s9ExWdb9g64T/Vestire)
-- 54 Screens je Darstellung (Hell und Dunkel), 3 davon nicht in v1: Hauptpfad und Sonderfälle/Fehlerzustände je Modul
+- 56 Screens je Darstellung (Hell und Dunkel), 5 davon nicht in v1: Hauptpfad und Sonderfälle/Fehlerzustände je Modul
 - Farbpalette und Regeln: [docs/design.md](docs/design.md)
 
 ## Zeitplan

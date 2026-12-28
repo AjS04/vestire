@@ -1,6 +1,6 @@
 # Barrierefreiheit (V2)
 
-Stand: 17.12.2026. Anforderung Q-01 in `docs/anforderungen.md`.
+Stand: 17.12.2026, Zahl der Tests vom 28.12.2026. Anforderung Q-01 in `docs/anforderungen.md`.
 
 ## Was geprüft wurde
 
@@ -8,9 +8,9 @@ Stand: 17.12.2026. Anforderung Q-01 in `docs/anforderungen.md`.
 
 | Darstellung | Wie | Umfang |
 |---|---|---|
-| Hell und Dunkel | `AccessibilityUITests` | 10 Tests, jede Seite in beiden Darstellungen |
-| Größte Schrift (AX5) | `AccessibilityLargeTextUITests` | dieselben 10 Tests, nur Hell: Farben hängen nicht von der Schriftgröße ab |
-| „Kontrast erhöhen“ | `AccessibilityUITests` auf einem Simulator mit `simctl ui … increase_contrast enabled` | 10 Tests, Hell und Dunkel |
+| Hell und Dunkel | `AccessibilityUITests` | 11 Tests, jede Seite in beiden Darstellungen |
+| Größte Schrift (AX5) | `AccessibilityLargeTextUITests` | dieselben 11 Tests, nur Hell: Farben hängen nicht von der Schriftgröße ab |
+| „Kontrast erhöhen“ | `AccessibilityUITests` auf einem Simulator mit `simctl ui … increase_contrast enabled` | 11 Tests, Hell und Dunkel |
 
 Auf GitHub laufen alle drei jede Nacht (`.github/workflows/ui-tests.yml`, Teile `features`, `audit`, `audit-contrast`).
 

@@ -1,6 +1,6 @@
 # Aufgabenstellung: Übersicht und Nachweise
 
-Stand: 27.12.2026, `main` nach PR #167. Jeder Punkt der Aufgabenstellung (Mobile Anwendungen, Abgabe **03.02.2027, 23:59**) im Wortlaut, mit Stand und Nachweis.
+Stand: 28.12.2026, `main` nach PR #169. Jeder Punkt der Aufgabenstellung (Mobile Anwendungen, Abgabe **03.02.2027, 23:59**) im Wortlaut, mit Stand und Nachweis.
 
 **Stand:**
 - **erfüllt** – im Repository belegt.
@@ -22,7 +22,7 @@ Stand: 27.12.2026, `main` nach PR #167. Jeder Punkt der Aufgabenstellung (Mobile
 |---|---|---|---|
 | G1 | Nutzerreisen und Abläufe in Figma: Navigationskarte, Systemzustände sowie Happy-Path, Alternativpfad, Fehlerpfad und Wiederherstellungspfad für die Kernfunktion. Ergänzt um einen Machbarkeitscheck. | offen – Nicht-Code | Vorhanden: Figma-Seiten „Vestire v2“ und „· Dunkel“ mit Hauptpfad und „Sonderfälle & Fehlerzustände“, 10 Prototyp-Flows ([design.md](../design.md)). Die Navigationskarte aus dem Code steht in [pflichtanforderungen.md](pflichtanforderungen.md#p1-navigationskarte). Fehlt: eine Navigationskarte in Figma, die vier Pfade ausdrücklich benannt, ein Machbarkeitscheck |
 | G2 | Low-Fidelity-Prototyp in Figma: Wireframes des Kernablaufs, getestet mit mindestens einer Person anhand eines Aufgabenskripts. Dokumentation von drei Usability-Problemen und den daraus abgeleiteten Änderungen. | teilweise – Wireframes und Skript fertig, Test mit ≥1 Person offen (Phxn-tom, bis 04.01.) | Figma-Seite „G2 · Lo-Fi“: 8 Wireframes W1–W8 des Kernablaufs „Kleidungsstück anlegen“, klickbarer Prototyp, Aufgabenskript mit 5 Aufgaben, Vorlage für U1–U3 ([lofi-test.md](lofi-test.md)). Erstellt nach dem Hi-Fi-Design als reduzierte Fassung für den Test. Fehlt: der Test und die 3 Usability-Probleme mit Änderungen |
-| G3 | UI-Prototyp und Designsystem in Figma: High-Fidelity-Kernbildschirme, ein Designsystem mit Typografie, Abständen und Farbrollen sowie mindestens fünf wiederverwendbare Komponenten mit ihren Zuständen (Standard, Laden, Fehler, deaktiviert). | erfüllt | 54 High-Fidelity-Screens je Darstellung (Hell und Dunkel), 3 davon mit „(nicht in v1)“ markiert, am 25.12.2026 an die App angeglichen, Farbvariablen „Vestire v2 · Theme“, Komponenten auf „Components v2“ ([design.md](../design.md)). Fünf Sets mit Standard, Laden, Fehler und Deaktiviert in Figma und im Code: `Vestire/Button`, `Vestire/FormInput`, `Vestire/ListRow`, `Vestire/ClothingCard`, `Vestire/WeatherCard` ([komponenten.md](komponenten.md), `docs/screenshots/beleg/komponenten/`) |
+| G3 | UI-Prototyp und Designsystem in Figma: High-Fidelity-Kernbildschirme, ein Designsystem mit Typografie, Abständen und Farbrollen sowie mindestens fünf wiederverwendbare Komponenten mit ihren Zuständen (Standard, Laden, Fehler, deaktiviert). | erfüllt | 56 High-Fidelity-Screens je Darstellung (Hell und Dunkel), 5 davon mit „(nicht in v1)“ markiert, am 25.12.2026 an die App angeglichen, Nachtrag am 28.12.2026, Farbvariablen „Vestire v2 · Theme“, Komponenten auf „Components v2“ ([design.md](../design.md)). Fünf Sets mit Standard, Laden, Fehler und Deaktiviert in Figma und im Code: `Vestire/Button`, `Vestire/FormInput`, `Vestire/ListRow`, `Vestire/ClothingCard`, `Vestire/WeatherCard` ([komponenten.md](komponenten.md), `docs/screenshots/beleg/komponenten/`) |
 
 ## Entwicklung (35 Punkte)
 

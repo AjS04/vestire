@@ -1,6 +1,6 @@
 # Abweichungen zwischen Design und App
 
-Stand: 27.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel. Die Exporte zeigen Figma vor dem Abgleich vom 25.12.2026 (siehe [unten](#abgleich-von-figma-mit-der-app)).
+Stand: 28.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `docs/figma-reference/` (auch `onboarding/` und `remaining/`), in Hell und Dunkel. Die Exporte zeigen Figma vor dem Abgleich vom 25. bis 28.12.2026 (siehe [unten](#abgleich-von-figma-mit-der-app)).
 
 - **Entscheidungs-ID:** D1–D7, O1–O17, R1–R13 und I1 ff. (nach Interview P1) stehen in `docs/design-specs.md`. „neu“ heißt: hier zum ersten Mal festgehalten.
 - **Dunkel:** Exporte gibt es nur in Hell. Für Dunkel gelten die Farb-Tokens aus Figma (jeder Token hat einen hellen und einen dunklen Wert). Layout, Texte und Navigation sind in beiden Darstellungen gleich.
@@ -38,7 +38,7 @@ Stand: 27.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `do
 | 05 Analyse | Erster Schritt heißt „Licht und Bild prüfen“, solange er läuft | Text | Figma nennt ihn schon während der Prüfung „geprüft“ | O17 |
 | 05a Unterbrochen | Gezeigt wird der Schritt, der wirklich unterbrochen wurde | Zustand | Figma zeigt nur den Abbruch bei Schritt 2 | O17 |
 | 06 Farbprofil | Marke „KI-generiert · illustrativ“ oder „Illustrativ · aus deinen Antworten“ | Text | Kennzeichnung des Ergebnisses je nach Herkunft | O9 |
-| 06 Farbprofil | „Farbkarte teilen“ (06, 06b) fehlt | Navigation | Nicht Teil der Anforderungen A-01 bis A-07 | O4 |
+| 06 Farbprofil | „Farbkarte teilen“ (06, 06b) fehlt | Navigation | Nicht Teil der Anforderungen A-01 bis A-07. In Figma ist die Taste auf 06 und 06.1 seit dem 28.12.2026 ausgeblendet, 06b und 06c sind mit „(nicht in v1)“ markiert | O4 |
 | 06 Farbprofil | „Nur auf deinem iPhone“ unten im Bild statt „Beispielfoto …“ oben | Layout | Es ist das eigene Selfie und der Hinweis soll das Gesicht nicht verdecken | neu |
 | 06 Farbprofil | Erklärtexte und Paletten für alle vier Farbtypen | Text | Figma enthält nur „Warmer Frühling“ | O5, O8 |
 
@@ -73,7 +73,7 @@ Stand: 27.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `do
 | 15 Gespeichert | „‚Name‘ ist jetzt dabei.“; keine Tab-Leiste | Text, Navigation | „Dein …“ passt grammatisch nicht zu jedem Namen | neu |
 | 16 Detail | Abschnitt „Teil verwalten“ mit „Bearbeiten“ und „Teil archivieren“ | Navigation | Beides ist Kernfunktion (K-08, K-09) und war in den Exporten nur hinter „…“ zu sehen. Figma zeigt den Abschnitt inzwischen auch | neu |
 | 16 Detail | Namen unter den Farbfeldern | Layout | Farbe darf nicht die einzige Information sein (Q-01) | neu |
-| Teil bearbeiten | „Foto entfernen“ unter „Foto ändern“, mit Bestätigung „Foto entfernen?“ (`VDialog`); danach zeigt das Teil seine Farbfläche | Navigation, Zustand | Ein Foto ließ sich nur ersetzen, nicht entfernen (`bekannte-fehler.md`, K-08). **in Figma nachgezogen (25.12.2026):** Screen 14a | neu |
+| Teil bearbeiten | „Foto entfernen“ unter „Foto ändern“, mit Bestätigung „Foto entfernen?“ (`VDialog`); danach zeigt das Teil seine Farbfläche | Navigation, Zustand | Ein Foto ließ sich nur ersetzen, nicht entfernen (`bekannte-fehler.md`, K-08). **in Figma nachgezogen (25.12.2026, 28.12.2026):** Screens 14.2 und 14a | neu |
 | 16b Archiv | Menü je Zeile mit „Wiederherstellen“ und „Endgültig löschen“ | Navigation | Der Text in Figma nennt das Löschen, zeigt aber keine Taste | R2 |
 | 16b Archiv | „… bleiben gespeichert“ statt „… bleiben auf deinem iPhone“ | Text | Backup, wie bei 10a | R9a |
 
@@ -102,11 +102,11 @@ Stand: 27.12.2026. Verglichen wurde jeder Screen der App mit den Exporten in `do
 
 ## Abgleich von Figma mit der App
 
-Am 25.12.2026 wurden die Änderungen aus den nächsten beiden Abschnitten in Figma nachgezogen, in Hell und Dunkel. Am 27.12.2026 kam das App-Icon dazu. Die Figma-Datei wurde am 27.12.2026 Punkt für Punkt gelesen und mit diesen Abschnitten verglichen.
+Am 25.12.2026 wurden die Änderungen aus den nächsten beiden Abschnitten in Figma nachgezogen, in Hell und Dunkel. Am 27.12.2026 kam das App-Icon dazu, am 28.12.2026 ein Nachtrag (gespeicherte Version „Abgleich mit der App, Nachtrag (28.12.2026)“). Die Figma-Datei wurde am 27.12.2026 Punkt für Punkt gelesen und mit diesen Abschnitten verglichen, die Punkte des Nachtrags am 28.12.2026.
 
-- **Neue Screens:** 10c, 13.1, 13b, 13c, 14a, 14.1, 15.1, 16c und 17.1.
+- **Neue Screens:** 10c, 13.1, 13b, 13c, 14a, 14.1, 15.1, 16c und 17.1; am 28.12.2026 dazu 14.2 „Teil bearbeiten“ und 14.3 „Angaben in der Fotoserie“.
 - **Neu in „Components v2“:** `HarmonyCard`, `ItemTile · Accessoire`, `AppIcon` (Hell, Dunkel, Getönt) und der Zustand „Pressed“ für `ClothingCard` und `OutfitCard`.
-- **Nicht in v1:** 12.1 bis 12.3 sind in Figma mit „(nicht in v1)“ markiert (D5). Auch 06b und 06c („Farbkarte teilen“) gibt es in der App nicht (O4); in Figma sind sie nicht markiert.
+- **Nicht in v1:** 12.1 bis 12.3 (D5) sowie 06b und 06c („Farbkarte teilen“, O4) sind in Figma mit „(nicht in v1)“ markiert.
 
 **Was in Figma fehlt oder anders ist:**
 
@@ -114,8 +114,7 @@ Am 25.12.2026 wurden die Änderungen aus den nächsten beiden Abschnitten in Fig
 - „Dein eigener Mix“ gibt es nur als Komponente `HarmonyCard`, auf keinem Screen.
 - Das Accessoire ist auf 07, 09, 09a und 17 neu eingezeichnet, auf 08, 18 und 19 nicht.
 - Überblenden, Wettersymbol und Haptik stehen als Anmerkungen auf der hellen Seite. Der Prototyp zeigt sie nicht als Animation.
-- Im Prototyp sind 15.1 und 14a nicht mit einem Klick erreichbar. „Bearbeiten“ auf 16 führt zu 14.
-- Die Fotoserie hat keinen eigenen Screen für 14, und die erste Kachel auf 10, 10c und 12 hat noch die alte Form.
+- Im Prototyp führt „Fertig“ auf 14.1 immer zu 14, auch wenn man von 14.2 oder 14.3 kommt. Nach „Foto entfernen“ auf 14a zeigt 14.2 weiter das Foto; die App zeigt die Farbfläche.
 
 ## Politur nach dem Gerätetest – in Figma nachgezogen (25.12.2026)
 
@@ -133,7 +132,7 @@ Am 25.12.2026 wurden die Änderungen aus den nächsten beiden Abschnitten in Fig
 | 07 Heute | Neues Outfit (nach „Anderes Outfit“) blendet in der Karte über; Titel und Flat-Lay wechseln an derselben Stelle, nichts darunter springt. 0,3 s, ohne Bewegung bei „Bewegung reduzieren“ | `vAnimation` | #116 · **in Figma nachgezogen (25.12.2026)** als Anmerkung auf 07, nur auf der hellen Seite; keine Animation im Prototyp |
 | 07 Heute | Wettersymbol hüpft einmal kurz, wenn die Karte erscheint und wenn neue Wetterdaten da sind; aus bei „Bewegung reduzieren“ | `vSymbolBounce` | #116 · **in Figma nachgezogen (25.12.2026)** als Anmerkung auf 07, nur auf der hellen Seite; keine Animation im Prototyp |
 | Heute, Kleiderschrank, Entdecken, Outfitdetail, Kleidungsdetail, Andere Outfits | Antippbare Karten und Kacheln haben einen gedrückten Zustand: 97 % Größe, 80 % Deckkraft; bei „Bewegung reduzieren“ nur die Deckkraft | `VPressableStyle` | #116 · **in Figma nachgezogen (25.12.2026):** Variante „Pressed“ für `ClothingCard` und `OutfitCard`, dazu eine Anmerkung auf 10 |
-| 10 Kleiderschrank | Kacheln quadratisch (1 : 1 statt 169 : 168), Radius 24 | `VRadius.card` | #116 · **in Figma nachgezogen (25.12.2026)**, außer der ersten Kachel auf 10, 10c und 12: Dort liegt das Bild noch mit 153 × 153 und Radius 16 in einer Karte |
+| 10 Kleiderschrank | Kacheln quadratisch (1 : 1 statt 169 : 168), Radius 24 | `VRadius.card` | #116 · **in Figma nachgezogen (25.12.2026)**, die erste Kachel auf 10, 10c und 12 am 28.12.2026 |
 | 17 Outfitdetail | Teile-Vorschau quadratisch statt 88 pt hoch bei variabler Breite, Radius 12; Fotos füllen die Fläche wie in den Kacheln | `VRadius.input` | #116 · **in Figma nachgezogen (25.12.2026)** |
 | Statistik | Bilder der Teile einheitlich Radius 12 (vorher 16 bei 88 pt, 12 bei 64 pt) | `VRadius.input` | #116 · **in Figma nachgezogen (25.12.2026)** |
 | Anziehen, Teil speichern, Archivieren, Endgültig löschen, Rückgängig | Haptisches Feedback (Erfolg, weicher bzw. kräftiger Stoß, leichter Stoß). Nicht sichtbar, nur zur Vollständigkeit | `VHaptic` | #116 · **in Figma nachgezogen (25.12.2026)** als Anmerkung auf 07, 14, 15 und 16a, nur auf der hellen Seite |
@@ -150,12 +149,12 @@ Ausnahmen stehen in der letzten Spalte. Alle Änderungen nutzen vorhandene Token
 | 17 Outfitdetail | Ohne Palettenfarbe heißt die Farbharmonie „Dein eigener Mix“; der Satz über die Palette fällt weg | I1 | #150 · **in Figma nachgezogen (25.12.2026), nur als Komponente** `HarmonyCard`, auf keinem Screen |
 | 14 Angaben | Neue Zeile „Details“ unter „Kategorie“ mit „Optional“ oder z. B. „Pullover · Rollkragen“ | I3 | #151 · **in Figma nachgezogen (25.12.2026)** |
 | 14 Angaben, neues Sheet „Details“ | Chip-Gruppen Art, Ausschnitt, Ärmel und Länge, nur was zur Kategorie passt; „Vorgeschlagen“ neben der Überschrift, wenn der Wert aus dem Namen oder Foto kommt | I3, I4 | #151 · **in Figma nachgezogen (25.12.2026):** Screen 14.1 |
-| 10 Kleiderschrank | Filter „Art“ vor „Farbe“ und „Saison“, solange eine Kategorie gewählt ist | I3 | #151 · **in Figma nachgezogen (25.12.2026):** Screen 10c; auf 10b (keine Treffer in Oberteile) fehlt der Filter |
+| 10 Kleiderschrank | Filter „Art“ vor „Farbe“ und „Saison“, solange eine Kategorie gewählt ist | I3 | #151 · **in Figma nachgezogen (25.12.2026):** Screen 10c; auf 10b am 28.12.2026 |
 | 16 Detail | Zeile mit den angegebenen Details unter Marke, Größe und Kategorie | I3 | #151 · **in Figma nachgezogen (25.12.2026)** |
 | 07 Heute, 08, 09, 17, 18, 19 | Zum Outfit gehört höchstens ein Accessoire. Im Flat-Lay liegt es unter den Schuhen, mit Jacke und Oberteil unter der Jacke | I6 | #152 · **in Figma nachgezogen (25.12.2026)** auf 07, 09, 09a und 17 (braune Tasche). 08, 18 und 19 sind nicht geändert: Auf 08 und 19 ist im älteren Foto ein Schal zu sehen, auf 18 kein Accessoire |
 | 17 Outfitdetail | Neue Textaktion „Ohne Accessoire“ unter den Teilen, danach „Mit Accessoire“ | I7 | #152 · **in Figma nachgezogen (25.12.2026):** 17 und 17.1 |
 | 10a Leer | Zusätzlicher Satz „Ab 3 Teilen schlägt Vestire dir Outfits vor.“ (K-06) | – | #153 · **in Figma nachgezogen (25.12.2026)** |
-| 13–15 | Bei mehreren Fotos zählt der Titel mit („Freistellen · 2 von 8“); „Überspringen“ als letzte Taste, „Nächstes Foto (2 von 8)“ auf 15, vor dem Schließen „Noch 5 Fotos offen“ | I9 | #153 · **in Figma nachgezogen (25.12.2026):** Screens 13.1, 13c und 15.1. Für 14 gibt es keinen eigenen Screen in der Fotoserie, dort fehlen Zähler und „Überspringen“ |
+| 13–15 | Bei mehreren Fotos zählt der Titel mit („Freistellen · 2 von 8“); „Überspringen“ als letzte Taste, „Nächstes Foto (2 von 8)“ auf 15, vor dem Schließen „Noch 5 Fotos offen“ | I9 | #153 · **in Figma nachgezogen (25.12.2026):** Screens 13.1, 13c und 15.1; 14.3 am 28.12.2026 |
 | Neuer Screen „Das Foto lässt sich nicht laden.“ | Aufbau wie 13a, mit „Nächstes Foto“ und „Erneut versuchen“ | I10 | #153 · **in Figma nachgezogen (25.12.2026):** Screen 13b |
 | Tab-Leiste | Reihenfolge Kleiderschrank · Heute · Entdecken · Profil statt Heute · Kleiderschrank · …; die App öffnet mit dem Kleiderschrank, auch nach dem Onboarding | I11 | #153 · **in Figma nachgezogen (25.12.2026)** |
 

@@ -1,6 +1,6 @@
 # Pflichtanforderungen P1–P9
 
-Stand: 18.12.2026, Commit `45afe62` (Tag `v1.0.0-rc1`); P3 und P4 am 24.12.2026 neu geprüft (Commit `10a6e5f`). „Erfüllt durch“ nennt Code und Nachweise, „geprüft durch“ Tests oder CI-Läufe. Testnamen in [testmatrix.md](testmatrix.md).
+Stand: 18.12.2026, Commit `45afe62` (Tag `v1.0.0-rc1`); P3 und P4 am 24.12.2026 neu geprüft (Commit `10a6e5f`), P7 am 28.12.2026 (Commit `4a03bf0`). „Erfüllt durch“ nennt Code und Nachweise, „geprüft durch“ Tests oder CI-Läufe. Testnamen in [testmatrix.md](testmatrix.md).
 
 Die Überschriften geben den Wortlaut der Aufgabenstellung wieder. Übersicht aller Punkte des Belegs: [aufgabenstellung-uebersicht.md](aufgabenstellung-uebersicht.md).
 
@@ -37,8 +37,8 @@ Die Überschriften geben den Wortlaut der Aufgabenstellung wieder. Übersicht al
 
 ### P7 Tests: mindestens drei Unit-Tests für die Logik und ein Widget-Test für einen Bildschirm.
 
-- **Erfüllt durch:** 369 Unit-Tests (Swift Testing) und 62 UI-Tests über Bildschirme (XCUITest, Entsprechung des Widget-Tests, siehe [stack-abweichung.md](stack-abweichung.md)); Zuordnung zu den Anforderungen in [testmatrix.md](testmatrix.md).
-- **Geprüft durch:** CI-Lauf [50169861277](https://github.com/AjS04/vestire/actions/runs/50169861277) und voller UI-Lauf [50169890119](https://github.com/AjS04/vestire/actions/runs/50169890119) auf `45afe62` (rc1), beide grün ([release-kandidat.md](release-kandidat.md)); CI läuft bei jedem PR.
+- **Erfüllt durch:** 532 Unit-Tests (Swift Testing: VestireCore 368, VestireServices 150, DesignSystem 14) und 76 UI-Tests über Bildschirme (XCUITest, Entsprechung des Widget-Tests, siehe [stack-abweichung.md](stack-abweichung.md)); Zuordnung zu den Anforderungen in [testmatrix.md](testmatrix.md).
+- **Geprüft durch:** CI-Lauf [52154947485](https://github.com/AjS04/vestire/actions/runs/52154947485) auf `4a03bf0` (`main` nach rc6) mit allen 532 Unit-Tests, grün. Voller UI-Lauf [52079031984](https://github.com/AjS04/vestire/actions/runs/52079031984) auf `2594948` (rc6), grün: 74 der 76 UI-Tests bestanden, 2 übersprungen, 11 davon liefen noch einmal mit erhöhtem Kontrast ([release-kandidat.md](release-kandidat.md)). CI läuft bei jedem PR.
 
 ### P8 Git: ein Repository mit Feature-Branches, aussagekräftigen Commits und mindestens einem Merge.
 
