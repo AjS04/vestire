@@ -1,6 +1,6 @@
 # Bekannte Fehler und Einschränkungen (Release Candidate v1.0.0-rc6)
 
-Stand: 28.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
+Stand: 29.12.2026. Schwere: **hoch** = ein Ablauf geht nicht oder ein Ergebnis ist falsch, ohne dass man es merkt; **mittel** = funktioniert, aber spürbar schlechter; **niedrig** = Kleinigkeit oder nur in seltenen Fällen. Keiner der Punkte führt zu Datenverlust oder schickt Daten vom Gerät.
 
 ## Behoben nach rc6
 
@@ -50,7 +50,7 @@ rc4 wurde übersprungen, die Gründe stehen in [release-kandidat.md](release-kan
 | Farbklassifikation: Sehr helle Pfirsich- und Weizentöne (wheat, peach puff, moccasin) zählen als Orange, Vanille, Ecru und Blassgold als Gelb. Eierschale, Creme und Flieder sind seit rc2 behoben (#108) | niedrig | Farbe im Formular selbst wählen | `ColorFamily`, PR #109 |
 | Das Outfit des Tages bleibt, auch wenn es deutlich wärmer oder kälter wird; nur die Jacke kommt dazu oder fällt weg (#129). Nach einem kalten Morgen kann es am Nachmittag zu warm sein | niedrig | „Anderes Outfit“: Die Alternativen richten sich nach dem aktuellen Wetter | [engine-analyse.md](engine-analyse.md) |
 | Mit wenigen Teilen wiederholen sich Outfits weiter: Mit den 12 Beispielteilen, Farbprofil und ohne „Anziehen“ kommen im Sommer 4 statt der angestrebten 5 verschiedenen in 14 Tagen | niedrig | Mehr Teile anlegen oder „Anziehen“ nutzen; Getragenes wird seltener vorgeschlagen | [engine-analyse.md](engine-analyse.md) |
-| Die App ist einmal auf der leeren Statistik abgestürzt: am 28.12.2026 im Simulator (iOS 26.5, Hell), während die Bedienungshilfen-Prüfung die Schriftgröße mehrmals schnell wechselte. In 1 von 26 Durchläufen von `testStatistik` auf GitHub. Ursache nicht geklärt: Der Absturzbericht nennt die auslösende Stelle nicht; Reste im Speicher deuten auf die Sprach- und Formatfunktionen von iOS, die App ist als Auslöser aber nicht ausgeschlossen. Nicht nachgestellt | niedrig | App neu öffnen | #172, `AccessibilityUITests.testStatistik` |
+| Die App ist einmal auf der leeren Statistik abgestürzt: am 28.12.2026 im Simulator (iOS 26.5, Hell), während die Bedienungshilfen-Prüfung die Schriftgröße mehrmals schnell wechselte. In 1 von 26 Durchläufen von `testStatistik` auf GitHub. Ursache nicht geklärt: Der Absturzbericht nennt die auslösende Stelle nicht; Reste im Speicher deuten auf die Sprach- und Formatfunktionen von iOS, die App ist als Auslöser aber nicht ausgeschlossen. Am 28.12.2026 lokal in 55 Durchläufen nicht nachgestellt (40 normal, 15 mit Address Sanitizer; Xcode 27.3, iOS 26.5, `main` `7697170`): kein Absturz, kein Abbruch der Prüfung. GitHub nutzt Xcode 26.6 und andere Rechner, der Fehler ist damit nicht ausgeschlossen. Im nächtlichen Lauf vom 29.12.2026 bestanden beide Teile der Bedienungshilfen-Prüfung. #172 bleibt offen | niedrig | App neu öffnen | #172, `AccessibilityUITests.testStatistik` |
 | Anlässe aus dem Kalender gehen noch nicht in die Bewertung ein (P-04 vorbereitet, nicht angeschlossen) | niedrig | – | `docs/status.md` (Engine inputs) |
 
 ## Darstellung und Barrierefreiheit
@@ -66,10 +66,11 @@ rc4 wurde übersprungen, die Gründe stehen in [release-kandidat.md](release-kan
 | Punkt | Schwere | Stand |
 |---|---|---|
 | Dateischutz: Fotos sind bei gesperrtem iPhone nicht lesbar | mittel | Im Code gesetzt und im Quelltext geprüft; in der Oberfläche nicht sichtbar, deshalb nicht Teil des Gerätetests |
+| Die aktuelle Version: Der Gerätetest lief mit `v1.0.0-rc2`. Alle Änderungen danach (rc3 bis rc6, App-Icon) sind nur im Simulator geprüft | mittel | Gerätetest der aktuellen Version offen |
 
 ## Auf dem Gerät geprüft (20.12.2026)
 
-Gerätetest T1–T11 auf einem iPhone 13 mit iOS 27, alle bestanden ([geraetetest.md](geraetetest.md)). Damit sind diese Punkte erledigt:
+Gerätetest T1–T11 mit `v1.0.0-rc2` auf einem iPhone 13 mit iOS 27, alle bestanden ([geraetetest.md](geraetetest.md)). Für rc2 sind damit diese Punkte geprüft:
 
 | Punkt | Gerätetest |
 |---|---|
@@ -86,4 +87,4 @@ Gerätetest T1–T11 auf einem iPhone 13 mit iOS 27, alle bestanden ([geraetetes
 | GitHub hat zeitweise keinen macOS-Rechner frei; der Lauf endet dann „cancelled“ oder „failure“ ohne einen einzigen Schritt | niedrig | Lauf neu starten (`gh run rerun`) |
 | `AccessibilityLargeTextUITests.testEmptyWardrobeAndAddItem` schlug am 16.12.2026 einmal fehl: erster Test auf einem frisch angelegten iOS-26.5-Simulator; ✕ im Onboarding wurde nach 11,75 s getippt, als die Taste tippbar war, die App antwortete weiter, blieb aber 30 s lang im Onboarding. Danach 66 Starts ohne Fehler: 4 Wiederholungen (2 davon auf frisch gelöschtem Simulator), 29 Starts mit ✕ unter hoher Last, 24 auf zwei frischen Simulatoren ohne Last, 9 in einem abgebrochenen dritten Lauf; auch auf GitHub grün. Ausgeschlossen: Last, frischer Simulator, abweichende Startargumente. Im Code (`OnboardingFlowView.close()`, `RootView`, `AppSession`) fand sich kein Weg, auf dem das Onboarding offen bleibt. Ursache nie nachgewiesen, vermutlich der Fehler des Simulators in der nächsten Zeile | niedrig | Test wiederholen |
 | Der Simulator verliert einzelne Tipps: Er meldet den Touchscreen des Tests doppelt an und bricht die Berührung ab, die App bekommt den Tipp nicht. Nachgewiesen im Systemprotokoll („unknown digitizer“) bei 3 von 1.715 Berührungen: „Dunkel“ am 24.12.2026, ✕ im Onboarding und Tab „Heute“ am 26.12.2026. Im Code der App fand sich keine Ursache | niedrig (nur Simulator) | Die meisten UI-Tests wiederholen einen verlorenen Tipp höchstens einmal und protokollieren ihn („Second tap“); die übrigen folgen mit #163. Braucht dieselbe Taste das in zwei Läufen, im Systemprotokoll des Ergebnis-Bundles nachsehen |
-| Apples Kontrastprüfung brach am 26.12.2026 auf Entdecken (Dunkel, erhöhter Kontrast, Seite 2) zweimal hintereinander nach 15 s ab. In der Wiederholung des Laufs bestand derselbe Test ohne Abbruch. Ursache nicht geklärt, ein Kontrastfehler wurde nicht gemeldet. Am 28.12.2026 geschah dasselbe auf Entdecken (Dunkel, normaler Kontrast, Seite 3); dieser Teil wurde nicht wiederholt | niedrig | Lauf wiederholen |
+| Apples Kontrastprüfung brach am 26.12.2026 auf Entdecken (Dunkel, erhöhter Kontrast, Seite 2) zweimal hintereinander nach 15 s ab. In der Wiederholung des Laufs bestand derselbe Test ohne Abbruch. Ursache nicht geklärt, ein Kontrastfehler wurde nicht gemeldet. Am 28.12.2026 geschah dasselbe auf Entdecken (Dunkel, normaler Kontrast, Seite 3); dieser Teil wurde nicht wiederholt. Im nächtlichen Lauf vom 29.12.2026 bestanden beide Teile ohne Abbruch | niedrig | Lauf wiederholen |

@@ -11,6 +11,8 @@ Stand: 20.12.2026. Manueller Test auf einem echten iPhone. Er deckt ab, was der 
 | Durchgeführt von | Sandeep |
 | Ergebnis | **11 von 11 bestanden** |
 
+**Der Test gilt für rc2.** Für die späteren Versionen bis zum aktuellen Release Candidate `v1.0.0-rc6` wurde er nicht wiederholt; der Gerätetest der aktuellen Version ist noch offen (Stand 29.12.2026).
+
 ## Ergebnisse
 
 | Nr. | Was geprüft wurde | Anforderung | Ergebnis |

@@ -1,6 +1,6 @@
 # Project status — read this before starting work
 
-_Last updated: 24 Dec 2026. Update this file at the end of every PR that changes what is done or what comes next._
+_Last updated: 29 Dec 2026. Update this file at the end of every PR that changes what is done or what comes next._
 
 Read `CLAUDE.md` first (stack, structure, rules), then this file. Requirements live in `docs/anforderungen.md` and as GitHub issues #1–#34; design rules and colour tokens in `docs/design.md`; phases in `docs/zeitplan.md`.
 
@@ -10,7 +10,11 @@ Read `CLAUDE.md` first (stack, structure, rules), then this file. Requirements l
 |---|---|---|
 | Gate 2 | **3 Jan 2027** | Core loop runs on a real iPhone: add item → outfit on Heute → mark as worn |
 | Gate 3 | **17 Jan 2027** | All Muss issues closed |
-| Launch | **1 Feb 2027** | TestFlight build, test plan passed |
+| Hand-in | **3 Feb 2027, 23:59** | Release candidate runs on a real iPhone, test plan passed, Beleg complete |
+
+TestFlight and the App Store are not part of the plan: the assignment (section 2) excludes publishing, and V1 asks for an app that runs on an emulator or a device.
+
+**Release state (29 Dec 2026):** `v1.0.0-rc6` is the current release candidate and passed its full run in the simulator (two of the five parts only on a repeat). The last device test (T1–T11, 20 Dec 2026, iPhone 13) was on `v1.0.0-rc2`. **The device test of the current version is still open.**
 
 The holidays (21 Dec – 3 Jan) run at roughly half capacity — plan for it.
 
@@ -87,7 +91,7 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 | Brief overview | Every brief item (A1–V2, Abgaben 1–6, points, pass rules) quoted, with status and evidence | `docs/beleg/aufgabenstellung-uebersicht.md` | done |
 | Test gaps | K-01, K-05 got UI tests, A-04, K-04 unit tests; all 33 implemented requirements have both kinds | `docs/beleg/testmatrix.md` | done |
 | Known-bug fixes (rc2) | Category learns from corrections (K-03), remove a photo (K-08), snow on the weather card (P-03), pale neutrals and lilac colour families, multi-line name field at the largest text (Q-01) | PRs #103, #105, #107, #109, #111; `docs/beleg/bekannte-fehler.md` | done |
-| Device test (V2) | T1–T11 on an iPhone 13 with iOS 27, 20 Dec 2026: all passed. File protection stays "im Code geprüft". Feedback (look and feel, suggestions, centred titles, alignment) goes to #115–#117 | `docs/beleg/geraetetest.md` | done |
+| Device test (V2) | T1–T11 on an iPhone 13 with iOS 27, 20 Dec 2026, on `v1.0.0-rc2`: all passed. File protection stays "im Code geprüft". Feedback (look and feel, suggestions, centred titles, alignment) goes to #115–#117 | `docs/beleg/geraetetest.md` | done on rc2; **open for the current version** |
 | Non-code (@AjS04) | A1 project brief, A2 user research, G1 journeys + feasibility check in Figma, G2 usability test with ≥1 person by 4 Jan (@Phxn-tom; wireframes, prototype and script done, see `docs/beleg/lofi-test.md`; also gives V2 usability findings), A3 need → requirement → function table, Figma share for the examiner, Beleg PDF, Figma areas in `beitraege.md`, AI summary and sources in `quellen-und-ki.md` | `docs/beleg/aufgabenstellung-uebersicht.md` | **open** |
 
 **Open from the Beleg work**
@@ -98,9 +102,10 @@ The Beleg brief (Mobile Anwendungen, Hr. Omer, due **3 Feb 2027**) asks for Flut
 
 The modules "Einstieg & Farbanalyse" (#1–#7) and "Heute" (#8–#12) are complete, apart from the device tests below and the appointments (P-04). Open questions from it were decided on 12 Dec 2026 (O8–O17 in `docs/design-specs.md` 5.0).
 
-**All Muss and Soll requirements are built** (the last one was #28 P-04, the calendar). The device test T1–T11 passed on 20 Dec 2026 (`docs/beleg/geraetetest.md`); what it did not cover stays in the list below.
+**All Muss and Soll requirements are built** (the last one was #28 P-04, the calendar). The device test T1–T11 passed on 20 Dec 2026 on `v1.0.0-rc2` (`docs/beleg/geraetetest.md`) and is still open for the current version; what it did not cover stays in the list below.
 
 1. **`v1.0.0-rc6` is tagged** on `2594948` (26 Dec 2026). Its full run was the nightly run [51919323707](https://github.com/AjS04/vestire/actions/runs/51919323707): all five parts green on this commit, but `features-2` and `audit-contrast` only on a repeat. In the first attempt the simulator lost two taps (the tests that didn't repeat a lost tap yet do so since #163 / PR #167, test code only, not part of rc6), and Apple's contrast check hung twice (cause not known). The nightly run of 27 Dec 2026 ([52079031984](https://github.com/AjS04/vestire/actions/runs/52079031984)) tested the same commit again: all five parts green, no test failed, no second tap; `audit-contrast` and `item-cycle` got no Mac from GitHub in attempts 1 and 2 and passed in attempt 3. Details: `docs/beleg/release-kandidat.md`. The item cycle still runs every night (`ui-tests.yml`); it was meant to stay until rc6. All 74 UI tests also ran on a local Mac on mains power after the merge of the four (25 Dec 2026): 72 passed, 1 skipped as usual, 1 failed (`AccessibilityUITests.testWardrobe`). The cause was a bug in the app, fixed with #159: when the toast "Archiviert" disappeared, SwiftUI rebuilt the screen and with it the open "Mehr" menu, which then lost a tap. Now only the toast depends on `JustArchived`; one UI test each for Kleiderschrank and Heute, so 76 in all.
+   - **Nightly runs after rc6:** On 28 Dec 2026 ([52264189676](https://github.com/AjS04/vestire/actions/runs/52264189676), `4a03bf0`) `features-1`, `features-2`, `item-cycle` and `audit-contrast` passed; in `audit` two tests failed: the app crashed once (#172, cause unknown) and Apple's contrast check hung on Entdecken. On 29 Dec 2026 ([52486915131](https://github.com/AjS04/vestire/actions/runs/52486915131), `7697170`) `audit` and `audit-contrast` passed; `features-1`, `features-2` and `item-cycle` got no Mac from GitHub, so no test of these parts ran and none failed. Only docs changed between the two commits.
 2. **Feature freeze since 24 Dec 2026:** only bug fixes and findings from the usability test (G2). Two exceptions: `WardrobeRepository` (P4, #141, merged) and the four changes after interview P1 (24 Dec 2026), see 3.
 3. **After interview P1 (24 Dec 2026):** four issues, four PRs, each on the branch of the one before. **Reviewed on 25 Dec 2026 and merged on 25 Dec 2026** as PRs #154 to #157, after rc5. After the review, #151 got a fix for the name "Pullunder" and #152 the rules for ties, belts and calm colours (`OutfitEngine.goes(_:with:)`, `isCalm(_:with:)`). The numbers below are from before the review; all four together now have 531 unit tests (VestireCore 368, VestireServices 150, DesignSystem 13) and 74 UI tests.
    - #150 Colour trust (`feature/150-farbvertrauen`): no text judges clothes the user owns (`NoJudgingTests`), every garment gets its turn (rule V7, measured in `docs/beleg/engine-analyse.md`). 446 unit tests (VestireCore 285, VestireServices 148, DesignSystem 13), 69 UI tests. **Merged as PR #154.**
@@ -111,7 +116,7 @@ The modules "Einstieg & Farbanalyse" (#1–#7) and "Heute" (#8–#12) are comple
 
 New screens need an entry in `AccessibilityUITests`.
 
-**Still open:** nothing from the Muss and Soll issues; from the device list only the points T1–T11 did not cover. Events only explain the outfit (there is no formality attribute on items in v1); making them change the choice would need a scoring change and is not planned.
+**Still open:** nothing from the Muss and Soll issues; from the device list the points T1–T11 did not cover, and T1–T11 again on the current version. Events only explain the outfit (there is no formality attribute on items in v1); making them change the choice would need a scoring change and is not planned.
 
 ## Testing
 
@@ -137,7 +142,9 @@ xcodegen && xcodebuild test -project Vestire.xcodeproj -scheme VestireSmokeTests
 
 ## Open device tests — due 18 Dec 2026
 
-> **Device test T1–T11 done on 20 Dec 2026** (iPhone 13, iOS 27, all passed): weather, calendar incl. unticked calendars, camera + cut-out, category learning, remove photo, camera denied, selfie, sharing incl. "Bild sichern", VoiceOver add-item, largest text + Dark Mode, delete all data. Details in `docs/beleg/geraetetest.md`. The detailed list below is kept as it was; its boxes stay unticked because T1–T11 was not run step by step against it. Still open from it: file protection while locked (stays "im Code geprüft"), update over an older build (Q-02), busy motif (K-02), the app open over midnight (H-02).
+> **Still open: the device test of the current version.**
+>
+> **Device test T1–T11 done on 20 Dec 2026 on `v1.0.0-rc2`** (iPhone 13, iOS 27, all passed): weather, calendar incl. unticked calendars, camera + cut-out, category learning, remove photo, camera denied, selfie, sharing incl. "Bild sichern", VoiceOver add-item, largest text + Dark Mode, delete all data. Details in `docs/beleg/geraetetest.md`. The detailed list below is kept as it was; its boxes stay unticked because T1–T11 was not run step by step against it. Still open from it: file protection while locked (stays "im Code geprüft"), update over an older build (Q-02), busy motif (K-02), the app open over midnight (H-02).
 
 Vision does not run in the Simulator, so these can only be checked on a real iPhone. Tick them off here (and in the PR) and file an issue for anything that fails.
 

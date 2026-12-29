@@ -122,7 +122,7 @@ Zusätzlich hat jedes Issue ein Modul-Label: `Einstieg & Farbanalyse`, `Heute`, 
 
 ## Zeitplan
 
-14 Wochen, **26. Oktober 2026 → 1. Februar 2027**, in fünf Phasen (GitHub-Meilensteine):
+**26. Oktober 2026 → Abgabe am 3. Februar 2027**, in fünf Phasen (GitHub-Meilensteine):
 Sketch → Pattern → Stitch → Fitting → Runway. Details: [docs/zeitplan.md](docs/zeitplan.md)
 
 ## Arbeitsweise

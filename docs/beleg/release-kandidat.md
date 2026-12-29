@@ -7,6 +7,8 @@
 | Version | 1.0.0 |
 | Starten | [README → App starten](../../README.md#app-starten): `./scripts/bootstrap.sh`, dann in Xcode das Schema **Vestire**, ein iPhone-17-Simulator und ⌘R. Für genau diesen Stand vorher `git checkout v1.0.0-rc6` |
 
+**Auf einem echten iPhone:** rc6 ist im Simulator geprüft. Der letzte Gerätetest (T1–T11, 20.12.2026, iPhone 13) lief mit `v1.0.0-rc2` ([geraetetest.md](geraetetest.md)). Der Gerätetest der aktuellen Version ist noch offen. Eine Veröffentlichung im App Store ist nicht geplant, sie ist laut Aufgabenstellung (Abschnitt 2) nicht Bestandteil der Arbeit.
+
 Seit dem 24.12.2026 gilt der **Feature-Freeze**: Es kommen nur noch Fehlerbehebungen und Befunde aus dem Usability-Test. Ausnahmen gibt es zwei: den Datenzugriff über ein Repository (P4, #141), ohne sichtbare Änderung, und vier Änderungen nach dem ersten Interview (Interview P1, 24.12.2026): #150 Farben ohne Wertung, #151 mehr Angaben zu Teilen, #152 Accessoires in Outfits, #153 Kleiderschrank zuerst. Nach dem Review kamen sie am 25.12.2026 auf `main` (PRs #154 bis #157); sie sind Teil von rc6, nicht von rc5.
 
 ## Läufe auf diesem Commit
@@ -50,6 +52,18 @@ Der Lauf [52079031984](https://github.com/AjS04/vestire/actions/runs/52079031984
 | `item-cycle` (`testFullItemCycle`) | 5 von 5 | 3 | 28 min |
 
 In den Versuchen 1 und 2 hatte GitHub für `audit-contrast` und `item-cycle` keinen Rechner, es startete kein Test. Apples Kontrastprüfung hing diesmal nicht. **Wiederholte Prüfungen und zweite Tipps:** keine.
+
+### Nächtliche Läufe nach rc6 (28. und 29.12.2026)
+
+| Teil | [28.12.2026](https://github.com/AjS04/vestire/actions/runs/52264189676), `4a03bf0` | [29.12.2026](https://github.com/AjS04/vestire/actions/runs/52486915131), `7697170` |
+|---|---|---|
+| `features-1` | bestanden (Versuch 2) | kein Rechner |
+| `features-2` | bestanden (Versuch 3) | kein Rechner |
+| `item-cycle` | bestanden | kein Rechner |
+| `audit` | gescheitert (Versuch 4): ein Absturz und ein Abbruch der Kontrastprüfung ([bekannte-fehler.md](bekannte-fehler.md), #172) | bestanden |
+| `audit-contrast` | bestanden | bestanden |
+
+„Kein Rechner“ heißt: GitHub hatte keinen Mac frei, es startete kein Test, also ist auch keiner gescheitert. Zwischen den beiden Commits wurden nur Dokumente geändert.
 
 ## Läufe auf rc5 (`3275975`)
 

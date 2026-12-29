@@ -84,7 +84,7 @@ Wahrscheinlichkeit und Auswirkung: niedrig / mittel / hoch.
 | Risiko | Wahrscheinlichkeit | Auswirkung | Maßnahme | Stand |
 |---|---|---|---|---|
 | Kategorie-Erkennung schwach: Visions Klassifikator kennt keine Röcke, Hemden/T-Shirts, schlichten Kleider, Shorts, Tanktops | hoch | mittel | Ohne sichere Erkennung keine Vorauswahl; „Speichern“ wartet auf die eigene Wahl; Tabelle per Test mit den Labels abgeglichen, die Vision liefern kann (`ItemAnalysisServiceTests`) | bekannt, [bekannte-fehler.md](bekannte-fehler.md) |
-| Vision (Freistellen, Gesicht) läuft nur auf dem Gerät, im Simulator nicht | sicher (Simulator) | mittel | Fehlerscreen K-02 mit „Ohne Freistellen speichern“; Test auf dem Mac mit `VESTIRE_VISION_TESTS=1`; Gerätetests | Gerätetests offen (`docs/status.md`) |
+| Vision (Freistellen, Gesicht) läuft nur auf dem Gerät, im Simulator nicht | sicher (Simulator) | mittel | Fehlerscreen K-02 mit „Ohne Freistellen speichern“; Test auf dem Mac mit `VESTIRE_VISION_TESTS=1`; Gerätetests | auf dem iPhone mit rc2 geprüft (T3, T7, 20.12.2026); für die aktuelle Version offen (`docs/status.md`) |
 | Selfie-Schwellenwerte nicht mit echten Selfies abgestimmt | mittel | mittel | Fragebogen als Alternative, „Passt das zu dir?“, Kennzeichnung „KI-generiert · illustrativ“ | offen, Gerätetest |
 | UI-Test `testEmptyWardrobeAndAddItem` einmal fehlgeschlagen, Ursache unbekannt | niedrig | niedrig | Wiederholungen und Lasttests ohne Fehler, siehe [bekannte-fehler.md](bekannte-fehler.md) | beobachten |
 | GitHub hat zeitweise keinen macOS-Runner; Läufe enden ohne Schritt | mittel | niedrig | Lauf neu starten (`gh run rerun`); Smoke-Tests lokal | wiederkehrend |
