@@ -1,6 +1,6 @@
 # Aufgabenstellung: Übersicht und Nachweise
 
-Stand: 28.12.2026, `main` nach PR #169. Jeder Punkt der Aufgabenstellung (Mobile Anwendungen, Abgabe **03.02.2027, 23:59**) im Wortlaut, mit Stand und Nachweis.
+Stand: 28.12.2026, `main` nach PR #169; V1 und V2 am 29.12.2026 ergänzt. Jeder Punkt der Aufgabenstellung (Mobile Anwendungen, Abgabe **03.02.2027, 23:59**) im Wortlaut, mit Stand und Nachweis.
 
 **Stand:**
 - **erfüllt** – im Repository belegt.
@@ -37,8 +37,8 @@ Stand: 28.12.2026, `main` nach PR #169. Jeder Punkt der Aufgabenstellung (Mobile
 
 | Punkt | Wortlaut | Stand | Nachweis / was fehlt |
 |---|---|---|---|
-| V1 | Release-Kandidat: lauffähige App auf Emulator oder Gerät, deren Funktionsumfang dem Backlog entspricht. | erfüllt | Tag `v1.0.0-rc6` (vorher rc1 bis rc3 und rc5, rc4 übersprungen), alle Läufe auf diesem Commit grün, zwei Teile des vollen UI-Laufs erst in einer Wiederholung, Muss 21/21, Soll 11/11 ausgeliefert ([release-kandidat.md](release-kandidat.md)) |
-| V2 | Qualitätsbericht: Testmatrix aus Anforderungen und Abläufen mit mindestens einem Unit-Test, einem Widget- oder Integrationstest sowie einem End-to-End- oder manuellen Test einer kritischen Nutzerreise. Dazu bekannte Fehler, eine Prüfung auf Sicherheit und Datenschutz sowie Befunde zur Barrierefreiheit und Usability. | teilweise | Erfüllt: [testmatrix.md](testmatrix.md) (532 Unit-, 76 UI-Tests, End-to-End `JourneyUITests.testCriticalJourney`), manueller Gerätetest T1–T11 auf einem iPhone 13 mit iOS 27, alle bestanden ([geraetetest.md](geraetetest.md)), [bekannte-fehler.md](bekannte-fehler.md), [sicherheit-datenschutz.md](sicherheit-datenschutz.md), [barrierefreiheit.md](barrierefreiheit.md). Fehlt: Befunde zur **Usability** (kommen aus dem Test in G2, [lofi-test.md](lofi-test.md)). Der Dateischutz bei gesperrtem iPhone ist nur im Code geprüft. Die Rückmeldungen aus dem Gerätetest (Aussehen, Outfit-Vorschläge, Ausrichtung) sind Eindrücke, keine Usability-Befunde mit Aufgabenskript |
+| V1 | Release-Kandidat: lauffähige App auf Emulator oder Gerät, deren Funktionsumfang dem Backlog entspricht. | erfüllt | Tag `v1.0.0-rc6` (vorher rc1 bis rc3 und rc5, rc4 übersprungen), alle Läufe auf diesem Commit grün, zwei Teile des vollen UI-Laufs erst in einer Wiederholung, Muss 21/21, Soll 11/11 ausgeliefert ([release-kandidat.md](release-kandidat.md)). Geprüft im Simulator; der letzte Gerätetest lief mit rc2, der Gerätetest der aktuellen Version ist noch offen |
+| V2 | Qualitätsbericht: Testmatrix aus Anforderungen und Abläufen mit mindestens einem Unit-Test, einem Widget- oder Integrationstest sowie einem End-to-End- oder manuellen Test einer kritischen Nutzerreise. Dazu bekannte Fehler, eine Prüfung auf Sicherheit und Datenschutz sowie Befunde zur Barrierefreiheit und Usability. | teilweise | Erfüllt: [testmatrix.md](testmatrix.md) (532 Unit-, 76 UI-Tests, End-to-End `JourneyUITests.testCriticalJourney`), manueller Gerätetest T1–T11 mit `v1.0.0-rc2` auf einem iPhone 13 mit iOS 27, alle bestanden ([geraetetest.md](geraetetest.md)), [bekannte-fehler.md](bekannte-fehler.md), [sicherheit-datenschutz.md](sicherheit-datenschutz.md), [barrierefreiheit.md](barrierefreiheit.md). Fehlt: Befunde zur **Usability** (kommen aus dem Test in G2, [lofi-test.md](lofi-test.md)) und der Gerätetest der aktuellen Version. Der Dateischutz bei gesperrtem iPhone ist nur im Code geprüft. Die Rückmeldungen aus dem Gerätetest (Aussehen, Outfit-Vorschläge, Ausrichtung) sind Eindrücke, keine Usability-Befunde mit Aufgabenskript |
 
 ## Übereinstimmung Design und App (5 Punkte)
 

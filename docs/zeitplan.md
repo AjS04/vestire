@@ -1,5 +1,19 @@
 # Zeitplan
 
+Stand: 29.12.2026 · Projektbeginn **Mo 26.10.2026**, Abgabe **Mi 03.02.2027, 23:59**
+
+TestFlight, App Store und das Apple Developer Program (99 €) gehören nicht mehr zum Plan, weil die Veröffentlichung laut Aufgabenstellung (Abschnitt 2, ausgegeben am 07.12.2026) nicht Bestandteil der Arbeit ist und V1 eine lauffähige App auf Emulator oder Gerät verlangt.
+
+Die Phasen und Gates 1 bis 3 bleiben wie im ursprünglichen Plan. Neu ist nur die letzte Phase:
+
+| Phase | Zeitraum | Ziel | Ende |
+|---|---|---|---|
+| **Runway** | 18.01. – 03.02. | Gerätetest der aktuellen Version, Testplan bestanden, Belegarbeit, Datenschutzerklärung, Präsentation | Abgabe 03.02., 23:59 |
+
+## Ursprünglicher Plan (23.11.2026)
+
+Unverändert aufgehoben. TestFlight, der Launch am 01.02. und die Kosten gelten nicht mehr (siehe oben).
+
 14 Wochen · **Mo 26.10.2026 → Mo 01.02.2027** · 10–15 h pro Person und Woche
 
 | Phase | Wochen | Zeitraum | Ziel | Gate |
